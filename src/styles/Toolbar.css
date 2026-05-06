@@ -1,0 +1,95 @@
+.toolbar {
+  background-color: white;
+  padding: 2rem 1.5rem;
+  box-shadow: 2px 0 8px rgba(0, 0, 0, 0.1);
+  min-width: 200px;
+  max-width: 200px;
+  overflow-y: auto;
+}
+
+.toolbar h3 {
+  color: #0c4d70;
+  margin-bottom: 1.5rem;
+  font-size: 1.2rem;
+  text-align: center;
+}
+
+.toolbar-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.tool-button {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  background-color: transparent;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s;
+  width: 100%;
+  text-align: left;
+}
+
+.tool-button:hover {
+  background-color: rgba(12, 77, 112, 0.08);
+  transform: translateX(3px);
+}
+
+.tool-button:active {
+  transform: translateX(1px);
+}
+
+.shape-label {
+  font-weight: 500;
+  color: #333;
+  font-size: 0.9rem;
+}
+
+.shape-icon {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .toolbar {
+    min-width: 100%;
+    max-width: 100%;
+    padding: 1rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  }
+
+  .toolbar h3 {
+    font-size: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .toolbar-buttons {
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .tool-button {
+    padding: 0.5rem;
+  }
+
+  .tool-button:hover {
+    transform: translateX(3px);
+  }
+
+  .shape-label {
+    font-size: 0.85rem;
+  }
+
+  .shape-icon {
+    width: 24px;
+    height: 24px;
+  }
+}
