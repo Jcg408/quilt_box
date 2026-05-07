@@ -4,7 +4,22 @@ import "../styles/PropertiesPanel.css";
 
 const PIXELS_PER_INCH = 100;
 
-function PropertiesPanel({ selectedShape, onUpdateShape }) {
+function PropertiesPanel({
+  selectedShape,
+  selectedCount,
+  onUpdateShape,
+  onUndo,
+  onCopy,
+  onPaste,
+  onDelete,
+  onBringToFront,
+  onSendToBack,
+  onBringForward,
+  onSendBackward,
+  canUndo,
+  canPaste,
+}) {
+  const [activeTab, setActiveTab] = useState(null); // Start with no tab selected
   const [fillColor, setFillColor] = useState("#ffffff");
   const [strokeColor, setStrokeColor] = useState("#0c4d70");
   const [strokeWidth, setStrokeWidth] = useState(1);
@@ -68,15 +83,6 @@ function PropertiesPanel({ selectedShape, onUpdateShape }) {
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
-
-  if (!selectedShape) {
-    return (
-      <div className="properties-panel">
-        <h3>Properties</h3>
-        <p className="no-selection">Select a shape to edit its properties</p>
-      </div>
-    );
-  }
 
   const addToColorHistory = (color) => {
     // Don't add transparent or duplicates at the front
@@ -174,178 +180,343 @@ function PropertiesPanel({ selectedShape, onUpdateShape }) {
     }
   };
 
-  const hasWidthHeight =
-    selectedShape.type === "rectangle" ||
-    selectedShape.type === "square" ||
-    selectedShape.type === "parallelogram";
-  const hasRadius = selectedShape.radius !== undefined;
+  // Render navigation and content based on active tab
+  const renderNavigation = () => (
+    <div className="panel-navigation">
+      <button
+        className={`nav-button ${activeTab === "properties" ? "active" : ""}`}
+        onClick={() => setActiveTab("properties")}
+      >
+        Shape Properties
+      </button>
+      <button
+        className={`nav-button ${activeTab === "actions" ? "active" : ""}`}
+        onClick={() => setActiveTab("actions")}
+      >
+        Shape Actions
+      </button>
+    </div>
+  );
 
-  return (
-    <div className="properties-panel">
-      <h3>Properties</h3>
+  const renderContent = () => {
+    if (!activeTab) {
+      return null;
+    }
 
-      <div className="property-group">
-        <label>Fill Color</label>
-        <div className="color-input-group">
-          <div className="color-picker-wrapper" ref={fillPickerRef}>
-            <button
-              className="color-swatch"
-              style={{ backgroundColor: fillColor }}
-              onClick={() => setShowFillPicker(!showFillPicker)}
-              title="Click to open color picker"
-            />
-            {showFillPicker && (
-              <div className="color-picker-popover">
-                <HexColorPicker
-                  color={fillColor}
-                  onChange={handleFillColorChange}
-                />
-              </div>
-            )}
-          </div>
-          <input
-            type="text"
-            value={fillColor}
-            onChange={handleFillColorTextChange}
-            className="color-text"
-            placeholder="#ffffff"
-          />
-        </div>
+    return activeTab === "properties"
+      ? renderShapeProperties()
+      : renderShapeActions();
+  };
+
+  const renderShapeActions = () => (
+    <div className="actions-content">
+      <div className="action-section">
+        <h4>Edit Actions</h4>
         <button
-          onClick={copyStrokeToFill}
-          className="copy-color-btn"
-          title="Copy stroke color to fill"
+          className="action-button undo-button"
+          onClick={onUndo}
+          disabled={!canUndo}
         >
-          ← Copy from Stroke
+          ↶ Undo
+        </button>
+        <button
+          className="action-button copy-button"
+          onClick={onCopy}
+          disabled={selectedCount === 0}
+          title="Copy selected shape(s) (Cmd/Ctrl+C)"
+        >
+          📋 Copy
+        </button>
+        <button
+          className="action-button paste-button"
+          onClick={onPaste}
+          disabled={!canPaste}
+          title="Paste shape(s) (Cmd/Ctrl+V)"
+        >
+          📄 Paste
+        </button>
+        <button
+          className="action-button delete-button"
+          onClick={onDelete}
+          disabled={selectedCount === 0}
+          title="Delete selected shape(s)"
+        >
+          🗑 Delete
         </button>
       </div>
 
-      <div className="property-group">
-        <label>Stroke Color</label>
-        <div className="color-input-group">
-          <div className="color-picker-wrapper" ref={strokePickerRef}>
-            <button
-              className="color-swatch"
-              style={{ backgroundColor: strokeColor }}
-              onClick={() => setShowStrokePicker(!showStrokePicker)}
-              title="Click to open color picker"
-            />
-            {showStrokePicker && (
-              <div className="color-picker-popover">
-                <HexColorPicker
-                  color={strokeColor}
-                  onChange={handleStrokeColorChange}
-                />
-              </div>
-            )}
-          </div>
-          <input
-            type="text"
-            value={strokeColor}
-            onChange={handleStrokeColorTextChange}
-            className="color-text"
-            placeholder="#0c4d70"
-          />
-        </div>
+      <div className="action-section">
+        <h4>Layer Ordering</h4>
         <button
-          onClick={copyFillToStroke}
-          className="copy-color-btn"
-          title="Copy fill color to stroke"
+          className="action-button layer-button"
+          onClick={onBringToFront}
+          disabled={selectedCount === 0}
+          title="Bring to Front"
         >
-          ← Copy from Fill
+          ⬆️⬆️ To Front
+        </button>
+        <button
+          className="action-button layer-button"
+          onClick={onBringForward}
+          disabled={selectedCount === 0}
+          title="Bring Forward"
+        >
+          ⬆️ Forward
+        </button>
+        <button
+          className="action-button layer-button"
+          onClick={onSendBackward}
+          disabled={selectedCount === 0}
+          title="Send Backward"
+        >
+          ⬇️ Backward
+        </button>
+        <button
+          className="action-button layer-button"
+          onClick={onSendToBack}
+          disabled={selectedCount === 0}
+          title="Send to Back"
+        >
+          ⬇️⬇️ To Back
         </button>
       </div>
 
-      {colorHistory.length > 0 && (
-        <div className="property-group">
-          <label>Recent Colors</label>
-          <div className="color-history">
-            <div className="color-history-row">
-              <span className="history-label">Fill:</span>
-              {colorHistory.map((color) => (
-                <button
-                  key={`fill-${color}`}
-                  className="history-color-swatch"
-                  style={{ backgroundColor: color }}
-                  onClick={() => applyHistoryColor(color, true)}
-                  title={`Apply ${color} to fill`}
-                />
-              ))}
-            </div>
-            <div className="color-history-row">
-              <span className="history-label">Stroke:</span>
-              {colorHistory.map((color) => (
-                <button
-                  key={`stroke-${color}`}
-                  className="history-color-swatch"
-                  style={{ backgroundColor: color }}
-                  onClick={() => applyHistoryColor(color, false)}
-                  title={`Apply ${color} to stroke`}
-                />
-              ))}
-            </div>
-          </div>
+      {selectedCount > 1 && (
+        <div className="selection-info">
+          <p>
+            <strong>{selectedCount} shapes selected</strong>
+            <br />
+            <small>Actions will apply to all selected shapes</small>
+          </p>
         </div>
       )}
+    </div>
+  );
 
-      <div className="property-group">
-        <label>Stroke Width (px)</label>
-        <input
-          type="number"
-          value={strokeWidth}
-          onChange={handleStrokeWidthChange}
-          min="0"
-          max="10"
-          step="0.5"
-          className="number-input"
-        />
-      </div>
+  const renderShapeProperties = () => {
+    if (!selectedShape) {
+      return (
+        <div className="empty-state">
+          {selectedCount > 1 ? (
+            <p className="multi-selection">
+              {selectedCount} shapes selected
+              <br />
+              <small>Switch to Shape Actions to manage your selection</small>
+            </p>
+          ) : (
+            <p className="no-selection">
+              Select a shape to edit its properties
+            </p>
+          )}
+        </div>
+      );
+    }
 
-      {hasRadius && (
+    const hasWidthHeight =
+      selectedShape.type === "rectangle" ||
+      selectedShape.type === "square" ||
+      selectedShape.type === "parallelogram";
+    const hasRadius = selectedShape.radius !== undefined;
+
+    return (
+      <div className="properties-content">
         <div className="property-group">
-          <label>Radius (inches)</label>
+          <label>Fill Color</label>
+          <div className="color-input-group">
+            <div className="color-picker-wrapper" ref={fillPickerRef}>
+              <button
+                className="color-swatch"
+                style={{ backgroundColor: fillColor }}
+                onClick={() => setShowFillPicker(!showFillPicker)}
+                title="Click to open color picker"
+              />
+              {showFillPicker && (
+                <div className="color-picker-popover">
+                  <HexColorPicker
+                    color={fillColor}
+                    onChange={handleFillColorChange}
+                  />
+                </div>
+              )}
+            </div>
+            <input
+              type="text"
+              value={fillColor}
+              onChange={handleFillColorTextChange}
+              className="color-text"
+              placeholder="#ffffff"
+            />
+          </div>
+          <button
+            onClick={copyStrokeToFill}
+            className="copy-color-btn"
+            title="Copy stroke color to fill"
+          >
+            ← Copy from Stroke
+          </button>
+        </div>
+
+        <div className="property-group">
+          <label>Stroke Color</label>
+          <div className="color-input-group">
+            <div className="color-picker-wrapper" ref={strokePickerRef}>
+              <button
+                className="color-swatch"
+                style={{ backgroundColor: strokeColor }}
+                onClick={() => setShowStrokePicker(!showStrokePicker)}
+                title="Click to open color picker"
+              />
+              {showStrokePicker && (
+                <div className="color-picker-popover">
+                  <HexColorPicker
+                    color={strokeColor}
+                    onChange={handleStrokeColorChange}
+                  />
+                </div>
+              )}
+            </div>
+            <input
+              type="text"
+              value={strokeColor}
+              onChange={handleStrokeColorTextChange}
+              className="color-text"
+              placeholder="#0c4d70"
+            />
+          </div>
+          <button
+            onClick={copyFillToStroke}
+            className="copy-color-btn"
+            title="Copy fill color to stroke"
+          >
+            ← Copy from Fill
+          </button>
+        </div>
+
+        {colorHistory.length > 0 && (
+          <div className="property-group">
+            <label>Recent Colors</label>
+            <div className="color-history">
+              <div className="color-history-row">
+                <span className="history-label">Fill:</span>
+                {colorHistory.map((color) => (
+                  <button
+                    key={`fill-${color}`}
+                    className="history-color-swatch"
+                    style={{ backgroundColor: color }}
+                    onClick={() => applyHistoryColor(color, true)}
+                    title={`Apply ${color} to fill`}
+                  />
+                ))}
+              </div>
+              <div className="color-history-row">
+                <span className="history-label">Stroke:</span>
+                {colorHistory.map((color) => (
+                  <button
+                    key={`stroke-${color}`}
+                    className="history-color-swatch"
+                    style={{ backgroundColor: color }}
+                    onClick={() => applyHistoryColor(color, false)}
+                    title={`Apply ${color} to stroke`}
+                  />
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+
+        <div className="property-group">
+          <label>Stroke Width (px)</label>
           <input
             type="number"
-            value={radius}
-            onChange={handleRadiusChange}
-            min="0.1"
-            step="0.1"
+            value={strokeWidth}
+            onChange={handleStrokeWidthChange}
+            min="0"
+            max="10"
+            step="0.5"
             className="number-input"
           />
         </div>
-      )}
 
-      {hasWidthHeight && (
-        <>
+        {hasRadius && (
           <div className="property-group">
-            <label>Width (inches)</label>
+            <label>Radius (inches)</label>
             <input
               type="number"
-              value={width}
-              onChange={handleWidthChange}
+              value={radius}
+              onChange={handleRadiusChange}
               min="0.1"
               step="0.1"
               className="number-input"
             />
           </div>
-          <div className="property-group">
-            <label>Height (inches)</label>
-            <input
-              type="number"
-              value={height}
-              onChange={handleHeightChange}
-              min="0.1"
-              step="0.1"
-              className="number-input"
-            />
-          </div>
-        </>
-      )}
+        )}
 
-      <div className="shape-info">
-        <small>
-          <strong>Type:</strong> {selectedShape.type}
-        </small>
+        {hasWidthHeight && (
+          <>
+            <div className="property-group">
+              <label>Width (inches)</label>
+              <input
+                type="number"
+                value={width}
+                onChange={handleWidthChange}
+                min="0.1"
+                step="0.1"
+                className="number-input"
+              />
+            </div>
+            <div className="property-group">
+              <label>Height (inches)</label>
+              <input
+                type="number"
+                value={height}
+                onChange={handleHeightChange}
+                min="0.1"
+                step="0.1"
+                className="number-input"
+              />
+            </div>
+          </>
+        )}
+
+        <div className="shape-info">
+          <small>
+            <strong>Type:</strong> {selectedShape.type}
+          </small>
+        </div>
+      </div>
+    );
+  };
+
+  return (
+    <div className="properties-panel">
+      <h3>Shape Editor</h3>
+      {renderNavigation()}
+      <div className="panel-content">{renderContent()}</div>
+      <div className="shortcuts-section">
+        <h4>Quick Reference</h4>
+        <ul className="shortcuts-list">
+          <li>
+            <strong>Cmd/Ctrl+A</strong> select all
+          </li>
+          <li>
+            <strong>Cmd/Ctrl+C</strong> copy
+          </li>
+          <li>
+            <strong>Cmd/Ctrl+V</strong> paste
+          </li>
+          <li>
+            <strong>Delete/Backspace</strong> remove
+          </li>
+          <li>
+            <strong>Shift/Cmd+Click</strong> multi-select
+          </li>
+        </ul>
+        <p className="seam-note">
+          <em>
+            Note: Remember to add ¼" seam allowance to all sides when cutting
+            pieces.
+          </em>
+        </p>
       </div>
     </div>
   );

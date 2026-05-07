@@ -2,13 +2,13 @@
 
 ## Current Status
 
-**Last Updated:** May 6, 2026
+**Last Updated:** May 7, 2026
 
 ### 📋 Next Immediate Steps
 
-1. **Layer Ordering** - Add bring to front/send to back controls
-2. **Save/Load** - Implement localStorage persistence
-3. **Multiple Selection** - Select and manipulate multiple shapes at once
+1. **Save/Load** - Implement localStorage persistence
+2. **Export Features** - PNG/SVG export and print templates
+3. **Alignment Tools** - Snap-to-grid and shape alignment helpers
 
 ### ✅ Completed Features
 
@@ -59,25 +59,58 @@
   - Copy and Paste buttons in header
   - Pasted shapes offset by 70px for visibility
   - Automatically selects newly pasted shape
+  - **Works with multiple shapes** - Maintains relative positions
+- ✅ **Multiple Selection** - Select and manipulate multiple shapes:
+  - Shift+Click or Cmd/Ctrl+Click to add shapes to selection
+  - Cmd/Ctrl+A to select all shapes
+  - Transformer supports multiple shapes simultaneously
+  - Group operations: move, resize, rotate, copy, paste, delete
+  - Maintains relative positions when transforming groups
+  - Properties panel shows selection count for multi-select
+- ✅ **Layer Ordering** - Complete z-index management:
+  - Bring to Front (⬆️⬆️) - Move selected shapes to top layer
+  - Send to Back (⬇️⬇️) - Move selected shapes to bottom layer
+  - Bring Forward (⬆️) - Move up one layer
+  - Send Backward (⬇️) - Move down one layer
+  - Works with both single and multiple selections
+  - Visual layer control buttons in header
+- ✅ **Position Lock Framework** - Infrastructure for locking shapes:
+  - `locked` property added to shape data structure
+  - Position lock/unlock UI controls (toggle button to lock shapes in place)
+  - Ready for UI controls (future feature)
 
 **UI/UX:**
 
 - ✅ Toolbar with horizontal layout (icon on left of label)
 - ✅ **SVG shape icons** - All 9 shapes now use custom SVG icons
 - ✅ Clean button styling (no visible containers)
+- ✅ **Sidebar Navigation** - Properties panel reorganized with tabbed interface:
+  - "Shape Editor" heading at top
+  - Two navigation tabs: "Shape Properties" and "Shape Actions"
+  - Hidden-by-default content (click tab to view)
+  - Properties tab: color pickers, dimensions, stroke width
+  - Actions tab: edit actions (undo/copy/paste/delete) and layer ordering buttons
+  - Quick Reference section at bottom with keyboard shortcuts
+  - Seam allowance reminder in sidebar
+- ✅ **Clean Header** - Simplified to essential controls only:
+  - Grid toggle button
+  - Block width/height controls
+  - Removed all action buttons (moved to sidebar)
+- ✅ **Transformer Customization** - Enhanced selection handles:
+  - Smaller anchor size (8px vs default 10px)
+  - Rounded corners on anchors (4px corner radius)
+  - Closer rotation handle (35px offset vs 50px default)
+  - Rotation snapping to common quilt angles (0°, 45°, 90°, 135°, 180°, 225°, 270°, 315°)
+  - Styled anchors (blue stroke with white fill matching theme)
 - ✅ Context-aware cursors:
   - Default cursor on canvas
-  - Move cursor when hovering over shapes
-  - Grabbing cursor when dragging
-  - Automatic rotate/resize cursors on transform handles
+  - Grab cursor (`grab`) when hovering over shapes or rotation handle
+  - Grabbing cursor (`grabbing`) when dragging shapes or rotating
+  - Automatic resize cursors on corner/edge anchors (Konva default)
+  - Not-allowed cursor for locked shapes (framework ready)
 - ✅ Responsive design (desktop sidebar, mobile top toolbar)
 
 ### ⏳ Pending Features
-
-**Shape Management:**
-
-- ⏳ Multiple shape selection
-- ⏳ Layer ordering (bring to front, send to back)
 
 **Tools:**
 
@@ -111,16 +144,33 @@
 
 - Internal: **100 pixels = 1 inch** (provides detail needed for quilt block design)
 - Display: All measurements shown to user in inches only
-- Conversion handled automatically in QuiltEditor.jsx
-- **Default block size:** 6" × 6" (displayed as 600px × 600px)
-- **Block size range:** 2" - 24" (adjustable in 0.5" increments)
-- **Seam allowance:** Users reminded to add ¼" seam allowance when cutting fabric
+- locked: false, // position lock (true = cannot drag/transform)
+  // For circles and polygons:
+  radius: number, // in pixels
+  // For rectangles/squares/parallelograms:
+  width: number, // in pixels
+  height: number // in pixels
+  // For parallelograms only:
+  skewX: number, // skew in radians (default 0.524 = 30°)
+  skewY: number // skew in radians (default 0)
+  }
 
-**Shape Data Structure:**
+```
 
-```javascript
-{
-  id: Date.now(),
+**Selection System:**
+
+- `selectedIds[]` - Array of selected shape IDs (supports multi-selection)
+- `copiedShapes[]` - Array of copied shapes for paste operations
+- Shift+Click or Cmd/Ctrl+Click - Add/remove from selection
+- Click empty canvas - Clear selection
+- Transformer - Automatically handles single or multiple selected nodes
+
+**Layer Ordering:**
+
+- Shapes array index determines z-index (last item = top layer)
+- Bring to Front: Move selected shapes to end of array
+- Send to Back: Move selected shapes to start of array
+- Bring Forward/Send Backward: Swap with adjacent non-selected shapesd: Date.now(),
   type: "circle" | "rectangle" | "square" | "half-circle" | etc.,
   x: number,  // position in pixels
   y: number,
@@ -151,9 +201,29 @@
 **Cursor States:**
 
 - Default: `cursor: default`
-- Hover shape: `cursor: move`
-- Dragging: `cursor: grabbing`
-- Transform handles: Automatic (Konva provides rotate/resize cursors)
+- Hover shape: `cursor: grab` (open hand)
+- Hover rotation anchor: `cursor: grabbing` (closed hand)
+- Dragging shape: `cursor: grabbing` (closed hand)
+- Rotating: `cursor: grabbing` (closed hand)
+- Resize anchors: Automatic directional cursors (Konva provides n-resize, ne-resize, etc.)
+- Locked shapes: `cursor: not-allowed`
+
+**Transformer Configuration:**
+
+```javascript
+<Transformer
+  anchorSize={8} // Smaller than default (10px)
+  anchorCornerRadius={4} // Rounded corners
+  rotateAnchorOffset={35} // Closer to shape (default 50px)
+  rotationSnaps={[0, 45, 90, 135, 180, 225, 270, 315]} // Snap to quilt-friendly angles
+  borderStroke="#0c4d70" // Blue border matching theme
+  borderStrokeWidth={2}
+  anchorStroke="#0c4d70" // Blue anchors
+  anchorFill="#ffffff" // White fill
+  anchorStrokeWidth={2}
+  rotateAnchorCursor="grabbing" // Closed hand for rotation
+/>
+```
 
 **Toolbar Structure:**
 
@@ -170,12 +240,14 @@ const shapes = [
 ```
 src/
   components/
-    LandingPage.jsx    - Landing page with hero and features
-    QuiltEditor.jsx    - Main canvas editor component
-    Toolbar.jsx        - Shape selection toolbar
+    LandingPage.jsx       - Landing page with hero and features
+    QuiltEditor.jsx       - Main canvas editor component
+    Toolbar.jsx           - Shape selection toolbar (left sidebar)
+    PropertiesPanel.jsx   - Right sidebar with tabbed navigation, properties, actions, and shortcuts
   styles/
-    QuiltEditor.css    - Editor layout and canvas styles
-    Toolbar.css        - Toolbar button styles (ready for SVG icons)
+    QuiltEditor.css       - Editor layout, header, and canvas styles
+    Toolbar.css           - Toolbar button styles with SVG icons
+    PropertiesPanel.css   - Sidebar navigation, properties, actions, and shortcuts styles
 ```
 
 ---

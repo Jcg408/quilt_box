@@ -22,8 +22,8 @@ function QuiltEditor() {
   const [showGrid, setShowGrid] = useState(true);
 
   const [shapes, setShapes] = useState([]);
-  const [selectedId, setSelectedId] = useState(null);
-  const [copiedShape, setCopiedShape] = useState(null);
+  const [selectedIds, setSelectedIds] = useState([]); // Changed to array for multiple selection
+  const [copiedShapes, setCopiedShapes] = useState([]); // Changed to array for multiple shapes
   const [history, setHistory] = useState([[]]);
   const [historyStep, setHistoryStep] = useState(0);
 
@@ -32,14 +32,32 @@ function QuiltEditor() {
 
   // Update transformer when selection changes
   useEffect(() => {
-    if (selectedId && transformerRef.current) {
-      const selectedNode = shapeRefs.current[selectedId];
-      if (selectedNode) {
-        transformerRef.current.nodes([selectedNode]);
+    if (selectedIds.length > 0 && transformerRef.current) {
+      const selectedNodes = selectedIds
+        .map((id) => shapeRefs.current[id])
+        .filter((node) => node); // Filter out any undefined nodes
+      if (selectedNodes.length > 0) {
+        transformerRef.current.nodes(selectedNodes);
         transformerRef.current.getLayer().batchDraw();
       }
     }
-  }, [selectedId]);
+  }, [selectedIds]);
+
+  // Handle cursor changes during rotation
+  const handleTransformStart = (e) => {
+    if (transformerRef.current) {
+      const anchorName = transformerRef.current.getActiveAnchor();
+      if (anchorName === "rotater") {
+        const container = e.target.getStage().container();
+        container.style.cursor = "grabbing";
+      }
+    }
+  };
+
+  const handleTransformEndCursor = (e) => {
+    const container = e.target.getStage().container();
+    container.style.cursor = "default";
+  };
 
   // Convert pixels to inches for display
   const widthInInches = canvasWidth / PIXELS_PER_INCH;
@@ -76,6 +94,7 @@ function QuiltEditor() {
       rotation: 0,
       scaleX: 1,
       scaleY: 1,
+      locked: false, // Add locked property for future position lock feature
     };
 
     // Set dimensions based on type (in pixels, converted from inches)
@@ -120,16 +139,18 @@ function QuiltEditor() {
       const newStep = historyStep - 1;
       setHistoryStep(newStep);
       setShapes(history[newStep]);
-      setSelectedId(null);
+      setSelectedIds([]);
     }
   };
 
   const handleDelete = () => {
-    if (selectedId) {
-      const newShapes = shapes.filter((shape) => shape.id !== selectedId);
+    if (selectedIds.length > 0) {
+      const newShapes = shapes.filter(
+        (shape) => !selectedIds.includes(shape.id),
+      );
       setShapes(newShapes);
       saveToHistory(newShapes);
-      setSelectedId(null);
+      setSelectedIds([]);
     }
   };
 
@@ -145,62 +166,141 @@ function QuiltEditor() {
   };
 
   const handleCopy = () => {
-    if (selectedId) {
-      const shapeToCopy = shapes.find((shape) => shape.id === selectedId);
-      if (shapeToCopy) {
-        setCopiedShape(shapeToCopy);
+    if (selectedIds.length > 0) {
+      const shapesToCopy = shapes.filter((shape) =>
+        selectedIds.includes(shape.id),
+      );
+      if (shapesToCopy.length > 0) {
+        setCopiedShapes(shapesToCopy);
       }
     }
   };
 
   const handlePaste = () => {
-    if (copiedShape) {
-      const newShape = {
+    if (copiedShapes.length > 0) {
+      const now = Date.now();
+      const newShapes = copiedShapes.map((copiedShape, index) => ({
         ...copiedShape,
-        id: Date.now(),
+        id: now + index, // Ensure unique IDs
         x: copiedShape.x + 70, // Offset by 70px to avoid overlap
         y: copiedShape.y + 70,
-      };
-      const newShapes = [...shapes, newShape];
-      setShapes(newShapes);
-      saveToHistory(newShapes);
-      setSelectedId(newShape.id); // Select the new shape
+      }));
+      const updatedShapes = [...shapes, ...newShapes];
+      setShapes(updatedShapes);
+      saveToHistory(updatedShapes);
+      // Select the newly pasted shapes
+      setSelectedIds(newShapes.map((s) => s.id));
     }
+  };
+
+  // Layer ordering functions
+  const bringToFront = () => {
+    if (selectedIds.length === 0) return;
+    const selected = shapes.filter((s) => selectedIds.includes(s.id));
+    const others = shapes.filter((s) => !selectedIds.includes(s.id));
+    const newShapes = [...others, ...selected]; // Selected shapes go to end (top layer)
+    setShapes(newShapes);
+    saveToHistory(newShapes);
+  };
+
+  const sendToBack = () => {
+    if (selectedIds.length === 0) return;
+    const selected = shapes.filter((s) => selectedIds.includes(s.id));
+    const others = shapes.filter((s) => !selectedIds.includes(s.id));
+    const newShapes = [...selected, ...others]; // Selected shapes go to start (bottom layer)
+    setShapes(newShapes);
+    saveToHistory(newShapes);
+  };
+
+  const bringForward = () => {
+    if (selectedIds.length === 0) return;
+    const newShapes = [...shapes];
+    // Move each selected shape up by one position if not already at top
+    for (let i = newShapes.length - 2; i >= 0; i--) {
+      if (selectedIds.includes(newShapes[i].id)) {
+        // Swap with next shape if next shape is not also selected
+        if (!selectedIds.includes(newShapes[i + 1].id)) {
+          [newShapes[i], newShapes[i + 1]] = [newShapes[i + 1], newShapes[i]];
+        }
+      }
+    }
+    setShapes(newShapes);
+    saveToHistory(newShapes);
+  };
+
+  const sendBackward = () => {
+    if (selectedIds.length === 0) return;
+    const newShapes = [...shapes];
+    // Move each selected shape down by one position if not already at bottom
+    for (let i = 1; i < newShapes.length; i++) {
+      if (selectedIds.includes(newShapes[i].id)) {
+        // Swap with previous shape if previous shape is not also selected
+        if (!selectedIds.includes(newShapes[i - 1].id)) {
+          [newShapes[i], newShapes[i - 1]] = [newShapes[i - 1], newShapes[i]];
+        }
+      }
+    }
+    setShapes(newShapes);
+    saveToHistory(newShapes);
   };
 
   // Handle keyboard shortcuts
   useEffect(() => {
     const handleKeyDown = (e) => {
       // Delete or Backspace key
-      if ((e.key === "Delete" || e.key === "Backspace") && selectedId) {
+      if (
+        (e.key === "Delete" || e.key === "Backspace") &&
+        selectedIds.length > 0
+      ) {
         e.preventDefault();
         handleDelete();
       }
       // Copy: Cmd+C (Mac) or Ctrl+C (Windows/Linux)
-      if ((e.metaKey || e.ctrlKey) && e.key === "c" && selectedId) {
+      if ((e.metaKey || e.ctrlKey) && e.key === "c" && selectedIds.length > 0) {
         e.preventDefault();
         handleCopy();
       }
       // Paste: Cmd+V (Mac) or Ctrl+V (Windows/Linux)
-      if ((e.metaKey || e.ctrlKey) && e.key === "v" && copiedShape) {
+      if (
+        (e.metaKey || e.ctrlKey) &&
+        e.key === "v" &&
+        copiedShapes.length > 0
+      ) {
         e.preventDefault();
         handlePaste();
+      }
+      // Select All: Cmd+A (Mac) or Ctrl+A (Windows/Linux)
+      if ((e.metaKey || e.ctrlKey) && e.key === "a") {
+        e.preventDefault();
+        setSelectedIds(shapes.map((s) => s.id));
       }
     };
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [selectedId, copiedShape, shapes, history, historyStep]);
+  }, [selectedIds, copiedShapes, shapes, history, historyStep]);
 
-  const handleSelect = (id) => {
-    setSelectedId(id);
+  const handleSelect = (id, e) => {
+    // Multi-selection support: Shift or Cmd/Ctrl + click
+    if (e && (e.evt.shiftKey || e.evt.metaKey || e.evt.ctrlKey)) {
+      if (selectedIds.includes(id)) {
+        // Deselect if already selected
+        setSelectedIds(selectedIds.filter((selectedId) => selectedId !== id));
+      } else {
+        // Add to selection
+        setSelectedIds([...selectedIds, id]);
+      }
+    } else {
+      // Single selection (replace current selection)
+      setSelectedIds([id]);
+    }
   };
 
   const handleDeselect = (e) => {
     // Deselect when clicking on empty area
     const clickedOnEmpty = e.target === e.target.getStage();
     if (clickedOnEmpty) {
-      setSelectedId(null);
+      setSelectedIds([]);
     }
   };
 
@@ -211,9 +311,9 @@ function QuiltEditor() {
     setShapes(newShapes);
     saveToHistory(newShapes);
 
-    // Reset cursor to move (if still hovering over shape)
+    // Reset cursor to grab (if still hovering over shape)
     const container = e.target.getStage().container();
-    container.style.cursor = "move";
+    container.style.cursor = "grab";
   };
 
   const handleTransformEnd = (id, e) => {
@@ -301,37 +401,6 @@ function QuiltEditor() {
         <h1>Quilt Block Canvas</h1>
         <div className="header-actions">
           <button
-            className="undo-button"
-            onClick={handleUndo}
-            disabled={historyStep === 0}
-          >
-            ↶ Undo
-          </button>
-          <button
-            className="copy-button"
-            onClick={handleCopy}
-            disabled={!selectedId}
-            title="Copy selected shape (Cmd/Ctrl+C)"
-          >
-            📋 Copy Shape
-          </button>
-          <button
-            className="paste-button"
-            onClick={handlePaste}
-            disabled={!copiedShape}
-            title="Paste shape (Cmd/Ctrl+V)"
-          >
-            📄 Paste Shape
-          </button>
-          <button
-            className="delete-button"
-            onClick={handleDelete}
-            disabled={!selectedId}
-            title="Delete selected shape"
-          >
-            🗑 Delete Shape
-          </button>
-          <button
             className="grid-toggle-button"
             onClick={() => setShowGrid(!showGrid)}
             title={showGrid ? "Hide Grid" : "Show Grid"}
@@ -388,7 +457,7 @@ function QuiltEditor() {
 
                 {/* Shapes */}
                 {shapes.map((shape) => {
-                  const isSelected = shape.id === selectedId;
+                  const isSelected = selectedIds.includes(shape.id);
                   const commonProps = {
                     ref: (node) => {
                       shapeRefs.current[shape.id] = node;
@@ -402,14 +471,16 @@ function QuiltEditor() {
                     rotation: shape.rotation,
                     scaleX: shape.scaleX,
                     scaleY: shape.scaleY,
-                    draggable: true,
-                    onClick: () => handleSelect(shape.id),
-                    onTap: () => handleSelect(shape.id),
+                    draggable: !shape.locked, // Respect locked property
+                    onClick: (e) => handleSelect(shape.id, e),
+                    onTap: (e) => handleSelect(shape.id, e),
                     onDragEnd: (e) => handleDragEnd(shape.id, e),
                     onTransformEnd: (e) => handleTransformEnd(shape.id, e),
                     onMouseEnter: (e) => {
                       const container = e.target.getStage().container();
-                      container.style.cursor = "move";
+                      container.style.cursor = shape.locked
+                        ? "not-allowed"
+                        : "grab";
                     },
                     onMouseLeave: (e) => {
                       const container = e.target.getStage().container();
@@ -478,9 +549,21 @@ function QuiltEditor() {
                   }
                   return null;
                 })}
-                {selectedId && (
+                {selectedIds.length > 0 && (
                   <Transformer
                     ref={transformerRef}
+                    anchorSize={8}
+                    anchorCornerRadius={4}
+                    rotateAnchorOffset={35}
+                    rotationSnaps={[0, 45, 90, 135, 180, 225, 270, 315]}
+                    borderStroke="#0c4d70"
+                    borderStrokeWidth={2}
+                    anchorStroke="#0c4d70"
+                    anchorFill="#ffffff"
+                    anchorStrokeWidth={2}
+                    rotateAnchorCursor="grabbing"
+                    onTransformStart={handleTransformStart}
+                    onTransformEnd={handleTransformEndCursor}
                     boundBoxFunc={(oldBox, newBox) => {
                       // Limit resize to prevent shapes from becoming too small
                       if (newBox.width < 5 || newBox.height < 5) {
@@ -493,26 +576,26 @@ function QuiltEditor() {
               </Layer>
             </Stage>
           </div>
-
-          <div className="canvas-instructions">
-            <p>
-              <strong>Click</strong> a shape to select • <strong>Drag</strong>{" "}
-              to move • <strong>Use handles</strong> to resize/rotate •{" "}
-              <strong>Cmd/Ctrl+C</strong> to copy • <strong>Cmd/Ctrl+V</strong>{" "}
-              to paste • <strong>Delete/Backspace</strong> to remove
-            </p>
-            <p className="seam-note">
-              <em>
-                Note: Remember to add ¼" seam allowance to all sides when
-                cutting pieces.
-              </em>
-            </p>
-          </div>
         </div>
 
         <PropertiesPanel
-          selectedShape={shapes.find((s) => s.id === selectedId)}
+          selectedShape={
+            selectedIds.length === 1
+              ? shapes.find((s) => s.id === selectedIds[0])
+              : null
+          }
+          selectedCount={selectedIds.length}
           onUpdateShape={handleUpdateShape}
+          onUndo={handleUndo}
+          onCopy={handleCopy}
+          onPaste={handlePaste}
+          onDelete={handleDelete}
+          onBringToFront={bringToFront}
+          onSendToBack={sendToBack}
+          onBringForward={bringForward}
+          onSendBackward={sendBackward}
+          canUndo={historyStep > 0}
+          canPaste={copiedShapes.length > 0}
         />
       </div>
     </div>

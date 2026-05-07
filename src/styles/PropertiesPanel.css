@@ -2,17 +2,62 @@
   background: white;
   padding: 20px;
   border-left: 1px solid #ddd;
-  min-width: 280px;
-  max-width: 280px;
+  min-width: 320px;
+  max-width: 320px;
   overflow-y: auto;
+  display: flex;
+  flex-direction: column;
 }
 
 .properties-panel h3 {
   margin: 0 0 20px 0;
-  font-size: 1.2em;
-  color: #333;
+  color: #0c4d70;
+  font-size: 1.5em;
+  text-align: center;
+  padding-bottom: 12px;
   border-bottom: 2px solid #0c4d70;
-  padding-bottom: 10px;
+}
+
+.panel-navigation {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.nav-button {
+  width: 100%;
+  padding: 14px 16px;
+  background-color: #f5f5f5;
+  color: #666;
+  border: 2px solid #ddd;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.95em;
+  transition: all 0.2s;
+  text-align: center;
+}
+
+.nav-button:hover {
+  background-color: #e8f4f8;
+  color: #0c4d70;
+  border-color: #0c4d70;
+}
+
+.nav-button.active {
+  background-color: #0c4d70;
+  color: white;
+  border-color: #0c4d70;
+}
+
+.panel-content {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.empty-state {
+  padding: 20px 0;
 }
 
 .no-selection {
@@ -20,6 +65,180 @@
   font-style: italic;
   text-align: center;
   margin-top: 40px;
+}
+
+.multi-selection {
+  color: #0c4d70;
+  font-weight: 600;
+  text-align: center;
+  margin-top: 40px;
+  padding: 1rem;
+  background-color: #e8f4f8;
+  border-radius: 8px;
+  border: 2px solid #0c4d70;
+}
+
+.multi-selection small {
+  display: block;
+  margin-top: 0.5rem;
+  color: #666;
+  font-weight: normal;
+  font-size: 0.85em;
+  line-height: 1.4;
+}
+
+.actions-content {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.action-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.action-section h4 {
+  margin: 0 0 8px 0;
+  font-size: 0.95em;
+  color: #0c4d70;
+  font-weight: 600;
+  border-bottom: 1px solid #e0e0e0;
+  padding-bottom: 6px;
+}
+
+.action-button {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid #d0d0d0;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-size: 0.9em;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.action-button.undo-button {
+  background-color: #0c4d70;
+  color: white;
+  border-color: #0c4d70;
+}
+
+.action-button.undo-button:hover:not(:disabled) {
+  background-color: #1a7aa3;
+}
+
+.action-button.copy-button,
+.action-button.paste-button {
+  background-color: #0c4d70;
+  color: white;
+  border-color: #0c4d70;
+}
+
+.action-button.copy-button:hover:not(:disabled),
+.action-button.paste-button:hover:not(:disabled) {
+  background-color: #0a3d5a;
+}
+
+.action-button.delete-button {
+  background-color: #912d37;
+  color: white;
+  border-color: #912d37;
+}
+
+.action-button.delete-button:hover:not(:disabled) {
+  background-color: #c82333;
+}
+
+.action-button.layer-button {
+  background-color: white;
+  color: #333;
+}
+
+.action-button.layer-button:hover:not(:disabled) {
+  background-color: #0c4d70;
+  color: white;
+  border-color: #0c4d70;
+}
+
+.action-button:disabled {
+  background-color: #f5f5f5;
+  color: #ccc;
+  cursor: not-allowed;
+  opacity: 0.6;
+  border-color: #e0e0e0;
+}
+
+.selection-info {
+  padding: 12px;
+  background-color: #e8f4f8;
+  border-radius: 6px;
+  border: 2px solid #0c4d70;
+}
+
+.selection-info p {
+  margin: 0;
+  color: #0c4d70;
+  font-weight: 600;
+  font-size: 0.9em;
+}
+
+.selection-info small {
+  display: block;
+  margin-top: 4px;
+  color: #666;
+  font-weight: normal;
+  font-size: 0.85em;
+}
+
+.shortcuts-section {
+  margin-top: auto;
+  padding-top: 20px;
+  border-top: 2px solid #e0e0e0;
+}
+
+.shortcuts-section h4 {
+  margin: 0 0 12px 0;
+  font-size: 0.95em;
+  color: #0c4d70;
+  font-weight: 600;
+}
+
+.shortcuts-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 15px 0;
+}
+
+.shortcuts-list li {
+  padding: 4px 0;
+  font-size: 0.85em;
+  color: #666;
+  line-height: 1.4;
+}
+
+.shortcuts-list strong {
+  color: #0c4d70;
+  font-weight: 600;
+}
+
+.shortcuts-section .seam-note {
+  margin: 0;
+  font-size: 0.85em;
+  color: #8b6914;
+  background-color: #fff9e6;
+  padding: 8px 10px;
+  border-radius: 4px;
+  border-left: 3px solid #f0c000;
+}
+
+.shortcuts-section .seam-note em {
+  font-style: normal;
 }
 
 .property-group {
