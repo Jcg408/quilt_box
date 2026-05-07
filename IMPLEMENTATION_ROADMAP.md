@@ -6,7 +6,10 @@
 
 ### 📋 Next Immediate Steps
 
-1. **Save/Load** - Implement localStorage persistence
+1. **Save/Load** - Implement Rails API integration with PostgreSQL database
+   - Rails backend for storing quilt block designs
+   - RESTful API endpoints (create, read, update, delete)
+   - Optional: localStorage as temporary fallback/cache while offline
 2. **Export Features** - PNG/SVG export and print templates
 3. **Alignment Tools** - Snap-to-grid and shape alignment helpers
 
@@ -121,11 +124,14 @@
 
 **Save/Load:**
 
-- ⏳ Save projects to localStorage
-- ⏳ Load projects from localStorage
+- ⏳ **Rails API integration** - Primary storage solution:
+  - RESTful API endpoints for quilt block designs
+  - PostgreSQL database for persistent storage
+  - User authentication and project management
+  - API endpoints: GET, POST, PUT, DELETE for designs
+- ⏳ localStorage cache (optional fallback for offline work)
 - ⏳ Export designs (PNG/SVG)
 - ⏳ **Print templates** - Generate printable templates of individual shapes with ¼" seam allowance added
-- ⏳ Rails API integration (future)
 
 **Advanced Features:**
 
