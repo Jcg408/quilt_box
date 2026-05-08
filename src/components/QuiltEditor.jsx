@@ -652,14 +652,14 @@ function QuiltEditor() {
                   <Transformer
                     ref={transformerRef}
                     anchorSize={6}
-                    anchorCornerRadius={3}
-                    rotateAnchorOffset={35}
+                    anchorCornerRadius={4}
+                    rotateAnchorOffset={25}
                     rotationSnaps={[0, 45, 90, 135, 180, 225, 270, 315]}
                     borderStroke="#0c4d70"
-                    borderStrokeWidth={2}
+                    borderStrokeWidth={1.5}
                     anchorStroke="#0c4d70"
                     anchorFill="#ffffff"
-                    anchorStrokeWidth={2}
+                    anchorStrokeWidth={1}
                     rotateAnchorCursor="grabbing"
                     keepRatio={
                       transformingIds.length === 1
