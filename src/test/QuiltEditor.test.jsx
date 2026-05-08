@@ -1,0 +1,162 @@
+/**
+ * QuiltEditor Component Tests
+ *
+ * Focus: Testing application logic and state management, NOT third-party libraries.
+ *
+ * What we test:
+ * - Grid state cycling logic (our code)
+ * - Canvas size clamping and validation (our business logic)
+ * - Integration: Multiple state changes maintain consistency
+ *
+ * What we DON'T test:
+ * - Konva rendering (third-party library)
+ * - React-colorful behavior (third-party library)
+ * - Simple UI rendering/prop passing
+ * - Implementation details
+ */
+
+import { describe, it, expect, vi } from "vitest";
+import { render, screen, fireEvent } from "@testing-library/react";
+import { BrowserRouter } from "react-router-dom";
+import QuiltEditor from "../components/QuiltEditor";
+
+// Helper to render with router
+const renderWithRouter = (component) => {
+  return render(<BrowserRouter>{component}</BrowserRouter>);
+};
+
+// Mock Konva's canvas operations
+HTMLCanvasElement.prototype.getContext = vi.fn(() => ({
+  fillRect: vi.fn(),
+  clearRect: vi.fn(),
+  getImageData: vi.fn(() => ({
+    data: new Uint8ClampedArray([255, 0, 0, 255]),
+    width: 1,
+    height: 1,
+  })),
+  putImageData: vi.fn(),
+  createImageData: vi.fn(() => ({
+    data: new Uint8ClampedArray(4),
+  })),
+  setTransform: vi.fn(),
+  drawImage: vi.fn(),
+  save: vi.fn(),
+  fillText: vi.fn(),
+  restore: vi.fn(),
+  beginPath: vi.fn(),
+  moveTo: vi.fn(),
+  lineTo: vi.fn(),
+  closePath: vi.fn(),
+  stroke: vi.fn(),
+  translate: vi.fn(),
+  scale: vi.fn(),
+  rotate: vi.fn(),
+  arc: vi.fn(),
+  fill: vi.fn(),
+  measureText: vi.fn(() => ({ width: 0 })),
+  transform: vi.fn(),
+  rect: vi.fn(),
+  clip: vi.fn(),
+}));
+
+describe("QuiltEditor - Grid State Management", () => {
+  it("cycles through grid modes: full → dots → off → full", () => {
+    renderWithRouter(<QuiltEditor />);
+    const gridButton = screen.getByText(/Grid:/);
+
+    // Initial state
+    expect(gridButton).toHaveTextContent("Grid: All");
+
+    // First click: full → dots
+    fireEvent.click(gridButton);
+    expect(gridButton).toHaveTextContent("Grid: Dots");
+
+    // Second click: dots → off
+    fireEvent.click(gridButton);
+    expect(gridButton).toHaveTextContent("Grid: Off");
+
+    // Third click: off → full (cycles back)
+    fireEvent.click(gridButton);
+    expect(gridButton).toHaveTextContent("Grid: All");
+  });
+});
+
+describe("QuiltEditor - Canvas Size Logic", () => {
+  it("updates width when input changes", () => {
+    renderWithRouter(<QuiltEditor />);
+    const widthInput = screen.getByLabelText("Block Width:");
+
+    expect(widthInput.value).toBe("4");
+
+    fireEvent.change(widthInput, { target: { value: "6" } });
+    expect(widthInput.value).toBe("6");
+  });
+
+  it("updates height when input changes", () => {
+    renderWithRouter(<QuiltEditor />);
+    const heightInput = screen.getByLabelText("Block Height:");
+
+    expect(heightInput.value).toBe("4");
+
+    fireEvent.change(heightInput, { target: { value: "8" } });
+    expect(heightInput.value).toBe("8");
+  });
+
+  it("clamps width to minimum 2 inches", () => {
+    renderWithRouter(<QuiltEditor />);
+    const widthInput = screen.getByLabelText("Block Width:");
+
+    fireEvent.change(widthInput, { target: { value: "1" } });
+    expect(widthInput.value).toBe("2");
+  });
+
+  it("clamps width to maximum 24 inches", () => {
+    renderWithRouter(<QuiltEditor />);
+    const widthInput = screen.getByLabelText("Block Width:");
+
+    fireEvent.change(widthInput, { target: { value: "30" } });
+    expect(widthInput.value).toBe("24");
+  });
+
+  it("clamps height to minimum 2 inches", () => {
+    renderWithRouter(<QuiltEditor />);
+    const heightInput = screen.getByLabelText("Block Height:");
+
+    fireEvent.change(heightInput, { target: { value: "0.5" } });
+    expect(heightInput.value).toBe("2");
+  });
+
+  it("clamps height to maximum 24 inches", () => {
+    renderWithRouter(<QuiltEditor />);
+    const heightInput = screen.getByLabelText("Block Height:");
+
+    fireEvent.change(heightInput, { target: { value: "50" } });
+    expect(heightInput.value).toBe("24");
+  });
+});
+
+describe("QuiltEditor - Integration", () => {
+  it("maintains state across multiple user interactions", () => {
+    renderWithRouter(<QuiltEditor />);
+
+    // Change grid mode
+    const gridButton = screen.getByText(/Grid:/);
+    fireEvent.click(gridButton);
+    expect(gridButton).toHaveTextContent("Grid: Dots");
+
+    // Adjust canvas size
+    const widthInput = screen.getByLabelText("Block Width:");
+    fireEvent.change(widthInput, { target: { value: "8" } });
+    expect(widthInput.value).toBe("8");
+
+    // Grid mode should still be "Dots" after canvas size change
+    expect(gridButton).toHaveTextContent("Grid: Dots");
+
+    // Change grid mode again
+    fireEvent.click(gridButton);
+    expect(gridButton).toHaveTextContent("Grid: Off");
+
+    // Canvas size should still be 8
+    expect(widthInput.value).toBe("8");
+  });
+});
