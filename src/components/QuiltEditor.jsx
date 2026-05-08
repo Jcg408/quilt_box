@@ -17,12 +17,13 @@ function QuiltEditor() {
   // Scale: 100 pixels = 1 inch (good detail for quilt block design)
   const PIXELS_PER_INCH = 100;
 
-  const [canvasWidth, setCanvasWidth] = useState(600); // 6 inches
-  const [canvasHeight, setCanvasHeight] = useState(600); // 6 inches
-  const [showGrid, setShowGrid] = useState(true);
+  const [canvasWidth, setCanvasWidth] = useState(400); // 4 inches
+  const [canvasHeight, setCanvasHeight] = useState(400); // 4 inches
+  const [gridMode, setGridMode] = useState("full"); // "full" | "dots" | "off"
 
   const [shapes, setShapes] = useState([]);
   const [selectedIds, setSelectedIds] = useState([]); // Changed to array for multiple selection
+  const [transformingIds, setTransformingIds] = useState([]); // Shapes currently being transformed
   const [copiedShapes, setCopiedShapes] = useState([]); // Changed to array for multiple shapes
   const [history, setHistory] = useState([[]]);
   const [historyStep, setHistoryStep] = useState(0);
@@ -30,18 +31,18 @@ function QuiltEditor() {
   const transformerRef = useRef(null);
   const shapeRefs = useRef({});
 
-  // Update transformer when selection changes
+  // Update transformer when transforming IDs change
   useEffect(() => {
-    if (selectedIds.length > 0 && transformerRef.current) {
-      const selectedNodes = selectedIds
+    if (transformingIds.length > 0 && transformerRef.current) {
+      const transformingNodes = transformingIds
         .map((id) => shapeRefs.current[id])
         .filter((node) => node); // Filter out any undefined nodes
-      if (selectedNodes.length > 0) {
-        transformerRef.current.nodes(selectedNodes);
+      if (transformingNodes.length > 0) {
+        transformerRef.current.nodes(transformingNodes);
         transformerRef.current.getLayer().batchDraw();
       }
     }
-  }, [selectedIds]);
+  }, [transformingIds]);
 
   // Handle cursor changes during rotation
   const handleTransformStart = (e) => {
@@ -75,6 +76,20 @@ function QuiltEditor() {
     setCanvasHeight(clampedInches * PIXELS_PER_INCH);
   };
 
+  const cycleGridMode = () => {
+    setGridMode((current) => {
+      if (current === "full") return "dots";
+      if (current === "dots") return "off";
+      return "full";
+    });
+  };
+
+  const getGridButtonText = () => {
+    if (gridMode === "full") return "⊞ Grid: All";
+    if (gridMode === "dots") return "⊡ Grid: Dots";
+    return "⊡ Grid: Off";
+  };
+
   const saveToHistory = (newShapes) => {
     const newHistory = history.slice(0, historyStep + 1);
     newHistory.push(newShapes);
@@ -95,6 +110,7 @@ function QuiltEditor() {
       scaleX: 1,
       scaleY: 1,
       locked: false, // Add locked property for future position lock feature
+      aspectRatioLocked: true, // Lock aspect ratio by default
     };
 
     // Set dimensions based on type (in pixels, converted from inches)
@@ -274,6 +290,49 @@ function QuiltEditor() {
         e.preventDefault();
         setSelectedIds(shapes.map((s) => s.id));
       }
+      // Escape: Exit transform mode
+      if (e.key === "Escape") {
+        setTransformingIds([]);
+      }
+      // Enter: Enter transform mode for selected shapes
+      if (e.key === "Enter" && selectedIds.length > 0) {
+        e.preventDefault();
+        setTransformingIds(selectedIds);
+      }
+      // Arrow keys to move selected shapes
+      if (
+        (e.key === "ArrowUp" ||
+          e.key === "ArrowDown" ||
+          e.key === "ArrowLeft" ||
+          e.key === "ArrowRight") &&
+        selectedIds.length > 0
+      ) {
+        e.preventDefault();
+
+        // Move by 10px if Shift is held, otherwise 1px
+        const step = e.shiftKey ? 10 : 1;
+        let dx = 0;
+        let dy = 0;
+
+        if (e.key === "ArrowUp") dy = -step;
+        if (e.key === "ArrowDown") dy = step;
+        if (e.key === "ArrowLeft") dx = -step;
+        if (e.key === "ArrowRight") dx = step;
+
+        const updatedShapes = shapes.map((shape) => {
+          if (selectedIds.includes(shape.id)) {
+            return {
+              ...shape,
+              x: shape.x + dx,
+              y: shape.y + dy,
+            };
+          }
+          return shape;
+        });
+
+        setShapes(updatedShapes);
+        addToHistory(updatedShapes);
+      }
     };
 
     window.addEventListener("keydown", handleKeyDown);
@@ -286,12 +345,22 @@ function QuiltEditor() {
       if (selectedIds.includes(id)) {
         // Deselect if already selected
         setSelectedIds(selectedIds.filter((selectedId) => selectedId !== id));
+        setTransformingIds(transformingIds.filter((tId) => tId !== id));
       } else {
         // Add to selection
         setSelectedIds([...selectedIds, id]);
       }
     } else {
       // Single selection (replace current selection)
+      setSelectedIds([id]);
+      setTransformingIds([]); // Exit transform mode on new selection
+    }
+  };
+
+  const handleDoubleClick = (id, e) => {
+    // Double click enters transform mode
+    if (!transformingIds.includes(id)) {
+      setTransformingIds([id]);
       setSelectedIds([id]);
     }
   };
@@ -301,6 +370,7 @@ function QuiltEditor() {
     const clickedOnEmpty = e.target === e.target.getStage();
     if (clickedOnEmpty) {
       setSelectedIds([]);
+      setTransformingIds([]);
     }
   };
 
@@ -358,41 +428,63 @@ function QuiltEditor() {
     saveToHistory(newShapes);
   };
 
-  // Generate grid lines
+  // Generate grid lines and dots
   const renderGrid = () => {
-    if (!showGrid) return null;
+    if (gridMode === "off") return null;
 
-    const lines = [];
+    const elements = [];
     const gridColor = "#d0d0d0"; // Light gray for grid lines
     const majorGridColor = "#a0a0a0"; // Darker gray for inch marks
+    const dotColor = "#b0b0b0"; // Light gray for dots
 
-    // Vertical lines (every 0.5 inch)
-    for (let i = 0; i <= canvasWidth; i += PIXELS_PER_INCH / 2) {
-      const isInchMark = i % PIXELS_PER_INCH === 0;
-      lines.push(
-        <Line
-          key={`v-${i}`}
-          points={[i, 0, i, canvasHeight]}
-          stroke={isInchMark ? majorGridColor : gridColor}
-          strokeWidth={isInchMark ? 1 : 0.5}
-        />,
-      );
+    // Render lines only in "full" mode
+    if (gridMode === "full") {
+      // Vertical lines (every 0.5 inch)
+      for (let i = 0; i <= canvasWidth; i += PIXELS_PER_INCH / 2) {
+        const isInchMark = i % PIXELS_PER_INCH === 0;
+        elements.push(
+          <Line
+            key={`v-${i}`}
+            points={[i, 0, i, canvasHeight]}
+            stroke={isInchMark ? majorGridColor : gridColor}
+            strokeWidth={isInchMark ? 1 : 0.5}
+          />,
+        );
+      }
+
+      // Horizontal lines (every 0.5 inch)
+      for (let i = 0; i <= canvasHeight; i += PIXELS_PER_INCH / 2) {
+        const isInchMark = i % PIXELS_PER_INCH === 0;
+        elements.push(
+          <Line
+            key={`h-${i}`}
+            points={[0, i, canvasWidth, i]}
+            stroke={isInchMark ? majorGridColor : gridColor}
+            strokeWidth={isInchMark ? 1 : 0.5}
+          />,
+        );
+      }
     }
 
-    // Horizontal lines (every 0.5 inch)
-    for (let i = 0; i <= canvasHeight; i += PIXELS_PER_INCH / 2) {
-      const isInchMark = i % PIXELS_PER_INCH === 0;
-      lines.push(
-        <Line
-          key={`h-${i}`}
-          points={[0, i, canvasWidth, i]}
-          stroke={isInchMark ? majorGridColor : gridColor}
-          strokeWidth={isInchMark ? 1 : 0.5}
-        />,
-      );
+    // Render dots in both "full" and "dots" modes
+    if (gridMode === "full" || gridMode === "dots") {
+      // Dots at quarter-inch intervals (0.25")
+      for (let x = 0; x <= canvasWidth; x += PIXELS_PER_INCH / 4) {
+        for (let y = 0; y <= canvasHeight; y += PIXELS_PER_INCH / 4) {
+          elements.push(
+            <Circle
+              key={`dot-${x}-${y}`}
+              x={x}
+              y={y}
+              radius={1}
+              fill={dotColor}
+            />,
+          );
+        }
+      }
     }
 
-    return lines;
+    return elements;
   };
 
   return (
@@ -402,10 +494,10 @@ function QuiltEditor() {
         <div className="header-actions">
           <button
             className="grid-toggle-button"
-            onClick={() => setShowGrid(!showGrid)}
-            title={showGrid ? "Hide Grid" : "Show Grid"}
+            onClick={cycleGridMode}
+            title="Cycle grid display: All → Dots Only → Off"
           >
-            {showGrid ? "⊞ Hide Grid" : "⊞ Show Grid"}
+            {getGridButtonText()}
           </button>
           <div className="canvas-controls">
             <div className="control-group">
@@ -471,16 +563,23 @@ function QuiltEditor() {
                     rotation: shape.rotation,
                     scaleX: shape.scaleX,
                     scaleY: shape.scaleY,
-                    draggable: !shape.locked, // Respect locked property
+                    draggable:
+                      transformingIds.includes(shape.id) && !shape.locked,
                     onClick: (e) => handleSelect(shape.id, e),
                     onTap: (e) => handleSelect(shape.id, e),
+                    onDblClick: (e) => handleDoubleClick(shape.id, e),
+                    onDblTap: (e) => handleDoubleClick(shape.id, e),
                     onDragEnd: (e) => handleDragEnd(shape.id, e),
                     onTransformEnd: (e) => handleTransformEnd(shape.id, e),
                     onMouseEnter: (e) => {
                       const container = e.target.getStage().container();
-                      container.style.cursor = shape.locked
-                        ? "not-allowed"
-                        : "grab";
+                      if (shape.locked) {
+                        container.style.cursor = "not-allowed";
+                      } else if (transformingIds.includes(shape.id)) {
+                        container.style.cursor = "grab";
+                      } else {
+                        container.style.cursor = "pointer";
+                      }
                     },
                     onMouseLeave: (e) => {
                       const container = e.target.getStage().container();
@@ -549,11 +648,11 @@ function QuiltEditor() {
                   }
                   return null;
                 })}
-                {selectedIds.length > 0 && (
+                {transformingIds.length > 0 && (
                   <Transformer
                     ref={transformerRef}
-                    anchorSize={8}
-                    anchorCornerRadius={4}
+                    anchorSize={6}
+                    anchorCornerRadius={3}
                     rotateAnchorOffset={35}
                     rotationSnaps={[0, 45, 90, 135, 180, 225, 270, 315]}
                     borderStroke="#0c4d70"
@@ -562,6 +661,12 @@ function QuiltEditor() {
                     anchorFill="#ffffff"
                     anchorStrokeWidth={2}
                     rotateAnchorCursor="grabbing"
+                    keepRatio={
+                      transformingIds.length === 1
+                        ? (shapes.find((s) => s.id === transformingIds[0])
+                            ?.aspectRatioLocked ?? true)
+                        : true
+                    }
                     onTransformStart={handleTransformStart}
                     onTransformEnd={handleTransformEndCursor}
                     boundBoxFunc={(oldBox, newBox) => {

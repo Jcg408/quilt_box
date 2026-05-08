@@ -253,6 +253,41 @@
   font-size: 0.9em;
 }
 
+.lock-button {
+  width: 100%;
+  padding: 10px 16px;
+  border: 2px solid #ddd;
+  border-radius: 6px;
+  background-color: #f5f5f5;
+  color: #666;
+  font-size: 0.9em;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.lock-button:hover {
+  background-color: #e8f4f8;
+  border-color: #0c4d70;
+  color: #0c4d70;
+}
+
+.lock-button.locked {
+  background-color: #e8f4f8;
+  border-color: #0c4d70;
+  color: #0c4d70;
+}
+
+.lock-button.unlocked {
+  background-color: #fff5e6;
+  border-color: #f0c000;
+  color: #8b6914;
+}
+
 .color-input-group {
   display: flex;
   gap: 8px;

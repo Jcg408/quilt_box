@@ -437,6 +437,25 @@ function PropertiesPanel({
           />
         </div>
 
+        <div className="property-group">
+          <label>Aspect Ratio</label>
+          <button
+            className={`lock-button ${selectedShape.aspectRatioLocked ? "locked" : "unlocked"}`}
+            onClick={() =>
+              onUpdateShape(selectedShape.id, {
+                aspectRatioLocked: !selectedShape.aspectRatioLocked,
+              })
+            }
+            title={
+              selectedShape.aspectRatioLocked
+                ? "Unlock to resize freely"
+                : "Lock to resize proportionally"
+            }
+          >
+            {selectedShape.aspectRatioLocked ? "🔒 Locked" : "🔓 Unlocked"}
+          </button>
+        </div>
+
         {hasRadius && (
           <div className="property-group">
             <label>Radius (inches)</label>
@@ -496,6 +515,18 @@ function PropertiesPanel({
         <h4>Quick Reference</h4>
         <ul className="shortcuts-list">
           <li>
+            <strong>Click</strong> select shape
+          </li>
+          <li>
+            <strong>Double-Click</strong> transform mode
+          </li>
+          <li>
+            <strong>Enter</strong> transform selected
+          </li>
+          <li>
+            <strong>Escape</strong> exit transform
+          </li>
+          <li>
             <strong>Cmd/Ctrl+A</strong> select all
           </li>
           <li>
@@ -508,14 +539,17 @@ function PropertiesPanel({
             <strong>Delete/Backspace</strong> remove
           </li>
           <li>
+            <strong>Arrow Keys</strong> move shape
+          </li>
+          <li>
+            <strong>Shift+Arrow</strong> move 10px
+          </li>
+          <li>
             <strong>Shift/Cmd+Click</strong> multi-select
           </li>
         </ul>
         <p className="seam-note">
-          <em>
-            Note: Remember to add ¼" seam allowance to all sides when cutting
-            pieces.
-          </em>
+          <em>Note: Seam allowance not added to shapes.</em>
         </p>
       </div>
     </div>

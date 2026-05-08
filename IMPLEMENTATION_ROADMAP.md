@@ -46,13 +46,18 @@
 - ✅ Transform handles (resize and rotate with Konva Transformer)
 - ✅ **Free sizing** - All shapes can be stretched independently in X and Y directions
 - ✅ Undo functionality (history array with step tracking)
-- ✅ **Grid system** - Half-inch and 1-inch grid lines with toggle show/hide
+- ✅ **Grid system** - Three display modes with cycle toggle:
+  - Full mode: Half-inch and 1-inch grid lines plus quarter-inch dots
+  - Dots mode: Quarter-inch dots only (0.25" intervals)
+  - Off mode: No grid
+  - Dots are 1px radius (#b0b0b0 color) for precision quilting alignment
 - ✅ **Delete shape** - Button and keyboard shortcuts (Delete/Backspace keys)
 - ✅ **Properties Panel** - Shape customization controls:
   - **react-colorful** color pickers (popover UI with click-outside to close)
   - Color pickers for fill and stroke with hex input
   - Size/dimension inputs (inches for radius, width, height)
   - Stroke width control (0-10px)
+  - **Aspect ratio lock/unlock toggle** - Control proportional vs free transform
   - Real-time updates to selected shape
   - Shows shape type information
   - **Color history** - Automatically tracks last 12 used colors with separate rows for fill/stroke application
@@ -91,7 +96,7 @@
   - "Shape Editor" heading at top
   - Two navigation tabs: "Shape Properties" and "Shape Actions"
   - Hidden-by-default content (click tab to view)
-  - Properties tab: color pickers, dimensions, stroke width
+  - Properties tab: color pickers, dimensions, stroke width, aspect ratio lock/unlock toggle
   - Actions tab: edit actions (undo/copy/paste/delete) and layer ordering buttons
   - Quick Reference section at bottom with keyboard shortcuts
   - Seam allowance reminder in sidebar
@@ -100,17 +105,42 @@
   - Block width/height controls
   - Removed all action buttons (moved to sidebar)
 - ✅ **Transformer Customization** - Enhanced selection handles:
-  - Smaller anchor size (8px vs default 10px)
-  - Rounded corners on anchors (4px corner radius)
+  - Smaller anchor size (6px vs default 10px)
+  - Rounded corners on anchors (3px corner radius)
   - Closer rotation handle (35px offset vs 50px default)
   - Rotation snapping to common quilt angles (0°, 45°, 90°, 135°, 180°, 225°, 270°, 315°)
   - Styled anchors (blue stroke with white fill matching theme)
+  - Aspect ratio lock support (keepRatio respects shape's aspectRatioLocked property)
+- ✅ **Separate Selection and Transform Modes**:
+  - Click shape to select (for editing properties, no transformer)
+  - Double-click or Enter key to enter transform mode (shows transformer)
+  - Escape key to exit transform mode
+  - Arrow keys move selected shapes (1px, or 10px with Shift)
+  - Transform mode required for dragging/resizing/rotating
+- ✅ **Aspect Ratio Lock** - Control proportional vs free transform:
+  - Default: locked (shapes resize proportionally)
+  - Lock/unlock toggle in Properties Panel
+  - Visual feedback with lock 🔒 and unlock 🔓 icons
+  - Transformer respects lock state (keepRatio property)
 - ✅ Context-aware cursors:
   - Default cursor on canvas
-  - Grab cursor (`grab`) when hovering over shapes or rotation handle
+  - Pointer cursor (`pointer`) when hovering over shapes in selection mode
+  - Grab cursor (`grab`) when hovering over shapes in transform mode or rotation handle
   - Grabbing cursor (`grabbing`) when dragging shapes or rotating
   - Automatic resize cursors on corner/edge anchors (Konva default)
   - Not-allowed cursor for locked shapes (framework ready)
+- ✅ **Keyboard Shortcuts** - Full keyboard control:
+  - Click - Select shape
+  - Double-click - Enter transform mode
+  - Enter - Enter transform mode for selected shapes
+  - Escape - Exit transform mode
+  - Arrow keys - Move selected shapes (1px)
+  - Shift+Arrow - Move selected shapes (10px)
+  - Cmd/Ctrl+A - Select all shapes
+  - Cmd/Ctrl+C - Copy selected shapes
+  - Cmd/Ctrl+V - Paste copied shapes
+  - Delete/Backspace - Remove selected shapes
+  - Shift/Cmd+Click - Multi-select shapes
 - ✅ Responsive design (desktop sidebar, mobile top toolbar)
 
 ### ⏳ Pending Features
@@ -138,7 +168,6 @@
 - ⏳ Fabric library integration (user's fabric stash images)
 - ⏳ Templates system (quilting patterns)
 - ⏳ Redo functionality
-- ⏳ Keyboard shortcuts
 
 ---
 
@@ -150,33 +179,12 @@
 
 - Internal: **100 pixels = 1 inch** (provides detail needed for quilt block design)
 - Display: All measurements shown to user in inches only
-- locked: false, // position lock (true = cannot drag/transform)
-  // For circles and polygons:
-  radius: number, // in pixels
-  // For rectangles/squares/parallelograms:
-  width: number, // in pixels
-  height: number // in pixels
-  // For parallelograms only:
-  skewX: number, // skew in radians (default 0.524 = 30°)
-  skewY: number // skew in radians (default 0)
-  }
 
-```
+**Shape Data Structure:**
 
-**Selection System:**
-
-- `selectedIds[]` - Array of selected shape IDs (supports multi-selection)
-- `copiedShapes[]` - Array of copied shapes for paste operations
-- Shift+Click or Cmd/Ctrl+Click - Add/remove from selection
-- Click empty canvas - Clear selection
-- Transformer - Automatically handles single or multiple selected nodes
-
-**Layer Ordering:**
-
-- Shapes array index determines z-index (last item = top layer)
-- Bring to Front: Move selected shapes to end of array
-- Send to Back: Move selected shapes to start of array
-- Bring Forward/Send Backward: Swap with adjacent non-selected shapesd: Date.now(),
+```javascript
+{
+  id: Date.now(),
   type: "circle" | "rectangle" | "square" | "half-circle" | etc.,
   x: number,  // position in pixels
   y: number,
@@ -184,8 +192,10 @@
   stroke: "#0c4d70",
   strokeWidth: 1,  // 2 when selected
   rotation: 0,
-  scaleX: 1,  // preserved for free sizing on radius-based shapes
-  scaleY: 1,  // preserved for free sizing on radius-based shapes
+  scaleX: 1,
+  scaleY: 1,
+  locked: false,  // position lock (true = cannot drag/transform)
+  aspectRatioLocked: true,  // aspect ratio lock (true = proportional resize)
   // For circles and polygons:
   radius: number,  // in pixels
   // For rectangles/squares/parallelograms:
@@ -197,6 +207,25 @@
 }
 ```
 
+**Selection System:**
+
+- `selectedIds[]` - Array of selected shape IDs (supports multi-selection)
+- `transformingIds[]` - Array of shape IDs currently in transform mode
+- `copiedShapes[]` - Array of copied shapes for paste operations
+- Click - Select shape (no transformer, for editing properties)
+- Double-click or Enter - Enter transform mode (shows transformer)
+- Shift+Click or Cmd/Ctrl+Click - Add/remove from selection
+- Click empty canvas - Clear selection
+- Escape - Exit transform mode
+- Transformer - Automatically handles single or multiple transforming nodes
+
+**Layer Ordering:**
+
+- Shapes array index determines z-index (last item = top layer)
+- Bring to Front: Move selected shapes to end of array
+- Send to Back: Move selected shapes to start of array
+- Bring Forward/Send Backward: Swap with adjacent non-selected shapes
+
 **History/Undo System:**
 
 - `history[]` - Array of shape states
@@ -207,7 +236,8 @@
 **Cursor States:**
 
 - Default: `cursor: default`
-- Hover shape: `cursor: grab` (open hand)
+- Hover shape (selection mode): `cursor: pointer` (finger)
+- Hover shape (transform mode): `cursor: grab` (open hand)
 - Hover rotation anchor: `cursor: grabbing` (closed hand)
 - Dragging shape: `cursor: grabbing` (closed hand)
 - Rotating: `cursor: grabbing` (closed hand)
@@ -218,8 +248,8 @@
 
 ```javascript
 <Transformer
-  anchorSize={8} // Smaller than default (10px)
-  anchorCornerRadius={4} // Rounded corners
+  anchorSize={6} // Smaller than default (10px)
+  anchorCornerRadius={3} // Rounded corners
   rotateAnchorOffset={35} // Closer to shape (default 50px)
   rotationSnaps={[0, 45, 90, 135, 180, 225, 270, 315]} // Snap to quilt-friendly angles
   borderStroke="#0c4d70" // Blue border matching theme
@@ -228,6 +258,7 @@
   anchorFill="#ffffff" // White fill
   anchorStrokeWidth={2}
   rotateAnchorCursor="grabbing" // Closed hand for rotation
+  keepRatio={shape.aspectRatioLocked} // Respect aspect ratio lock setting
 />
 ```
 
