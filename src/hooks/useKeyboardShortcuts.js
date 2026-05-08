@@ -1,0 +1,114 @@
+import { useEffect } from "react";
+import { ARROW_KEY_STEP, ARROW_KEY_STEP_SHIFT } from "../utils/constants.js";
+
+/**
+ * Custom hook for keyboard shortcuts
+ * @param {object} config - Configuration object with handlers
+ * @param {Array} config.shapes - Current shapes array
+ * @param {Array} config.selectedIds - Currently selected shape IDs
+ * @param {Array} config.copiedShapes - Copied shapes
+ * @param {Function} config.onDelete - Delete handler
+ * @param {Function} config.onCopy - Copy handler
+ * @param {Function} config.onPaste - Paste handler
+ * @param {Function} config.onSelectAll - Select all handler
+ * @param {Function} config.onEscape - Escape handler (exit transform)
+ * @param {Function} config.onEnter - Enter handler (enter transform)
+ * @param {Function} config.onMove - Move handler (dx, dy)
+ */
+export function useKeyboardShortcuts(config) {
+  const {
+    shapes,
+    selectedIds,
+    copiedShapes,
+    onDelete,
+    onCopy,
+    onPaste,
+    onSelectAll,
+    onEscape,
+    onEnter,
+    onMove,
+  } = config;
+
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      // Delete or Backspace key
+      if (
+        (e.key === "Delete" || e.key === "Backspace") &&
+        selectedIds.length > 0
+      ) {
+        e.preventDefault();
+        onDelete();
+      }
+
+      // Copy: Cmd+C (Mac) or Ctrl+C (Windows/Linux)
+      if ((e.metaKey || e.ctrlKey) && e.key === "c" && selectedIds.length > 0) {
+        e.preventDefault();
+        onCopy();
+      }
+
+      // Paste: Cmd+V (Mac) or Ctrl+V (Windows/Linux)
+      if (
+        (e.metaKey || e.ctrlKey) &&
+        e.key === "v" &&
+        copiedShapes.length > 0
+      ) {
+        e.preventDefault();
+        onPaste();
+      }
+
+      // Select All: Cmd+A (Mac) or Ctrl+A (Windows/Linux)
+      if ((e.metaKey || e.ctrlKey) && e.key === "a") {
+        e.preventDefault();
+        onSelectAll();
+      }
+
+      // Escape: Exit transform mode
+      if (e.key === "Escape") {
+        onEscape();
+      }
+
+      // Enter: Enter transform mode for selected shapes
+      if (e.key === "Enter" && selectedIds.length > 0) {
+        e.preventDefault();
+        onEnter();
+      }
+
+      // Arrow keys to move selected shapes
+      if (
+        (e.key === "ArrowUp" ||
+          e.key === "ArrowDown" ||
+          e.key === "ArrowLeft" ||
+          e.key === "ArrowRight") &&
+        selectedIds.length > 0
+      ) {
+        e.preventDefault();
+
+        // Move by 10px if Shift is held, otherwise 1px
+        const step = e.shiftKey ? ARROW_KEY_STEP_SHIFT : ARROW_KEY_STEP;
+        let dx = 0;
+        let dy = 0;
+
+        if (e.key === "ArrowUp") dy = -step;
+        if (e.key === "ArrowDown") dy = step;
+        if (e.key === "ArrowLeft") dx = -step;
+        if (e.key === "ArrowRight") dx = step;
+
+        onMove(dx, dy);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [
+    shapes,
+    selectedIds,
+    copiedShapes,
+    onDelete,
+    onCopy,
+    onPaste,
+    onSelectAll,
+    onEscape,
+    onEnter,
+    onMove,
+  ]);
+}

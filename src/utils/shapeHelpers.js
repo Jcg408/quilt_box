@@ -1,0 +1,228 @@
+import {
+  PIXELS_PER_INCH,
+  DEFAULT_FILL_COLOR,
+  DEFAULT_STROKE_COLOR,
+  DEFAULT_STROKE_WIDTH,
+  DEFAULT_SHAPE_SIZES,
+  PASTE_OFFSET,
+} from "./constants.js";
+
+/**
+ * Create a new shape with default properties
+ * @param {string} type - Shape type (circle, square, rectangle, etc.)
+ * @param {number} x - X position in pixels
+ * @param {number} y - Y position in pixels
+ * @returns {object} New shape object
+ */
+export function createShape(type, x = 100, y = 100) {
+  const newShape = {
+    id: Date.now(),
+    type: type,
+    x,
+    y,
+    fill: DEFAULT_FILL_COLOR,
+    stroke: DEFAULT_STROKE_COLOR,
+    strokeWidth: DEFAULT_STROKE_WIDTH,
+    rotation: 0,
+    scaleX: 1,
+    scaleY: 1,
+    locked: false,
+    aspectRatioLocked: true,
+  };
+
+  // Get default sizes from constants
+  const defaults = DEFAULT_SHAPE_SIZES[type];
+
+  // Set dimensions based on type
+  if (defaults.radius !== undefined) {
+    newShape.radius = defaults.radius * PIXELS_PER_INCH;
+  }
+  if (defaults.angle !== undefined) {
+    newShape.angle = defaults.angle;
+  }
+  if (defaults.sides !== undefined) {
+    newShape.sides = defaults.sides;
+  }
+  if (defaults.width !== undefined) {
+    newShape.width = defaults.width * PIXELS_PER_INCH;
+  }
+  if (defaults.height !== undefined) {
+    newShape.height = defaults.height * PIXELS_PER_INCH;
+  }
+  if (defaults.skewX !== undefined) {
+    newShape.skewX = defaults.skewX;
+  }
+
+  return newShape;
+}
+
+/**
+ * Update a specific shape's properties
+ * @param {Array} shapes - Array of shapes
+ * @param {number} id - Shape ID to update
+ * @param {object} updates - Properties to update
+ * @returns {Array} New shapes array with updated shape
+ */
+export function updateShape(shapes, id, updates) {
+  return shapes.map((shape) => {
+    if (shape.id === id) {
+      return { ...shape, ...updates };
+    }
+    return shape;
+  });
+}
+
+/**
+ * Delete shapes by IDs
+ * @param {Array} shapes - Array of shapes
+ * @param {Array} selectedIds - IDs to delete
+ * @returns {Array} New shapes array without deleted shapes
+ */
+export function deleteShapes(shapes, selectedIds) {
+  return shapes.filter((shape) => !selectedIds.includes(shape.id));
+}
+
+/**
+ * Copy shapes by IDs
+ * @param {Array} shapes - Array of shapes
+ * @param {Array} selectedIds - IDs to copy
+ * @returns {Array} Copied shapes
+ */
+export function copyShapes(shapes, selectedIds) {
+  return shapes.filter((shape) => selectedIds.includes(shape.id));
+}
+
+/**
+ * Paste shapes with offset
+ * @param {Array} shapes - Current shapes array
+ * @param {Array} copiedShapes - Shapes to paste
+ * @returns {object} Object with newShapes array and newIds array
+ */
+export function pasteShapes(shapes, copiedShapes) {
+  const now = Date.now();
+  const newShapes = copiedShapes.map((copiedShape, index) => ({
+    ...copiedShape,
+    id: now + index,
+    x: copiedShape.x + PASTE_OFFSET,
+    y: copiedShape.y + PASTE_OFFSET,
+  }));
+  return {
+    shapes: [...shapes, ...newShapes],
+    newIds: newShapes.map((s) => s.id),
+  };
+}
+
+/**
+ * Flip shapes horizontally
+ * @param {Array} shapes - Array of shapes
+ * @param {Array} selectedIds - IDs to flip
+ * @returns {Array} New shapes array with flipped shapes
+ */
+export function flipShapesHorizontal(shapes, selectedIds) {
+  return shapes.map((shape) => {
+    if (selectedIds.includes(shape.id)) {
+      return { ...shape, scaleX: shape.scaleX * -1 };
+    }
+    return shape;
+  });
+}
+
+/**
+ * Flip shapes vertically
+ * @param {Array} shapes - Array of shapes
+ * @param {Array} selectedIds - IDs to flip
+ * @returns {Array} New shapes array with flipped shapes
+ */
+export function flipShapesVertical(shapes, selectedIds) {
+  return shapes.map((shape) => {
+    if (selectedIds.includes(shape.id)) {
+      return { ...shape, scaleY: shape.scaleY * -1 };
+    }
+    return shape;
+  });
+}
+
+/**
+ * Move shapes to front (top layer)
+ * @param {Array} shapes - Array of shapes
+ * @param {Array} selectedIds - IDs to move
+ * @returns {Array} New shapes array with reordered shapes
+ */
+export function bringToFront(shapes, selectedIds) {
+  const selected = shapes.filter((s) => selectedIds.includes(s.id));
+  const others = shapes.filter((s) => !selectedIds.includes(s.id));
+  return [...others, ...selected];
+}
+
+/**
+ * Move shapes to back (bottom layer)
+ * @param {Array} shapes - Array of shapes
+ * @param {Array} selectedIds - IDs to move
+ * @returns {Array} New shapes array with reordered shapes
+ */
+export function sendToBack(shapes, selectedIds) {
+  const selected = shapes.filter((s) => selectedIds.includes(s.id));
+  const others = shapes.filter((s) => !selectedIds.includes(s.id));
+  return [...selected, ...others];
+}
+
+/**
+ * Move shapes forward one layer
+ * @param {Array} shapes - Array of shapes
+ * @param {Array} selectedIds - IDs to move
+ * @returns {Array} New shapes array with reordered shapes
+ */
+export function bringForward(shapes, selectedIds) {
+  const newShapes = [...shapes];
+  // Move each selected shape up by one position if not already at top
+  for (let i = newShapes.length - 2; i >= 0; i--) {
+    if (selectedIds.includes(newShapes[i].id)) {
+      // Swap with next shape if next shape is not also selected
+      if (!selectedIds.includes(newShapes[i + 1].id)) {
+        [newShapes[i], newShapes[i + 1]] = [newShapes[i + 1], newShapes[i]];
+      }
+    }
+  }
+  return newShapes;
+}
+
+/**
+ * Move shapes backward one layer
+ * @param {Array} shapes - Array of shapes
+ * @param {Array} selectedIds - IDs to move
+ * @returns {Array} New shapes array with reordered shapes
+ */
+export function sendBackward(shapes, selectedIds) {
+  const newShapes = [...shapes];
+  // Move each selected shape down by one position if not already at bottom
+  for (let i = 1; i < newShapes.length; i++) {
+    if (selectedIds.includes(newShapes[i].id)) {
+      // Swap with previous shape if previous shape is not also selected
+      if (!selectedIds.includes(newShapes[i - 1].id)) {
+        [newShapes[i], newShapes[i - 1]] = [newShapes[i - 1], newShapes[i]];
+      }
+    }
+  }
+  return newShapes;
+}
+
+/**
+ * Move shapes by delta
+ * @param {Array} shapes - Array of shapes
+ * @param {Array} selectedIds - IDs to move
+ * @param {number} dx - Delta X in pixels
+ * @param {number} dy - Delta Y in pixels
+ * @returns {Array} New shapes array with moved shapes
+ */
+export function moveShapes(shapes, selectedIds, dx, dy) {
+  return shapes.map((shape) => {
+    if (selectedIds.includes(shape.id)) {
+      return {
+        ...shape,
+        x: shape.x + dx,
+        y: shape.y + dy,
+      };
+    }
+    return shape;
+  });
+}

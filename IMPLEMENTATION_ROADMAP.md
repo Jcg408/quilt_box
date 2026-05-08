@@ -21,6 +21,30 @@
 - ✅ Routing setup (/ for landing page, /editor for canvas)
 - ✅ File structure created (QuiltEditor.jsx, Toolbar.jsx)
 - ✅ Landing page complete with navigation
+- ✅ **Code organization** - Refactored into modular utilities:
+  - **Utilities:**
+    - `utils/constants.js` - Shared constants (scale, colors, defaults)
+    - `utils/shapeHelpers.js` - Shape creation and manipulation functions
+    - `utils/historyManager.js` - Undo/redo state management
+    - `utils/gridHelpers.js` - Grid rendering logic
+  - **Custom Hooks:**
+    - `hooks/useKeyboardShortcuts.js` - Centralized keyboard event handling
+    - `hooks/useColorManagement.js` - Color picker state and color history management
+    - `hooks/useShapeDimensions.js` - Shape dimension state management
+    - `hooks/useCanvasState.js` - Canvas dimensions and grid mode state
+    - `hooks/useShapeSelection.js` - Selection and transform mode state
+    - `hooks/useShapeOperations.js` - All shape CRUD operations and history
+  - **Presentational Components:**
+    - `components/ShapeRenderer.jsx` - Konva shape rendering component
+    - `components/PanelNavigation.jsx` - Tab navigation for properties panel
+    - `components/ShapeActions.jsx` - Action buttons UI
+    - `components/ShapeProperties.jsx` - Properties form UI
+    - `components/CanvasHeader.jsx` - Canvas header with grid toggle and size controls
+    - `components/GridRenderer.jsx` - Grid lines and dots rendering
+  - **Results:**
+    - QuiltEditor: 737 → 206 lines (72% reduction)
+    - PropertiesPanel: 581 → 158 lines (73% reduction)
+    - **Architecture:** Clear separation - containers handle state/logic, presentational components handle rendering, hooks encapsulate reusable state management
 
 **Canvas & Shapes:**
 
@@ -77,6 +101,12 @@
   - Send Backward (⬇️) - Move down one layer
   - Works with both single and multiple selections
   - Visual layer control buttons in header
+- ✅ **Flip Transform** - Mirror shapes horizontally and vertically:
+  - Flip Horizontal (↔️) - Mirrors shape left-right (toggles scaleX)
+  - Flip Vertical (↕️) - Mirrors shape top-bottom (toggles scaleY)
+  - Each click toggles the mirror effect
+  - Works with both single and multiple selections
+  - Transform buttons in Shape Actions tab
 - ✅ **Position Lock Framework** - Infrastructure for locking shapes:
   - `locked` property added to shape data structure
   - Position lock/unlock UI controls (toggle button to lock shapes in place)
@@ -92,7 +122,7 @@
   - Two navigation tabs: "Shape Properties" and "Shape Actions"
   - Hidden-by-default content (click tab to view)
   - Properties tab: color pickers, dimensions, stroke width
-  - Actions tab: edit actions (undo/copy/paste/delete) and layer ordering buttons
+  - Actions tab: edit actions (undo/copy/paste/delete), transform actions (flip horizontal/vertical), and layer ordering buttons
   - Quick Reference section at bottom with keyboard shortcuts
   - Seam allowance reminder in sidebar
 - ✅ **Clean Header** - Simplified to essential controls only:
@@ -135,6 +165,11 @@
 
 **Advanced Features:**
 
+- ⏳ **Edge-based flipping** - Option to flip shapes around specific edges instead of center:
+  - Flip around left/right edges for horizontal flip (keeps that edge fixed)
+  - Flip around top/bottom edges for vertical flip (keeps that edge fixed)
+  - Would require position adjustment after scale flip to compensate
+  - Current workaround: Use center-based flip then drag to desired position
 - ⏳ Fabric library integration (user's fabric stash images)
 - ⏳ Templates system (quilting patterns)
 - ⏳ Redo functionality
