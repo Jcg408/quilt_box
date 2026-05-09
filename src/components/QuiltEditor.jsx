@@ -142,6 +142,7 @@ function QuiltEditor() {
                     key={shape.id}
                     shape={shape}
                     isSelected={selectedIds.includes(shape.id)}
+                    selectedIds={selectedIds}
                     transformingIds={transformingIds}
                     shapeRefs={shapeRefs}
                     handleSelect={handleSelect}
