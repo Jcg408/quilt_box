@@ -5,6 +5,7 @@ import {
   extractAnchorPoints,
   updateCommandsFromAnchors,
   commandsToPathData,
+  deleteAnchorPoint,
 } from "../utils/pathHelpers.js";
 
 /**
@@ -57,10 +58,36 @@ function PathEditor({ pathShape, onPathUpdate }) {
   };
 
   /**
-   * Keyboard event handler for Escape to deselect
+   * Handle anchor point deletion
+   */
+  const handleAnchorDelete = (anchorId) => {
+    // Delete the anchor point from the path
+    const updatedCommands = deleteAnchorPoint(commands, anchorId);
+
+    if (!updatedCommands) {
+      // Deletion not allowed (logged in deleteAnchorPoint function)
+      return;
+    }
+
+    // Convert back to SVG path data
+    const newPathData = commandsToPathData(updatedCommands);
+
+    // Update the shape
+    onPathUpdate(pathShape.id, { data: newPathData });
+
+    // Clear selection after delete
+    setSelectedAnchorId(null);
+  };
+
+  /**
+   * Keyboard event handler for Delete/Backspace and Escape
    */
   useEffect(() => {
     const handleKeyDown = (e) => {
+      if ((e.key === "Delete" || e.key === "Backspace") && selectedAnchorId) {
+        e.preventDefault();
+        handleAnchorDelete(selectedAnchorId);
+      }
       // Escape to deselect
       if (e.key === "Escape") {
         setSelectedAnchorId(null);
@@ -71,7 +98,7 @@ function PathEditor({ pathShape, onPathUpdate }) {
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [selectedAnchorId]);
+  }, [selectedAnchorId, commands]);
 
   return (
     <Group

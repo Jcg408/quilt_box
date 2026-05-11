@@ -112,6 +112,7 @@ function QuiltEditor() {
     shapes,
     selectedIds,
     copiedShapes,
+    pathEditMode,
     onDelete: () => deleteSelected(selectedIds),
     onCopy: () => copySelected(selectedIds),
     onPaste: () => paste(setSelectedIds),

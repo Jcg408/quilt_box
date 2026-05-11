@@ -121,11 +121,14 @@
   - **Visual anchor points:** Blue circles (#0c4d70) for regular anchors, red (#ff6b6b) for bezier control points
   - **Click-to-select:** Anchors highlight in teal (#63c9b4) when selected
   - **Drag to modify:** Real-time path updates while dragging anchor points
-  - **Keyboard controls:** Escape to deselect anchor points
+  - **Delete anchors:** Select anchor and press Delete/Backspace to remove it
+    - Validation: Cannot delete bezier control points, first M command, or leave fewer than 2 anchors
+    - Global keyboard shortcuts disabled during path edit mode (PathEditor handles Delete/Backspace/Escape)
+  - **Keyboard controls:** Escape to deselect anchor points, Delete/Backspace to remove selected anchor
   - **Scale normalization:** Converted paths always have scaleX=1, scaleY=1 (scale baked into path coordinates to prevent rendering issues)
   - Path editing mode hides regular transformer for clean editing experience
   - Components: `PathEditor.jsx` for anchor point rendering and interaction
-  - Utilities: Enhanced `pathHelpers.js` with path parsing, anchor extraction, and path rebuilding functions
+  - Utilities: Enhanced `pathHelpers.js` with path parsing, anchor extraction, path rebuilding, and `deleteAnchorPoint()` function
 
 **UI/UX:**
 
@@ -170,12 +173,13 @@
   - Click to add points and create custom paths
   - Smooth curve mode vs straight line mode
 - ⏳ **Advanced path editing** - Additional path manipulation features
-  - Add/remove anchor points dynamically
+  - Add anchor points dynamically (click on path segments)
   - Convert between corner and smooth points
-  - Split paths at anchor points
+  - Context menu for path operations (right-click anchor)
+  - "Delete Anchor" button in Path Tools section
+  - Document keyboard shortcuts in Quick Reference
 - ⏳ **Path operations** - Combine, split, and modify paths
   - Union, subtract, intersect operations
-  - Close/open paths
   - Split paths at anchor points
   - Close/open paths
 

@@ -7,6 +7,7 @@ import { ARROW_KEY_STEP, ARROW_KEY_STEP_SHIFT } from "../utils/constants.js";
  * @param {Array} config.shapes - Current shapes array
  * @param {Array} config.selectedIds - Currently selected shape IDs
  * @param {Array} config.copiedShapes - Copied shapes
+ * @param {boolean} config.pathEditMode - Whether in path edit mode (disables shape deletion)
  * @param {Function} config.onDelete - Delete handler
  * @param {Function} config.onCopy - Copy handler
  * @param {Function} config.onPaste - Paste handler
@@ -20,6 +21,7 @@ export function useKeyboardShortcuts(config) {
     shapes,
     selectedIds,
     copiedShapes,
+    pathEditMode,
     onDelete,
     onCopy,
     onPaste,
@@ -31,10 +33,11 @@ export function useKeyboardShortcuts(config) {
 
   useEffect(() => {
     const handleKeyDown = (e) => {
-      // Delete or Backspace key
+      // Delete or Backspace key - skip if in path edit mode (PathEditor handles it)
       if (
         (e.key === "Delete" || e.key === "Backspace") &&
-        selectedIds.length > 0
+        selectedIds.length > 0 &&
+        !pathEditMode
       ) {
         e.preventDefault();
         onDelete();
@@ -62,8 +65,8 @@ export function useKeyboardShortcuts(config) {
         onSelectAll();
       }
 
-      // Escape: Exit transform mode
-      if (e.key === "Escape") {
+      // Escape: Exit transform mode (skip if in path edit mode - PathEditor handles it)
+      if (e.key === "Escape" && !pathEditMode) {
         onEscape();
       }
 
@@ -102,6 +105,7 @@ export function useKeyboardShortcuts(config) {
   }, [
     shapes,
     selectedIds,
+    pathEditMode,
     copiedShapes,
     onDelete,
     onCopy,

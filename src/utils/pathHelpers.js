@@ -361,3 +361,46 @@ export function updateCommandsFromAnchors(commands, anchors) {
 
   return newCommands;
 }
+
+/**
+ * Delete an anchor point from path commands
+ * @param {Array} commands - Path commands
+ * @param {string} anchorId - ID of anchor to delete
+ * @returns {Array|null} Updated commands or null if deletion not allowed
+ */
+export function deleteAnchorPoint(commands, anchorId) {
+  const anchors = extractAnchorPoints(commands);
+
+  // Find the anchor to delete
+  const anchorToDelete = anchors.find((a) => a.id === anchorId);
+  if (!anchorToDelete) {
+    console.warn("Anchor not found:", anchorId);
+    return null;
+  }
+
+  // Cannot delete control points directly
+  if (anchorToDelete.isControl) {
+    console.warn("Cannot delete bezier control points");
+    return null;
+  }
+
+  // Cannot delete the first M (move) command
+  if (anchorToDelete.type === "M" && anchorToDelete.commandIndex === 0) {
+    console.warn("Cannot delete the first anchor point");
+    return null;
+  }
+
+  // Count main (non-control) anchors
+  const mainAnchors = anchors.filter((a) => !a.isControl);
+  if (mainAnchors.length <= 2) {
+    console.warn("Cannot delete - path must have at least 2 anchor points");
+    return null;
+  }
+
+  // Remove the command at the anchor's index
+  const newCommands = commands.filter(
+    (cmd, index) => index !== anchorToDelete.commandIndex,
+  );
+
+  return newCommands;
+}
