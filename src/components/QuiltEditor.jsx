@@ -1,8 +1,9 @@
-import { useRef, useEffect } from "react";
+import { useRef, useEffect, useState } from "react";
 import { Stage, Layer, Transformer } from "react-konva";
 import Toolbar from "./Toolbar";
 import PropertiesPanel from "./PropertiesPanel";
 import { ShapeRenderer } from "./ShapeRenderer";
+import PathEditor from "./PathEditor";
 import CanvasHeader from "./CanvasHeader";
 import GridRenderer from "./GridRenderer";
 import { TRANSFORMER_CONFIG } from "../utils/constants.js";
@@ -13,6 +14,9 @@ import { useKeyboardShortcuts } from "../hooks/useKeyboardShortcuts.js";
 import "../styles/QuiltEditor.css";
 
 function QuiltEditor() {
+  // Path editing mode state
+  const [pathEditMode, setPathEditMode] = useState(false);
+
   // Canvas state
   const {
     canvasWidth,
@@ -55,6 +59,7 @@ function QuiltEditor() {
     bringForward,
     sendBackward,
     moveSelected,
+    convertToPath,
     handleDragEnd,
     handleTransformEnd,
   } = useShapeOperations(clearSelection);
@@ -76,6 +81,30 @@ function QuiltEditor() {
   const handleTransformEndCursor = (e) => {
     const container = e.target.getStage().container();
     container.style.cursor = "default";
+  };
+
+  // Toggle path edit mode
+  const togglePathEdit = () => {
+    if (pathEditMode) {
+      // Exit path edit mode
+      setPathEditMode(false);
+    } else {
+      // Enter path edit mode
+      if (selectedIds.length === 1) {
+        const selectedShape = shapes.find((s) => s.id === selectedIds[0]);
+        if (selectedShape) {
+          // Convert to path if not already
+          if (selectedShape.type !== "path") {
+            const newPathIds = convertToPath(selectedIds, setSelectedIds);
+            // Wait for state update before entering edit mode
+            setTimeout(() => setPathEditMode(true), 0);
+          } else {
+            setPathEditMode(true);
+          }
+          exitTransform();
+        }
+      }
+    }
   };
 
   // Keyboard shortcuts
@@ -145,13 +174,17 @@ function QuiltEditor() {
                     selectedIds={selectedIds}
                     transformingIds={transformingIds}
                     shapeRefs={shapeRefs}
+                    canvasWidth={canvasWidth}
+                    canvasHeight={canvasHeight}
                     handleSelect={handleSelect}
                     handleDoubleClick={handleDoubleClick}
                     handleDragEnd={handleDragEnd}
                     handleTransformEnd={handleTransformEnd}
                   />
                 ))}
-                {transformingIds.length > 0 && (
+
+                {/* Transformer for regular shapes (not in path edit mode) */}
+                {!pathEditMode && transformingIds.length > 0 && (
                   <Transformer
                     ref={transformerRef}
                     anchorSize={TRANSFORMER_CONFIG.anchorSize}
@@ -173,7 +206,8 @@ function QuiltEditor() {
                     onTransformStart={handleTransformStart}
                     onTransformEnd={handleTransformEndCursor}
                     boundBoxFunc={(oldBox, newBox) => {
-                      // Limit resize to prevent shapes from becoming too small
+                      // Only prevent shapes from becoming too small
+                      // (Boundary constraints handled by dragBoundFunc to allow rotation)
                       if (newBox.width < 5 || newBox.height < 5) {
                         return oldBox;
                       }
@@ -181,6 +215,21 @@ function QuiltEditor() {
                     }}
                   />
                 )}
+
+                {/* Path Editor for editing anchor points */}
+                {pathEditMode &&
+                  selectedIds.length === 1 &&
+                  (() => {
+                    const selectedShape = shapes.find(
+                      (s) => s.id === selectedIds[0],
+                    );
+                    return selectedShape?.type === "path" ? (
+                      <PathEditor
+                        pathShape={selectedShape}
+                        onPathUpdate={updateShapeById}
+                      />
+                    ) : null;
+                  })()}
               </Layer>
             </Stage>
           </div>
@@ -204,6 +253,8 @@ function QuiltEditor() {
           onSendBackward={() => sendBackward(selectedIds)}
           onFlipHorizontal={() => flipHorizontal(selectedIds)}
           onFlipVertical={() => flipVertical(selectedIds)}
+          pathEditMode={pathEditMode}
+          onTogglePathEdit={togglePathEdit}
           canUndo={canUndo}
           canPaste={copiedShapes.length > 0}
         />

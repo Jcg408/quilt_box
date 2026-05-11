@@ -2,7 +2,7 @@
 
 ## Current Status
 
-**Last Updated:** May 7, 2026
+**Last Updated:** May 11, 2026
 
 ### 📋 Next Immediate Steps
 
@@ -111,6 +111,21 @@
   - `locked` property added to shape data structure
   - Position lock/unlock UI controls (toggle button to lock shapes in place)
   - Ready for UI controls (future feature)
+- ✅ **Convert to Path** - Convert shapes to editable SVG paths:
+  - Converts circles, rectangles, polygons, wedges, and parallelograms to path objects
+  - Path shapes use SVG path data and can be transformed like other shapes
+  - Foundation for path editing features
+  - Utilities: `utils/pathHelpers.js` for shape-to-path conversion
+- ✅ **Path Editing** - Edit SVG paths by manipulating anchor points:
+  - **Seamless UX:** Single "Edit Path" button auto-converts shapes to paths and enters edit mode
+  - **Visual anchor points:** Blue circles (#0c4d70) for regular anchors, red (#ff6b6b) for bezier control points
+  - **Click-to-select:** Anchors highlight in teal (#63c9b4) when selected
+  - **Drag to modify:** Real-time path updates while dragging anchor points
+  - **Keyboard controls:** Escape to deselect anchor points
+  - **Scale normalization:** Converted paths always have scaleX=1, scaleY=1 (scale baked into path coordinates to prevent rendering issues)
+  - Path editing mode hides regular transformer for clean editing experience
+  - Components: `PathEditor.jsx` for anchor point rendering and interaction
+  - Utilities: Enhanced `pathHelpers.js` with path parsing, anchor extraction, and path rebuilding functions
 
 **UI/UX:**
 
@@ -144,6 +159,25 @@
 - ✅ Responsive design (desktop sidebar, mobile top toolbar)
 
 ### ⏳ Pending Features
+
+**Code Maintenance:**
+
+- ⏳ **Component refactoring** - Periodically review component sizes to maintain 200-250 line maximum for readability and maintainability
+
+**Drawing & Path Tools:**
+
+- ⏳ **Free drawing** - Pen/pencil tool for custom path creation
+  - Click to add points and create custom paths
+  - Smooth curve mode vs straight line mode
+- ⏳ **Advanced path editing** - Additional path manipulation features
+  - Add/remove anchor points dynamically
+  - Convert between corner and smooth points
+  - Split paths at anchor points
+- ⏳ **Path operations** - Combine, split, and modify paths
+  - Union, subtract, intersect operations
+  - Close/open paths
+  - Split paths at anchor points
+  - Close/open paths
 
 **Tools:**
 

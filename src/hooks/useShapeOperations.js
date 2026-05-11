@@ -18,6 +18,7 @@ import {
   undo as undoHelper,
   canUndo as canUndoHelper,
 } from "../utils/historyManager.js";
+import { createPathFromShape } from "../utils/pathHelpers.js";
 
 export function useShapeOperations(clearSelection) {
   const [shapes, setShapes] = useState([]);
@@ -135,6 +136,40 @@ export function useShapeOperations(clearSelection) {
     saveToHistory(updatedShapes);
   };
 
+  const convertToPath = (selectedIds, setSelectedIds) => {
+    if (selectedIds.length === 0) return null;
+
+    const newPathIds = [];
+    const newShapes = shapes.map((shape) => {
+      if (selectedIds.includes(shape.id)) {
+        // Skip if already a path
+        if (shape.type === "path") {
+          newPathIds.push(shape.id);
+          return shape;
+        }
+
+        // Convert to path
+        const pathShape = createPathFromShape(shape);
+        if (pathShape) {
+          newPathIds.push(pathShape.id);
+          return pathShape;
+        }
+        return shape; // Keep original if conversion fails
+      }
+      return shape;
+    });
+
+    setShapes(newShapes);
+    saveToHistory(newShapes);
+
+    // Update selection to the new path IDs
+    if (newPathIds.length > 0 && setSelectedIds) {
+      setSelectedIds(newPathIds);
+    }
+
+    return newPathIds;
+  };
+
   const handleDragEnd = (id, e) => {
     const newShapes = shapes.map((shape) =>
       shape.id === id ? { ...shape, x: e.target.x(), y: e.target.y() } : shape,
@@ -206,6 +241,7 @@ export function useShapeOperations(clearSelection) {
     bringForward,
     sendBackward,
     moveSelected,
+    convertToPath,
     handleDragEnd,
     handleTransformEnd,
   };

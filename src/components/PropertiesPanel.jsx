@@ -9,6 +9,7 @@ import "../styles/PropertiesPanel.css";
 function PropertiesPanel({
   selectedShape,
   selectedCount,
+  pathEditMode,
   onUpdateShape,
   onUndo,
   onCopy,
@@ -20,6 +21,7 @@ function PropertiesPanel({
   onSendBackward,
   onFlipHorizontal,
   onFlipVertical,
+  onTogglePathEdit,
   canUndo,
   canPaste,
 }) {
@@ -95,6 +97,8 @@ function PropertiesPanel({
         {activeTab === "actions" && (
           <ShapeActions
             selectedCount={selectedCount}
+            selectedShape={selectedShape}
+            pathEditMode={pathEditMode}
             canUndo={canUndo}
             canPaste={canPaste}
             onUndo={onUndo}
@@ -107,6 +111,7 @@ function PropertiesPanel({
             onSendToBack={onSendToBack}
             onBringForward={onBringForward}
             onSendBackward={onSendBackward}
+            onTogglePathEdit={onTogglePathEdit}
           />
         )}
       </div>

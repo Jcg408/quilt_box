@@ -1,7 +1,9 @@
 function ShapeActions({
   selectedCount,
+  selectedShape,
   canUndo,
   canPaste,
+  pathEditMode,
   onUndo,
   onCopy,
   onPaste,
@@ -12,7 +14,12 @@ function ShapeActions({
   onSendToBack,
   onBringForward,
   onSendBackward,
+  onTogglePathEdit,
 }) {
+  // Check if selected shape is already a path
+  const isPath = selectedShape?.type === "path";
+  const hasSelection = selectedCount === 1;
+
   return (
     <div className="actions-content">
       <div className="action-section">
@@ -47,6 +54,24 @@ function ShapeActions({
           title="Delete selected shape(s)"
         >
           🗑 Delete
+        </button>
+      </div>
+
+      <div className="action-section">
+        <h4>Path Tools</h4>
+        <button
+          className={`action-button path-button ${pathEditMode ? "active" : ""}`}
+          onClick={onTogglePathEdit}
+          disabled={!hasSelection}
+          title={
+            pathEditMode
+              ? "Exit path edit mode"
+              : isPath
+                ? "Edit path anchor points"
+                : "Convert to path and edit anchor points"
+          }
+        >
+          {pathEditMode ? "✓ Editing Path" : "✏️ Edit Path"}
         </button>
       </div>
 
