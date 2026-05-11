@@ -84,8 +84,6 @@ export function ShapeRenderer({
 
       return { x: constrainedX, y: constrainedY };
     },
-    // onClick: (e) => handleSelect(shape.id, e),
-    // onTap: (e) => handleSelect(shape.id, e),
     onPointerDown: (e) => handleSelect(shape.id, e),
     onDblClick: (e) => handleDoubleClick(shape.id, e),
     onDblTap: (e) => handleDoubleClick(shape.id, e),
