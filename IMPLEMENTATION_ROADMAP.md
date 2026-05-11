@@ -25,17 +25,19 @@
   - **Utilities:**
     - `utils/constants.js` - Shared constants (scale, colors, defaults)
     - `utils/shapeHelpers.js` - Shape creation and manipulation functions
+    - `utils/pathHelpers.js` - SVG path conversion, parsing, anchor extraction, and manipulation
     - `utils/historyManager.js` - Undo/redo state management
     - `utils/gridHelpers.js` - Grid rendering logic
   - **Custom Hooks:**
-    - `hooks/useKeyboardShortcuts.js` - Centralized keyboard event handling
+    - `hooks/useKeyboardShortcuts.js` - Centralized keyboard event handling (mode-aware)
     - `hooks/useColorManagement.js` - Color picker state and color history management
     - `hooks/useShapeDimensions.js` - Shape dimension state management
     - `hooks/useCanvasState.js` - Canvas dimensions and grid mode state
     - `hooks/useShapeSelection.js` - Selection and transform mode state
-    - `hooks/useShapeOperations.js` - All shape CRUD operations and history
+    - `hooks/useShapeOperations.js` - All shape CRUD operations, grouping, and history
   - **Presentational Components:**
     - `components/ShapeRenderer.jsx` - Konva shape rendering component
+    - `components/PathEditor.jsx` - SVG path anchor point editor
     - `components/PanelNavigation.jsx` - Tab navigation for properties panel
     - `components/ShapeActions.jsx` - Action buttons UI
     - `components/ShapeProperties.jsx` - Properties form UI
@@ -65,9 +67,15 @@
   - Octagon (0.5" radius default)
   - Parallelogram (1.5" × 1" default, 30° skew)
 - ✅ All shapes render with transparent fill and blue stroke outline
-- ✅ Drag and drop functionality for all shapes
+- ✅ **Drag and drop functionality** - Shapes stay within canvas bounds:
+  - `dragBoundFunc` prevents shapes from moving outside canvas edges
+  - Uses `getClientRect()` for rotated shape bounding boxes
+  - Delta-based position adjustment for smooth constrained dragging
 - ✅ Shape selection (click to select, click canvas to deselect)
-- ✅ Transform handles (resize and rotate with Konva Transformer)
+- ✅ **Transform handles** - Resize and rotate with Konva Transformer:
+  - `boundBoxFunc` validates minimum size (5px) only
+  - Rotation allowed freely (boundary check removed to prevent rotation blocking)
+  - Aspect ratio lock toggle for proportional scaling
 - ✅ **Free sizing** - All shapes can be stretched independently in X and Y directions
 - ✅ Undo functionality (history array with step tracking)
 - ✅ **Grid system** - Half-inch and 1-inch grid lines with toggle show/hide
@@ -89,7 +97,12 @@
   - **Works with multiple shapes** - Maintains relative positions
 - ✅ **Multiple Selection** - Select and manipulate multiple shapes:
   - Shift+Click or Cmd/Ctrl+Click to add shapes to selection
+  - Shift+Double-Click to add to selection and enter transform mode
   - Cmd/Ctrl+A to select all shapes
+  - **Group-based architecture:** Multiple transforming shapes wrapped in Konva Group for proper drag/transform handling
+  - Entire transformer bounding box is draggable (not just individual shapes)
+  - Real-time drag synchronization for selected but non-transforming shapes
+  - Clicking on already-selected shape in multi-selection preserves selection (enables group dragging)
   - Transformer supports multiple shapes simultaneously
   - Group operations: move, resize, rotate, copy, paste, delete
   - Maintains relative positions when transforming groups

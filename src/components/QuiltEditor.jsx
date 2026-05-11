@@ -1,5 +1,5 @@
 import { useRef, useEffect, useState } from "react";
-import { Stage, Layer, Transformer } from "react-konva";
+import { Stage, Layer, Transformer, Group } from "react-konva";
 import Toolbar from "./Toolbar";
 import PropertiesPanel from "./PropertiesPanel";
 import { ShapeRenderer } from "./ShapeRenderer";
@@ -60,11 +60,15 @@ function QuiltEditor() {
     sendBackward,
     moveSelected,
     convertToPath,
+    handleDragMove,
     handleDragEnd,
     handleTransformEnd,
+    handleGroupDragEnd,
+    handleGroupTransformEnd,
   } = useShapeOperations(clearSelection);
 
   const transformerRef = useRef(null);
+  const groupRef = useRef(null);
   const shapeRefs = useRef({});
 
   // Handle cursor changes during rotation
@@ -125,12 +129,19 @@ function QuiltEditor() {
   // Update transformer when transforming IDs change
   useEffect(() => {
     if (transformingIds.length > 0 && transformerRef.current) {
-      const transformingNodes = transformingIds
-        .map((id) => shapeRefs.current[id])
-        .filter((node) => node);
-      if (transformingNodes.length > 0) {
-        transformerRef.current.nodes(transformingNodes);
+      if (transformingIds.length > 1 && groupRef.current) {
+        // Multi-selection: attach transformer to group
+        transformerRef.current.nodes([groupRef.current]);
         transformerRef.current.getLayer().batchDraw();
+      } else {
+        // Single selection: attach to individual shape
+        const transformingNodes = transformingIds
+          .map((id) => shapeRefs.current[id])
+          .filter((node) => node);
+        if (transformingNodes.length > 0) {
+          transformerRef.current.nodes(transformingNodes);
+          transformerRef.current.getLayer().batchDraw();
+        }
       }
     }
   }, [transformingIds]);
@@ -166,23 +177,73 @@ function QuiltEditor() {
                   gridMode={gridMode}
                 />
 
-                {/* Shapes */}
-                {shapes.map((shape) => (
-                  <ShapeRenderer
-                    key={shape.id}
-                    shape={shape}
-                    isSelected={selectedIds.includes(shape.id)}
-                    selectedIds={selectedIds}
-                    transformingIds={transformingIds}
-                    shapeRefs={shapeRefs}
-                    canvasWidth={canvasWidth}
-                    canvasHeight={canvasHeight}
-                    handleSelect={handleSelect}
-                    handleDoubleClick={handleDoubleClick}
-                    handleDragEnd={handleDragEnd}
-                    handleTransformEnd={handleTransformEnd}
-                  />
-                ))}
+                {/* Shapes - render differently based on transform state */}
+                {shapes.map((shape) => {
+                  const isTransforming = transformingIds.includes(shape.id);
+
+                  // Skip shapes that are in multi-transform group (will be rendered inside Group below)
+                  if (isTransforming && transformingIds.length > 1) {
+                    return null;
+                  }
+
+                  // Render single shapes and non-transforming shapes directly
+                  return (
+                    <ShapeRenderer
+                      key={shape.id}
+                      shape={shape}
+                      isSelected={selectedIds.includes(shape.id)}
+                      selectedIds={selectedIds}
+                      transformingIds={transformingIds}
+                      shapeRefs={shapeRefs}
+                      canvasWidth={canvasWidth}
+                      canvasHeight={canvasHeight}
+                      handleSelect={handleSelect}
+                      handleDoubleClick={handleDoubleClick}
+                      handleDragMove={handleDragMove}
+                      handleDragEnd={handleDragEnd}
+                      handleTransformEnd={handleTransformEnd}
+                    />
+                  );
+                })}
+
+                {/* Multi-selection Group (for dragging/transforming multiple shapes together) */}
+                {!pathEditMode && transformingIds.length > 1 && (
+                  <Group
+                    ref={groupRef}
+                    draggable
+                    onDragEnd={(e) => {
+                      handleGroupDragEnd(transformingIds, e.target, shapeRefs);
+                    }}
+                    onTransformEnd={(e) => {
+                      handleGroupTransformEnd(
+                        transformingIds,
+                        e.target,
+                        shapeRefs,
+                      );
+                    }}
+                  >
+                    {shapes
+                      .filter((shape) => transformingIds.includes(shape.id))
+                      .map((shape) => (
+                        <ShapeRenderer
+                          key={shape.id}
+                          shape={shape}
+                          isSelected={true}
+                          selectedIds={selectedIds}
+                          transformingIds={transformingIds}
+                          shapeRefs={shapeRefs}
+                          canvasWidth={canvasWidth}
+                          canvasHeight={canvasHeight}
+                          handleSelect={handleSelect}
+                          handleDoubleClick={handleDoubleClick}
+                          handleDragMove={() => {}} // Group handles dragging
+                          handleDragEnd={() => {}} // Group handles drag end
+                          handleTransformEnd={() => {}} // Group handles transform
+                          inGroup={true}
+                        />
+                      ))}
+                  </Group>
+                )}
 
                 {/* Transformer for regular shapes (not in path edit mode) */}
                 {!pathEditMode && transformingIds.length > 0 && (

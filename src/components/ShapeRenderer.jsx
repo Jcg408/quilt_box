@@ -10,8 +10,10 @@ import { Rect, Circle, Wedge, RegularPolygon, Path } from "react-konva";
  * @param {number} canvasHeight - Canvas height for boundary constraints
  * @param {function} handleSelect - Click handler
  * @param {function} handleDoubleClick - Double-click handler
+ * @param {function} handleDragMove - Drag move handler
  * @param {function} handleDragEnd - Drag end handler
  * @param {function} handleTransformEnd - Transform end handler
+ * @param {boolean} inGroup - Whether shape is inside a Group (disables individual dragging)
  */
 export function ShapeRenderer({
   shape,
@@ -23,8 +25,10 @@ export function ShapeRenderer({
   canvasHeight,
   handleSelect,
   handleDoubleClick,
+  handleDragMove,
   handleDragEnd,
   handleTransformEnd,
+  inGroup = false,
 }) {
   const commonProps = {
     ref: (node) => {
@@ -40,8 +44,9 @@ export function ShapeRenderer({
     scaleX: shape.scaleX,
     scaleY: shape.scaleY,
     draggable:
-      selectedIds.includes(shape.id) ||
-      (transformingIds.includes(shape.id) && !shape.locked),
+      !inGroup &&
+      (selectedIds.includes(shape.id) ||
+        (transformingIds.includes(shape.id) && !shape.locked)),
     dragBoundFunc: (pos) => {
       // Get the shape node to calculate its bounding box
       const node = shapeRefs.current[shape.id];
@@ -87,7 +92,8 @@ export function ShapeRenderer({
     onPointerDown: (e) => handleSelect(shape.id, e),
     onDblClick: (e) => handleDoubleClick(shape.id, e),
     onDblTap: (e) => handleDoubleClick(shape.id, e),
-    onDragEnd: (e) => handleDragEnd(shape.id, e),
+    onDragMove: (e) => handleDragMove(shape.id, e, selectedIds, shapeRefs),
+    onDragEnd: (e) => handleDragEnd(shape.id, e, selectedIds),
     onTransformEnd: (e) => handleTransformEnd(shape.id, e),
     onMouseEnter: (e) => {
       const container = e.target.getStage().container();

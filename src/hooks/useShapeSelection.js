@@ -16,17 +16,38 @@ export function useShapeSelection() {
         setSelectedIds([...selectedIds, id]);
       }
     } else {
+      // If clicking on an already-selected shape in a multi-selection, keep the selection
+      // This allows dragging the entire group
+      if (selectedIds.includes(id) && selectedIds.length > 1) {
+        // Don't change selection - user is about to drag the group
+        return;
+      }
+
       // Single selection (replace current selection)
       setSelectedIds([id]);
       setTransformingIds([]); // Exit transform mode on new selection
     }
   };
 
-  const handleDoubleClick = (id) => {
+  const handleDoubleClick = (id, e) => {
     // Double click enters transform mode
-    if (!transformingIds.includes(id)) {
-      setTransformingIds([id]);
-      setSelectedIds([id]);
+    // Support shift+double-click for multi-selection
+    if (e && (e.evt.shiftKey || e.evt.metaKey || e.evt.ctrlKey)) {
+      // Add to selection and transform
+      if (!selectedIds.includes(id)) {
+        const newSelection = [...selectedIds, id];
+        setSelectedIds(newSelection);
+        setTransformingIds(newSelection);
+      } else {
+        // Already selected, just enter transform mode for all
+        setTransformingIds(selectedIds);
+      }
+    } else {
+      // Single selection
+      if (!transformingIds.includes(id)) {
+        setTransformingIds([id]);
+        setSelectedIds([id]);
+      }
     }
   };
 

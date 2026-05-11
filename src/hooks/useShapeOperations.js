@@ -170,10 +170,51 @@ export function useShapeOperations(clearSelection) {
     return newPathIds;
   };
 
-  const handleDragEnd = (id, e) => {
-    const newShapes = shapes.map((shape) =>
-      shape.id === id ? { ...shape, x: e.target.x(), y: e.target.y() } : shape,
-    );
+  const handleDragMove = (id, e, selectedIds = [], shapeRefs) => {
+    // Only sync if multiple shapes are selected
+    if (selectedIds.length <= 1) return;
+
+    const draggedNode = e.target;
+    const draggedShape = shapes.find((s) => s.id === id);
+    if (!draggedShape) return;
+
+    // Calculate how much the dragged shape has moved from its original position
+    const deltaX = draggedNode.x() - draggedShape.x;
+    const deltaY = draggedNode.y() - draggedShape.y;
+
+    // Update positions of all other selected shapes in real-time
+    selectedIds.forEach((selectedId) => {
+      if (selectedId !== id && shapeRefs.current[selectedId]) {
+        const shape = shapes.find((s) => s.id === selectedId);
+        if (shape && !shape.locked) {
+          const node = shapeRefs.current[selectedId];
+          node.x(shape.x + deltaX);
+          node.y(shape.y + deltaY);
+        }
+      }
+    });
+  };
+
+  const handleDragEnd = (id, e, selectedIds = []) => {
+    const draggedShape = shapes.find((s) => s.id === id);
+    if (!draggedShape) return;
+
+    // Calculate how much the dragged shape moved
+    const deltaX = e.target.x() - draggedShape.x;
+    const deltaY = e.target.y() - draggedShape.y;
+
+    // If multiple shapes are selected, move them all by the same delta
+    const newShapes = shapes.map((shape) => {
+      if (selectedIds.includes(shape.id)) {
+        return {
+          ...shape,
+          x: shape.x + deltaX,
+          y: shape.y + deltaY,
+        };
+      }
+      return shape;
+    });
+
     setShapes(newShapes);
     saveToHistory(newShapes);
 
@@ -224,6 +265,83 @@ export function useShapeOperations(clearSelection) {
     saveToHistory(newShapes);
   };
 
+  const handleGroupDragEnd = (transformingIds, groupNode, shapeRefs) => {
+    // Calculate how much the group moved
+    const deltaX = groupNode.x();
+    const deltaY = groupNode.y();
+
+    // Update all shapes in the group by the delta
+    const newShapes = shapes.map((shape) => {
+      if (transformingIds.includes(shape.id)) {
+        return {
+          ...shape,
+          x: shape.x + deltaX,
+          y: shape.y + deltaY,
+        };
+      }
+      return shape;
+    });
+
+    // Reset group position
+    groupNode.position({ x: 0, y: 0 });
+
+    setShapes(newShapes);
+    saveToHistory(newShapes);
+  };
+
+  const handleGroupTransformEnd = (transformingIds, groupNode, shapeRefs) => {
+    // Get group transform properties
+    const groupScaleX = groupNode.scaleX();
+    const groupScaleY = groupNode.scaleY();
+    const groupRotation = groupNode.rotation();
+    const groupX = groupNode.x();
+    const groupY = groupNode.y();
+
+    // Update each shape with its absolute transform
+    const newShapes = shapes.map((shape) => {
+      if (transformingIds.includes(shape.id)) {
+        const shapeNode = shapeRefs.current[shape.id];
+        if (!shapeNode) return shape;
+
+        // Get absolute position (combines group and shape transforms)
+        const absPos = shapeNode.getAbsolutePosition();
+
+        const updatedShape = {
+          ...shape,
+          x: absPos.x,
+          y: absPos.y,
+          rotation: shape.rotation + groupRotation,
+        };
+
+        // Apply scale based on shape type
+        if (shape.type === "rectangle" || shape.type === "square") {
+          updatedShape.width = shape.width * groupScaleX;
+          updatedShape.height = shape.height * groupScaleY;
+        } else if (shape.type === "parallelogram") {
+          updatedShape.width = shape.width * groupScaleX;
+          updatedShape.height = shape.height * groupScaleY;
+          updatedShape.skewX = shapeNode.skewX();
+          updatedShape.skewY = shapeNode.skewY();
+        } else {
+          // For shapes with radius, apply scale
+          updatedShape.scaleX = shape.scaleX * groupScaleX;
+          updatedShape.scaleY = shape.scaleY * groupScaleY;
+        }
+
+        return updatedShape;
+      }
+      return shape;
+    });
+
+    // Reset group transform
+    groupNode.position({ x: 0, y: 0 });
+    groupNode.rotation(0);
+    groupNode.scale({ x: 1, y: 1 });
+
+    setShapes(newShapes);
+    saveToHistory(newShapes);
+  };
+
   return {
     shapes,
     copiedShapes,
@@ -242,7 +360,10 @@ export function useShapeOperations(clearSelection) {
     sendBackward,
     moveSelected,
     convertToPath,
+    handleDragMove,
     handleDragEnd,
     handleTransformEnd,
+    handleGroupDragEnd,
+    handleGroupTransformEnd,
   };
 }
