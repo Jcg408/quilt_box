@@ -94,6 +94,12 @@ function parallelogramToPath(width, height, skewX, scaleX = 1, scaleY = 1) {
   return `M ${offset} 0 L ${w + offset} 0 L ${w} ${h} L 0 ${h} Z`;
 }
 
+function lineToPath(points = []) {
+  if (points.length < 4) return null;
+  const [x1, y1, x2, y2] = points;
+  return `M ${x1} ${y1} L ${x2} ${y2}`;
+}
+
 const shapeConverters = {
   circle: ({ radius }) => circleToPath(radius),
   square: ({ width, height }) => rectangleToPath(width, height),
@@ -106,6 +112,7 @@ const shapeConverters = {
   "quarter-circle": ({ radius, angle }) => wedgeToPath(radius, angle),
   parallelogram: ({ width, height, skewX }) =>
     parallelogramToPath(width, height, skewX),
+  line: ({ points }) => lineToPath(points),
 };
 
 /**

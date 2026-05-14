@@ -127,6 +127,12 @@ function QuiltEditor() {
     }
   };
 
+  const handleUndo = () => {
+    undo();
+    setPathEditMode(false);
+    setPathAddMode(false);
+  };
+
   // Keyboard shortcuts
   useKeyboardShortcuts({
     shapes,
@@ -136,7 +142,7 @@ function QuiltEditor() {
     onDelete: () => deleteSelected(selectedIds),
     onCopy: () => copySelected(selectedIds),
     onPaste: () => paste(setSelectedIds),
-    onUndo: undo,
+    onUndo: handleUndo,
     onSelectAll: () => selectAll(shapes),
     onEscape: exitTransform,
     onEnter: enterTransform,
@@ -162,6 +168,23 @@ function QuiltEditor() {
       }
     }
   }, [transformingIds]);
+
+  const selectedShape =
+    selectedIds.length === 1
+      ? shapes.find((s) => s.id === selectedIds[0])
+      : null;
+
+  useEffect(() => {
+    if (!selectedShape && (pathEditMode || pathAddMode)) {
+      setPathEditMode(false);
+      setPathAddMode(false);
+    }
+
+    if (selectedShape?.type !== "path" && (pathEditMode || pathAddMode)) {
+      setPathEditMode(false);
+      setPathAddMode(false);
+    }
+  }, [selectedShape, pathEditMode, pathAddMode]);
 
   return (
     <div className="editor-container">
@@ -268,6 +291,16 @@ function QuiltEditor() {
                     ref={transformerRef}
                     anchorSize={TRANSFORMER_CONFIG.anchorSize}
                     anchorCornerRadius={TRANSFORMER_CONFIG.anchorCornerRadius}
+                    enabledAnchors={
+                      selectedShape?.type === "line"
+                        ? [
+                            "middle-left",
+                            "middle-right",
+                            "top-center",
+                            "bottom-center",
+                          ]
+                        : undefined
+                    }
                     rotateAnchorOffset={TRANSFORMER_CONFIG.rotateAnchorOffset}
                     rotationSnaps={TRANSFORMER_CONFIG.rotationSnaps}
                     borderStroke={TRANSFORMER_CONFIG.borderStroke}
@@ -278,18 +311,19 @@ function QuiltEditor() {
                     rotateAnchorCursor="grabbing"
                     keepRatio={
                       transformingIds.length === 1
-                        ? (shapes.find((s) => s.id === transformingIds[0])
-                            ?.aspectRatioLocked ?? true)
+                        ? (selectedShape?.aspectRatioLocked ?? true)
                         : true
                     }
                     onTransformStart={handleTransformStart}
                     onTransformEnd={handleTransformEndCursor}
                     boundBoxFunc={(oldBox, newBox) => {
-                      // Only prevent shapes from becoming too small
-                      // (Boundary constraints handled by dragBoundFunc to allow rotation)
-                      if (newBox.width < 5 || newBox.height < 5) {
-                        return oldBox;
-                      }
+                      const minSize = 5;
+                      newBox.width =
+                        Math.sign(newBox.width || 1) *
+                        Math.max(minSize, Math.abs(newBox.width));
+                      newBox.height =
+                        Math.sign(newBox.height || 1) *
+                        Math.max(minSize, Math.abs(newBox.height));
                       return newBox;
                     }}
                   />
@@ -323,7 +357,7 @@ function QuiltEditor() {
           }
           selectedCount={selectedIds.length}
           onUpdateShape={updateShapeById}
-          onUndo={undo}
+          onUndo={handleUndo}
           onCopy={() => copySelected(selectedIds)}
           onPaste={() => paste(setSelectedIds)}
           onDelete={() => deleteSelected(selectedIds)}

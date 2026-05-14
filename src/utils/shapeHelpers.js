@@ -52,6 +52,9 @@ export function createShape(type, x = 100, y = 100) {
   if (defaults.skewX !== undefined) {
     newShape.skewX = defaults.skewX;
   }
+  if (defaults.points !== undefined) {
+    newShape.points = defaults.points
+  } 
 
   return newShape;
 }

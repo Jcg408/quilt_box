@@ -129,7 +129,7 @@
   - Position lock/unlock UI controls (toggle button to lock shapes in place)
   - Ready for UI controls (future feature)
 - ✅ **Convert to Path** - Convert shapes to editable SVG paths:
-  - Converts circles, rectangles, polygons, wedges, and parallelograms to path objects
+  - Converts circles, rectangles, polygons, wedges, parallelograms, and lines to path objects
   - Path shapes use SVG path data and can be transformed like other shapes
   - Foundation for path editing features
   - Utilities: `utils/pathHelpers.js` for shape-to-path conversion

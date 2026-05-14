@@ -1,4 +1,4 @@
-import { Rect, Circle, Wedge, RegularPolygon, Path } from "react-konva";
+import { Rect, Circle, Line, Wedge, RegularPolygon, Path } from "react-konva";
 
 /**
  * Renders a single shape based on its type
@@ -166,6 +166,18 @@ export function ShapeRenderer({
         {...commonProps}
         radius={shape.radius}
         sides={shape.sides}
+      />
+    );
+  }
+
+  if (shape.type === "line") {
+    return (
+      <Line
+        key={shape.id}
+        {...commonProps}
+        points={shape.points}
+        lineCap="square"
+        hitStrokeWidth={10}
       />
     );
   }

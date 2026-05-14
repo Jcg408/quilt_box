@@ -26,6 +26,7 @@ export const DEFAULT_SHAPE_SIZES = {
   circle: { radius: 0.5 },
   "half-circle": { radius: 0.5, angle: 180 },
   "quarter-circle": { radius: 0.5, angle: 90 },
+  line: { points: [10, 15, 100, 15], stroke: 1 },
   triangle: { radius: 0.5, sides: 3 },
   pentagon: { radius: 0.5, sides: 5 },
   hexagon: { radius: 0.5, sides: 6 },

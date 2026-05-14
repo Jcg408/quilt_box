@@ -9,12 +9,14 @@ import hexagonIcon from "../svgs/shapes/hexagon.svg";
 import pentagonIcon from "../svgs/shapes/pentagon.svg";
 import octagonIcon from "../svgs/shapes/octagon.svg";
 import parallelogramIcon from "../svgs/shapes/parallelogram.svg";
+import lineIcon from "../svgs/shapes/line.svg";
 
 function Toolbar({ onAddShape }) {
   const shapes = [
     { type: "square", label: "Square", icon: squareIcon },
     { type: "rectangle", label: "Rectangle", icon: rectangleIcon },
     { type: "circle", label: "Circle", icon: circleIcon },
+    { type: "line", label: "Line", icon: lineIcon },
     {
       type: "half-circle",
       label: "Half Circle",
