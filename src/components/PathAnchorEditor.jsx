@@ -1,20 +1,22 @@
-import { Circle, Group } from "react-konva";
+import { Circle, Group, Path } from "react-konva";
 import { useState, useEffect } from "react";
 import {
   parsePathData,
   extractAnchorPoints,
   updateCommandsFromAnchors,
   commandsToPathData,
+  addAnchorPoint,
+  addAnchorPointAtPosition,
   deleteAnchorPoint,
 } from "../utils/pathHelpers.js";
 
 /**
- * PathEditor - Displays and manages anchor points for path editing
+ * PathAnchorEditor - Displays and manages anchor points for path editing
  *
  * @param {object} pathShape - Path shape object being edited
  * @param {function} onPathUpdate - Callback when path is modified
  */
-function PathEditor({ pathShape, onPathUpdate }) {
+function PathAnchorEditor({ pathShape, onPathUpdate, pathAddMode = false }) {
   const [selectedAnchorId, setSelectedAnchorId] = useState(null);
 
   if (!pathShape || pathShape.type !== "path") {
@@ -28,23 +30,23 @@ function PathEditor({ pathShape, onPathUpdate }) {
   /**
    * Handle anchor point drag
    */
-  const handleAnchorDrag = (anchorId, newX, newY) => {
-    // Find the anchor being dragged
-    const updatedAnchors = anchors.map((anchor) => {
-      if (anchor.id === anchorId) {
-        return { ...anchor, x: newX, y: newY };
-      }
-      return anchor;
-    });
+  const applyAnchorUpdate = (anchorId, newX, newY, saveHistory) => {
+    const updatedAnchors = anchors.map((anchor) =>
+      anchor.id === anchorId ? { ...anchor, x: newX, y: newY } : anchor,
+    );
 
-    // Update the path commands with new anchor positions
     const updatedCommands = updateCommandsFromAnchors(commands, updatedAnchors);
-
-    // Convert back to SVG path data
     const newPathData = commandsToPathData(updatedCommands);
+    onPathUpdate(pathShape.id, { data: newPathData }, { saveHistory });
+  };
 
-    // Update the shape
-    onPathUpdate(pathShape.id, { data: newPathData });
+  const handleAnchorDrag = (anchorId, newX, newY) => {
+    applyAnchorUpdate(anchorId, newX, newY, false);
+  };
+
+  const handleAnchorDragEnd = (anchorId, e) => {
+    const node = e.target;
+    applyAnchorUpdate(anchorId, node.x(), node.y(), true);
   };
 
   /**
@@ -54,6 +56,55 @@ function PathEditor({ pathShape, onPathUpdate }) {
     if (!isControl) {
       // Toggle selection
       setSelectedAnchorId(anchorId === selectedAnchorId ? null : anchorId);
+    }
+  };
+
+  /**
+   * Handle anchor point addition
+   */
+  const handleAnchorAdd = (anchorId, x, y) => {
+    const currentAnchor = anchors.find((anchor) => anchor.id === anchorId);
+    if (!currentAnchor || currentAnchor.isControl) return;
+
+    const updatedCommands = addAnchorPoint(commands, anchorId, x, y);
+    if (!updatedCommands) return;
+
+    const newPathData = commandsToPathData(updatedCommands);
+    onPathUpdate(pathShape.id, { data: newPathData });
+
+    setSelectedAnchorId(`anchor-${currentAnchor.commandIndex + 1}`);
+  };
+
+  const handlePathClick = (e) => {
+    if (!pathAddMode) return;
+
+    e.cancelBubble = true;
+    const stage = e.target.getStage();
+    const pointerPos = stage.getPointerPosition();
+    if (!pointerPos) return;
+
+    const transform = e.target.getAbsoluteTransform();
+    const localPoint = transform.copy().invert().point(pointerPos);
+    const updatedCommands = addAnchorPointAtPosition(
+      commands,
+      localPoint.x,
+      localPoint.y,
+    );
+    if (!updatedCommands) return;
+
+    const newPathData = commandsToPathData(updatedCommands);
+    onPathUpdate(pathShape.id, { data: newPathData });
+
+    const newAnchors = extractAnchorPoints(updatedCommands);
+    const addedAnchor = newAnchors.find(
+      (anchor) =>
+        !anchor.isControl &&
+        Math.abs(anchor.x - localPoint.x) < 0.001 &&
+        Math.abs(anchor.y - localPoint.y) < 0.001,
+    );
+
+    if (addedAnchor) {
+      setSelectedAnchorId(addedAnchor.id);
     }
   };
 
@@ -108,6 +159,25 @@ function PathEditor({ pathShape, onPathUpdate }) {
       scaleX={pathShape.scaleX}
       scaleY={pathShape.scaleY}
     >
+      {pathAddMode && (
+        <Path
+          data={pathShape.data}
+          fill="transparent"
+          stroke="transparent"
+          strokeWidth={pathShape.strokeWidth || 1}
+          hitStrokeWidth={20}
+          onClick={handlePathClick}
+          onTap={handlePathClick}
+          onMouseEnter={(e) => {
+            const container = e.target.getStage().container();
+            container.style.cursor = "copy";
+          }}
+          onMouseLeave={(e) => {
+            const container = e.target.getStage().container();
+            container.style.cursor = "default";
+          }}
+        />
+      )}
       {anchors.map((anchor) => {
         // Different styling for control points vs regular anchors
         const isControl = anchor.isControl;
@@ -123,6 +193,7 @@ function PathEditor({ pathShape, onPathUpdate }) {
         const anchorStrokeWidth = isSelected ? 2 : 1;
 
         return (
+          // These are anchor handles for path editing.
           <Circle
             key={anchor.id}
             x={anchor.x}
@@ -144,6 +215,7 @@ function PathEditor({ pathShape, onPathUpdate }) {
               const node = e.target;
               handleAnchorDrag(anchor.id, node.x(), node.y());
             }}
+            onDragEnd={(e) => handleAnchorDragEnd(anchor.id, e)}
             onMouseEnter={(e) => {
               const container = e.target.getStage().container();
               container.style.cursor = "pointer";
@@ -159,4 +231,4 @@ function PathEditor({ pathShape, onPathUpdate }) {
   );
 }
 
-export default PathEditor;
+export default PathAnchorEditor;

@@ -11,6 +11,7 @@ import { ARROW_KEY_STEP, ARROW_KEY_STEP_SHIFT } from "../utils/constants.js";
  * @param {Function} config.onDelete - Delete handler
  * @param {Function} config.onCopy - Copy handler
  * @param {Function} config.onPaste - Paste handler
+ * @param {Function} config.onUndo - Undo handler
  * @param {Function} config.onSelectAll - Select all handler
  * @param {Function} config.onEscape - Escape handler (exit transform)
  * @param {Function} config.onEnter - Enter handler (enter transform)
@@ -25,6 +26,7 @@ export function useKeyboardShortcuts(config) {
     onDelete,
     onCopy,
     onPaste,
+    onUndo,
     onSelectAll,
     onEscape,
     onEnter,
@@ -33,7 +35,7 @@ export function useKeyboardShortcuts(config) {
 
   useEffect(() => {
     const handleKeyDown = (e) => {
-      // Delete or Backspace key - skip if in path edit mode (PathEditor handles it)
+      // Delete or Backspace key - skip if in path edit mode (PathAnchorEditor handles it)
       if (
         (e.key === "Delete" || e.key === "Backspace") &&
         selectedIds.length > 0 &&
@@ -65,7 +67,13 @@ export function useKeyboardShortcuts(config) {
         onSelectAll();
       }
 
-      // Escape: Exit transform mode (skip if in path edit mode - PathEditor handles it)
+      // Undo: Cmd+Z (Mac) or Ctrl+Z (Windows/Linux)
+      if ((e.metaKey || e.ctrlKey) && e.key === "z") {
+        e.preventDefault();
+        onUndo();
+      }
+
+      // Escape: Exit transform mode (skip if in path edit mode - PathAnchorEditor handles it)
       if (e.key === "Escape" && !pathEditMode) {
         onEscape();
       }

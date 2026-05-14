@@ -2,7 +2,7 @@
 
 ## Current Status
 
-**Last Updated:** May 11, 2026
+**Last Updated:** May 14, 2026
 
 ### 📋 Next Immediate Steps
 
@@ -37,7 +37,7 @@
     - `hooks/useShapeOperations.js` - All shape CRUD operations, grouping, and history
   - **Presentational Components:**
     - `components/ShapeRenderer.jsx` - Konva shape rendering component
-    - `components/PathEditor.jsx` - SVG path anchor point editor
+    - `components/PathAnchorEditor.jsx` - SVG path anchor point editor
     - `components/PanelNavigation.jsx` - Tab navigation for properties panel
     - `components/ShapeActions.jsx` - Action buttons UI
     - `components/ShapeProperties.jsx` - Properties form UI
@@ -136,12 +136,14 @@
   - **Drag to modify:** Real-time path updates while dragging anchor points
   - **Delete anchors:** Select anchor and press Delete/Backspace to remove it
     - Validation: Cannot delete bezier control points, first M command, or leave fewer than 2 anchors
-    - Global keyboard shortcuts disabled during path edit mode (PathEditor handles Delete/Backspace/Escape)
+    - Global keyboard shortcuts disabled during path edit mode (PathAnchorEditor handles Delete/Backspace/Escape)
   - **Keyboard controls:** Escape to deselect anchor points, Delete/Backspace to remove selected anchor
+  - **Add Path mode:** click on path segments to insert a new anchor point, with the new point selected automatically
+  - **Path undo improved:** anchor drag updates do not save history until drag end, so undo jumps to committed edits instead of every pixel change
   - **Scale normalization:** Converted paths always have scaleX=1, scaleY=1 (scale baked into path coordinates to prevent rendering issues)
   - Path editing mode hides regular transformer for clean editing experience
-  - Components: `PathEditor.jsx` for anchor point rendering and interaction
-  - Utilities: Enhanced `pathHelpers.js` with path parsing, anchor extraction, path rebuilding, and `deleteAnchorPoint()` function
+  - Components: `PathAnchorEditor.jsx` for anchor point rendering and interaction
+  - Utilities: Enhanced `pathHelpers.js` with path parsing, anchor extraction, path rebuilding, `deleteAnchorPoint()`, and `addAnchorPointAtPosition()` functions
 
 **UI/UX:**
 
@@ -186,7 +188,6 @@
   - Click to add points and create custom paths
   - Smooth curve mode vs straight line mode
 - ⏳ **Advanced path editing** - Additional path manipulation features
-  - Add anchor points dynamically (click on path segments)
   - Convert between corner and smooth points
   - Context menu for path operations (right-click anchor)
   - "Delete Anchor" button in Path Tools section

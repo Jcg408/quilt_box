@@ -4,6 +4,7 @@ function ShapeActions({
   canUndo,
   canPaste,
   pathEditMode,
+  pathAddMode,
   onUndo,
   onCopy,
   onPaste,
@@ -15,6 +16,7 @@ function ShapeActions({
   onBringForward,
   onSendBackward,
   onTogglePathEdit,
+  onAddPath,
 }) {
   // Check if selected shape is already a path
   const isPath = selectedShape?.type === "path";
@@ -58,20 +60,32 @@ function ShapeActions({
       </div>
 
       <div className="action-section">
-        <h4>Path Tools</h4>
+        <h4>Shape Path Editing</h4>
+        <button
+          className={`action-button path-button ${pathAddMode ? "active" : ""}`}
+          onClick={onAddPath}
+          disabled={!hasSelection}
+          title={
+            pathAddMode
+              ? "Save path changes"
+              : "Convert to path and add anchor points"
+          }
+        >
+          {pathAddMode ? "✓ Save Path" : "✚ Add Path"}
+        </button>
         <button
           className={`action-button path-button ${pathEditMode ? "active" : ""}`}
           onClick={onTogglePathEdit}
           disabled={!hasSelection}
           title={
             pathEditMode
-              ? "Exit path edit mode"
+              ? "Save path changes"
               : isPath
                 ? "Edit path anchor points"
                 : "Convert to path and edit anchor points"
           }
         >
-          {pathEditMode ? "✓ Editing Path" : "✏️ Edit Path"}
+          {pathEditMode ? "✓ Save Path" : "✏️ Edit Path"}
         </button>
       </div>
 

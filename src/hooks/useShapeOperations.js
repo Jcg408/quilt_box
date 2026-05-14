@@ -43,10 +43,13 @@ export function useShapeOperations(clearSelection) {
     saveToHistory(newShapes);
   };
 
-  const updateShapeById = (id, updates) => {
+  const updateShapeById = (id, updates, options = {}) => {
+    const { saveHistory = true } = options;
     const newShapes = updateShape(shapes, id, updates);
     setShapes(newShapes);
-    saveToHistory(newShapes);
+    if (saveHistory) {
+      saveToHistory(newShapes);
+    }
   };
 
   const deleteSelected = (selectedIds) => {

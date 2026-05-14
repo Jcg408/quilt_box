@@ -13,26 +13,14 @@
  * @returns {string} SVG path data
  */
 function circleToPath(radius, scaleX = 1, scaleY = 1) {
-  // Magic number for bezier curve to approximate a circle (4/3 * tan(π/8))
   const r = radius;
   const c = r * 0.5522847498;
-
-  // Apply scale to all coordinates
   const rx = r * scaleX;
   const cx = c * scaleX;
   const ry = r * scaleY;
   const cy = c * scaleY;
 
-  return `
-    M ${rx} 0
-    C ${rx} ${cy}, ${cx} ${ry}, 0 ${ry}
-    C ${-cx} ${ry}, ${-rx} ${cy}, ${-rx} 0
-    C ${-rx} ${-cy}, ${-cx} ${-ry}, 0 ${-ry}
-    C ${cx} ${-ry}, ${rx} ${-cy}, ${rx} 0
-    Z
-  `
-    .trim()
-    .replace(/\s+/g, " ");
+  return `M ${rx} 0 C ${rx} ${cy}, ${cx} ${ry}, 0 ${ry} C ${-cx} ${ry}, ${-rx} ${cy}, ${-rx} 0 C ${-rx} ${-cy}, ${-cx} ${-ry}, 0 ${-ry} C ${cx} ${-ry}, ${rx} ${-cy}, ${rx} 0 Z`;
 }
 
 /**
@@ -60,13 +48,10 @@ function rectangleToPath(width, height, scaleX = 1, scaleY = 1) {
  * @returns {string} SVG path data
  */
 function polygonToPath(radius, sides, scaleX = 1, scaleY = 1) {
-  const points = [];
-  for (let i = 0; i < sides; i++) {
+  const points = Array.from({ length: sides }, (_, i) => {
     const angle = (i * 2 * Math.PI) / sides - Math.PI / 2;
-    const x = radius * Math.cos(angle) * scaleX;
-    const y = radius * Math.sin(angle) * scaleY;
-    points.push(`${x} ${y}`);
-  }
+    return `${radius * Math.cos(angle) * scaleX} ${radius * Math.sin(angle) * scaleY}`;
+  });
 
   return `M ${points[0]} L ${points.slice(1).join(" L ")} Z`;
 }
@@ -87,8 +72,6 @@ function wedgeToPath(radius, angle, scaleX = 1, scaleY = 1) {
   const rx = radius * scaleX;
   const ry = radius * scaleY;
   const startX = radius * scaleX;
-
-  // Large arc flag: 1 if angle > 180, else 0
   const largeArcFlag = angle > 180 ? 1 : 0;
 
   return `M 0 0 L ${startX} 0 A ${rx} ${ry} 0 ${largeArcFlag} 1 ${endX} ${endY} Z`;
@@ -111,48 +94,33 @@ function parallelogramToPath(width, height, skewX, scaleX = 1, scaleY = 1) {
   return `M ${offset} 0 L ${w + offset} 0 L ${w} ${h} L 0 ${h} Z`;
 }
 
+const shapeConverters = {
+  circle: ({ radius }) => circleToPath(radius),
+  square: ({ width, height }) => rectangleToPath(width, height),
+  rectangle: ({ width, height }) => rectangleToPath(width, height),
+  triangle: ({ radius, sides }) => polygonToPath(radius, sides),
+  pentagon: ({ radius, sides }) => polygonToPath(radius, sides),
+  hexagon: ({ radius, sides }) => polygonToPath(radius, sides),
+  octagon: ({ radius, sides }) => polygonToPath(radius, sides),
+  "half-circle": ({ radius, angle }) => wedgeToPath(radius, angle),
+  "quarter-circle": ({ radius, angle }) => wedgeToPath(radius, angle),
+  parallelogram: ({ width, height, skewX }) =>
+    parallelogramToPath(width, height, skewX),
+};
+
 /**
  * Convert a shape object to SVG path data
  * @param {object} shape - Shape object to convert
  * @returns {string|null} SVG path data, or null if conversion not supported
  */
 export function convertShapeToPath(shape) {
-  const { type, scaleX = 1, scaleY = 1 } = shape;
-
-  let pathData = null;
-
-  switch (type) {
-    case "circle":
-      pathData = circleToPath(shape.radius);
-      break;
-
-    case "square":
-    case "rectangle":
-      pathData = rectangleToPath(shape.width, shape.height);
-      break;
-
-    case "triangle":
-    case "pentagon":
-    case "hexagon":
-    case "octagon":
-      pathData = polygonToPath(shape.radius, shape.sides);
-      break;
-
-    case "half-circle":
-    case "quarter-circle":
-      pathData = wedgeToPath(shape.radius, shape.angle);
-      break;
-
-    case "parallelogram":
-      pathData = parallelogramToPath(shape.width, shape.height, shape.skewX);
-      break;
-
-    default:
-      console.warn(`Cannot convert shape type "${type}" to path`);
-      return null;
+  const converter = shapeConverters[shape.type];
+  if (!converter) {
+    console.warn(`Cannot convert shape type "${shape.type}" to path`);
+    return null;
   }
 
-  return pathData;
+  return converter(shape);
 }
 
 /**
@@ -161,18 +129,15 @@ export function convertShapeToPath(shape) {
  * @returns {object|null} New path shape object, or null if conversion failed
  */
 export function createPathFromShape(shape) {
-  const pathData = convertShapeToPath(shape);
-
-  if (!pathData) {
-    return null;
-  }
+  const data = convertShapeToPath(shape);
+  if (!data) return null;
 
   return {
-    id: Date.now(), // New ID for the path
+    id: Date.now(),
     type: "path",
     x: shape.x,
     y: shape.y,
-    data: pathData, // SVG path data
+    data,
     fill: shape.fill,
     stroke: shape.stroke,
     strokeWidth: shape.strokeWidth,
@@ -193,7 +158,6 @@ export function parsePathData(pathData) {
   if (!pathData) return [];
 
   const commands = [];
-  // Regex to match SVG path commands: M, L, C, Q, A, Z, etc.
   const commandRegex = /([MLHVCSQTAZ])([^MLHVCSQTAZ]*)/gi;
   let match;
 
@@ -202,7 +166,7 @@ export function parsePathData(pathData) {
     const args = match[2]
       .trim()
       .split(/[\s,]+/)
-      .filter((val) => val !== "")
+      .filter(Boolean)
       .map(parseFloat);
 
     commands.push({ type, args });
@@ -218,14 +182,70 @@ export function parsePathData(pathData) {
  */
 export function commandsToPathData(commands) {
   return commands
-    .map((cmd) => {
-      if (cmd.type === "Z") {
-        return "Z";
-      }
-      return `${cmd.type} ${cmd.args.join(" ")}`;
-    })
+    .map((cmd) =>
+      cmd.type === "Z" ? "Z" : `${cmd.type} ${cmd.args.join(" ")}`,
+    )
     .join(" ");
 }
+
+const anchorHandlers = {
+  M(cmd, index, anchors) {
+    const [x, y] = cmd.args;
+    anchors.push({
+      id: `anchor-${index}`,
+      type: "M",
+      x,
+      y,
+      commandIndex: index,
+    });
+    return { x, y };
+  },
+  L(cmd, index, anchors) {
+    const [x, y] = cmd.args;
+    anchors.push({
+      id: `anchor-${index}`,
+      type: "L",
+      x,
+      y,
+      commandIndex: index,
+    });
+    return { x, y };
+  },
+  C(cmd, index, anchors) {
+    anchors.push(
+      {
+        id: `control1-${index}`,
+        type: "C1",
+        x: cmd.args[0],
+        y: cmd.args[1],
+        commandIndex: index,
+        isControl: true,
+      },
+      {
+        id: `control2-${index}`,
+        type: "C2",
+        x: cmd.args[2],
+        y: cmd.args[3],
+        commandIndex: index,
+        isControl: true,
+      },
+    );
+
+    const [x, y] = [cmd.args[4], cmd.args[5]];
+    anchors.push({
+      id: `anchor-${index}`,
+      type: "C",
+      x,
+      y,
+      commandIndex: index,
+      hasControls: true,
+    });
+    return { x, y };
+  },
+  Z() {
+    return null;
+  },
+};
 
 /**
  * Extract anchor points from path commands for editing
@@ -240,78 +260,51 @@ export function extractAnchorPoints(commands) {
   let startY = 0;
 
   commands.forEach((cmd, index) => {
-    switch (cmd.type) {
-      case "M": // Move to
-        currentX = cmd.args[0];
-        currentY = cmd.args[1];
+    const handler = anchorHandlers[cmd.type];
+    if (!handler) {
+      console.warn(`Path command ${cmd.type} not yet supported for editing`);
+      return;
+    }
+
+    const result = handler(cmd, index, anchors);
+    if (result) {
+      currentX = result.x;
+      currentY = result.y;
+      if (cmd.type === "M") {
         startX = currentX;
         startY = currentY;
-        anchors.push({
-          id: `anchor-${index}`,
-          type: "M",
-          x: currentX,
-          y: currentY,
-          commandIndex: index,
-        });
-        break;
-
-      case "L": // Line to
-        currentX = cmd.args[0];
-        currentY = cmd.args[1];
-        anchors.push({
-          id: `anchor-${index}`,
-          type: "L",
-          x: currentX,
-          y: currentY,
-          commandIndex: index,
-        });
-        break;
-
-      case "C": // Cubic bezier curve
-        // Control point 1
-        anchors.push({
-          id: `control1-${index}`,
-          type: "C1",
-          x: cmd.args[0],
-          y: cmd.args[1],
-          commandIndex: index,
-          isControl: true,
-        });
-        // Control point 2
-        anchors.push({
-          id: `control2-${index}`,
-          type: "C2",
-          x: cmd.args[2],
-          y: cmd.args[3],
-          commandIndex: index,
-          isControl: true,
-        });
-        // End point
-        currentX = cmd.args[4];
-        currentY = cmd.args[5];
-        anchors.push({
-          id: `anchor-${index}`,
-          type: "C",
-          x: currentX,
-          y: currentY,
-          commandIndex: index,
-          hasControls: true,
-        });
-        break;
-
-      case "Z": // Close path
-        // Z returns to start point, no new anchor needed
-        currentX = startX;
-        currentY = startY;
-        break;
-
-      default:
-        console.warn(`Path command ${cmd.type} not yet supported for editing`);
+      }
+    } else if (cmd.type === "Z") {
+      currentX = startX;
+      currentY = startY;
     }
   });
 
   return anchors;
 }
+
+const commandSetters = {
+  M(cmd, anchor) {
+    cmd.args[0] = anchor.x;
+    cmd.args[1] = anchor.y;
+  },
+  L(cmd, anchor) {
+    cmd.args[0] = anchor.x;
+    cmd.args[1] = anchor.y;
+  },
+  C(cmd, anchor) {
+    cmd.args[4] = anchor.x;
+    cmd.args[5] = anchor.y;
+  },
+  C1(cmd, anchor) {
+    cmd.args[0] = anchor.x;
+    cmd.args[1] = anchor.y;
+  },
+  C2(cmd, anchor) {
+    cmd.args[2] = anchor.x;
+    cmd.args[3] = anchor.y;
+  },
+};
 
 /**
  * Update path commands with modified anchor positions
@@ -323,42 +316,81 @@ export function updateCommandsFromAnchors(commands, anchors) {
   const newCommands = [...commands];
 
   anchors.forEach((anchor) => {
-    const cmdIndex = anchor.commandIndex;
-    if (cmdIndex === undefined || !newCommands[cmdIndex]) return;
-
-    const cmd = newCommands[cmdIndex];
-
-    switch (anchor.type) {
-      case "M":
-        cmd.args[0] = anchor.x;
-        cmd.args[1] = anchor.y;
-        break;
-
-      case "L":
-        cmd.args[0] = anchor.x;
-        cmd.args[1] = anchor.y;
-        break;
-
-      case "C":
-        // End point of curve
-        cmd.args[4] = anchor.x;
-        cmd.args[5] = anchor.y;
-        break;
-
-      case "C1":
-        // First control point
-        cmd.args[0] = anchor.x;
-        cmd.args[1] = anchor.y;
-        break;
-
-      case "C2":
-        // Second control point
-        cmd.args[2] = anchor.x;
-        cmd.args[3] = anchor.y;
-        break;
-    }
+    const cmd = newCommands[anchor.commandIndex];
+    const setter = commandSetters[anchor.type];
+    if (cmd && setter) setter(cmd, anchor);
   });
 
+  return newCommands;
+}
+
+/**
+ * Add an anchor point to a path command sequence
+ * @param {Array} commands - Path commands
+ * @param {string} anchorId - Anchor id to insert after
+ * @param {number} x - New anchor x coordinate
+ * @param {number} y - New anchor y coordinate
+ * @returns {Array|null} Updated commands or null if insertion not allowed
+ */
+function closestPointOnSegment(ax, ay, bx, by, x, y) {
+  const dx = bx - ax;
+  const dy = by - ay;
+  const lengthSquared = dx * dx + dy * dy;
+  if (lengthSquared === 0) {
+    return { x: ax, y: ay, distance: Math.hypot(x - ax, y - ay), t: 0 };
+  }
+
+  const t = Math.max(
+    0,
+    Math.min(1, ((x - ax) * dx + (y - ay) * dy) / lengthSquared),
+  );
+  const px = ax + dx * t;
+  const py = ay + dy * t;
+  return { x: px, y: py, distance: Math.hypot(x - px, y - py), t };
+}
+
+export function addAnchorPoint(commands, anchorId, x, y) {
+  const anchors = extractAnchorPoints(commands);
+  const anchor = anchors.find((candidate) => candidate.id === anchorId);
+  if (!anchor || anchor.isControl) return null;
+
+  const nextIndex = anchor.commandIndex + 1;
+  const newCommands = [...commands];
+  newCommands.splice(nextIndex, 0, { type: "L", args: [x, y] });
+
+  return newCommands;
+}
+
+export function addAnchorPointAtPosition(commands, x, y) {
+  const anchors = extractAnchorPoints(commands).filter(
+    (anchor) => !anchor.isControl,
+  );
+  if (anchors.length < 2) return null;
+
+  const segments = [];
+  for (let i = 0; i < anchors.length - 1; i += 1) {
+    const start = anchors[i];
+    const end = anchors[i + 1];
+    const point = closestPointOnSegment(start.x, start.y, end.x, end.y, x, y);
+    segments.push({ insertIndex: end.commandIndex, distance: point.distance });
+  }
+
+  const zIndex = commands.findIndex((cmd) => cmd.type === "Z");
+  if (zIndex !== -1) {
+    const start = anchors[anchors.length - 1];
+    const end = anchors[0];
+    const point = closestPointOnSegment(start.x, start.y, end.x, end.y, x, y);
+    segments.push({ insertIndex: zIndex, distance: point.distance });
+  }
+
+  if (!segments.length) return null;
+
+  const bestSegment = segments.reduce((best, segment) =>
+    best.distance <= segment.distance ? best : segment,
+  );
+
+  const newCommands = [...commands];
+  newCommands.splice(bestSegment.insertIndex, 0, { type: "L", args: [x, y] });
   return newCommands;
 }
 
@@ -370,37 +402,13 @@ export function updateCommandsFromAnchors(commands, anchors) {
  */
 export function deleteAnchorPoint(commands, anchorId) {
   const anchors = extractAnchorPoints(commands);
-
-  // Find the anchor to delete
-  const anchorToDelete = anchors.find((a) => a.id === anchorId);
-  if (!anchorToDelete) {
-    console.warn("Anchor not found:", anchorId);
+  const anchorToDelete = anchors.find((anchor) => anchor.id === anchorId);
+  if (!anchorToDelete || anchorToDelete.isControl) return null;
+  if (anchorToDelete.type === "M" && anchorToDelete.commandIndex === 0)
     return null;
-  }
 
-  // Cannot delete control points directly
-  if (anchorToDelete.isControl) {
-    console.warn("Cannot delete bezier control points");
-    return null;
-  }
+  const mainAnchors = anchors.filter((anchor) => !anchor.isControl);
+  if (mainAnchors.length <= 2) return null;
 
-  // Cannot delete the first M (move) command
-  if (anchorToDelete.type === "M" && anchorToDelete.commandIndex === 0) {
-    console.warn("Cannot delete the first anchor point");
-    return null;
-  }
-
-  // Count main (non-control) anchors
-  const mainAnchors = anchors.filter((a) => !a.isControl);
-  if (mainAnchors.length <= 2) {
-    console.warn("Cannot delete - path must have at least 2 anchor points");
-    return null;
-  }
-
-  // Remove the command at the anchor's index
-  const newCommands = commands.filter(
-    (cmd, index) => index !== anchorToDelete.commandIndex,
-  );
-
-  return newCommands;
+  return commands.filter((_, index) => index !== anchorToDelete.commandIndex);
 }

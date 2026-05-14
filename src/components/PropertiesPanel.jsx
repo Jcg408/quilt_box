@@ -10,6 +10,7 @@ function PropertiesPanel({
   selectedShape,
   selectedCount,
   pathEditMode,
+  pathAddMode,
   onUpdateShape,
   onUndo,
   onCopy,
@@ -22,6 +23,7 @@ function PropertiesPanel({
   onFlipHorizontal,
   onFlipVertical,
   onTogglePathEdit,
+  onAddPath,
   canUndo,
   canPaste,
 }) {
@@ -99,6 +101,7 @@ function PropertiesPanel({
             selectedCount={selectedCount}
             selectedShape={selectedShape}
             pathEditMode={pathEditMode}
+            pathAddMode={pathAddMode}
             canUndo={canUndo}
             canPaste={canPaste}
             onUndo={onUndo}
@@ -112,6 +115,7 @@ function PropertiesPanel({
             onBringForward={onBringForward}
             onSendBackward={onSendBackward}
             onTogglePathEdit={onTogglePathEdit}
+            onAddPath={onAddPath}
           />
         )}
       </div>
@@ -138,6 +142,9 @@ function PropertiesPanel({
           </li>
           <li>
             <strong>Cmd/Ctrl+V</strong> paste
+          </li>
+          <li>
+            <strong>Cmd/Ctrl+Z</strong> undo
           </li>
           <li>
             <strong>Delete/Backspace</strong> remove

@@ -3,7 +3,7 @@ import { Stage, Layer, Transformer, Group } from "react-konva";
 import Toolbar from "./Toolbar";
 import PropertiesPanel from "./PropertiesPanel";
 import { ShapeRenderer } from "./ShapeRenderer";
-import PathEditor from "./PathEditor";
+import PathAnchorEditor from "./PathAnchorEditor";
 import CanvasHeader from "./CanvasHeader";
 import GridRenderer from "./GridRenderer";
 import { TRANSFORMER_CONFIG } from "../utils/constants.js";
@@ -16,6 +16,7 @@ import "../styles/QuiltEditor.css";
 function QuiltEditor() {
   // Path editing mode state
   const [pathEditMode, setPathEditMode] = useState(false);
+  const [pathAddMode, setPathAddMode] = useState(false);
 
   // Canvas state
   const {
@@ -87,27 +88,42 @@ function QuiltEditor() {
     container.style.cursor = "default";
   };
 
-  // Toggle path edit mode
+  const enterPathMode = (newMode) => {
+    if (selectedIds.length !== 1) return;
+
+    const selectedShape = shapes.find((s) => s.id === selectedIds[0]);
+    if (!selectedShape) return;
+
+    const setModes = () => {
+      setPathEditMode(newMode === "edit");
+      setPathAddMode(newMode === "add");
+    };
+
+    if (selectedShape.type !== "path") {
+      convertToPath(selectedIds, setSelectedIds);
+      setTimeout(() => setModes(), 0);
+    } else {
+      setModes();
+    }
+
+    exitTransform();
+  };
+
   const togglePathEdit = () => {
     if (pathEditMode) {
-      // Exit path edit mode
       setPathEditMode(false);
     } else {
-      // Enter path edit mode
-      if (selectedIds.length === 1) {
-        const selectedShape = shapes.find((s) => s.id === selectedIds[0]);
-        if (selectedShape) {
-          // Convert to path if not already
-          if (selectedShape.type !== "path") {
-            const newPathIds = convertToPath(selectedIds, setSelectedIds);
-            // Wait for state update before entering edit mode
-            setTimeout(() => setPathEditMode(true), 0);
-          } else {
-            setPathEditMode(true);
-          }
-          exitTransform();
-        }
-      }
+      setPathAddMode(false);
+      enterPathMode("edit");
+    }
+  };
+
+  const toggleAddPath = () => {
+    if (pathAddMode) {
+      setPathAddMode(false);
+    } else {
+      setPathEditMode(false);
+      enterPathMode("add");
     }
   };
 
@@ -120,6 +136,7 @@ function QuiltEditor() {
     onDelete: () => deleteSelected(selectedIds),
     onCopy: () => copySelected(selectedIds),
     onPaste: () => paste(setSelectedIds),
+    onUndo: undo,
     onSelectAll: () => selectAll(shapes),
     onEscape: exitTransform,
     onEnter: enterTransform,
@@ -279,16 +296,17 @@ function QuiltEditor() {
                 )}
 
                 {/* Path Editor for editing anchor points */}
-                {pathEditMode &&
+                {(pathEditMode || pathAddMode) &&
                   selectedIds.length === 1 &&
                   (() => {
                     const selectedShape = shapes.find(
                       (s) => s.id === selectedIds[0],
                     );
                     return selectedShape?.type === "path" ? (
-                      <PathEditor
+                      <PathAnchorEditor
                         pathShape={selectedShape}
                         onPathUpdate={updateShapeById}
+                        pathAddMode={pathAddMode}
                       />
                     ) : null;
                   })()}
@@ -316,7 +334,9 @@ function QuiltEditor() {
           onFlipHorizontal={() => flipHorizontal(selectedIds)}
           onFlipVertical={() => flipVertical(selectedIds)}
           pathEditMode={pathEditMode}
+          pathAddMode={pathAddMode}
           onTogglePathEdit={togglePathEdit}
+          onAddPath={toggleAddPath}
           canUndo={canUndo}
           canPaste={copiedShapes.length > 0}
         />
