@@ -1,16 +1,46 @@
-# React + Vite
+# QuiltBox
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+## Purpose
 
-Currently, two official plugins are available:
+QuiltBox is a prototype web application for generating quilting ideas and planning quilt block designs. The initial focus is on the landing page experience and the overall product direction, with subsequent work planned to add canvas-based shape creation, color and size manipulation, and saved quilt idea boards.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Current Status
 
-## React Compiler
+- Landing page prototype is complete.
+- Current work is focused on enhancing the Quilt Board Editor.
+- Next steps include improving canvas-based shape creation, path editing, and board persistence.
+- See `IMPLEMENTATION_ROADMAP.md` for the current feature roadmap and priorities.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Tech Stack
 
-## Expanding the ESLint configuration
+- **Frontend:** React with Vite
+- **Rendering:** react-konva for vector and canvas-style shape rendering
+- **Styling:** Lightweight CSS modules and component styles
+- **History / state management:** Local React state and custom hooks
+- **Backend direction:** Rails is the intended backend for data persistence and API services, though the current prototype is frontend-focused.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Vision for the Final Application
+
+The final QuiltBox application will let users:
+
+- create and explore quilt block ideas using geometric shapes and lines
+- manipulate shape colors, sizes, line widths, and layout through drag-and-drop
+- save, edit, and delete quilt idea boards
+- work with a fabric library and quilting templates
+- export or share quilt designs for planning and production
+
+This application is intended to feel intuitive for quilters and designers, while providing enough structure to support accurate sizing, placement, and visual experimentation.
+
+## Use of AI in the Build
+
+The project is being developed with AI assistance alongside a human-led design and review process.
+
+- **Claude Code** and **Claude Sonnet** are used as expert assistants for reasoning, reviewing design decisions, and generating code guidance.
+- **Raptor Mini** is the code execution/authoring assistant used to implement, refactor, and modify actual code in the repository.
+- The human user is the architect, reviewer, and final decision maker.
+- AI is instructed to follow concrete guidelines, keep solutions minimal, and only generate code when requested.
+- AI supports the build by producing code, refactoring existing files, and explaining design tradeoffs, but it does not make product decisions independently.
+
+## Notes
+
+If anything is unclear or you want the README to document a specific workflow, feature, or technical choice in more detail, please let me know.
