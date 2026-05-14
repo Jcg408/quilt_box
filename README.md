@@ -2,7 +2,7 @@
 
 ## Purpose
 
-QuiltBox is a prototype web application for generating quilting ideas and planning quilt block designs. The initial focus is on the landing page experience and the overall product direction, with subsequent work planned to add canvas-based shape creation, color and size manipulation, and saved quilt idea boards.
+QuiltBox is a prototype web application for generating quilting ideas and planning quilt block designs. The app focuses on the use of canvas-based shape creation, color and size manipulation of saved quilt idea boards. The user will be able to login, create quilt block ideas, create quilt ideas, have a library with fabric choices, block templates, quilt references, etc. 
 
 ## Current Status
 
