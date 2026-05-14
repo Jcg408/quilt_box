@@ -20,6 +20,7 @@
 
 **Component refactoring** - Periodically review component sizes to maintain 200-250 line maximum for readability and maintainability
 
+- ✅ Refactored `hooks/useShapeOperations.js` to centralize repeated selected-shape actions, simplify history handling, and improve maintainability
 - ✅ Dependencies installed (konva, react-konva, react-router-dom, react-colorful)
 - ✅ Routing setup (/ for landing page, /editor for canvas)
 - ✅ File structure created (QuiltEditor.jsx, Toolbar.jsx)
