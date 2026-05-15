@@ -2,7 +2,7 @@
 
 ## Current Status
 
-**Last Updated:** May 14, 2026
+**Last Updated:** May 15, 2026
 
 ### 📋 Next Immediate Steps
 
@@ -21,6 +21,11 @@
 **Component refactoring** - Periodically review component sizes to maintain 200-250 line maximum for readability and maintainability
 
 - ✅ Refactored `hooks/useShapeOperations.js` to centralize repeated selected-shape actions, simplify history handling, and improve maintainability
+- ✅ Refactored `components/ShapeRenderer.jsx` so all 4-sided shapes (`rectangle`, `square`, `parallelogram`) share a consolidated `Rect` rendering path, while maintaining `parallelogram` skew properties and shape-specific size defaults
+- ✅ Added a custom `quarter-circle` `Shape` implementation in `ShapeRenderer.jsx` with adjusted origin/bounding behavior so it can drag cleanly to canvas edges and respect transformer bounds
+- ✅ Updated `components/ShapeRenderer.jsx` selection highlight logic for passive selections with a brighter blue dashed outline and glow, making selected shapes visible without changing their fill/stroke data
+- ✅ Fixed `hooks/useKeyboardShortcuts.js` so global keyboard shortcuts ignore focus in input/select/textarea fields, restoring normal backspace/delete behavior in hex color inputs
+- ✅ Updated `utils/constants.js` canvas bounds defaults to 4"–20" and default block size to 6"
 - ✅ Dependencies installed (konva, react-konva, react-router-dom, react-colorful)
 - ✅ Routing setup (/ for landing page, /editor for canvas)
 - ✅ File structure created (QuiltEditor.jsx, Toolbar.jsx)
@@ -56,7 +61,7 @@
 
 - ✅ Basic Konva Stage and Layer setup
 - ✅ **Quilt block canvas** (changed from full quilt to block-level design)
-- ✅ **Block size controls** - Default 6" × 6" square (range: 2" - 24", adjustable by 0.5" increments)
+- ✅ **Block size controls** - Default 6" × 6" square (range: 4" - 20", adjustable by 0.5" increments)
 - ✅ **Enhanced scale system: 100 pixels = 1 inch** (increased from 10 for better detail on block designs)
 - ✅ **Seam allowance reminder** - Displays note to users about adding ¼" seam allowance when cutting fabric
 - ✅ 10 shapes implemented (sizes optimized for block design):

@@ -4,9 +4,9 @@
 export const PIXELS_PER_INCH = 100;
 
 // Canvas size limits (in inches)
-export const MIN_CANVAS_SIZE = 2;
-export const MAX_CANVAS_SIZE = 24;
-export const DEFAULT_CANVAS_SIZE = 4;
+export const MIN_CANVAS_SIZE = 4;
+export const MAX_CANVAS_SIZE = 20;
+export const DEFAULT_CANVAS_SIZE = 6;
 
 // Default colors
 export const DEFAULT_FILL_COLOR = "transparent";

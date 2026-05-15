@@ -1,4 +1,12 @@
-import { Rect, Circle, Line, Wedge, RegularPolygon, Path } from "react-konva";
+import {
+  Rect,
+  Circle,
+  Line,
+  Wedge,
+  RegularPolygon,
+  Path,
+  Shape,
+} from "react-konva";
 
 /**
  * Renders a single shape based on its type
@@ -30,6 +38,19 @@ export function ShapeRenderer({
   handleTransformEnd,
   inGroup = false,
 }) {
+  const isSelectionOnly = isSelected && !transformingIds.includes(shape.id);
+
+  const selectionProps = isSelectionOnly
+    ? {
+        stroke: "#0b50ea",
+        strokeWidth: Math.max(shape.strokeWidth, 2),
+        dash: [6, 4],
+        shadowColor: "#3c0593",
+        shadowBlur: 12,
+        shadowOpacity: 0.6,
+      }
+    : {};
+
   const commonProps = {
     ref: (node) => {
       shapeRefs.current[shape.id] = node;
@@ -38,7 +59,7 @@ export function ShapeRenderer({
     y: shape.y,
     fill: shape.fill,
     stroke: shape.stroke,
-    strokeWidth: isSelected ? 2 : shape.strokeWidth,
+    strokeWidth: shape.strokeWidth,
     strokeScaleEnabled: false,
     rotation: shape.rotation,
     scaleX: shape.scaleX,
@@ -113,43 +134,64 @@ export function ShapeRenderer({
       const container = e.target.getStage().container();
       container.style.cursor = "grabbing";
     },
+    ...selectionProps,
   };
 
-  if (shape.type === "rectangle" || shape.type === "square") {
-    return (
-      <Rect
-        key={shape.id}
-        {...commonProps}
-        width={shape.width}
-        height={shape.height}
-      />
-    );
-  }
+  const rectShapeTypes = ["rectangle", "square", "parallelogram"];
 
-  if (shape.type === "parallelogram") {
-    return (
-      <Rect
-        key={shape.id}
-        {...commonProps}
-        width={shape.width}
-        height={shape.height}
-        skewX={shape.skewX}
-        skewY={shape.skewY || 0}
-      />
-    );
+  if (rectShapeTypes.includes(shape.type)) {
+    const rectProps = {
+      width: shape.width,
+      height: shape.height,
+    };
+
+    if (shape.type === "parallelogram") {
+      rectProps.skewX = shape.skewX;
+      rectProps.skewY = shape.skewY || 0;
+    }
+
+    return <Rect key={shape.id} {...commonProps} {...rectProps} />;
   }
 
   if (shape.type === "circle") {
     return <Circle key={shape.id} {...commonProps} radius={shape.radius} />;
   }
 
-  if (shape.type === "half-circle" || shape.type === "quarter-circle") {
+  if (shape.type === "half-circle") {
     return (
       <Wedge
         key={shape.id}
         {...commonProps}
         radius={shape.radius}
         angle={shape.angle}
+      />
+    );
+  }
+  if (shape.type === "quarter-circle") {
+    return (
+      <Shape
+        key={shape.id}
+        {...commonProps}
+        // Provide custom widths and heights so transformers and boundaries can see sizing
+        width={shape.radius}
+        height={shape.radius}
+        sceneFunc={function (ctx, shapeNode) {
+          const r = shapeNode.width();
+          ctx.beginPath();
+          // Shift origin coordinates entirely so drawing starts inside the strict 0,0 box limits
+          ctx.moveTo(0, r);
+          ctx.arc(0, r, r, -Math.PI / 2, 0, false);
+          ctx.closePath();
+          ctx.fillStrokeShape(shapeNode);
+        }}
+        clientRectFunc={function () {
+          return {
+            x: 0,
+            y: 0,
+            width: this.width(),
+            height: this.height(),
+          };
+        }}
       />
     );
   }

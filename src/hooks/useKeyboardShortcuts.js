@@ -35,6 +35,17 @@ export function useKeyboardShortcuts(config) {
 
   useEffect(() => {
     const handleKeyDown = (e) => {
+      const target = e.target;
+      const isInputField =
+        target.tagName === "INPUT" ||
+        target.tagName === "TEXTAREA" ||
+        target.tagName === "SELECT" ||
+        target.isContentEditable;
+
+      if (isInputField) {
+        return;
+      }
+
       // Delete or Backspace key - skip if in path edit mode (PathAnchorEditor handles it)
       if (
         (e.key === "Delete" || e.key === "Backspace") &&
