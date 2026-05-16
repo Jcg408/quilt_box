@@ -1,0 +1,224 @@
+import { useRef, useEffect, useState } from "react";
+import { useCanvasState } from "./useCanvasState.js";
+import { useShapeSelection } from "./useShapeSelection.js";
+import { useShapeOperations } from "./useShapeOperations.js";
+import { useKeyboardShortcuts } from "./useKeyboardShortcuts.js";
+
+export function useQuiltEditor() {
+  const [pathEditMode, setPathEditMode] = useState(false);
+  const [pathAddMode, setPathAddMode] = useState(false);
+
+  const canvasState = useCanvasState();
+  const selection = useShapeSelection();
+  const shapeOperations = useShapeOperations(selection.clearSelection);
+
+  const {
+    shapes,
+    copiedShapes,
+    canUndo,
+    addShape,
+    updateShapeById,
+    deleteSelected,
+    copySelected,
+    paste,
+    undo,
+    flipHorizontal,
+    flipVertical,
+    bringToFront,
+    sendToBack,
+    bringForward,
+    sendBackward,
+    moveSelected,
+    convertToPath,
+    handleDragMove,
+    handleDragEnd,
+    handleTransformEnd,
+    handleGroupDragEnd,
+    handleGroupTransformEnd,
+  } = shapeOperations;
+
+  const {
+    selectedIds,
+    transformingIds,
+    handleSelect,
+    handleDoubleClick,
+    handleDeselect,
+    selectAll,
+    exitTransform,
+    enterTransform,
+    clearSelection,
+    setSelectedIds,
+    setTransformingIds,
+  } = selection;
+
+  const pasteShapes = () => paste(setSelectedIds);
+
+  const transformerRef = useRef(null);
+  const groupRef = useRef(null);
+  const shapeRefs = useRef({});
+
+  const selectedShape =
+    selectedIds.length === 1
+      ? shapes.find((shape) => shape.id === selectedIds[0])
+      : null;
+
+  const addShapeAndSelect = (type) => {
+    const newId = addShape(type);
+    setSelectedIds([newId]);
+    setTransformingIds([]);
+  };
+
+  const enterPathMode = (newMode) => {
+    if (selectedIds.length !== 1) return;
+
+    const selectedShape = shapes.find((shape) => shape.id === selectedIds[0]);
+    if (!selectedShape) return;
+
+    const setModes = () => {
+      setPathEditMode(newMode === "edit");
+      setPathAddMode(newMode === "add");
+    };
+
+    if (selectedShape.type !== "path") {
+      convertToPath(selectedIds, setSelectedIds);
+      setTimeout(() => setModes(), 0);
+    } else {
+      setModes();
+    }
+
+    exitTransform();
+  };
+
+  const togglePathEdit = () => {
+    if (pathEditMode) {
+      setPathEditMode(false);
+    } else {
+      setPathAddMode(false);
+      enterPathMode("edit");
+    }
+  };
+
+  const toggleAddPath = () => {
+    if (pathAddMode) {
+      setPathAddMode(false);
+    } else {
+      setPathEditMode(false);
+      enterPathMode("add");
+    }
+  };
+
+  const handleUndo = () => {
+    undo();
+    setPathEditMode(false);
+    setPathAddMode(false);
+  };
+
+  const handleTransformStart = (e) => {
+    if (transformerRef.current) {
+      const anchorName = transformerRef.current.getActiveAnchor();
+      if (anchorName === "rotater") {
+        const container = e.target.getStage().container();
+        container.style.cursor = "grabbing";
+      }
+    }
+  };
+
+  const handleTransformEndCursor = (e) => {
+    const container = e.target.getStage().container();
+    container.style.cursor = "default";
+  };
+
+  useKeyboardShortcuts({
+    shapes,
+    selectedIds,
+    copiedShapes,
+    pathEditMode,
+    onDelete: () => deleteSelected(selectedIds),
+    onCopy: () => copySelected(selectedIds),
+    onPaste: () => paste(setSelectedIds),
+    onUndo: handleUndo,
+    onSelectAll: () => selectAll(shapes),
+    onEscape: exitTransform,
+    onEnter: enterTransform,
+    onMove: (dx, dy) =>
+      moveSelected(
+        selectedIds,
+        dx,
+        dy,
+        shapeRefs,
+        canvasState.canvasWidth,
+        canvasState.canvasHeight,
+      ),
+  });
+
+  useEffect(() => {
+    if (transformingIds.length > 0 && transformerRef.current) {
+      if (transformingIds.length > 1 && groupRef.current) {
+        transformerRef.current.nodes([groupRef.current]);
+        transformerRef.current.getLayer().batchDraw();
+      } else {
+        const transformingNodes = transformingIds
+          .map((id) => shapeRefs.current[id])
+          .filter((node) => node);
+        if (transformingNodes.length > 0) {
+          transformerRef.current.nodes(transformingNodes);
+          transformerRef.current.getLayer().batchDraw();
+        }
+      }
+    }
+  }, [transformingIds]);
+
+  useEffect(() => {
+    if (!selectedShape && (pathEditMode || pathAddMode)) {
+      setPathEditMode(false);
+      setPathAddMode(false);
+    }
+
+    if (selectedShape?.type !== "path" && (pathEditMode || pathAddMode)) {
+      setPathEditMode(false);
+      setPathAddMode(false);
+    }
+  }, [selectedShape, pathEditMode, pathAddMode]);
+
+  return {
+    ...canvasState,
+    shapes,
+    copiedShapes,
+    canUndo,
+    pathEditMode,
+    pathAddMode,
+    selectedIds,
+    transformingIds,
+    selectedShape,
+    transformerRef,
+    groupRef,
+    shapeRefs,
+    addShapeAndSelect,
+    updateShapeById,
+    deleteSelected,
+    copySelected,
+    pasteShapes,
+    handleUndo,
+    flipHorizontal,
+    flipVertical,
+    bringToFront,
+    sendToBack,
+    bringForward,
+    sendBackward,
+    handleSelect,
+    handleDoubleClick,
+    handleDeselect,
+    handleTransformStart,
+    handleTransformEndCursor,
+    handleDragMove,
+    handleDragEnd,
+    handleTransformEnd,
+    handleGroupDragEnd,
+    handleGroupTransformEnd,
+    togglePathEdit,
+    toggleAddPath,
+    exitTransform,
+    enterTransform,
+    setSelectedIds,
+  };
+}

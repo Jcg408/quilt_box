@@ -20,6 +20,103 @@ import {
 } from "../utils/historyManager.js";
 import { createPathFromShape } from "../utils/pathHelpers.js";
 
+const getShapeFallbackBoundingBox = (shape) => {
+  if (shape.width !== undefined && shape.height !== undefined) {
+    return { x: shape.x, y: shape.y, width: shape.width, height: shape.height };
+  }
+
+  if (shape.radius !== undefined) {
+    const diameter = shape.radius * 2;
+    return {
+      x: shape.x - shape.radius,
+      y: shape.y - shape.radius,
+      width: diameter,
+      height: diameter,
+    };
+  }
+
+  if (shape.points && Array.isArray(shape.points) && shape.points.length > 0) {
+    const xs = shape.points.filter((_, index) => index % 2 === 0);
+    const ys = shape.points.filter((_, index) => index % 2 === 1);
+    const minX = Math.min(...xs);
+    const maxX = Math.max(...xs);
+    const minY = Math.min(...ys);
+    const maxY = Math.max(...ys);
+    return {
+      x: shape.x + minX,
+      y: shape.y + minY,
+      width: maxX - minX,
+      height: maxY - minY,
+    };
+  }
+
+  return { x: shape.x, y: shape.y, width: 0, height: 0 };
+};
+
+const getNodeBoundingBox = (node) => {
+  return node.getClientRect({
+    relativeTo: node.getParent(),
+    skipStroke: true,
+    skipShadow: true,
+  });
+};
+
+const getSelectionBounds = (selectedIds, shapes, shapeRefs) => {
+  let minX = Infinity;
+  let minY = Infinity;
+  let maxX = -Infinity;
+  let maxY = -Infinity;
+
+  selectedIds.forEach((selectedId) => {
+    const shape = shapes.find((s) => s.id === selectedId);
+    if (!shape) return;
+
+    const node = shapeRefs?.current?.[selectedId];
+    const box = node
+      ? getNodeBoundingBox(node)
+      : getShapeFallbackBoundingBox(shape);
+
+    minX = Math.min(minX, box.x);
+    minY = Math.min(minY, box.y);
+    maxX = Math.max(maxX, box.x + box.width);
+    maxY = Math.max(maxY, box.y + box.height);
+  });
+
+  if (minX === Infinity) {
+    return null;
+  }
+
+  return { minX, minY, maxX, maxY };
+};
+
+const clampMovement = (
+  dx,
+  dy,
+  selectedIds,
+  shapes,
+  shapeRefs,
+  canvasWidth,
+  canvasHeight,
+) => {
+  if (selectedIds.length === 0 || !canvasWidth || !canvasHeight) {
+    return { dx, dy };
+  }
+
+  const bounds = getSelectionBounds(selectedIds, shapes, shapeRefs);
+  if (!bounds) return { dx, dy };
+
+  const clampedDx = Math.min(
+    Math.max(dx, -bounds.minX),
+    canvasWidth - bounds.maxX,
+  );
+  const clampedDy = Math.min(
+    Math.max(dy, -bounds.minY),
+    canvasHeight - bounds.maxY,
+  );
+
+  return { dx: clampedDx, dy: clampedDy };
+};
+
 export function useShapeOperations(clearSelection) {
   const [shapes, setShapes] = useState([]);
   const [copiedShapes, setCopiedShapes] = useState([]);
@@ -49,7 +146,11 @@ export function useShapeOperations(clearSelection) {
     updateShapes(action(shapes, selectedIds));
   };
 
-  const addShape = (type) => updateShapes([...shapes, createShape(type)]);
+  const addShape = (type) => {
+    const newShape = createShape(type);
+    updateShapes([...shapes, newShape]);
+    return newShape.id;
+  };
 
   const updateShapeById = (id, updates, options = {}) => {
     const { saveHistory = true } = options;
@@ -93,8 +194,26 @@ export function useShapeOperations(clearSelection) {
   const bringForward = withSelectedIds(bringForwardHelper);
   const sendBackward = withSelectedIds(sendBackwardHelper);
 
-  const moveSelected = (selectedIds, dx, dy) =>
-    updateShapes(moveShapes(shapes, selectedIds, dx, dy));
+  const moveSelected = (
+    selectedIds,
+    dx,
+    dy,
+    shapeRefs,
+    canvasWidth,
+    canvasHeight,
+  ) => {
+    const movement = clampMovement(
+      dx,
+      dy,
+      selectedIds,
+      shapes,
+      shapeRefs,
+      canvasWidth,
+      canvasHeight,
+    );
+    if (movement.dx === 0 && movement.dy === 0) return;
+    updateShapes(moveShapes(shapes, selectedIds, movement.dx, movement.dy));
+  };
 
   const convertToPath = (selectedIds, setSelectedIds) => {
     if (selectedIds.length === 0) return null;

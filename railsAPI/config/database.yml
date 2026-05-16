@@ -21,7 +21,7 @@ default: &default
 
 development:
   <<: *default
-  database: rails_api_development
+  database: quilt_box_development
   username: <%= ENV.fetch("PG_USERNAME") { "postgres" } %>
   password: <%= ENV["PG_PASSWORD"] %>
   host: <%= ENV.fetch("PG_HOST") { "localhost" } %>
@@ -49,7 +49,7 @@ development:
 # Do not set this db to the same as development or production.
 test:
   <<: *default
-  database: rails_api_test
+  database: quilt_box_test
   username: <%= ENV.fetch("PG_USERNAME") { "postgres" } %>
   password: <%= ENV["PG_PASSWORD"] %>
   host: <%= ENV.fetch("PG_HOST") { "localhost" } %>
@@ -84,18 +84,18 @@ test:
 production:
   primary: &primary_production
     <<: *default
-    database: rails_api_production
-    username: rails_api
-    password: <%= ENV["RAILS_API_DATABASE_PASSWORD"] %>
+    database: quilt_box_production
+    username: quilt_box
+    password: <%= ENV["quilt_box_DATABASE_PASSWORD"] %>
   cache:
     <<: *primary_production
-    database: rails_api_production_cache
+    database: quilt_box_production_cache
     migrations_paths: db/cache_migrate
   queue:
     <<: *primary_production
-    database: rails_api_production_queue
+    database: quilt_box_production_queue
     migrations_paths: db/queue_migrate
   cable:
     <<: *primary_production
-    database: rails_api_production_cable
+    database: quilt_box_production_cable
     migrations_paths: db/cable_migrate

@@ -1,4 +1,3 @@
-import { useRef, useEffect, useState } from "react";
 import { Stage, Layer, Transformer, Group } from "react-konva";
 import Toolbar from "./Toolbar";
 import PropertiesPanel from "./PropertiesPanel";
@@ -7,18 +6,10 @@ import PathAnchorEditor from "./PathAnchorEditor";
 import CanvasHeader from "./CanvasHeader";
 import GridRenderer from "./GridRenderer";
 import { TRANSFORMER_CONFIG } from "../utils/constants.js";
-import { useCanvasState } from "../hooks/useCanvasState.js";
-import { useShapeSelection } from "../hooks/useShapeSelection.js";
-import { useShapeOperations } from "../hooks/useShapeOperations.js";
-import { useKeyboardShortcuts } from "../hooks/useKeyboardShortcuts.js";
+import { useQuiltEditor } from "../hooks/useQuiltEditor.js";
 import "../styles/QuiltEditor.css";
 
 function QuiltEditor() {
-  // Path editing mode state
-  const [pathEditMode, setPathEditMode] = useState(false);
-  const [pathAddMode, setPathAddMode] = useState(false);
-
-  // Canvas state
   const {
     canvasWidth,
     canvasHeight,
@@ -26,165 +17,44 @@ function QuiltEditor() {
     handleWidthChange,
     handleHeightChange,
     cycleGridMode,
-  } = useCanvasState();
-
-  // Selection state
-  const {
-    selectedIds,
-    transformingIds,
-    handleSelect,
-    handleDoubleClick,
-    handleDeselect,
-    selectAll,
-    exitTransform,
-    enterTransform,
-    clearSelection,
-    setSelectedIds,
-  } = useShapeSelection();
-
-  // Shape operations
-  const {
     shapes,
     copiedShapes,
     canUndo,
-    addShape,
+    pathEditMode,
+    pathAddMode,
+    selectedIds,
+    transformingIds,
+    selectedShape,
+    transformerRef,
+    groupRef,
+    shapeRefs,
+    addShapeAndSelect,
     updateShapeById,
     deleteSelected,
     copySelected,
-    paste,
-    undo,
+    pasteShapes,
+    handleUndo,
     flipHorizontal,
     flipVertical,
     bringToFront,
     sendToBack,
     bringForward,
     sendBackward,
-    moveSelected,
-    convertToPath,
+    handleSelect,
+    handleDoubleClick,
+    handleDeselect,
+    handleTransformStart,
+    handleTransformEndCursor,
     handleDragMove,
     handleDragEnd,
     handleTransformEnd,
     handleGroupDragEnd,
     handleGroupTransformEnd,
-  } = useShapeOperations(clearSelection);
-
-  const transformerRef = useRef(null);
-  const groupRef = useRef(null);
-  const shapeRefs = useRef({});
-
-  // Handle cursor changes during rotation
-  const handleTransformStart = (e) => {
-    if (transformerRef.current) {
-      const anchorName = transformerRef.current.getActiveAnchor();
-      if (anchorName === "rotater") {
-        const container = e.target.getStage().container();
-        container.style.cursor = "grabbing";
-      }
-    }
-  };
-
-  const handleTransformEndCursor = (e) => {
-    const container = e.target.getStage().container();
-    container.style.cursor = "default";
-  };
-
-  const enterPathMode = (newMode) => {
-    if (selectedIds.length !== 1) return;
-
-    const selectedShape = shapes.find((s) => s.id === selectedIds[0]);
-    if (!selectedShape) return;
-
-    const setModes = () => {
-      setPathEditMode(newMode === "edit");
-      setPathAddMode(newMode === "add");
-    };
-
-    if (selectedShape.type !== "path") {
-      convertToPath(selectedIds, setSelectedIds);
-      setTimeout(() => setModes(), 0);
-    } else {
-      setModes();
-    }
-
-    exitTransform();
-  };
-
-  const togglePathEdit = () => {
-    if (pathEditMode) {
-      setPathEditMode(false);
-    } else {
-      setPathAddMode(false);
-      enterPathMode("edit");
-    }
-  };
-
-  const toggleAddPath = () => {
-    if (pathAddMode) {
-      setPathAddMode(false);
-    } else {
-      setPathEditMode(false);
-      enterPathMode("add");
-    }
-  };
-
-  const handleUndo = () => {
-    undo();
-    setPathEditMode(false);
-    setPathAddMode(false);
-  };
-
-  // Keyboard shortcuts
-  useKeyboardShortcuts({
-    shapes,
-    selectedIds,
-    copiedShapes,
-    pathEditMode,
-    onDelete: () => deleteSelected(selectedIds),
-    onCopy: () => copySelected(selectedIds),
-    onPaste: () => paste(setSelectedIds),
-    onUndo: handleUndo,
-    onSelectAll: () => selectAll(shapes),
-    onEscape: exitTransform,
-    onEnter: enterTransform,
-    onMove: (dx, dy) => moveSelected(selectedIds, dx, dy),
-  });
-
-  // Update transformer when transforming IDs change
-  useEffect(() => {
-    if (transformingIds.length > 0 && transformerRef.current) {
-      if (transformingIds.length > 1 && groupRef.current) {
-        // Multi-selection: attach transformer to group
-        transformerRef.current.nodes([groupRef.current]);
-        transformerRef.current.getLayer().batchDraw();
-      } else {
-        // Single selection: attach to individual shape
-        const transformingNodes = transformingIds
-          .map((id) => shapeRefs.current[id])
-          .filter((node) => node);
-        if (transformingNodes.length > 0) {
-          transformerRef.current.nodes(transformingNodes);
-          transformerRef.current.getLayer().batchDraw();
-        }
-      }
-    }
-  }, [transformingIds]);
-
-  const selectedShape =
-    selectedIds.length === 1
-      ? shapes.find((s) => s.id === selectedIds[0])
-      : null;
-
-  useEffect(() => {
-    if (!selectedShape && (pathEditMode || pathAddMode)) {
-      setPathEditMode(false);
-      setPathAddMode(false);
-    }
-
-    if (selectedShape?.type !== "path" && (pathEditMode || pathAddMode)) {
-      setPathEditMode(false);
-      setPathAddMode(false);
-    }
-  }, [selectedShape, pathEditMode, pathAddMode]);
+    togglePathEdit,
+    toggleAddPath,
+    exitTransform,
+    enterTransform,
+  } = useQuiltEditor();
 
   return (
     <div className="editor-container">
@@ -198,7 +68,7 @@ function QuiltEditor() {
       />
 
       <div className="editor-main">
-        <Toolbar onAddShape={addShape} />
+        <Toolbar onAddShape={addShapeAndSelect} />
 
         <div className="canvas-area">
           <div className="canvas-wrapper">
@@ -359,7 +229,7 @@ function QuiltEditor() {
           onUpdateShape={updateShapeById}
           onUndo={handleUndo}
           onCopy={() => copySelected(selectedIds)}
-          onPaste={() => paste(setSelectedIds)}
+          onPaste={pasteShapes}
           onDelete={() => deleteSelected(selectedIds)}
           onBringToFront={() => bringToFront(selectedIds)}
           onSendToBack={() => sendToBack(selectedIds)}

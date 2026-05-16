@@ -24,8 +24,9 @@
 - ✅ Refactored `components/ShapeRenderer.jsx` so all 4-sided shapes (`rectangle`, `square`, `parallelogram`) share a consolidated `Rect` rendering path, while maintaining `parallelogram` skew properties and shape-specific size defaults
 - ✅ Added a custom `quarter-circle` `Shape` implementation in `ShapeRenderer.jsx` with adjusted origin/bounding behavior so it can drag cleanly to canvas edges and respect transformer bounds
 - ✅ Updated `components/ShapeRenderer.jsx` selection highlight logic for passive selections with a brighter blue dashed outline and glow, making selected shapes visible without changing their fill/stroke data
+- ✅ Refactored `src/components/QuiltEditor.jsx` to use a new `useQuiltEditor` hook, moving state and interaction logic out of the component so it is primarily a render layer
 - ✅ Fixed `hooks/useKeyboardShortcuts.js` so global keyboard shortcuts ignore focus in input/select/textarea fields, restoring normal backspace/delete behavior in hex color inputs
-- ✅ Created `railsAPI` Rails 8 backend scaffold and configured PostgreSQL in `railsAPI/config/database.yml`
+- ✅ Created `railsAPI` Rails 8 backend scaffold and configured PostgreSQL in `railsAPI/config/database.yml` using `dotenv` for environment variables, with the database renamed to `quilt_box`
 - ✅ Updated `utils/constants.js` canvas bounds defaults to 4"–20" and default block size to 6"
 - ✅ Dependencies installed (konva, react-konva, react-router-dom, react-colorful)
 - ✅ Routing setup (/ for landing page, /editor for canvas)
@@ -214,7 +215,8 @@
 
 - ⏳ **Rails API integration** - Primary storage solution:
   - RESTful API endpoints for quilt block designs
-  - PostgreSQL database for persistent storage
+  - PostgreSQL database for persistent storage using `quilt_box`
+  - `dotenv` for environment variables and DB credentials
   - User authentication and project management
   - API endpoints: GET, POST, PUT, DELETE for designs
 - ⏳ localStorage cache (optional fallback for offline work)

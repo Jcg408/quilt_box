@@ -57,7 +57,7 @@ function polygonToPath(radius, sides, scaleX = 1, scaleY = 1) {
 }
 
 /**
- * Convert a wedge (half-circle, quarter-circle) to SVG path data
+ * Convert a wedge (quarter-circle) to SVG path data
  * Wedge tip is at (0, 0)
  * @param {number} radius - Wedge radius
  * @param {number} angle - Wedge angle in degrees
@@ -108,7 +108,6 @@ const shapeConverters = {
   pentagon: ({ radius, sides }) => polygonToPath(radius, sides),
   hexagon: ({ radius, sides }) => polygonToPath(radius, sides),
   octagon: ({ radius, sides }) => polygonToPath(radius, sides),
-  "half-circle": ({ radius, angle }) => wedgeToPath(radius, angle),
   "quarter-circle": ({ radius, angle }) => wedgeToPath(radius, angle),
   parallelogram: ({ width, height, skewX }) =>
     parallelogramToPath(width, height, skewX),

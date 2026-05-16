@@ -2,7 +2,6 @@ import "../styles/Toolbar.css";
 import squareIcon from "../svgs/shapes/square.svg";
 import rectangleIcon from "../svgs/shapes/rectangle.svg";
 import circleIcon from "../svgs/shapes/circle.svg";
-import halfCircleIcon from "../svgs/shapes/halfCircle.svg";
 import quarterCircleIcon from "../svgs/shapes/quarterCircle.svg";
 import triangleIcon from "../svgs/shapes/triangle.svg";
 import hexagonIcon from "../svgs/shapes/hexagon.svg";
@@ -17,11 +16,6 @@ function Toolbar({ onAddShape }) {
     { type: "rectangle", label: "Rectangle", icon: rectangleIcon },
     { type: "circle", label: "Circle", icon: circleIcon },
     { type: "line", label: "Line", icon: lineIcon },
-    {
-      type: "half-circle",
-      label: "Half Circle",
-      icon: halfCircleIcon,
-    },
     {
       type: "quarter-circle",
       label: "Quarter Circle",

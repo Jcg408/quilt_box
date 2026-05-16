@@ -69,42 +69,34 @@ export function ShapeRenderer({
       (selectedIds.includes(shape.id) ||
         (transformingIds.includes(shape.id) && !shape.locked)),
     dragBoundFunc: (pos) => {
-      // Get the shape node to calculate its bounding box
       const node = shapeRefs.current[shape.id];
       if (!node) return pos;
 
-      // Use bounding box approach for all shapes
-      const box = node.getClientRect({ relativeTo: node.getParent() });
+      const box = node.getClientRect({
+        relativeTo: node.getParent(),
+        skipStroke: true,
+        skipShadow: true,
+      });
       const currentX = node.x();
       const currentY = node.y();
 
-      // Calculate how much the position is changing
       const deltaX = pos.x - currentX;
       const deltaY = pos.y - currentY;
-
-      // Calculate where the bounding box would be at the new position
       const newBoxX = box.x + deltaX;
       const newBoxY = box.y + deltaY;
 
-      // Constrain the position to keep bounds within canvas
       let constrainedX = pos.x;
       let constrainedY = pos.y;
 
-      // Adjust if left edge would go out
       if (newBoxX < 0) {
         constrainedX = pos.x - newBoxX;
-      }
-      // Adjust if right edge would go out
-      else if (newBoxX + box.width > canvasWidth) {
+      } else if (newBoxX + box.width > canvasWidth) {
         constrainedX = pos.x - (newBoxX + box.width - canvasWidth);
       }
 
-      // Adjust if top edge would go out
       if (newBoxY < 0) {
         constrainedY = pos.y - newBoxY;
-      }
-      // Adjust if bottom edge would go out
-      else if (newBoxY + box.height > canvasHeight) {
+      } else if (newBoxY + box.height > canvasHeight) {
         constrainedY = pos.y - (newBoxY + box.height - canvasHeight);
       }
 
@@ -157,16 +149,6 @@ export function ShapeRenderer({
     return <Circle key={shape.id} {...commonProps} radius={shape.radius} />;
   }
 
-  if (shape.type === "half-circle") {
-    return (
-      <Wedge
-        key={shape.id}
-        {...commonProps}
-        radius={shape.radius}
-        angle={shape.angle}
-      />
-    );
-  }
   if (shape.type === "quarter-circle") {
     return (
       <Shape

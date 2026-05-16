@@ -24,7 +24,6 @@ export const PASTE_OFFSET = 70; // pixels
 // Shape defaults (in inches)
 export const DEFAULT_SHAPE_SIZES = {
   circle: { radius: 0.5 },
-  "half-circle": { radius: 0.5, angle: 180 },
   "quarter-circle": { radius: 0.5, angle: 90 },
   line: { points: [10, 15, 100, 15], stroke: 1 },
   triangle: { radius: 0.5, sides: 3 },
