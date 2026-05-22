@@ -1,0 +1,107 @@
+import { describe, it, expect, vi, afterEach } from "vitest";
+import {
+  copyShapes,
+  pasteShapes,
+  flipShapesHorizontal,
+  flipShapesVertical,
+  bringToFront,
+  sendToBack,
+  bringForward,
+  sendBackward,
+  moveShapes,
+} from "../utils/shapeHelpers.js";
+import { PASTE_OFFSET } from "../utils/constants.js";
+
+describe("shapeHelpers", () => {
+  const baseShapes = [
+    { id: 1, x: 10, y: 20, scaleX: 1, scaleY: 1, type: "square" },
+    { id: 2, x: 30, y: 40, scaleX: 1, scaleY: 1, type: "circle" },
+    { id: 3, x: 50, y: 60, scaleX: 1, scaleY: 1, type: "rectangle" },
+  ];
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("copies only the selected shapes", () => {
+    const copied = copyShapes(baseShapes, [1, 3]);
+    expect(copied).toEqual([
+      expect.objectContaining({ id: 1, x: 10, y: 20 }),
+      expect.objectContaining({ id: 3, x: 50, y: 60 }),
+    ]);
+  });
+
+  it("pastes copied shapes with offset and new IDs", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(1000);
+
+    const copied = [
+      { id: 1, x: 10, y: 20, type: "square" },
+      { id: 2, x: 30, y: 40, type: "circle" },
+    ];
+    const { shapes, newIds } = pasteShapes(baseShapes, copied);
+
+    expect(newIds).toEqual([1000, 1001]);
+    expect(shapes).toHaveLength(baseShapes.length + 2);
+    expect(shapes[3]).toEqual(
+      expect.objectContaining({
+        id: 1000,
+        x: 10 + PASTE_OFFSET,
+        y: 20 + PASTE_OFFSET,
+      }),
+    );
+    expect(shapes[4]).toEqual(
+      expect.objectContaining({
+        id: 1001,
+        x: 30 + PASTE_OFFSET,
+        y: 40 + PASTE_OFFSET,
+      }),
+    );
+  });
+
+  it("flips selected shapes horizontally by toggling scaleX", () => {
+    const flipped = flipShapesHorizontal(baseShapes, [2]);
+    expect(flipped.find((shape) => shape.id === 2).scaleX).toBe(-1);
+    expect(flipped.find((shape) => shape.id === 1).scaleX).toBe(1);
+  });
+
+  it("flips selected shapes vertically by toggling scaleY", () => {
+    const flipped = flipShapesVertical(baseShapes, [1, 3]);
+    expect(flipped.find((shape) => shape.id === 1).scaleY).toBe(-1);
+    expect(flipped.find((shape) => shape.id === 3).scaleY).toBe(-1);
+    expect(flipped.find((shape) => shape.id === 2).scaleY).toBe(1);
+  });
+
+  it("brings selected shapes to the front in array order", () => {
+    const reordered = bringToFront(baseShapes, [2]);
+    expect(reordered.map((shape) => shape.id)).toEqual([1, 3, 2]);
+  });
+
+  it("sends selected shapes to the back in array order", () => {
+    const reordered = sendToBack(baseShapes, [2]);
+    expect(reordered.map((shape) => shape.id)).toEqual([2, 1, 3]);
+  });
+
+  it("brings selected shape forward one layer", () => {
+    const reordered = bringForward(baseShapes, [1]);
+    expect(reordered.map((shape) => shape.id)).toEqual([2, 1, 3]);
+  });
+
+  it("sends selected shape backward one layer", () => {
+    const reordered = sendBackward(baseShapes, [2]);
+    expect(reordered.map((shape) => shape.id)).toEqual([2, 1, 3]);
+  });
+
+  it("moves selected shapes by the requested delta", () => {
+    const moved = moveShapes(baseShapes, [1, 3], 5, -10);
+    expect(moved.find((shape) => shape.id === 1)).toEqual(
+      expect.objectContaining({ x: 15, y: 10 }),
+    );
+    expect(moved.find((shape) => shape.id === 3)).toEqual(
+      expect.objectContaining({ x: 55, y: 50 }),
+    );
+    expect(moved.find((shape) => shape.id === 2)).toEqual(
+      expect.objectContaining({ x: 30, y: 40 }),
+    );
+  });
+});

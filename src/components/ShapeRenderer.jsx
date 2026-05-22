@@ -113,7 +113,7 @@ export function ShapeRenderer({
       if (shape.locked) {
         container.style.cursor = "not-allowed";
       } else if (transformingIds.includes(shape.id)) {
-        container.style.cursor = "grab";
+        container.style.cursor = "crosshair";
       } else {
         container.style.cursor = "pointer";
       }
@@ -201,7 +201,7 @@ export function ShapeRenderer({
         {...commonProps}
         points={shape.points}
         lineCap="square"
-        hitStrokeWidth={10}
+        hitStrokeWidth={30}
       />
     );
   }

@@ -83,6 +83,7 @@
   - Uses `getClientRect()` for rotated shape bounding boxes
   - Delta-based position adjustment for smooth constrained dragging
 - ✅ Shape selection (click to select, click canvas to deselect)
+- ✅ Improved line interaction - increased `hitStrokeWidth` for `line` shapes so thin lines are easier to select and transform without needing larger visible strokes
 - ✅ **Transform handles** - Resize and rotate with Konva Transformer:
   - `boundBoxFunc` validates minimum size (5px) only
   - Rotation allowed freely (boundary check removed to prevent rotation blocking)
@@ -185,6 +186,7 @@
   - Grabbing cursor (`grabbing`) when dragging shapes or rotating
   - Automatic resize cursors on corner/edge anchors (Konva default)
   - Not-allowed cursor for locked shapes (framework ready)
+  - Cursor actions adjusted to reduce obstruction when interacting with thin shapes and transformer handles
 - ✅ Responsive design (desktop sidebar, mobile top toolbar)
 
 ### ⏳ Pending Features

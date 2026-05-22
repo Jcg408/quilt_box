@@ -277,7 +277,7 @@ export function useShapeOperations(clearSelection) {
 
     updateShapes(newShapes);
     const container = e.target.getStage().container();
-    container.style.cursor = "grab";
+    container.style.cursor = "crosshair";
   };
 
   const handleTransformEnd = (id, e) => {
