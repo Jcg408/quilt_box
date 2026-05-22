@@ -9,6 +9,19 @@ Rails.application.routes.draw do
   # get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
   # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
 
+  # API routes with clean helper names
+  scope :api, defaults: { format: :json } do
+    scope :v1, module: "api/v1" do
+      resources :designs do
+        member do
+          get "export/png", to: "designs#export_png", as: "export_png"
+          get "export/svg", to: "designs#export_svg", as: "export_svg"
+          get "export/template", to: "designs#export_template", as: "export_template"
+        end
+      end
+    end
+  end
+
   # Defines the root path route ("/")
   # root "posts#index"
 end

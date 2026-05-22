@@ -2,14 +2,14 @@
 
 ## Current Status
 
-**Last Updated:** May 15, 2026
+**Last Updated:** May 22, 2026
 
 ### 📋 Next Immediate Steps
 
-1. **Save/Load** - Implement Rails API integration with PostgreSQL database
-   - Rails backend for storing quilt block designs
-   - RESTful API endpoints (create, read, update, delete)
-   - Optional: localStorage as temporary fallback/cache while offline
+1. **Wire Frontend to Backend** - Connect React app to Rails API
+   - Create frontend API client/hooks for design persistence
+   - Implement `fetchDesigns`, `saveDesign`, `updateDesign`, `deleteDesign`
+   - Test CRUD operations from React editor
 2. **Export Features** - PNG/SVG export and print templates
 3. **Alignment Tools** - Snap-to-grid and shape alignment helpers
 
@@ -188,6 +188,37 @@
   - Not-allowed cursor for locked shapes (framework ready)
   - Cursor actions adjusted to reduce obstruction when interacting with thin shapes and transformer handles
 - ✅ Responsive design (desktop sidebar, mobile top toolbar)
+  **Backend & API Infrastructure:**
+
+- ✅ **Rails 8 API Backend** - Complete RESTful API for quilt block designs:
+  - PostgreSQL database (`quilt_box`) configured with `dotenv` for credentials
+  - Active Storage installed for thumbnail and reference image attachments
+  - `Design` model with JSONB columns for `canvas_data`, `settings`, and `metadata`
+  - Foreign keys reserved for `user_id`, `project_id`, and `template_id` (future expansion)
+- ✅ **API Controllers & Routes** - Clean RESTful endpoints:
+  - `Api::BaseController` - Lightweight JSON API controller (inherits from `ActionController::API`)
+  - `Api::V1::DesignsController` - Full CRUD operations (index, show, create, update, destroy)
+  - Clean route helpers: `designs_path`, `design_path(id)` (no `api_v1_` prefix)
+  - Export endpoints (placeholders): `/api/v1/designs/:id/export/png`, `/export/svg`, `/export/template`
+- ✅ **CORS Configuration** - React frontend integration:
+  - `rack-cors` gem installed and configured
+  - Allowed origins: `localhost:5173`, `localhost:5174` (Vite dev servers)
+  - Credentials enabled for future authentication
+  - Exposed headers: `Content-Disposition`, `Content-Type` for file downloads
+- ✅ **API Error Handling** - Standardized JSON error responses:
+  - `RecordNotFound` → 404 with error message
+  - `RecordInvalid` → 422 with validation errors
+  - `ParameterMissing` → 400 with error details
+- ✅ **Testing Documentation** - API configuration and testing guide in `railsAPI/API_CONFIGURATION.md`
+
+**Testing:**
+
+- ✅ **Unit Tests Added** - Core functionality test coverage:
+  - `src/test/shapeHelpers.test.js` - Tests for copy, paste, flip, layer ordering, and move operations
+  - `src/test/historyManager.test.js` - Tests for undo/redo and history management
+  - `src/test/QuiltEditor.test.jsx` - Grid state and canvas size validation tests
+  - `src/test/LandingPage.test.jsx` - Landing page smoke test
+  - All tests passing with Vitest
 
 ### ⏳ Pending Features
 
@@ -215,14 +246,16 @@
 
 **Save/Load:**
 
-- ⏳ **Rails API integration** - Primary storage solution:
-  - RESTful API endpoints for quilt block designs
-  - PostgreSQL database for persistent storage using `quilt_box`
-  - `dotenv` for environment variables and DB credentials
-  - User authentication and project management
-  - API endpoints: GET, POST, PUT, DELETE for designs
+- ⏳ **Frontend-Backend Integration** - Wire React app to Rails API:
+  - Create API client module or hooks for design persistence
+  - Implement fetch/save/update/delete operations from React editor
+  - Handle loading states and error messages in UI
+  - Add save/load buttons to editor interface
 - ⏳ localStorage cache (optional fallback for offline work)
-- ⏳ Export designs (PNG/SVG)
+- ⏳ **Export Implementation** - Build export service and functionality:
+  - Implement `DesignExportService` for PNG/SVG/template generation
+  - Client-side export with Konva's built-in PNG/SVG methods
+  - Server-side template generation with seam allowance overlays
 - ⏳ **Print templates** - Generate printable templates of individual shapes with ¼" seam allowance added
 
 **Advanced Features:**
