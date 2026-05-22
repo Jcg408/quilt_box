@@ -1,8 +1,5 @@
 module Api
   class BaseController < ActionController::API
-    # JSON API defaults
-    respond_to :json
-
     # Set default format to JSON
     before_action :set_default_format
 

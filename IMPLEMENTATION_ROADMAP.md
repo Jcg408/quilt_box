@@ -6,10 +6,11 @@
 
 ### 📋 Next Immediate Steps
 
-1. **Wire Frontend to Backend** - Connect React app to Rails API
-   - Create frontend API client/hooks for design persistence
-   - Implement `fetchDesigns`, `saveDesign`, `updateDesign`, `deleteDesign`
-   - Test CRUD operations from React editor
+1. **UI Integration for Save/Load** - Connect API client to React editor
+   - Add save/load/delete buttons to editor interface
+   - Create design gallery/list view for browsing saved designs
+   - Implement loading states and error handling in UI
+   - Auto-save functionality
 2. **Export Features** - PNG/SVG export and print templates
 3. **Alignment Tools** - Snap-to-grid and shape alignment helpers
 
@@ -211,6 +212,18 @@
   - `ParameterMissing` → 400 with error details
 - ✅ **Testing Documentation** - API configuration and testing guide in `railsAPI/API_CONFIGURATION.md`
 
+**Frontend API Integration:**
+
+- ✅ **API Client Module** - Complete CRUD operations client in `src/api/designsApi.js`:
+  - `fetchDesigns()` - GET all designs from `/api/v1/designs`
+  - `fetchDesign(id)` - GET single design by UUID from `/api/v1/designs/:id`
+  - `createDesign(design)` - POST new design to `/api/v1/designs`
+  - `updateDesign(id, design)` - PUT update design at `/api/v1/designs/:id`
+  - `deleteDesign(id)` - DELETE design, returns success message with ID
+  - All functions use const arrow syntax and include proper error handling
+  - Environment-based API URL configuration via `.env` (VITE_API_URL)
+  - Tested and verified with Postman (all endpoints working correctly)
+
 **Testing:**
 
 - ✅ **Unit Tests Added** - Core functionality test coverage:
@@ -246,11 +259,12 @@
 
 **Save/Load:**
 
-- ⏳ **Frontend-Backend Integration** - Wire React app to Rails API:
-  - Create API client module or hooks for design persistence
-  - Implement fetch/save/update/delete operations from React editor
+- ⏳ **UI Integration** - Connect API client to React editor UI:
+  - Add save/load/delete buttons to editor interface
+  - Implement design list/gallery view for browsing saved designs
   - Handle loading states and error messages in UI
-  - Add save/load buttons to editor interface
+  - Auto-save functionality
+  - Load design into canvas from backend
 - ⏳ localStorage cache (optional fallback for offline work)
 - ⏳ **Export Implementation** - Build export service and functionality:
   - Implement `DesignExportService` for PNG/SVG/template generation
