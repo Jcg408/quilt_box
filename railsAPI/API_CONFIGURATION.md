@@ -17,7 +17,6 @@
 - Allowed origins:
   - `http://localhost:5173` (Vite dev server default)
   - `http://localhost:5174` (alternate port)
-  - `http://127.0.0.1:5173`
 - Allowed methods: GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD
 - Credentials: enabled (for future authentication)
 - Exposed headers: Content-Disposition, Content-Type (for file downloads)

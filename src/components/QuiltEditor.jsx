@@ -54,6 +54,11 @@ function QuiltEditor() {
     toggleAddPath,
     exitTransform,
     enterTransform,
+    currentDesignId,
+    currentDesignName,
+    isSaving,
+    saveMessage,
+    saveDesign,
   } = useQuiltEditor();
 
   return (
@@ -65,6 +70,9 @@ function QuiltEditor() {
         onWidthChange={handleWidthChange}
         onHeightChange={handleHeightChange}
         onGridModeToggle={cycleGridMode}
+        onSaveDesign={saveDesign}
+        isSaving={isSaving}
+        saveMessage={saveMessage}
       />
 
       <div className="editor-main">

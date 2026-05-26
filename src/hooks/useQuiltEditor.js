@@ -3,6 +3,7 @@ import { useCanvasState } from "./useCanvasState.js";
 import { useShapeSelection } from "./useShapeSelection.js";
 import { useShapeOperations } from "./useShapeOperations.js";
 import { useKeyboardShortcuts } from "./useKeyboardShortcuts.js";
+import { createDesign, updateDesign } from "../api/designsApi.js";
 
 export function useQuiltEditor() {
   const [pathEditMode, setPathEditMode] = useState(false);
@@ -61,6 +62,56 @@ export function useQuiltEditor() {
     selectedIds.length === 1
       ? shapes.find((shape) => shape.id === selectedIds[0])
       : null;
+
+  const [currentDesignId, setCurrentDesignId] = useState(null);
+  const [currentDesignName, setCurrentDesignName] = useState(
+    "Untitled Quilt Block",
+  );
+  const [isSaving, setIsSaving] = useState(false);
+  const [saveMessage, setSaveMessage] = useState(null);
+  const [saveEnabled, setSaveEnabled] = useState(false);
+
+  const buildDesignPayload = (name) => ({
+    name,
+    description: "",
+    notes: "",
+    canvas_data: {
+      shapes,
+    },
+    settings: {
+      width: canvasState.canvasWidth,
+      height: canvasState.canvasHeight,
+      gridMode: canvasState.gridMode,
+    },
+    metadata: {
+      savedAt: new Date().toISOString(),
+    },
+  });
+
+  const saveDesign = async () => {
+    const name = currentDesignName?.trim();
+
+    setIsSaving(true);
+    setSaveMessage(null);
+
+    try {
+      const payload = buildDesignPayload(name);
+
+      const savedDesign = currentDesignId
+        ? await updateDesign(currentDesignId, payload)
+        : await createDesign(payload);
+
+      setCurrentDesignId(savedDesign.id);
+      setCurrentDesignName(savedDesign.name || name);
+      setSaveMessage("Saved successfully");
+      return savedDesign;
+    } catch (error) {
+      setSaveMessage(`Save failed: ${error.message}`);
+      throw error;
+    } finally {
+      setIsSaving(false);
+    }
+  };
 
   const addShapeAndSelect = (type) => {
     const newId = addShape(type);
@@ -220,5 +271,11 @@ export function useQuiltEditor() {
     exitTransform,
     enterTransform,
     setSelectedIds,
+    currentDesignId,
+    currentDesignName,
+    isSaving,
+    saveMessage,
+    saveEnabled,
+    saveDesign,
   };
 }

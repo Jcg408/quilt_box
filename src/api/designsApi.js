@@ -1,6 +1,5 @@
 /**
  * API Client for Quilt Block Designs
- * Handles communication with Rails backend API
  */
 
 const API_BASE_URL =

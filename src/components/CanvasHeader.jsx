@@ -8,6 +8,10 @@ function CanvasHeader({
   onWidthChange,
   onHeightChange,
   onGridModeToggle,
+  onSaveDesign,
+  isSaving,
+  saveMessage,
+  saveEnabled,
 }) {
   const widthInInches = canvasWidth / PIXELS_PER_INCH;
   const heightInInches = canvasHeight / PIXELS_PER_INCH;
@@ -16,6 +20,14 @@ function CanvasHeader({
     <div className="editor-header">
       <h1>Quilt Block Canvas</h1>
       <div className="header-actions">
+        <button
+          className="save-design-button"
+          onClick={onSaveDesign}
+          disabled={!saveEnabled || isSaving}
+          title="Save current design"
+        >
+          {isSaving ? "Saving…" : "Save Design"}
+        </button>
         <button
           className="grid-toggle-button"
           onClick={onGridModeToggle}
