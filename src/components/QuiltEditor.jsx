@@ -55,17 +55,20 @@ function QuiltEditor() {
     toggleAddPath,
     exitTransform,
     enterTransform,
+    clearSelection,
     currentDesignId,
     currentDesignName,
-    BlockdesignFormValues,
-    setBlockDesignFormValues,
-    isBlockDesignFormOpen,
-    openBlockDesignForm,
-    closeBlockDesignForm,
-    isBlockDesignFormValid,
+    designFormValues,
+    setDesignFormValues,
+    isDesignFormOpen,
+    openDesignForm,
+    closeDesignForm,
+    isDesignFormValid,
     isSaving,
     saveMessage,
     saveDesign,
+    isLoadingDesign,
+    loadError,
   } = useQuiltEditor();
 
   return (
@@ -77,29 +80,56 @@ function QuiltEditor() {
         onWidthChange={handleWidthChange}
         onHeightChange={handleHeightChange}
         onGridModeToggle={cycleGridMode}
-        onSaveDesign={openBlockDesignForm}
+        onSaveDesign={openDesignForm}
         isSaving={isSaving}
         saveMessage={saveMessage}
       />
 
-      {isBlockDesignFormOpen && (
+      {isLoadingDesign && (
+        <div className="loading-overlay">
+          <div className="loading-message">Loading design...</div>
+        </div>
+      )}
+
+      {loadError && (
+        <div className="error-overlay">
+          <div className="error-message">
+            <strong>Error:</strong> {loadError}
+          </div>
+        </div>
+      )}
+
+      {isDesignFormOpen && (
         <BlockDesignForm
-          values={BlockdesignFormValues}
-          onChange={setBlockDesignFormValues}
+          values={designFormValues}
+          onChange={setDesignFormValues}
           onSubmit={async (values) => {
             await saveDesign(values);
-            closeBlockDesignForm();
+            closeDesignForm();
           }}
-          onClose={closeBlockDesignForm}
+          onClose={closeDesignForm}
           isSaving={isSaving}
-          isValid={isBlockDesignFormValid}
+          isValid={isDesignFormValid}
           errorMessage={
             saveMessage?.startsWith("Save failed") ? saveMessage : null
           }
         />
       )}
 
-      <div className="editor-main">
+      <div
+        className="editor-main"
+        onMouseDown={(e) => {
+          // Deselect when clicking on the background (not on canvas, toolbar, or properties panel)
+          const isCanvasClick =
+            e.target.closest(".konva-stage") || e.target.tagName === "CANVAS";
+          const isToolbarClick = e.target.closest(".toolbar");
+          const isPropertiesPanelClick = e.target.closest(".properties-panel");
+
+          if (!isCanvasClick && !isToolbarClick && !isPropertiesPanelClick) {
+            clearSelection();
+          }
+        }}
+      >
         <Toolbar onAddShape={addShapeAndSelect} />
 
         <div className="canvas-area">

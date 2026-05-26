@@ -6,15 +6,22 @@
 
 ### 📋 Next Immediate Steps
 
-1. **Design Loading** - Load saved designs into the editor
-   - Add "Edit" button to BlockDesignList cards to load design into QuiltEditor
-   - Implement design data deserialization in QuiltEditor
-   - Handle loading states and errors
+1. **Thumbnail Generation** - Capture canvas as thumbnail when saving
+   - Add ref to Konva Stage component for image capture
+   - Generate thumbnail using stage.toDataURL() method
+   - Temporarily hide transformer and selection during capture
+   - Include thumbnail in design payload (base64 or separate upload)
+   - Update backend to handle thumbnail storage with Active Storage
+   - Display thumbnails in BlockDesignList cards
 2. **Design Management** - Delete and update capabilities
-   - Add delete button/functionality to design cards
-   - Implement update workflow (edit existing design)
+   - Add delete button to design cards with confirmation dialog
+   - Refresh design list after successful deletion
 3. **Export Features** - PNG/SVG export and print templates
+   - Implement client-side export using Konva's built-in methods
+   - Add export buttons to editor or design cards
 4. **Alignment Tools** - Snap-to-grid and shape alignment helpers
+   - Enable snap-to-grid option for precise placement
+   - Add alignment helpers (align left, center, right, top, middle, bottom)
 
 ### 🎯 Current Capabilities
 
@@ -30,12 +37,16 @@
 - ✅ Undo functionality with history management
 - ✅ **Save designs to PostgreSQL database via Rails API**
 - ✅ **Browse saved designs in gallery view**
+- ✅ **Load designs into editor for editing** - Click "Edit Design" to open saved designs
+- ✅ **Update existing designs** - Save changes to previously saved designs
+- ✅ **Navigation flow** - Back button and seamless navigation between pages
+- ✅ **Background click deselection** - Click outside canvas/toolbar/panel to deselect
 - ✅ **Tailwind CSS v4 installed for future styling enhancements**
 - ✅ Responsive design (desktop and mobile layouts)
 
 **Ready to Build:**
 
-- Load saved designs into editor for editing
+- Thumbnail generation for design previews
 - Delete designs from gallery
 - Export to PNG/SVG
 - Auto-save functionality
@@ -214,6 +225,12 @@
   - Automatic resize cursors on corner/edge anchors (Konva default)
   - Not-allowed cursor for locked shapes (framework ready)
   - Cursor actions adjusted to reduce obstruction when interacting with thin shapes and transformer handles
+- ✅ **Enhanced Deselection** - Multiple ways to clear selection:
+  - Click on empty canvas area (existing behavior)
+  - Click anywhere outside canvas, toolbar, or properties panel (new)
+  - Uses `closest()` detection to avoid deselecting when interacting with UI
+  - Makes it easier to deselect shapes when canvas is densely filled
+  - Escape key to exit transform mode (existing)
 - ✅ Responsive design (desktop sidebar, mobile top toolbar)
   **Backend & API Infrastructure:**
 
@@ -265,13 +282,29 @@
   - `BlockDesignList.jsx` component displays all saved designs in card grid
   - Fetches designs from API on mount with loading/error states
   - Design cards show thumbnail, name, description, and notes
-  - "Fetch design" button to retrieve individual design data (ready for load functionality)
+  - "Edit Design" button navigates to editor with design loaded
   - Placeholder thumbnails for designs without images
   - Responsive grid layout (3 columns desktop, 2 tablet, 1 mobile)
-- ✅ **Routing Updates** - Navigation to design gallery:
-  - `/designs` route added to App.jsx
-  - LandingPage navigation updated with link to Designs page
-  - Clean route structure: `/` (landing), `/designs` (gallery), `/editor` (canvas)
+- ✅ **Load Design into Editor** - Open and edit saved designs:
+  - Route parameter `/editor/:designId?` enables loading designs via URL
+  - `useEffect` in `useQuiltEditor` fetches design data when designId present
+  - Restores shapes array to canvas with exact positions and properties
+  - Restores canvas dimensions (width, height) from saved settings
+  - Restores grid mode setting from saved design
+  - Sets design metadata (ID, name, description, notes) for save workflow
+  - Loading overlay displays while fetching design data
+  - Error overlay shows if design fails to load
+  - Seamless transition from gallery to editor via "Edit Design" button
+- ✅ **Update Existing Design** - Save changes to previously saved designs:
+  - `currentDesignId` state tracks whether editing existing design
+  - Save form pre-fills with existing name, description, and notes
+  - Save button updates existing design instead of creating duplicate
+  - Design metadata preserved through load/edit/save cycle
+- ✅ **Navigation Flow** - Intuitive navigation between pages:
+  - "← Back" button in CanvasHeader returns to design gallery
+  - Clean route structure: `/` (landing) → `/designs` (gallery) → `/editor/:id?` (canvas)
+  - Users can view designs without making changes and navigate back
+  - No forced save when leaving editor
 
 **Styling Infrastructure:**
 
@@ -319,16 +352,13 @@
 
 **Save/Load:**
 
-- ⏳ **Load Design into Editor** - Ability to load saved designs for editing:
-  - Add "Edit" or "Open" button to design cards in BlockDesignList
-  - Navigate to QuiltEditor with design ID in URL or state
-  - Fetch design data and deserialize into shapes array
-  - Restore canvas dimensions and settings from saved design
-  - Handle loading states and errors gracefully
-- ⏳ **Update Existing Design** - Edit and save changes to existing designs:
-  - Track current design ID in QuiltEditor state
-  - Save button updates existing design instead of creating new one
-  - Show design name in header when editing existing design
+- ⏳ **Thumbnail Generation** - Capture canvas as design preview image:
+  - Add ref to Konva Stage component
+  - Use stage.toDataURL() to generate thumbnail
+  - Temporarily hide transformer and selection during capture
+  - Include thumbnail in design payload (base64 or file upload)
+  - Update backend to handle thumbnail storage with Active Storage
+  - Display actual thumbnails in BlockDesignList (currently using placeholders)
 - ⏳ **Delete Design** - Remove designs from database:
   - Delete button on design cards in BlockDesignList
   - Confirmation dialog before deletion

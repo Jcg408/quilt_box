@@ -1,5 +1,6 @@
 import { PIXELS_PER_INCH } from "../utils/constants.js";
 import { getGridButtonText } from "../utils/gridHelpers.js";
+import { useNavigate } from "react-router-dom";
 
 function CanvasHeader({
   canvasWidth,
@@ -12,6 +13,7 @@ function CanvasHeader({
   isSaving,
   saveMessage,
 }) {
+  const navigate = useNavigate();
   const widthInInches = canvasWidth / PIXELS_PER_INCH;
   const heightInInches = canvasHeight / PIXELS_PER_INCH;
 
@@ -19,6 +21,13 @@ function CanvasHeader({
     <div className="editor-header">
       <h1>Quilt Block Canvas</h1>
       <div className="header-actions">
+        <button
+          className="back-button"
+          onClick={() => navigate("/designs")}
+          title="Back to designs library"
+        >
+          ← Back
+        </button>
         <button
           className="save-design-button"
           onClick={onSaveDesign}

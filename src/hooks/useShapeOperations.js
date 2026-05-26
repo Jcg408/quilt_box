@@ -399,5 +399,7 @@ export function useShapeOperations(clearSelection) {
     handleTransformEnd,
     handleGroupDragEnd,
     handleGroupTransformEnd,
+    setShapes,
+    saveToHistory,
   };
 }

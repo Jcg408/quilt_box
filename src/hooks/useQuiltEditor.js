@@ -1,13 +1,17 @@
 import { useRef, useEffect, useState } from "react";
+import { useParams } from "react-router-dom";
 import { useCanvasState } from "./useCanvasState.js";
 import { useShapeSelection } from "./useShapeSelection.js";
 import { useShapeOperations } from "./useShapeOperations.js";
 import { useKeyboardShortcuts } from "./useKeyboardShortcuts.js";
-import { createDesign, updateDesign } from "../api/designsApi.js";
+import { createDesign, updateDesign, fetchDesign } from "../api/designsApi.js";
 
 export function useQuiltEditor() {
+  const { designId } = useParams();
   const [pathEditMode, setPathEditMode] = useState(false);
   const [pathAddMode, setPathAddMode] = useState(false);
+  const [isLoadingDesign, setIsLoadingDesign] = useState(false);
+  const [loadError, setLoadError] = useState(null);
 
   const canvasState = useCanvasState();
   const selection = useShapeSelection();
@@ -36,6 +40,8 @@ export function useQuiltEditor() {
     handleTransformEnd,
     handleGroupDragEnd,
     handleGroupTransformEnd,
+    setShapes,
+    saveToHistory,
   } = shapeOperations;
 
   const {
@@ -67,6 +73,8 @@ export function useQuiltEditor() {
   const [currentDesignName, setCurrentDesignName] = useState(
     "Untitled Quilt Block",
   );
+  const [currentDesignDescription, setCurrentDesignDescription] = useState("");
+  const [currentDesignNotes, setCurrentDesignNotes] = useState("");
   const [designFormValues, setDesignFormValues] = useState({
     name: "",
     description: "",
@@ -131,8 +139,8 @@ export function useQuiltEditor() {
         currentDesignName && currentDesignName !== "Untitled Quilt Block"
           ? currentDesignName
           : "",
-      description: "",
-      notes: "",
+      description: currentDesignDescription || "",
+      notes: currentDesignNotes || "",
     });
     setSaveMessage(null);
     setIsDesignFormOpen(true);
@@ -143,6 +151,52 @@ export function useQuiltEditor() {
   };
 
   const isDesignFormValid = designFormValues.name.trim().length > 0;
+
+  // Load design from URL parameter if present
+  useEffect(() => {
+    const loadDesignFromUrl = async () => {
+      if (!designId) return;
+
+      setIsLoadingDesign(true);
+      setLoadError(null);
+
+      try {
+        const design = await fetchDesign(designId);
+
+        // Load shapes
+        if (design.canvas_data?.shapes) {
+          setShapes(design.canvas_data.shapes);
+          saveToHistory(design.canvas_data.shapes);
+        }
+
+        // Load canvas settings
+        if (design.settings) {
+          if (design.settings.width) {
+            canvasState.setCanvasWidth(design.settings.width);
+          }
+          if (design.settings.height) {
+            canvasState.setCanvasHeight(design.settings.height);
+          }
+          if (design.settings.gridMode) {
+            canvasState.setGridMode(design.settings.gridMode);
+          }
+        }
+
+        // Set design metadata
+        setCurrentDesignId(design.id);
+        setCurrentDesignName(design.name || "Untitled Quilt Block");
+        setCurrentDesignDescription(design.description || "");
+        setCurrentDesignNotes(design.notes || "");
+      } catch (error) {
+        console.error("Failed to load design:", error);
+        setLoadError(error.message || "Failed to load design");
+      } finally {
+        setIsLoadingDesign(false);
+      }
+    };
+
+    loadDesignFromUrl();
+  }, [designId]);
 
   const addShapeAndSelect = (type) => {
     const newId = addShape(type);
@@ -301,6 +355,7 @@ export function useQuiltEditor() {
     toggleAddPath,
     exitTransform,
     enterTransform,
+    clearSelection,
     setSelectedIds,
     currentDesignId,
     currentDesignName,
@@ -313,5 +368,7 @@ export function useQuiltEditor() {
     isSaving,
     saveMessage,
     saveDesign,
+    isLoadingDesign,
+    loadError,
   };
 }

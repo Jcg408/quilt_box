@@ -45,5 +45,8 @@ export function useCanvasState() {
     handleWidthChange,
     handleHeightChange,
     cycleGridMode,
+    setCanvasWidth,
+    setCanvasHeight,
+    setGridMode,
   };
 }

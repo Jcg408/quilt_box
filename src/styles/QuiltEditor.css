@@ -141,6 +141,23 @@
   opacity: 0.6;
 }
 
+.back-button {
+  padding: 0.6rem 1rem;
+  background-color: #f0f0f0;
+  color: #333;
+  border: 2px solid #d0d0d0;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+  font-size: 0.95rem;
+}
+
+.back-button:hover {
+  background-color: #e0e0e0;
+  transform: translateY(-1px);
+}
+
 .save-status {
   display: inline-flex;
   align-items: center;
@@ -426,4 +443,42 @@
   border-radius: 8px;
   padding: 0.75rem 1rem;
   font-size: 0.92rem;
+}
+
+/* Loading and Error Overlays */
+.loading-overlay,
+.error-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+}
+
+.loading-message,
+.error-message {
+  background-color: white;
+  padding: 2rem 3rem;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #333;
+}
+
+.error-message {
+  color: #b33a3a;
+  max-width: 500px;
+  text-align: center;
+}
+
+.error-message strong {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-size: 1.2rem;
 }

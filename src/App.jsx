@@ -10,7 +10,7 @@ function App() {
       <Routes>
         <Route path="/" element={<LandingPage />} />
         <Route path="/designs" element={<DesignsPage />} />
-        <Route path="/editor" element={<QuiltEditor />} />
+        <Route path="/editor/:designId?" element={<QuiltEditor />} />
       </Routes>
     </BrowserRouter>
   );

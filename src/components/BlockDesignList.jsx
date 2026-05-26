@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
-import { fetchDesigns, fetchDesign } from "../api/designsApi.js";
+import { useNavigate } from "react-router-dom";
+import { fetchDesigns } from "../api/designsApi.js";
 
-function BlockDesignList({ onFetchDesign }) {
+function BlockDesignList() {
+  const navigate = useNavigate();
   const [designs, setDesigns] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [fetchingId, setFetchingId] = useState(null);
-  const [fetchedId, setFetchedId] = useState(null);
 
   useEffect(() => {
     let active = true;
@@ -38,24 +38,8 @@ function BlockDesignList({ onFetchDesign }) {
     };
   }, []);
 
-  const handleFetchDesign = async (designId) => {
-    setFetchingId(designId);
-    setFetchedId(null);
-    setError(null);
-
-    try {
-      const design = await fetchDesign(designId);
-      setFetchedId(designId);
-      if (onFetchDesign) {
-        onFetchDesign(design);
-      } else {
-        console.log("Fetched design:", design);
-      }
-    } catch (fetchError) {
-      setError(fetchError.message || "Unable to fetch design.");
-    } finally {
-      setFetchingId(null);
-    }
+  const handleEditDesign = (designId) => {
+    navigate(`/editor/${designId}`);
   };
 
   return (
@@ -63,9 +47,7 @@ function BlockDesignList({ onFetchDesign }) {
       <div className="design-list-header">
         <div>
           <h2>Saved Quilt Blocks</h2>
-          <p className="design-list-copy">
-            Browse the saved block designs.
-          </p>
+          <p className="design-list-copy">Browse the saved block designs.</p>
         </div>
       </div>
 
@@ -80,8 +62,6 @@ function BlockDesignList({ onFetchDesign }) {
         {designs.map((design) => {
           const thumbnailUrl =
             design?.thumbnail?.url || design?.thumbnail_url || null;
-          const isFetching = fetchingId === design.id;
-          const isFetched = fetchedId === design.id;
 
           return (
             <article key={design.id} className="design-card">
@@ -113,14 +93,9 @@ function BlockDesignList({ onFetchDesign }) {
                 <button
                   type="button"
                   className="design-card-button"
-                  onClick={() => handleFetchDesign(design.id)}
-                  disabled={isFetching}
+                  onClick={() => handleEditDesign(design.id)}
                 >
-                  {isFetching
-                    ? "Fetching…"
-                    : isFetched
-                      ? "Fetched"
-                      : "Fetch design"}
+                  Edit Design
                 </button>
               </div>
             </article>
