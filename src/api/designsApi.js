@@ -88,9 +88,14 @@ export const createDesign = async (design) => {
 
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}));
-      throw new Error(
-        errorData.error || `Failed to create design: ${response.statusText}`,
-      );
+      const errorMessage =
+        errorData.error ||
+        (errorData.errors && typeof errorData.errors === "object"
+          ? Object.entries(errorData.errors)
+              .map(([field, messages]) => `${field}: ${messages.join(", ")}`)
+              .join("; ")
+          : `Failed to create design: ${response.statusText}`);
+      throw new Error(errorMessage);
     }
 
     const data = await response.json();
@@ -126,9 +131,14 @@ export const updateDesign = async (id, design) => {
 
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}));
-      throw new Error(
-        errorData.error || `Failed to update design: ${response.statusText}`,
-      );
+      const errorMessage =
+        errorData.error ||
+        (errorData.errors && typeof errorData.errors === "object"
+          ? Object.entries(errorData.errors)
+              .map(([field, messages]) => `${field}: ${messages.join(", ")}`)
+              .join("; ")
+          : `Failed to update design: ${response.statusText}`);
+      throw new Error(errorMessage);
     }
 
     const data = await response.json();

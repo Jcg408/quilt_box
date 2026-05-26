@@ -67,14 +67,19 @@ export function useQuiltEditor() {
   const [currentDesignName, setCurrentDesignName] = useState(
     "Untitled Quilt Block",
   );
-  const [isSaving, setIsSaving] = useState(false);
-  const [saveMessage, setSaveMessage] = useState(null);
-  const [saveEnabled, setSaveEnabled] = useState(false);
-
-  const buildDesignPayload = (name) => ({
-    name,
+  const [designFormValues, setDesignFormValues] = useState({
+    name: "",
     description: "",
     notes: "",
+  });
+  const [isDesignFormOpen, setIsDesignFormOpen] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [saveMessage, setSaveMessage] = useState(null);
+
+  const buildDesignPayload = ({ name, description, notes }) => ({
+    name,
+    description,
+    notes,
     canvas_data: {
       shapes,
     },
@@ -88,14 +93,21 @@ export function useQuiltEditor() {
     },
   });
 
-  const saveDesign = async () => {
-    const name = currentDesignName?.trim();
+  const saveDesign = async (formValues) => {
+    const name = formValues.name?.trim();
+    if (!name) {
+      throw new Error("Design name is required.");
+    }
 
     setIsSaving(true);
     setSaveMessage(null);
 
     try {
-      const payload = buildDesignPayload(name);
+      const payload = buildDesignPayload({
+        name,
+        description: formValues.description,
+        notes: formValues.notes,
+      });
 
       const savedDesign = currentDesignId
         ? await updateDesign(currentDesignId, payload)
@@ -112,6 +124,25 @@ export function useQuiltEditor() {
       setIsSaving(false);
     }
   };
+
+  const openDesignForm = () => {
+    setDesignFormValues({
+      name:
+        currentDesignName && currentDesignName !== "Untitled Quilt Block"
+          ? currentDesignName
+          : "",
+      description: "",
+      notes: "",
+    });
+    setSaveMessage(null);
+    setIsDesignFormOpen(true);
+  };
+
+  const closeDesignForm = () => {
+    setIsDesignFormOpen(false);
+  };
+
+  const isDesignFormValid = designFormValues.name.trim().length > 0;
 
   const addShapeAndSelect = (type) => {
     const newId = addShape(type);
@@ -273,9 +304,14 @@ export function useQuiltEditor() {
     setSelectedIds,
     currentDesignId,
     currentDesignName,
+    designFormValues,
+    setDesignFormValues,
+    isDesignFormOpen,
+    openDesignForm,
+    closeDesignForm,
+    isDesignFormValid,
     isSaving,
     saveMessage,
-    saveEnabled,
     saveDesign,
   };
 }

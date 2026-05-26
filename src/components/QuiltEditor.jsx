@@ -4,6 +4,7 @@ import PropertiesPanel from "./PropertiesPanel";
 import { ShapeRenderer } from "./ShapeRenderer";
 import PathAnchorEditor from "./PathAnchorEditor";
 import CanvasHeader from "./CanvasHeader";
+import DesignForm from "./DesignForm";
 import GridRenderer from "./GridRenderer";
 import { TRANSFORMER_CONFIG } from "../utils/constants.js";
 import { useQuiltEditor } from "../hooks/useQuiltEditor.js";
@@ -56,6 +57,12 @@ function QuiltEditor() {
     enterTransform,
     currentDesignId,
     currentDesignName,
+    designFormValues,
+    setDesignFormValues,
+    isDesignFormOpen,
+    openDesignForm,
+    closeDesignForm,
+    isDesignFormValid,
     isSaving,
     saveMessage,
     saveDesign,
@@ -70,10 +77,27 @@ function QuiltEditor() {
         onWidthChange={handleWidthChange}
         onHeightChange={handleHeightChange}
         onGridModeToggle={cycleGridMode}
-        onSaveDesign={saveDesign}
+        onSaveDesign={openDesignForm}
         isSaving={isSaving}
         saveMessage={saveMessage}
       />
+
+      {isDesignFormOpen && (
+        <DesignForm
+          values={designFormValues}
+          onChange={setDesignFormValues}
+          onSubmit={async (values) => {
+            await saveDesign(values);
+            closeDesignForm();
+          }}
+          onClose={closeDesignForm}
+          isSaving={isSaving}
+          isValid={isDesignFormValid}
+          errorMessage={
+            saveMessage?.startsWith("Save failed") ? saveMessage : null
+          }
+        />
+      )}
 
       <div className="editor-main">
         <Toolbar onAddShape={addShapeAndSelect} />

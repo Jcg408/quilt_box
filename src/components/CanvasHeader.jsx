@@ -11,7 +11,6 @@ function CanvasHeader({
   onSaveDesign,
   isSaving,
   saveMessage,
-  saveEnabled,
 }) {
   const widthInInches = canvasWidth / PIXELS_PER_INCH;
   const heightInInches = canvasHeight / PIXELS_PER_INCH;
@@ -23,11 +22,12 @@ function CanvasHeader({
         <button
           className="save-design-button"
           onClick={onSaveDesign}
-          disabled={!saveEnabled || isSaving}
+          disabled={isSaving}
           title="Save current design"
         >
           {isSaving ? "Saving…" : "Save Design"}
         </button>
+        {saveMessage && <span className="save-status">{saveMessage}</span>}
         <button
           className="grid-toggle-button"
           onClick={onGridModeToggle}

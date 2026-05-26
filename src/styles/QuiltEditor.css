@@ -135,7 +135,7 @@
 
 .save-design-button:disabled {
   background-color: #ccc;
-  border:none;
+  border: none;
   color: white;
   cursor: not-allowed;
   opacity: 0.6;
@@ -323,4 +323,107 @@
   .control-group input[type="number"] {
     width: 60px;
   }
+}
+
+.design-form-modal {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+}
+
+.design-form-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(12, 20, 38, 0.55);
+}
+
+.design-form {
+  position: relative;
+  width: min(520px, calc(100% - 32px));
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.18);
+  padding: 24px;
+  z-index: 1;
+  display: grid;
+  gap: 14px;
+}
+
+.design-form h2 {
+  margin: 0;
+  color: #0c4d70;
+  font-size: 1.35rem;
+}
+
+.design-form-field {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.design-form-field label {
+  font-weight: 700;
+  color: #1d3b55;
+}
+
+.design-form-field input,
+.design-form-field textarea {
+  width: 100%;
+  border: 1px solid #d8dbe2;
+  border-radius: 8px;
+  padding: 0.9rem 1rem;
+  font-size: 0.95rem;
+  color: #1b2430;
+  resize: vertical;
+}
+
+.design-form-field input:focus,
+.design-form-field textarea:focus {
+  outline: none;
+  border-color: #0c4d70;
+  box-shadow: 0 0 0 3px rgba(12, 77, 112, 0.15);
+}
+
+.design-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.design-form-actions button {
+  min-width: 110px;
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.design-form-actions .button-secondary {
+  background: #f5f7fb;
+  color: #2b3a4c;
+  border-color: #d8dbe2;
+}
+
+.design-form-actions button[type="submit"] {
+  background: #0c4d70;
+  color: white;
+  border-color: #0c4d70;
+}
+
+.design-form-actions button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.design-form-error {
+  color: #b33a3a;
+  background: #ffe5e5;
+  border: 1px solid #f1c1c1;
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  font-size: 0.92rem;
 }

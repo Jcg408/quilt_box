@@ -241,15 +241,161 @@
   margin-bottom: 1rem;
 }
 
-.feature-title {
-  font-size: 1.5rem;
-  margin-bottom: 1rem;
-  background: linear-gradient(135deg, #0c4d70, #1a7aa3);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+.design-list-section {
+  padding: 4rem 2rem;
+  background-color: #eef6fb;
 }
 
+.design-list-header {
+  max-width: 1200px;
+  margin: 0 auto 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.design-list-header h2 {
+  font-size: 2.5rem;
+  color: #0c4d70;
+}
+
+.design-list-copy {
+  color: #4b5f7a;
+  line-height: 1.7;
+  max-width: 720px;
+}
+
+.design-list-status,
+.design-list-error {
+  max-width: 1200px;
+  margin: 0 auto 1.5rem;
+  color: #334155;
+  font-size: 1rem;
+}
+
+.design-list-error {
+  color: #9b2c2c;
+}
+
+.design-card-grid {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(240px, 1fr));
+  gap: 1.5rem;
+}
+
+.design-card {
+  background: white;
+  border-radius: 18px;
+  box-shadow: 0 12px 30px rgba(48, 79, 130, 0.08);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+.design-card-image {
+  min-height: 180px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #f7fbff 0%, #eef6fb 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.design-card-image img {
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+  display: block;
+}
+
+.design-card-placeholder {
+  width: 100%;
+  height: 180px;
+  display: grid;
+  place-items: center;
+  color: #475569;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.design-card-content {
+  padding: 1.5rem;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.design-card-content h3 {
+  margin: 0;
+  color: #0c4d70;
+  font-size: 1.3rem;
+}
+
+.design-card-description,
+.design-card-notes {
+  color: #475569;
+  line-height: 1.7;
+  font-size: 0.96rem;
+}
+
+.design-card-notes {
+  margin-top: 0.5rem;
+}
+
+.design-card-actions {
+  padding: 0 1.5rem 1.5rem;
+}
+
+.design-card-button {
+  width: 100%;
+  padding: 0.9rem 1rem;
+  border: none;
+  border-radius: 10px;
+  background-color: #0c4d70;
+  color: white;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    transform 0.2s,
+    background-color 0.2s;
+}
+
+.design-card-button:hover:not(:disabled) {
+  background-color: #0a3d5a;
+  transform: translateY(-1px);
+}
+
+.design-card-button:disabled {
+  background-color: #94a3b8;
+  cursor: not-allowed;
+}
+
+@media (max-width: 1024px) {
+  .design-card-grid {
+    grid-template-columns: repeat(2, minmax(240px, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .design-list-section {
+    padding: 3rem 1rem;
+  }
+
+  .design-card-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .design-list-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
 .feature-description {
   color: #666;
   line-height: 1.6;
@@ -316,6 +462,36 @@
     min-width: 200px;
   }
 
+  .nav-library-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+  }
+
+  .library-label {
+    color: #334155;
+    font-weight: 700;
+    font-size: 0.9rem;
+  }
+
+  .library-select {
+    width: 100%;
+    border: 1px solid #cbd5e1;
+    background: white;
+    color: #0f172a;
+    border-radius: 8px;
+    padding: 0.75rem 0.9rem;
+    font-size: 0.95rem;
+    appearance: none;
+  }
+
+  .library-select:focus {
+    outline: none;
+    border-color: #0c4d70;
+    box-shadow: 0 0 0 3px rgba(12, 77, 112, 0.12);
+  }
+
   .nav-open {
     display: block;
   }
@@ -330,13 +506,27 @@
     width: 100%;
   }
 
-  .nav-list a {
+  .nav-list a,
+  .library-select {
     display: block;
+    width: 100%;
     padding: 0.75rem 1rem;
     border-radius: 4px;
+    background: transparent;
+    border: none;
+    color: #334155;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
   }
 
-  .nav-list a:hover {
+  .nav-library-item {
+    width: auto;
+  }
+
+  .nav-list a:hover,
+  .library-select:hover,
+  .library-select:focus {
     background-color: #f0f0f0;
   }
 
