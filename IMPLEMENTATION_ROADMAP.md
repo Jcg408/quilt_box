@@ -2,17 +2,43 @@
 
 ## Current Status
 
-**Last Updated:** May 22, 2026
+**Last Updated:** May 26, 2026
 
 ### 📋 Next Immediate Steps
 
-1. **UI Integration for Save/Load** - Connect API client to React editor
-   - Add save/load/delete buttons to editor interface
-   - Create design gallery/list view for browsing saved designs
-   - Implement loading states and error handling in UI
-   - Auto-save functionality
-2. **Export Features** - PNG/SVG export and print templates
-3. **Alignment Tools** - Snap-to-grid and shape alignment helpers
+1. **Design Loading** - Load saved designs into the editor
+   - Add "Edit" button to BlockDesignList cards to load design into QuiltEditor
+   - Implement design data deserialization in QuiltEditor
+   - Handle loading states and errors
+2. **Design Management** - Delete and update capabilities
+   - Add delete button/functionality to design cards
+   - Implement update workflow (edit existing design)
+3. **Export Features** - PNG/SVG export and print templates
+4. **Alignment Tools** - Snap-to-grid and shape alignment helpers
+
+### 🎯 Current Capabilities
+
+**What's Working Now:**
+
+- ✅ Full shape editor with 10 shapes (square, rectangle, circle, half-circle, quarter-circle, triangle, hexagon, pentagon, octagon, parallelogram)
+- ✅ Complete shape manipulation (drag, resize, rotate, flip, layer ordering)
+- ✅ Multi-selection and group operations
+- ✅ Copy/paste with keyboard shortcuts
+- ✅ SVG path editing with anchor point manipulation
+- ✅ Color customization with hex color pickers and color history
+- ✅ Grid system with half-inch and 1-inch lines
+- ✅ Undo functionality with history management
+- ✅ **Save designs to PostgreSQL database via Rails API**
+- ✅ **Browse saved designs in gallery view**
+- ✅ **Tailwind CSS v4 installed for future styling enhancements**
+- ✅ Responsive design (desktop and mobile layouts)
+
+**Ready to Build:**
+
+- Load saved designs into editor for editing
+- Delete designs from gallery
+- Export to PNG/SVG
+- Auto-save functionality
 
 ### ✅ Completed Features
 
@@ -224,6 +250,40 @@
   - Environment-based API URL configuration via `.env` (VITE_API_URL)
   - Tested and verified with Postman (all endpoints working correctly)
 
+**Save/Load Features:**
+
+- ✅ **Save Design UI** - Complete save workflow integrated in QuiltEditor:
+  - Save button in CanvasHeader triggers BlockDesignForm modal
+  - `BlockDesignForm.jsx` component with name, description, and notes fields
+  - `saveDesign()` function in `useQuiltEditor` hook handles create/update logic
+  - Serializes canvas data (shapes array, canvas dimensions, settings) to JSON
+  - Automatically determines create vs update based on `currentDesignId`
+  - Loading states and error handling with user feedback messages
+  - Form validation (name required)
+- ✅ **Design Gallery Page** - Browse and view saved designs:
+  - `DesignsPage.jsx` component with route at `/designs`
+  - `BlockDesignList.jsx` component displays all saved designs in card grid
+  - Fetches designs from API on mount with loading/error states
+  - Design cards show thumbnail, name, description, and notes
+  - "Fetch design" button to retrieve individual design data (ready for load functionality)
+  - Placeholder thumbnails for designs without images
+  - Responsive grid layout (3 columns desktop, 2 tablet, 1 mobile)
+- ✅ **Routing Updates** - Navigation to design gallery:
+  - `/designs` route added to App.jsx
+  - LandingPage navigation updated with link to Designs page
+  - Clean route structure: `/` (landing), `/designs` (gallery), `/editor` (canvas)
+
+**Styling Infrastructure:**
+
+- ✅ **Tailwind CSS v4** - Modern utility-first CSS framework installed:
+  - Tailwind v4.3.0, PostCSS, and Autoprefixer installed as dev dependencies
+  - `@import "tailwindcss"` directive added to `src/index.css`
+  - Custom theme configuration in `src/theme.css` with brand colors:
+    - `--color-theme-blue: #0c4d70` (primary brand color)
+    - `--color-theme-light-blue: #1a7aa3` (hover/accent color)
+  - Coexists with existing CSS files for gradual migration
+  - Available for new features and components going forward
+
 **Testing:**
 
 - ✅ **Unit Tests Added** - Core functionality test coverage:
@@ -259,12 +319,21 @@
 
 **Save/Load:**
 
-- ⏳ **UI Integration** - Connect API client to React editor UI:
-  - Add save/load/delete buttons to editor interface
-  - Implement design list/gallery view for browsing saved designs
-  - Handle loading states and error messages in UI
-  - Auto-save functionality
-  - Load design into canvas from backend
+- ⏳ **Load Design into Editor** - Ability to load saved designs for editing:
+  - Add "Edit" or "Open" button to design cards in BlockDesignList
+  - Navigate to QuiltEditor with design ID in URL or state
+  - Fetch design data and deserialize into shapes array
+  - Restore canvas dimensions and settings from saved design
+  - Handle loading states and errors gracefully
+- ⏳ **Update Existing Design** - Edit and save changes to existing designs:
+  - Track current design ID in QuiltEditor state
+  - Save button updates existing design instead of creating new one
+  - Show design name in header when editing existing design
+- ⏳ **Delete Design** - Remove designs from database:
+  - Delete button on design cards in BlockDesignList
+  - Confirmation dialog before deletion
+  - Refresh list after successful deletion
+- ⏳ **Auto-save** - Periodic background saving of work in progress
 - ⏳ localStorage cache (optional fallback for offline work)
 - ⏳ **Export Implementation** - Build export service and functionality:
   - Implement `DesignExportService` for PNG/SVG/template generation
@@ -390,14 +459,43 @@ const shapes = [
 ```
 src/
   components/
-    LandingPage.jsx       - Landing page with hero and features
-    QuiltEditor.jsx       - Main canvas editor component
-    Toolbar.jsx           - Shape selection toolbar (left sidebar)
-    PropertiesPanel.jsx   - Right sidebar with tabbed navigation, properties, actions, and shortcuts
+    LandingPage.jsx         - Landing page with hero and features
+    DesignsPage.jsx         - Design gallery page showing saved designs
+    BlockDesignList.jsx     - Design cards grid with fetch functionality
+    BlockDesignForm.jsx     - Modal form for saving designs (name, description, notes)
+    QuiltEditor.jsx         - Main canvas editor component
+    Toolbar.jsx             - Shape selection toolbar (left sidebar)
+    PropertiesPanel.jsx     - Right sidebar with tabbed navigation, properties, actions, and shortcuts
+    CanvasHeader.jsx        - Canvas header with grid toggle, size controls, and save button
+    GridRenderer.jsx        - Grid lines and dots rendering
+    ShapeRenderer.jsx       - Konva shape rendering component
+    ShapeProperties.jsx     - Properties form UI
+    ShapeActions.jsx        - Action buttons UI
+    PanelNavigation.jsx     - Tab navigation for properties panel
+    PathAnchorEditor.jsx    - SVG path anchor point editor
+  hooks/
+    useQuiltEditor.js       - Main editor state and logic hook
+    useCanvasState.js       - Canvas dimensions and grid mode state
+    useColorManagement.js   - Color picker state and color history
+    useShapeDimensions.js   - Shape dimension state management
+    useShapeSelection.js    - Selection and transform mode state
+    useShapeOperations.js   - All shape CRUD operations, grouping, and history
+    useKeyboardShortcuts.js - Centralized keyboard event handling
+  utils/
+    constants.js            - Shared constants (scale, colors, defaults)
+    shapeHelpers.js         - Shape creation and manipulation functions
+    pathHelpers.js          - SVG path conversion, parsing, and manipulation
+    historyManager.js       - Undo/redo state management
+    gridHelpers.js          - Grid rendering logic
+  api/
+    designsApi.js           - API client for backend CRUD operations
   styles/
-    QuiltEditor.css       - Editor layout, header, and canvas styles
-    Toolbar.css           - Toolbar button styles with SVG icons
-    PropertiesPanel.css   - Sidebar navigation, properties, actions, and shortcuts styles
+    QuiltEditor.css         - Editor layout, header, and canvas styles
+    Toolbar.css             - Toolbar button styles with SVG icons
+    PropertiesPanel.css     - Sidebar navigation, properties, actions, and shortcuts styles
+  theme.css                 - Tailwind v4 theme customization with brand colors
+  index.css                 - Global styles with Tailwind imports
+  App.css                   - Landing page and shared component styles
 ```
 
 ---

@@ -64,8 +64,7 @@ function BlockDesignList({ onFetchDesign }) {
         <div>
           <h2>Saved Quilt Blocks</h2>
           <p className="design-list-copy">
-            Browse the saved block designs in your library and fetch one to open
-            it for editing.
+            Browse the saved block designs.
           </p>
         </div>
       </div>
