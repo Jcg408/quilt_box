@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import geometricIcon from "../svgs/geometric.svg";
 import saveFileIcon from "../svgs/saveFile.svg";
 import dragDropIcon from "../svgs/dragDrop.svg";
@@ -48,7 +48,6 @@ function LandingPage() {
 
   return (
     <div className="app">
-      {/* Header */}
       <header className="header">
         <div className="header-container">
           <div className="logo">
@@ -68,16 +67,16 @@ function LandingPage() {
             <nav className={`nav ${isMenuOpen ? "nav-open" : ""}`}>
               <ul className="nav-list">
                 <li>
-                  <a href="#library">Library</a>
+                  <Link to="/designs"
+                  >
+                    Designs
+                  </Link>
                 </li>
                 <li>
-                  <a href="#resources">Resources</a>
+                  <Link to="/resources">Resources</Link>
                 </li>
                 <li>
-                  <a href="#fabrics">Fabrics</a>
-                </li>
-                <li>
-                  <a href="#templates">Templates</a>
+                  <Link to="/templates">Templates</Link>
                 </li>
               </ul>
             </nav>

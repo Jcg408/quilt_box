@@ -1,4 +1,4 @@
-function DesignForm({
+function BlockDesignForm({
   values,
   onChange,
   onSubmit,
@@ -73,4 +73,4 @@ function DesignForm({
   );
 }
 
-export default DesignForm;
+export default BlockDesignForm;

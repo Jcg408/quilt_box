@@ -4,7 +4,7 @@ import PropertiesPanel from "./PropertiesPanel";
 import { ShapeRenderer } from "./ShapeRenderer";
 import PathAnchorEditor from "./PathAnchorEditor";
 import CanvasHeader from "./CanvasHeader";
-import DesignForm from "./DesignForm";
+import BlockDesignForm from "./BlockDesignForm";
 import GridRenderer from "./GridRenderer";
 import { TRANSFORMER_CONFIG } from "../utils/constants.js";
 import { useQuiltEditor } from "../hooks/useQuiltEditor.js";
@@ -57,12 +57,12 @@ function QuiltEditor() {
     enterTransform,
     currentDesignId,
     currentDesignName,
-    designFormValues,
-    setDesignFormValues,
-    isDesignFormOpen,
-    openDesignForm,
-    closeDesignForm,
-    isDesignFormValid,
+    BlockdesignFormValues,
+    setBlockDesignFormValues,
+    isBlockDesignFormOpen,
+    openBlockDesignForm,
+    closeBlockDesignForm,
+    isBlockDesignFormValid,
     isSaving,
     saveMessage,
     saveDesign,
@@ -77,22 +77,22 @@ function QuiltEditor() {
         onWidthChange={handleWidthChange}
         onHeightChange={handleHeightChange}
         onGridModeToggle={cycleGridMode}
-        onSaveDesign={openDesignForm}
+        onSaveDesign={openBlockDesignForm}
         isSaving={isSaving}
         saveMessage={saveMessage}
       />
 
-      {isDesignFormOpen && (
-        <DesignForm
-          values={designFormValues}
-          onChange={setDesignFormValues}
+      {isBlockDesignFormOpen && (
+        <BlockDesignForm
+          values={BlockdesignFormValues}
+          onChange={setBlockDesignFormValues}
           onSubmit={async (values) => {
             await saveDesign(values);
-            closeDesignForm();
+            closeBlockDesignForm();
           }}
-          onClose={closeDesignForm}
+          onClose={closeBlockDesignForm}
           isSaving={isSaving}
-          isValid={isDesignFormValid}
+          isValid={isBlockDesignFormValid}
           errorMessage={
             saveMessage?.startsWith("Save failed") ? saveMessage : null
           }

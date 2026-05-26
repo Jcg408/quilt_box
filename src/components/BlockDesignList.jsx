@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { fetchDesigns, fetchDesign } from "../api/designsApi.js";
 
-function DesignList({ onFetchDesign }) {
+function BlockDesignList({ onFetchDesign }) {
   const [designs, setDesigns] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -132,4 +132,4 @@ function DesignList({ onFetchDesign }) {
   );
 }
 
-export default DesignList;
+export default BlockDesignList;

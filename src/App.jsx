@@ -1,7 +1,7 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import "./App.css";
 import LandingPage from "./components/LandingPage";
-import LibraryPage from "./components/LibraryPage";
+import DesignsPage from "./components/DesignsPage";
 import QuiltEditor from "./components/QuiltEditor";
 
 function App() {
@@ -9,7 +9,7 @@ function App() {
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<LandingPage />} />
-        <Route path="/library" element={<LibraryPage />} />
+        <Route path="/designs" element={<DesignsPage />} />
         <Route path="/editor" element={<QuiltEditor />} />
       </Routes>
     </BrowserRouter>
