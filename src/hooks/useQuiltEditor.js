@@ -6,7 +6,7 @@ import { useShapeOperations } from "./useShapeOperations.js";
 import { useKeyboardShortcuts } from "./useKeyboardShortcuts.js";
 import { createDesign, updateDesign, fetchDesign } from "../api/designsApi.js";
 
-export function useQuiltEditor() {
+export function useQuiltEditor(stageRef) {
   const { designId } = useParams();
   const [pathEditMode, setPathEditMode] = useState(false);
   const [pathAddMode, setPathAddMode] = useState(false);
@@ -84,7 +84,25 @@ export function useQuiltEditor() {
   const [isSaving, setIsSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState(null);
 
-  const buildDesignPayload = ({ name, description, notes }) => ({
+  const generateThumbnail = (stageRef) => {
+    if (!stageRef.current) return null;
+
+    const transformer = stageRef.current.findOne("Transformer");
+    const transformerVisible = transformer?.visible();
+    if (transformer) transformer.visible(false);
+
+    const dataUrl = stageRef.current.toDataURL({
+      pixelRatio: 0.5,
+      mimeType: "image/png",
+      quality: 0.8,
+    });
+
+    if (transformer) transformer.visible(transformerVisible);
+
+    return dataUrl;
+  };
+
+  const buildDesignPayload = ({ name, description, notes, stageRef }) => ({
     name,
     description,
     notes,
@@ -99,6 +117,7 @@ export function useQuiltEditor() {
     metadata: {
       savedAt: new Date().toISOString(),
     },
+    thumbnail: generateThumbnail(stageRef), // add thumbnail data
   });
 
   const saveDesign = async (formValues) => {
@@ -115,7 +134,9 @@ export function useQuiltEditor() {
         name,
         description: formValues.description,
         notes: formValues.notes,
+        stageRef,
       });
+      console.log('payload', payload)
 
       const savedDesign = currentDesignId
         ? await updateDesign(currentDesignId, payload)

@@ -47,7 +47,7 @@ function BlockDesignList() {
       <div className="design-list-header">
         <div>
           <h2>Saved Quilt Blocks</h2>
-          <p className="design-list-copy">Browse the saved block designs.</p>
+          <p className="design-list-copy">Browse your saved block designs.</p>
         </div>
       </div>
 

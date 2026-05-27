@@ -1,3 +1,4 @@
+import {useRef} from "react";
 import { Stage, Layer, Transformer, Group } from "react-konva";
 import Toolbar from "./Toolbar";
 import PropertiesPanel from "./PropertiesPanel";
@@ -11,6 +12,8 @@ import { useQuiltEditor } from "../hooks/useQuiltEditor.js";
 import "../styles/QuiltEditor.css";
 
 function QuiltEditor() {
+  const stageRef = useRef(null);
+
   const {
     canvasWidth,
     canvasHeight,
@@ -69,7 +72,7 @@ function QuiltEditor() {
     saveDesign,
     isLoadingDesign,
     loadError,
-  } = useQuiltEditor();
+  } = useQuiltEditor(stageRef);
 
   return (
     <div className="editor-container">
@@ -135,6 +138,7 @@ function QuiltEditor() {
         <div className="canvas-area">
           <div className="canvas-wrapper">
             <Stage
+              ref={stageRef}
               width={canvasWidth}
               height={canvasHeight}
               className="konva-stage"

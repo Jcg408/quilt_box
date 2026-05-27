@@ -6,12 +6,12 @@ module Api
       # GET /api/v1/designs
       def index
         @designs = Design.all.order(created_at: :desc)
-        render json: @designs, include: [ :thumbnail, :reference_images ]
+        render json: @designs, include: [ :thumbnail, :reference_images ], methods: [ :thumbnail_url ]
       end
 
       # GET /api/v1/designs/:id
       def show
-        render json: @design, include: [ :thumbnail, :reference_images ]
+        render json: @design, include: [ :thumbnail, :reference_images ], methods: [ :thumbnail_url]
       end
 
       # POST /api/v1/designs

@@ -2,26 +2,23 @@
 
 ## Current Status
 
-**Last Updated:** May 26, 2026
+**Last Updated:** May 27, 2026
 
 ### 📋 Next Immediate Steps
 
-1. **Thumbnail Generation** - Capture canvas as thumbnail when saving
-   - Add ref to Konva Stage component for image capture
-   - Generate thumbnail using stage.toDataURL() method
-   - Temporarily hide transformer and selection during capture
-   - Include thumbnail in design payload (base64 or separate upload)
-   - Update backend to handle thumbnail storage with Active Storage
-   - Display thumbnails in BlockDesignList cards
-2. **Design Management** - Delete and update capabilities
+1. **Design Management** - Delete and update capabilities
    - Add delete button to design cards with confirmation dialog
    - Refresh design list after successful deletion
-3. **Export Features** - PNG/SVG export and print templates
+2. **Export Features** - PNG/SVG export and print templates
    - Implement client-side export using Konva's built-in methods
    - Add export buttons to editor or design cards
-4. **Alignment Tools** - Snap-to-grid and shape alignment helpers
+3. **Alignment Tools** - Snap-to-grid and shape alignment helpers
    - Enable snap-to-grid option for precise placement
    - Add alignment helpers (align left, center, right, top, middle, bottom)
+4. **Thumbnail Review** - Improve saved preview consistency
+   - Verify Active Storage thumbnail uploads for all saved designs
+   - Ensure `thumbnail_url` is returned for API listing and detail responses
+   - Make BlockDesignList render actual thumbnails and fallback safely
 
 ### 🎯 Current Capabilities
 
@@ -238,6 +235,7 @@
   - PostgreSQL database (`quilt_box`) configured with `dotenv` for credentials
   - Active Storage installed for thumbnail and reference image attachments
   - `Design` model with JSONB columns for `canvas_data`, `settings`, and `metadata`
+  - `Design#thumbnail_url` returns Active Storage variant URLs using configured URL host options
   - Foreign keys reserved for `user_id`, `project_id`, and `template_id` (future expansion)
 - ✅ **API Controllers & Routes** - Clean RESTful endpoints:
   - `Api::BaseController` - Lightweight JSON API controller (inherits from `ActionController::API`)
@@ -263,6 +261,7 @@
   - `createDesign(design)` - POST new design to `/api/v1/designs`
   - `updateDesign(id, design)` - PUT update design at `/api/v1/designs/:id`
   - `deleteDesign(id)` - DELETE design, returns success message with ID
+  - Supports thumbnail upload via multipart `FormData` and converts data URLs to file blobs
   - All functions use const arrow syntax and include proper error handling
   - Environment-based API URL configuration via `.env` (VITE_API_URL)
   - Tested and verified with Postman (all endpoints working correctly)
@@ -274,6 +273,8 @@
   - `BlockDesignForm.jsx` component with name, description, and notes fields
   - `saveDesign()` function in `useQuiltEditor` hook handles create/update logic
   - Serializes canvas data (shapes array, canvas dimensions, settings) to JSON
+  - Generates stage thumbnail via `useQuiltEditor` and includes it in save payload
+  - Uploads thumbnail as multipart form data when saving designs
   - Automatically determines create vs update based on `currentDesignId`
   - Loading states and error handling with user feedback messages
   - Form validation (name required)
@@ -283,8 +284,8 @@
   - Fetches designs from API on mount with loading/error states
   - Design cards show thumbnail, name, description, and notes
   - "Edit Design" button navigates to editor with design loaded
-  - Placeholder thumbnails for designs without images
-  - Responsive grid layout (3 columns desktop, 2 tablet, 1 mobile)
+  - Uses actual Rails Active Storage `thumbnail_url` values when available, with placeholder thumbnails as fallback
+  - Responsive grid layout using `auto-fit` for flexible column count based on available space (minimum 240px per card)
 - ✅ **Load Design into Editor** - Open and edit saved designs:
   - Route parameter `/editor/:designId?` enables loading designs via URL
   - `useEffect` in `useQuiltEditor` fetches design data when designId present
@@ -301,7 +302,7 @@
   - Save button updates existing design instead of creating duplicate
   - Design metadata preserved through load/edit/save cycle
 - ✅ **Navigation Flow** - Intuitive navigation between pages:
-  - "← Back" button in CanvasHeader returns to design gallery
+  - "← Exit Block Canvas" button in CanvasHeader returns to landing page
   - Clean route structure: `/` (landing) → `/designs` (gallery) → `/editor/:id?` (canvas)
   - Users can view designs without making changes and navigate back
   - No forced save when leaving editor
@@ -352,13 +353,11 @@
 
 **Save/Load:**
 
-- ⏳ **Thumbnail Generation** - Capture canvas as design preview image:
-  - Add ref to Konva Stage component
-  - Use stage.toDataURL() to generate thumbnail
-  - Temporarily hide transformer and selection during capture
-  - Include thumbnail in design payload (base64 or file upload)
-  - Update backend to handle thumbnail storage with Active Storage
-  - Display actual thumbnails in BlockDesignList (currently using placeholders)
+- ✅ **Thumbnail Generation** - Capture canvas as design preview image:
+  - Ref to Konva Stage component is used to generate a PNG thumbnail
+  - Thumbnail is included in the design save payload and uploaded via `FormData`
+  - Rails backend now returns `thumbnail_url` for frontend rendering
+  - BlockDesignList displays actual thumbnails where available
 - ⏳ **Delete Design** - Remove designs from database:
   - Delete button on design cards in BlockDesignList
   - Confirmation dialog before deletion

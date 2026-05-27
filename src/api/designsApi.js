@@ -1,9 +1,61 @@
-/**
- * API Client for Quilt Block Designs
- */
-
 const API_BASE_URL =
   import.meta.env.VITE_API_URL || "http://localhost:3000/api/v1";
+
+const dataUrlToFile = async (dataUrl, filename = "thumbnail.png") => {
+  if (!dataUrl || typeof dataUrl !== "string") return null;
+  const [meta, base64] = dataUrl.split(",");
+  if (!meta?.startsWith("data:") || !base64) return null;
+
+  const mimeMatch = meta.match(/data:(.*?);base64/);
+  const mimeType = mimeMatch ? mimeMatch[1] : "application/octet-stream";
+
+  const response = await fetch(dataUrl);
+  const blob = await response.blob();
+
+  return new File([blob], filename, { type: mimeType });
+};
+
+const appendField = (formData, fieldKey, value, asJson = false) => {
+  if (value === undefined) return;
+  formData.append(
+    `design[${fieldKey}]`,
+    asJson ? JSON.stringify(value) : value,
+  );
+};
+
+const buildDesignFormData = async (design) => {
+  const formData = new FormData();
+
+  [
+    "name",
+    "description",
+    "notes",
+    "user_id",
+    "project_id",
+    "template_id",
+  ].forEach((field) => appendField(formData, field, design[field]));
+
+  ["canvas_data", "settings", "metadata"].forEach((field) =>
+    appendField(formData, field, design[field], true),
+  );
+
+  if (design.thumbnail) {
+    if (design.thumbnail instanceof Blob || design.thumbnail instanceof File) {
+      formData.append(
+        "design[thumbnail]",
+        design.thumbnail,
+        design.thumbnail.name || "thumbnail.png",
+      );
+    } else if (typeof design.thumbnail === "string") {
+      const thumbnailFile = await dataUrlToFile(design.thumbnail);
+      if (thumbnailFile) {
+        formData.append("design[thumbnail]", thumbnailFile);
+      }
+    }
+  }
+
+  return formData;
+};
 
 /**
  * Fetch all designs from the backend
@@ -25,7 +77,6 @@ export const fetchDesigns = async () => {
         errorData.error || `Failed to fetch designs: ${response.statusText}`,
       );
     }
-
     const data = await response.json();
     return data;
   } catch (error) {
@@ -78,12 +129,11 @@ export const fetchDesign = async (id) => {
  */
 export const createDesign = async (design) => {
   try {
+    const formData = await buildDesignFormData(design);
+
     const response = await fetch(`${API_BASE_URL}/designs`, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ design }),
+      body: formData,
     });
 
     if (!response.ok) {
@@ -121,12 +171,11 @@ export const createDesign = async (design) => {
  */
 export const updateDesign = async (id, design) => {
   try {
+    const formData = await buildDesignFormData(design);
+
     const response = await fetch(`${API_BASE_URL}/designs/${id}`, {
       method: "PUT",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ design }),
+      body: formData,
     });
 
     if (!response.ok) {

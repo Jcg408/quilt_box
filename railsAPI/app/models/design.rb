@@ -11,4 +11,16 @@ class Design < ApplicationRecord
   attribute :metadata, :json, default: {}
 
   validates :name, presence: true
+
+  def thumbnail_url
+    return unless thumbnail.attached?
+
+    host_options = Rails.application.config.action_mailer.default_url_options
+
+    Rails.application.routes.url_helpers.rails_representation_url(
+      thumbnail.variant(resize_to_limit: [ 180, 180 ]).processed,
+      host: host_options[:host],
+      port: host_options[:port]
+    )
+  end
 end

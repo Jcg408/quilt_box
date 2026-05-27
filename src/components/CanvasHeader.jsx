@@ -23,10 +23,10 @@ function CanvasHeader({
       <div className="header-actions">
         <button
           className="back-button"
-          onClick={() => navigate("/designs")}
-          title="Back to designs library"
+          onClick={() => navigate("/")}
+          title="Back to landing page"
         >
-          ← Back
+          ← Exit Block Canvas
         </button>
         <button
           className="save-design-button"

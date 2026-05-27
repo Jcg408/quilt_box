@@ -21,12 +21,5 @@ class CreateActiveStorageTables < ActiveRecord::Migration[8.1]
 
     add_index :active_storage_attachments, [ "record_type", "record_id", "name", "blob_id" ],
               name: "index_active_storage_attachments_uniqueness", unique: true
-
-    create_table :active_storage_variant_records do |t|
-      t.belongs_to :blob, null: false, foreign_key: { to_table: :active_storage_blobs }
-      t.string :variation_digest, null: false
-      t.index [ "blob_id", "variation_digest" ],
-              name: "index_active_storage_variant_records_uniqueness", unique: true
-    end
   end
 end
