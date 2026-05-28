@@ -2,7 +2,7 @@
 Prototype QuiltBox (quilt pattern generator)
 
 
-Create a prototype of a lLANDING PAGE for an application for users to generate ideas for quilting.
+Create a prototype of a LANDING PAGE for an application for users to generate ideas for quilting.
 NOTE: THIS IS TO PROTOTYPE THE LANDING PAGE FIRST.  WE WILL ITERATE THE LANDING PAGE BEFORE MOVING FORWARD.
 
 Sections:

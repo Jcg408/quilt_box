@@ -199,9 +199,9 @@ export const updateDesign = async (id, design) => {
 };
 
 /**
- * Delete a design from the backend
- * @param {string} id - The design ID to delete
- * @returns {Promise<Object>} Success message
+ * Delete a design by ID in the backend
+ * @param {string|number} id - The design ID
+ * @returns {Promise<void>} Resolves when deletion succeeds
  * @throws {Error} If the request fails
  */
 export const deleteDesign = async (id) => {
@@ -219,9 +219,6 @@ export const deleteDesign = async (id) => {
         errorData.error || `Failed to delete design: ${response.statusText}`,
       );
     }
-
-    // DELETE typically returns 204 No Content
-    return { message: "Design deleted successfully", id };
   } catch (error) {
     console.error(`Error deleting design ${id}:`, error);
     throw error;

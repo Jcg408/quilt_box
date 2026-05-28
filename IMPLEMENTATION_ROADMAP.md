@@ -2,23 +2,19 @@
 
 ## Current Status
 
-**Last Updated:** May 27, 2026
+**Last Updated:** May 28, 2026
 
 ### 📋 Next Immediate Steps
 
-1. **Design Management** - Delete and update capabilities
-   - Add delete button to design cards with confirmation dialog
-   - Refresh design list after successful deletion
+1. **Design Management** - Improve save validation and error handling
+   - Add stronger design metadata validation for name, description, and notes
+   - Improve save failure feedback instead of relying on the form submit button state alone
 2. **Export Features** - PNG/SVG export and print templates
    - Implement client-side export using Konva's built-in methods
    - Add export buttons to editor or design cards
 3. **Alignment Tools** - Snap-to-grid and shape alignment helpers
    - Enable snap-to-grid option for precise placement
    - Add alignment helpers (align left, center, right, top, middle, bottom)
-4. **Thumbnail Review** - Improve saved preview consistency
-   - Verify Active Storage thumbnail uploads for all saved designs
-   - Ensure `thumbnail_url` is returned for API listing and detail responses
-   - Make BlockDesignList render actual thumbnails and fallback safely
 
 ### 🎯 Current Capabilities
 
@@ -37,14 +33,16 @@
 - ✅ **Load designs into editor for editing** - Click "Edit Design" to open saved designs
 - ✅ **Update existing designs** - Save changes to previously saved designs
 - ✅ **Navigation flow** - Back button and seamless navigation between pages
+- ✅ **Gallery navigation buttons** - Home Page and Quilt Block Canvas buttons added to design list
 - ✅ **Background click deselection** - Click outside canvas/toolbar/panel to deselect
 - ✅ **Tailwind CSS v4 installed for future styling enhancements**
+- ✅ **Tailwind Vite plugin configured** in `vite.config.js` for Tailwind processing
 - ✅ Responsive design (desktop and mobile layouts)
+- ✅ **Delete designs from gallery** - confirmation prompt and local list refresh after deletion
+- ✅ **Thumbnail generation complete** - saved thumbnails persisted, `thumbnail_url` available to frontend
 
 **Ready to Build:**
 
-- Thumbnail generation for design previews
-- Delete designs from gallery
 - Export to PNG/SVG
 - Auto-save functionality
 
@@ -283,6 +281,7 @@
   - `BlockDesignList.jsx` component displays all saved designs in card grid
   - Fetches designs from API on mount with loading/error states
   - Design cards show thumbnail, name, description, and notes
+  - `Delete` button removes the design via backend DELETE and refreshes the list locally
   - "Edit Design" button navigates to editor with design loaded
   - Uses actual Rails Active Storage `thumbnail_url` values when available, with placeholder thumbnails as fallback
   - Responsive grid layout using `auto-fit` for flexible column count based on available space (minimum 240px per card)
@@ -358,7 +357,7 @@
   - Thumbnail is included in the design save payload and uploaded via `FormData`
   - Rails backend now returns `thumbnail_url` for frontend rendering
   - BlockDesignList displays actual thumbnails where available
-- ⏳ **Delete Design** - Remove designs from database:
+- ✅ **Delete Design** - Remove designs from database:
   - Delete button on design cards in BlockDesignList
   - Confirmation dialog before deletion
   - Refresh list after successful deletion

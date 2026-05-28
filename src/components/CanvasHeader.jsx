@@ -22,14 +22,14 @@ function CanvasHeader({
       <h1>Quilt Block Canvas</h1>
       <div className="header-actions">
         <button
-          className="back-button"
+          className="bg-theme-blue text-white text-sm font-semibold py-4 px-6 rounded-md hover:bg-hover-blue"
           onClick={() => navigate("/")}
           title="Back to landing page"
         >
-          ← Exit Block Canvas
+          Home
         </button>
         <button
-          className="save-design-button"
+          className="bg-theme-blue text-white text-sm font-semibold py-4 px-5 rounded-md hover:bg-hover-blue"
           onClick={onSaveDesign}
           disabled={isSaving}
           title="Save current design"
