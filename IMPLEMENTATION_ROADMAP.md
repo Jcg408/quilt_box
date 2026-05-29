@@ -324,6 +324,7 @@
   - `src/test/historyManager.test.js` - Tests for undo/redo and history management
   - `src/test/QuiltEditor.test.jsx` - Grid state and canvas size validation tests
   - `src/test/LandingPage.test.jsx` - Landing page smoke test
+  - `src/test/designsApi.test.js - Tests for api calls
   - All tests passing with Vitest
 
 ### ⏳ Pending Features

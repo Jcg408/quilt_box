@@ -1,0 +1,263 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import {
+  createDesign,
+  deleteDesign,
+  fetchDesign,
+  fetchDesigns,
+  updateDesign,
+} from "../api/designsApi.js";
+
+const mockJsonResponse = ({
+  ok = true,
+  statusText = "OK",
+  data = {},
+} = {}) => ({
+  ok,
+  statusText,
+  json: vi.fn().mockResolvedValue(data),
+});
+
+describe("designsApi", () => {
+  beforeEach(() => {
+    global.fetch = vi.fn();
+  });
+
+  it("fetchDesigns sends a GET request and returns the response JSON", async () => {
+    const designs = [{ id: 1, name: "Star Block" }];
+    global.fetch.mockResolvedValue(mockJsonResponse({ data: designs }));
+
+    const result = await fetchDesigns();
+
+    expect(result).toEqual(designs);
+    expect(global.fetch).toHaveBeenCalledWith(
+      "http://localhost:3000/api/v1/designs",
+      {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+        },
+      },
+    );
+  });
+
+  it("fetchDesigns throws the backend error message for non-ok responses", async () => {
+    global.fetch.mockResolvedValue(
+      mockJsonResponse({
+        ok: false,
+        statusText: "Bad Request",
+        data: { error: "Request rejected" },
+      }),
+    );
+
+    await expect(fetchDesigns()).rejects.toThrow("Request rejected");
+  });
+
+  it("fetchDesign sends a GET request for the requested id and returns JSON", async () => {
+    const design = { id: 42, name: "Log Cabin" };
+    global.fetch.mockResolvedValue(mockJsonResponse({ data: design }));
+
+    const result = await fetchDesign(42);
+
+    expect(result).toEqual(design);
+    expect(global.fetch).toHaveBeenCalledWith(
+      "http://localhost:3000/api/v1/designs/42",
+      {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+        },
+      },
+    );
+  });
+
+  it("fetchDesign falls back to the status text when the backend does not provide an error", async () => {
+    global.fetch.mockResolvedValue(
+      mockJsonResponse({
+        ok: false,
+        statusText: "Not Found",
+        data: {},
+      }),
+    );
+
+    await expect(fetchDesign(99)).rejects.toThrow(
+      "Failed to fetch design: Not Found",
+    );
+  });
+
+  it("createDesign posts FormData with scalar fields, JSON fields, and blob thumbnails", async () => {
+    const thumbnail = new File(["binary"], "cover.png", { type: "image/png" });
+    global.fetch.mockResolvedValue(mockJsonResponse({ data: { id: 5 } }));
+
+    await createDesign({
+      name: "Flying Geese",
+      description: "A classic block",
+      notes: "Use contrasting fabrics",
+      user_id: 7,
+      project_id: 8,
+      template_id: 9,
+      canvas_data: { shapes: [{ id: "shape-1" }] },
+      settings: { gridSize: 12 },
+      metadata: { tags: ["classic"] },
+      thumbnail,
+    });
+
+    const [, request] = global.fetch.mock.calls[0];
+    const { body, method } = request;
+
+    expect(method).toBe("POST");
+    expect(body).toBeInstanceOf(FormData);
+    expect(body.get("design[name]")).toBe("Flying Geese");
+    expect(body.get("design[description]")).toBe("A classic block");
+    expect(body.get("design[notes]")).toBe("Use contrasting fabrics");
+    expect(body.get("design[user_id]")).toBe("7");
+    expect(body.get("design[project_id]")).toBe("8");
+    expect(body.get("design[template_id]")).toBe("9");
+    expect(body.get("design[canvas_data]")).toBe(
+      JSON.stringify({ shapes: [{ id: "shape-1" }] }),
+    );
+    expect(body.get("design[settings]")).toBe(JSON.stringify({ gridSize: 12 }));
+    expect(body.get("design[metadata]")).toBe(
+      JSON.stringify({ tags: ["classic"] }),
+    );
+
+    const appendedThumbnail = body.get("design[thumbnail]");
+    expect(appendedThumbnail).toBeInstanceOf(File);
+    expect(appendedThumbnail.name).toBe("cover.png");
+    expect(appendedThumbnail.type).toBe("image/png");
+  });
+
+  it("createDesign converts data URL thumbnails before posting the API request", async () => {
+    global.fetch
+      .mockResolvedValueOnce({
+        blob: vi
+          .fn()
+          .mockResolvedValue(new Blob(["thumb"], { type: "image/png" })),
+      })
+      .mockResolvedValueOnce(mockJsonResponse({ data: { id: 11 } }));
+
+    await createDesign({
+      name: "Pinwheel",
+      canvas_data: { shapes: [] },
+      settings: { snap: true },
+      metadata: { source: "generated" },
+      thumbnail: "data:image/png;base64,dGVzdA==",
+    });
+
+    expect(global.fetch).toHaveBeenCalledTimes(2);
+    expect(global.fetch).toHaveBeenNthCalledWith(
+      1,
+      "data:image/png;base64,dGVzdA==",
+    );
+
+    const [, request] = global.fetch.mock.calls[1];
+    const appendedThumbnail = request.body.get("design[thumbnail]");
+
+    expect(request.method).toBe("POST");
+    expect(appendedThumbnail).toBeInstanceOf(File);
+    expect(appendedThumbnail.name).toBe("thumbnail.png");
+    expect(appendedThumbnail.type).toBe("image/png");
+  });
+
+  it("createDesign flattens backend validation errors into a readable message", async () => {
+    global.fetch.mockResolvedValue(
+      mockJsonResponse({
+        ok: false,
+        statusText: "Unprocessable Entity",
+        data: {
+          errors: {
+            name: ["can't be blank"],
+            canvas_data: ["must include shapes"],
+          },
+        },
+      }),
+    );
+
+    await expect(createDesign({ name: "" })).rejects.toThrow(
+      "name: can't be blank; canvas_data: must include shapes",
+    );
+  });
+
+  it("updateDesign sends a PUT request with FormData and preserves file thumbnails", async () => {
+    const thumbnail = new File(["updated"], "updated-thumb.png", {
+      type: "image/png",
+    });
+    global.fetch.mockResolvedValue(
+      mockJsonResponse({ data: { id: 12, name: "Updated" } }),
+    );
+
+    const result = await updateDesign(12, {
+      name: "Updated",
+      canvas_data: { shapes: [{ id: "shape-2" }] },
+      settings: { gridSize: 16 },
+      metadata: { revised: true },
+      thumbnail,
+    });
+
+    expect(result).toEqual({ id: 12, name: "Updated" });
+
+    const [url, request] = global.fetch.mock.calls[0];
+    expect(url).toBe("http://localhost:3000/api/v1/designs/12");
+    expect(request.method).toBe("PUT");
+    expect(request.body.get("design[canvas_data]")).toBe(
+      JSON.stringify({ shapes: [{ id: "shape-2" }] }),
+    );
+    expect(request.body.get("design[settings]")).toBe(
+      JSON.stringify({ gridSize: 16 }),
+    );
+    expect(request.body.get("design[metadata]")).toBe(
+      JSON.stringify({ revised: true }),
+    );
+    expect(request.body.get("design[thumbnail]").name).toBe(
+      "updated-thumb.png",
+    );
+  });
+
+  it("updateDesign flattens backend validation errors into a readable message", async () => {
+    global.fetch.mockResolvedValue(
+      mockJsonResponse({
+        ok: false,
+        statusText: "Unprocessable Entity",
+        data: {
+          errors: {
+            settings: ["is invalid"],
+            metadata: ["must be an object"],
+          },
+        },
+      }),
+    );
+
+    await expect(updateDesign(12, { name: "Updated" })).rejects.toThrow(
+      "settings: is invalid; metadata: must be an object",
+    );
+  });
+
+  it("deleteDesign sends DELETE and resolves when the backend succeeds", async () => {
+    global.fetch.mockResolvedValue(mockJsonResponse());
+
+    await expect(deleteDesign(3)).resolves.toBeUndefined();
+    expect(global.fetch).toHaveBeenCalledWith(
+      "http://localhost:3000/api/v1/designs/3",
+      {
+        method: "DELETE",
+        headers: {
+          "Content-Type": "application/json",
+        },
+      },
+    );
+  });
+
+  it("deleteDesign throws a meaningful error when the backend rejects the request", async () => {
+    global.fetch.mockResolvedValue(
+      mockJsonResponse({
+        ok: false,
+        statusText: "Forbidden",
+        data: { error: "Cannot delete shared design" },
+      }),
+    );
+
+    await expect(deleteDesign(3)).rejects.toThrow(
+      "Cannot delete shared design",
+    );
+  });
+});
