@@ -8,7 +8,7 @@ import {
   addAnchorPoint,
   addAnchorPointAtPosition,
   deleteAnchorPoint,
-} from "../utils/pathHelpers.js";
+} from "../../utils/pathHelpers.js";
 
 /**
  * PathAnchorEditor - Displays and manages anchor points for path editing

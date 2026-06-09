@@ -2,9 +2,9 @@ import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import AuthDialog from "./AuthDialog.jsx";
 import LandingPageAuthActions from "./LandingPageAuthActions.jsx";
-import geometricIcon from "../svgs/geometric.svg";
-import saveFileIcon from "../svgs/saveFile.svg";
-import dragDropIcon from "../svgs/dragDrop.svg";
+import geometricIcon from "../../svgs/geometric.svg";
+import saveFileIcon from "../../svgs/saveFile.svg";
+import dragDropIcon from "../../svgs/dragDrop.svg";
 
 function LandingPage() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);

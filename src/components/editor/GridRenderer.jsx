@@ -1,5 +1,5 @@
 import { Line, Circle } from "react-konva";
-import { generateGridData } from "../utils/gridHelpers.js";
+import { generateGridData } from "../../utils/gridHelpers.js";
 
 function GridRenderer({ canvasWidth, canvasHeight, gridMode }) {
   const { lines, dots } = generateGridData(canvasWidth, canvasHeight, gridMode);

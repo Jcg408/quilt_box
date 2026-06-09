@@ -18,7 +18,7 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { BrowserRouter } from "react-router-dom";
-import QuiltEditor from "../components/QuiltEditor";
+import QuiltEditor from "../components/editor/QuiltEditor";
 
 // Helper to render with router
 const renderWithRouter = (component) => {

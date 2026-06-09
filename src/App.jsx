@@ -1,10 +1,10 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import "./App.css";
 import { AuthProvider } from "./contexts/AuthContext.jsx";
-import LandingPage from "./components/LandingPage";
-import DesignsPage from "./components/DesignsPage";
-import QuiltEditor from "./components/QuiltEditor";
-import ResetPasswordPage from "./components/ResetPasswordPage";
+import LandingPage from "./components/landing/LandingPage";
+import DesignsPage from "./components/landing/DesignsPage";
+import QuiltEditor from "./components/editor/QuiltEditor";
+import ResetPasswordPage from "./components/landing/ResetPasswordPage";
 
 function App() {
   return (

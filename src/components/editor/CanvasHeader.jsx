@@ -1,5 +1,5 @@
-import { PIXELS_PER_INCH } from "../utils/constants.js";
-import { getGridButtonText } from "../utils/gridHelpers.js";
+import { PIXELS_PER_INCH } from "../../utils/constants.js";
+import { getGridButtonText } from "../../utils/gridHelpers.js";
 import { useNavigate } from "react-router-dom";
 
 function CanvasHeader({

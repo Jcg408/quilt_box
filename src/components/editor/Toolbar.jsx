@@ -1,14 +1,14 @@
-import "../styles/Toolbar.css";
-import squareIcon from "../svgs/shapes/square.svg";
-import rectangleIcon from "../svgs/shapes/rectangle.svg";
-import circleIcon from "../svgs/shapes/circle.svg";
-import quarterCircleIcon from "../svgs/shapes/quarterCircle.svg";
-import triangleIcon from "../svgs/shapes/triangle.svg";
-import hexagonIcon from "../svgs/shapes/hexagon.svg";
-import pentagonIcon from "../svgs/shapes/pentagon.svg";
-import octagonIcon from "../svgs/shapes/octagon.svg";
-import parallelogramIcon from "../svgs/shapes/parallelogram.svg";
-import lineIcon from "../svgs/shapes/line.svg";
+import "../../styles/Toolbar.css";
+import squareIcon from "../../svgs/shapes/square.svg";
+import rectangleIcon from "../../svgs/shapes/rectangle.svg";
+import circleIcon from "../../svgs/shapes/circle.svg";
+import quarterCircleIcon from "../../svgs/shapes/quarterCircle.svg";
+import triangleIcon from "../../svgs/shapes/triangle.svg";
+import hexagonIcon from "../../svgs/shapes/hexagon.svg";
+import pentagonIcon from "../../svgs/shapes/pentagon.svg";
+import octagonIcon from "../../svgs/shapes/octagon.svg";
+import parallelogramIcon from "../../svgs/shapes/parallelogram.svg";
+import lineIcon from "../../svgs/shapes/line.svg";
 
 function Toolbar({ onAddShape }) {
   const shapes = [

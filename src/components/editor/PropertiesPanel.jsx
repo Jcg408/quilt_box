@@ -1,10 +1,10 @@
 import { useState } from "react";
-import { useColorManagement } from "../hooks/useColorManagement.js";
-import { useShapeDimensions } from "../hooks/useShapeDimensions.js";
+import { useColorManagement } from "../../hooks/useColorManagement.js";
+import { useShapeDimensions } from "../../hooks/useShapeDimensions.js";
 import PanelNavigation from "./PanelNavigation.jsx";
 import ShapeActions from "./ShapeActions.jsx";
 import ShapeProperties from "./ShapeProperties.jsx";
-import "../styles/PropertiesPanel.css";
+import "../../styles/PropertiesPanel.css";
 
 function PropertiesPanel({
   selectedShape,

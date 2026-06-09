@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { deleteDesign, fetchDesigns } from "../api/designsApi.js";
+import { deleteDesign, fetchDesigns } from "../../api/designsApi.js";
 
 function BlockDesignList() {
   const navigate = useNavigate();

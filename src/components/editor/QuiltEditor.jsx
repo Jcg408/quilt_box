@@ -1,4 +1,4 @@
-import {useRef} from "react";
+import { useRef } from "react";
 import { Stage, Layer, Transformer, Group } from "react-konva";
 import Toolbar from "./Toolbar";
 import PropertiesPanel from "./PropertiesPanel";
@@ -7,9 +7,9 @@ import PathAnchorEditor from "./PathAnchorEditor";
 import CanvasHeader from "./CanvasHeader";
 import BlockDesignForm from "./BlockDesignForm";
 import GridRenderer from "./GridRenderer";
-import { TRANSFORMER_CONFIG } from "../utils/constants.js";
-import { useQuiltEditor } from "../hooks/useQuiltEditor.js";
-import "../styles/QuiltEditor.css";
+import { TRANSFORMER_CONFIG } from "../../utils/constants.js";
+import { useQuiltEditor } from "../../hooks/useQuiltEditor.js";
+import "../../styles/QuiltEditor.css";
 
 function QuiltEditor() {
   const stageRef = useRef(null);

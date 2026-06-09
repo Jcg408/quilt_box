@@ -500,20 +500,25 @@ const shapes = [
 ```
 src/
   components/
-    LandingPage.jsx         - Landing page with hero and features
-    DesignsPage.jsx         - Design gallery page showing saved designs
-    BlockDesignList.jsx     - Design cards grid with fetch functionality
-    BlockDesignForm.jsx     - Modal form for saving designs (name, description, notes)
-    QuiltEditor.jsx         - Main canvas editor component
-    Toolbar.jsx             - Shape selection toolbar (left sidebar)
-    PropertiesPanel.jsx     - Right sidebar with tabbed navigation, properties, actions, and shortcuts
-    CanvasHeader.jsx        - Canvas header with grid toggle, size controls, and save button
-    GridRenderer.jsx        - Grid lines and dots rendering
-    ShapeRenderer.jsx       - Konva shape rendering component
-    ShapeProperties.jsx     - Properties form UI
-    ShapeActions.jsx        - Action buttons UI
-    PanelNavigation.jsx     - Tab navigation for properties panel
-    PathAnchorEditor.jsx    - SVG path anchor point editor
+    landing/
+      LandingPage.jsx         - Landing page with hero and features
+      DesignsPage.jsx         - Design gallery page showing saved designs
+      BlockDesignList.jsx     - Design cards grid with fetch functionality
+      ResetPasswordPage.jsx   - Password reset page
+      AuthDialog.jsx          - Signup/login modal dialog
+      LandingPageAuthActions.jsx - Landing page auth action buttons
+    editor/
+      QuiltEditor.jsx         - Main canvas editor component
+      Toolbar.jsx             - Shape selection toolbar (left sidebar)
+      PropertiesPanel.jsx     - Right sidebar with tabbed navigation, properties, actions, and shortcuts
+      CanvasHeader.jsx        - Canvas header with grid toggle, size controls, and save button
+      GridRenderer.jsx        - Grid lines and dots rendering
+      ShapeRenderer.jsx       - Konva shape rendering component
+      ShapeProperties.jsx     - Properties form UI
+      ShapeActions.jsx        - Action buttons UI
+      PanelNavigation.jsx     - Tab navigation for properties panel
+      PathAnchorEditor.jsx    - SVG path anchor point editor
+      BlockDesignForm.jsx     - Modal form for saving designs (name, description, notes)
   hooks/
     useQuiltEditor.js       - Main editor state and logic hook
     useCanvasState.js       - Canvas dimensions and grid mode state
@@ -538,6 +543,9 @@ src/
   index.css                 - Global styles with Tailwind imports
   App.css                   - Landing page and shared component styles
 ```
+
+> Note: `components/` is now split into `landing/` and `editor/` to keep landing/auth components separate from the canvas/quilt editor components.
+
 
 ---
 
