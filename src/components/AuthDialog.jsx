@@ -1,0 +1,198 @@
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "../contexts/AuthContext.jsx";
+
+function getInitialFormState() {
+  return {
+    email: "",
+    password: "",
+    firstName: "",
+    lastName: "",
+    passwordConfirmation: "",
+  };
+}
+
+function AuthDialog({ isOpen, initialMode = "login", onClose }) {
+  const [authMode, setAuthMode] = useState(initialMode);
+  const [formState, setFormState] = useState(getInitialFormState);
+  const [loginError, setLoginError] = useState(null);
+  const navigate = useNavigate();
+  const { login, signup } = useAuth();
+
+  useEffect(() => {
+    if (!isOpen) {
+      return;
+    }
+
+    setAuthMode(initialMode);
+    setFormState(getInitialFormState());
+    setLoginError(null);
+  }, [initialMode, isOpen]);
+
+  if (!isOpen) {
+    return null;
+  }
+
+  const updateField = (fieldName) => (event) => {
+    const { value } = event.target;
+    setFormState((currentState) => ({
+      ...currentState,
+      [fieldName]: value,
+    }));
+  };
+
+  const handleClose = () => {
+    setLoginError(null);
+    onClose();
+  };
+
+  const handleAuthSubmit = async (event) => {
+    event.preventDefault();
+    setLoginError(null);
+
+    try {
+      if (authMode === "signup") {
+        await signup({
+          first_name: formState.firstName.trim(),
+          last_name: formState.lastName.trim(),
+          email: formState.email.trim(),
+          password: formState.password,
+          password_confirmation: formState.passwordConfirmation,
+        });
+      } else {
+        await login(formState.email.trim(), formState.password);
+      }
+
+      handleClose();
+      navigate("/designs");
+    } catch (error) {
+      setLoginError(error.message || "Failed to authenticate.");
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-6">
+      <div className="relative w-full max-w-xl rounded-[28px] bg-white p-8 shadow-2xl ring-1 ring-slate-900/5">
+        <button
+          className="absolute right-4 top-4 text-2xl text-slate-500 transition hover:text-slate-900"
+          onClick={handleClose}
+          aria-label="Close login dialog"
+        >
+          ×
+        </button>
+        <h2 className="mb-6 text-3xl font-semibold text-slate-900">
+          {authMode === "signup" ? "Create your account" : "Login to QuiltBox"}
+        </h2>
+        <form onSubmit={handleAuthSubmit} className="grid gap-4">
+          {authMode === "signup" && (
+            <div className="grid gap-4 sm:grid-cols-2">
+              <label className="grid gap-2 text-sm font-semibold text-slate-700">
+                First Name
+                <input
+                  className="rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-[#0c4d70] focus:ring-2 focus:ring-[#0c4d70]/20"
+                  type="text"
+                  value={formState.firstName}
+                  onChange={updateField("firstName")}
+                  required
+                />
+              </label>
+              <label className="grid gap-2 text-sm font-semibold text-slate-700">
+                Last Name
+                <input
+                  className="rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-[#0c4d70] focus:ring-2 focus:ring-[#0c4d70]/20"
+                  type="text"
+                  value={formState.lastName}
+                  onChange={updateField("lastName")}
+                  required
+                />
+              </label>
+            </div>
+          )}
+          <label className="grid gap-2 text-sm font-semibold text-slate-700">
+            Email
+            <input
+              className="rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-[#0c4d70] focus:ring-2 focus:ring-[#0c4d70]/20"
+              type="email"
+              value={formState.email}
+              onChange={updateField("email")}
+              required
+            />
+          </label>
+          <label className="grid gap-2 text-sm font-semibold text-slate-700">
+            Password
+            <input
+              className="rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-[#0c4d70] focus:ring-2 focus:ring-[#0c4d70]/20"
+              type="password"
+              value={formState.password}
+              onChange={updateField("password")}
+              required
+            />
+          </label>
+          {authMode === "login" && (
+            <div className="-mt-1 flex justify-end">
+              <button
+                type="button"
+                className="text-sm font-semibold text-theme-blue transition hover:text-[#09537b]"
+                onClick={() => {
+                  handleClose();
+                  navigate("/reset-password", {
+                    state: { email: formState.email.trim() },
+                  });
+                }}
+              >
+                Forgot password?
+              </button>
+            </div>
+          )}
+          {authMode === "signup" && (
+            <label className="grid gap-2 text-sm font-semibold text-slate-700">
+              Confirm Password
+              <input
+                className="rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-[#0c4d70] focus:ring-2 focus:ring-[#0c4d70]/20"
+                type="password"
+                value={formState.passwordConfirmation}
+                onChange={updateField("passwordConfirmation")}
+                required
+              />
+            </label>
+          )}
+          {loginError && <p className="text-sm text-red-600">{loginError}</p>}
+          <div className="flex flex-wrap items-center gap-2 text-sm text-slate-600">
+            <span>
+              {authMode === "signup"
+                ? "Already have an account?"
+                : "Don’t have an account?"}
+            </span>
+            <button
+              type="button"
+              className="font-semibold text-theme-blue transition hover:text-[#09537b]"
+              onClick={() => {
+                setAuthMode(authMode === "signup" ? "login" : "signup");
+                setLoginError(null);
+              }}
+            >
+              {authMode === "signup" ? "Log in" : "Sign up"}
+            </button>
+          </div>
+          <div className="flex flex-wrap justify-end gap-3 pt-2">
+            <button
+              type="submit"
+              className="rounded-2xl bg-theme-blue px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#09537b]"
+            >
+              {authMode === "signup" ? "Create Account" : "Sign In"}
+            </button>
+            <button
+              type="button"
+              className="rounded-2xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-100"
+              onClick={handleClose}
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+export default AuthDialog;

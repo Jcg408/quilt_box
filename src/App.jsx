@@ -1,18 +1,23 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import "./App.css";
+import { AuthProvider } from "./contexts/AuthContext.jsx";
 import LandingPage from "./components/LandingPage";
 import DesignsPage from "./components/DesignsPage";
 import QuiltEditor from "./components/QuiltEditor";
+import ResetPasswordPage from "./components/ResetPasswordPage";
 
 function App() {
   return (
     <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<LandingPage />} />
-        <Route path="/designs" element={<DesignsPage />} />
-        <Route path="/editor" element={<QuiltEditor />} />
-        <Route path="/editor/:designId" element={<QuiltEditor />} />
-      </Routes>
+      <AuthProvider>
+        <Routes>
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/reset-password" element={<ResetPasswordPage />} />
+          <Route path="/designs" element={<DesignsPage />} />
+          <Route path="/editor" element={<QuiltEditor />} />
+          <Route path="/editor/:designId" element={<QuiltEditor />} />
+        </Routes>
+      </AuthProvider>
     </BrowserRouter>
   );
 }

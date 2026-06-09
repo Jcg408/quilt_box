@@ -69,6 +69,7 @@ export const fetchDesigns = async () => {
       headers: {
         "Content-Type": "application/json",
       },
+      credentials: "include",
     });
 
     if (!response.ok) {
@@ -98,6 +99,7 @@ export const fetchDesign = async (id) => {
       headers: {
         "Content-Type": "application/json",
       },
+      credentials: "include",
     });
 
     if (!response.ok) {
@@ -134,6 +136,7 @@ export const createDesign = async (design) => {
     const response = await fetch(`${API_BASE_URL}/designs`, {
       method: "POST",
       body: formData,
+      credentials: "include",
     });
 
     if (!response.ok) {
@@ -176,6 +179,7 @@ export const updateDesign = async (id, design) => {
     const response = await fetch(`${API_BASE_URL}/designs/${id}`, {
       method: "PUT",
       body: formData,
+      credentials: "include",
     });
 
     if (!response.ok) {
@@ -211,6 +215,7 @@ export const deleteDesign = async (id) => {
       headers: {
         "Content-Type": "application/json",
       },
+      credentials: "include",
     });
 
     if (!response.ok) {

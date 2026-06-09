@@ -2,7 +2,7 @@
 
 ## Current Status
 
-**Last Updated:** May 28, 2026
+**Last Updated:** June 9, 2026
 
 ### 📋 Next Immediate Steps
 
@@ -29,6 +29,8 @@
 - ✅ Grid system with half-inch and 1-inch lines
 - ✅ Undo functionality with history management
 - ✅ **Save designs to PostgreSQL database via Rails API**
+- ✅ **User authentication** - Signup, login, logout, and session management for authenticated users
+- ✅ **Password reset (demo mode)** - single-screen reset using email + new password + confirmation
 - ✅ **Browse saved designs in gallery view**
 - ✅ **Load designs into editor for editing** - Click "Edit Design" to open saved designs
 - ✅ **Update existing designs** - Save changes to previously saved designs
@@ -234,10 +236,15 @@
   - Active Storage installed for thumbnail and reference image attachments
   - `Design` model with JSONB columns for `canvas_data`, `settings`, and `metadata`
   - `Design#thumbnail_url` returns Active Storage variant URLs using configured URL host options
-  - Foreign keys reserved for `user_id`, `project_id`, and `template_id` (future expansion)
+  - `User` model now uses UUID primary keys and `has_secure_password`
+  - `Design` access is scoped to the authenticated user via `current_user`
+  - Foreign keys reserved for `project_id`, and `template_id` (future expansion)
 - ✅ **API Controllers & Routes** - Clean RESTful endpoints:
   - `Api::BaseController` - Lightweight JSON API controller (inherits from `ActionController::API`)
-  - `Api::V1::DesignsController` - Full CRUD operations (index, show, create, update, destroy)
+  - `Api::V1::UsersController` and `Api::V1::SessionsController` support signup, login, logout, and session status
+  - `Api::V1::PasswordResetsController` supports single-step password reset in demo mode via `POST /api/v1/password_resets`
+  - `Api::V1::DesignsController` - full CRUD operations now scoped to current user (index, show, create, update, destroy)
+  - `Api::V1::DesignsController` normalizes multipart JSON string payloads (`canvas_data`, `settings`, `metadata`) before persistence
   - Clean route helpers: `designs_path`, `design_path(id)` (no `api_v1_` prefix)
   - Export endpoints (placeholders): `/api/v1/designs/:id/export/png`, `/export/svg`, `/export/template`
 - ✅ **CORS Configuration** - React frontend integration:
@@ -263,6 +270,9 @@
   - All functions use const arrow syntax and include proper error handling
   - Environment-based API URL configuration via `.env` (VITE_API_URL)
   - Tested and verified with Postman (all endpoints working correctly)
+- ✅ **Authentication Client Module** - `src/api/authApi.js` support for login, signup, logout, and session-based credentials
+- ✅ **Frontend Auth Integration** - `src/contexts/AuthContext.jsx` plus landing page auth modal for login/signup
+- ✅ **Frontend Password Reset Integration** - `src/components/ResetPasswordPage.jsx` + `requestPasswordReset()` wired to the Rails reset endpoint
 
 **Save/Load Features:**
 
@@ -276,6 +286,7 @@
   - Automatically determines create vs update based on `currentDesignId`
   - Loading states and error handling with user feedback messages
   - Form validation (name required)
+  - Fixed multipart JSON save path so `canvas_data`, `settings`, and `metadata` persist correctly when posted as JSON strings in FormData
 - ✅ **Design Gallery Page** - Browse and view saved designs:
   - `DesignsPage.jsx` component with route at `/designs`
   - `BlockDesignList.jsx` component displays all saved designs in card grid
@@ -291,6 +302,7 @@
   - Restores shapes array to canvas with exact positions and properties
   - Restores canvas dimensions (width, height) from saved settings
   - Restores grid mode setting from saved design
+  - Added resilient JSON parsing in `useQuiltEditor` so legacy stringified payloads can still be loaded
   - Sets design metadata (ID, name, description, notes) for save workflow
   - Loading overlay displays while fetching design data
   - Error overlay shows if design fails to load

@@ -1,25 +1,30 @@
 module Api
   module V1
     class DesignsController < Api::BaseController
+      before_action :authenticate_user!
       before_action :set_design, only: [ :show, :update, :destroy, :export_png, :export_svg, :export_template ]
 
       # GET /api/v1/designs
       def index
-        @designs = Design.all.order(created_at: :desc)
-        render json: @designs, include: [ :thumbnail, :reference_images ], methods: [ :thumbnail_url ]
+        @designs = current_user.designs
+                               .with_attached_thumbnail
+                               .with_attached_reference_images
+                               .order(created_at: :desc)
+
+        render json: @designs, methods: [ :thumbnail_url, :reference_image_urls ]
       end
 
       # GET /api/v1/designs/:id
       def show
-        render json: @design, include: [ :thumbnail, :reference_images ], methods: [ :thumbnail_url]
+        render json: @design, methods: [ :thumbnail_url, :reference_image_urls ]
       end
 
       # POST /api/v1/designs
       def create
-        @design = Design.new(design_params)
+        @design = current_user.designs.build(design_params)
 
         if @design.save
-          render json: @design, status: :created, include: [ :thumbnail, :reference_images ]
+          render json: @design, status: :created, methods: [ :thumbnail_url, :reference_image_urls ]
         else
           render json: { errors: @design.errors }, status: :unprocessable_entity
         end
@@ -28,7 +33,7 @@ module Api
       # PATCH/PUT /api/v1/designs/:id
       def update
         if @design.update(design_params)
-          render json: @design, include: [ :thumbnail, :reference_images ]
+          render json: @design, methods: [ :thumbnail_url, :reference_image_urls ]
         else
           render json: { errors: @design.errors }, status: :unprocessable_entity
         end
@@ -76,23 +81,45 @@ module Api
       private
 
       def set_design
-        @design = Design.find(params[:id])
+        @design = current_user.designs.find(params[:id])
       end
 
       def design_params
-        params.require(:design).permit(
+        permitted = params.require(:design).permit(
           :name,
           :description,
           :notes,
-          :user_id,
           :project_id,
           :template_id,
           :thumbnail,
-          canvas_data: {},
-          settings: {},
-          metadata: {},
+          :canvas_data,
+          :settings,
+          :metadata,
           reference_images: []
         )
+
+        %i[canvas_data settings metadata].each do |field|
+          permitted[field] = parse_json_field(permitted[field])
+        end
+
+        permitted
+      end
+
+      def parse_json_field(value)
+        case value
+        when ActionController::Parameters
+          value.to_unsafe_h
+        when Hash
+          value
+        when String
+          return {} if value.blank?
+
+          JSON.parse(value)
+        else
+          value || {}
+        end
+      rescue JSON::ParserError
+        {}
       end
     end
   end

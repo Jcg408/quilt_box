@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_05_27_172336) do
+ActiveRecord::Schema[8.1].define(version: 2026_06_09_143000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -21,8 +21,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_27_172336) do
     t.string "name", null: false
     t.uuid "record_id", null: false
     t.string "record_type", null: false
-    t.index [ "blob_id" ], name: "index_active_storage_attachments_on_blob_id"
-    t.index [ "record_type", "record_id", "name", "blob_id" ], name: "index_active_storage_attachments_uniqueness", unique: true
+    t.index ["blob_id"], name: "index_active_storage_attachments_on_blob_id"
+    t.index ["record_type", "record_id", "name", "blob_id"], name: "index_active_storage_attachments_uniqueness", unique: true
   end
 
   create_table "active_storage_blobs", force: :cascade do |t|
@@ -34,13 +34,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_27_172336) do
     t.string "key", null: false
     t.text "metadata"
     t.string "service_name", null: false
-    t.index [ "key" ], name: "index_active_storage_blobs_on_key", unique: true
+    t.index ["key"], name: "index_active_storage_blobs_on_key", unique: true
   end
 
   create_table "active_storage_variant_records", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.bigint "blob_id", null: false
     t.string "variation_digest", null: false
-    t.index [ "blob_id", "variation_digest" ], name: "index_active_storage_variant_records_uniqueness", unique: true
+    t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
   end
 
   create_table "designs", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -55,9 +55,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_27_172336) do
     t.uuid "template_id"
     t.datetime "updated_at", null: false
     t.uuid "user_id"
-    t.index [ "project_id" ], name: "index_designs_on_project_id"
-    t.index [ "template_id" ], name: "index_designs_on_template_id"
-    t.index [ "user_id" ], name: "index_designs_on_user_id"
+    t.index ["project_id"], name: "index_designs_on_project_id"
+    t.index ["template_id"], name: "index_designs_on_template_id"
+    t.index ["user_id"], name: "index_designs_on_user_id"
+  end
+
+  create_table "users", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "email", null: false
+    t.string "first_name"
+    t.string "last_name"
+    t.string "password_digest", null: false
+    t.datetime "reset_password_sent_at"
+    t.string "reset_password_token_digest"
+    t.datetime "updated_at", null: false
+    t.index ["email"], name: "index_users_on_email", unique: true
+    t.index ["reset_password_token_digest"], name: "index_users_on_reset_password_token_digest", unique: true
   end
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"

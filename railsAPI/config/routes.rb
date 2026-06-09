@@ -5,14 +5,14 @@ Rails.application.routes.draw do
   # Can be used by load balancers and uptime monitors to verify that the app is live.
   get "up" => "rails/health#show", as: :rails_health_check
 
-  # Render dynamic PWA files from app/views/pwa/* (remember to link manifest in application.html.erb)
-  # get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
-  # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
-
   # API routes with clean helper names
   scope :api, defaults: { format: :json } do
     scope :v1, module: "api/v1" do
-      resources :designs do
+      resources :users, only: [ :create ]
+      resource :session, only: [ :create, :show, :destroy ]
+      resources :password_resets, only: [ :create ]
+
+      resources :designs, only: %i[index show create update destroy] do
         member do
           get "export/png", to: "designs#export_png", as: "export_png"
           get "export/svg", to: "designs#export_svg", as: "export_svg"

@@ -1,12 +1,15 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
+import AuthDialog from "./AuthDialog.jsx";
+import LandingPageAuthActions from "./LandingPageAuthActions.jsx";
 import geometricIcon from "../svgs/geometric.svg";
 import saveFileIcon from "../svgs/saveFile.svg";
 import dragDropIcon from "../svgs/dragDrop.svg";
 
 function LandingPage() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [isLoggedIn, setIsLoggedIn] = useState(true);
+  const [authMode, setAuthMode] = useState("login");
+  const [isAuthDialogOpen, setIsAuthDialogOpen] = useState(false);
   const navigate = useNavigate();
 
   const currentDate = new Date().toLocaleDateString("en-US", {
@@ -14,6 +17,11 @@ function LandingPage() {
     month: "long",
     day: "numeric",
   });
+
+  const handleOpenAuthDialog = (mode) => {
+    setAuthMode(mode);
+    setIsAuthDialogOpen(true);
+  };
 
   const features = [
     {
@@ -67,10 +75,7 @@ function LandingPage() {
             <nav className={`nav ${isMenuOpen ? "nav-open" : ""}`}>
               <ul className="nav-list">
                 <li>
-                  <Link to="/designs"
-                  >
-                    Designs
-                  </Link>
+                  <Link to="/designs">Designs</Link>
                 </li>
                 <li>
                   <Link to="/resources">Resources</Link>
@@ -81,29 +86,18 @@ function LandingPage() {
               </ul>
             </nav>
 
-            <div className="header-actions">
-              {isLoggedIn ? (
-                <>
-                  <button
-                    className="logout-btn"
-                    onClick={() => setIsLoggedIn(false)}
-                  >
-                    Log Out
-                  </button>
-                  <div className="user-avatar">JG</div>
-                </>
-              ) : (
-                <button
-                  className="login-btn"
-                  onClick={() => setIsLoggedIn(true)}
-                >
-                  Login
-                </button>
-              )}
+            <div className="header-actions flex items-center gap-4">
+              <LandingPageAuthActions onOpenAuthDialog={handleOpenAuthDialog} />
             </div>
           </div>
         </div>
       </header>
+
+      <AuthDialog
+        isOpen={isAuthDialogOpen}
+        initialMode={authMode}
+        onClose={() => setIsAuthDialogOpen(false)}
+      />
 
       {/* Hero Section */}
       <section className="hero">

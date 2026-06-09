@@ -136,7 +136,6 @@ export function useQuiltEditor(stageRef) {
         notes: formValues.notes,
         stageRef,
       });
-      console.log('payload', payload)
 
       const savedDesign = currentDesignId
         ? await updateDesign(currentDesignId, payload)
@@ -152,6 +151,18 @@ export function useQuiltEditor(stageRef) {
     } finally {
       setIsSaving(false);
     }
+  };
+
+  const parseJsonField = (value) => {
+    if (typeof value === "string") {
+      try {
+        return JSON.parse(value);
+      } catch {
+        return {};
+      }
+    }
+
+    return value || {};
   };
 
   const openDesignForm = () => {
@@ -183,23 +194,25 @@ export function useQuiltEditor(stageRef) {
 
       try {
         const design = await fetchDesign(designId);
+        const canvasData = parseJsonField(design.canvas_data);
+        const settings = parseJsonField(design.settings);
 
         // Load shapes
-        if (design.canvas_data?.shapes) {
-          setShapes(design.canvas_data.shapes);
-          saveToHistory(design.canvas_data.shapes);
+        if (Array.isArray(canvasData.shapes)) {
+          setShapes(canvasData.shapes);
+          saveToHistory(canvasData.shapes);
         }
 
         // Load canvas settings
-        if (design.settings) {
-          if (design.settings.width) {
-            canvasState.setCanvasWidth(design.settings.width);
+        if (settings) {
+          if (settings.width) {
+            canvasState.setCanvasWidth(settings.width);
           }
-          if (design.settings.height) {
-            canvasState.setCanvasHeight(design.settings.height);
+          if (settings.height) {
+            canvasState.setCanvasHeight(settings.height);
           }
-          if (design.settings.gridMode) {
-            canvasState.setGridMode(design.settings.gridMode);
+          if (settings.gridMode) {
+            canvasState.setGridMode(settings.gridMode);
           }
         }
 
