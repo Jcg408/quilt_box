@@ -67,7 +67,7 @@
 - ✅ Split `src/components/editor/QuiltEditor.jsx` into `EditorHeader.jsx`, `EditorCanvas.jsx`, and `EditorSidebar.jsx` for cleaner render layer separation
 - ✅ Fixed `hooks/useKeyboardShortcuts.js` so global keyboard shortcuts ignore focus in input/select/textarea fields, restoring normal backspace/delete behavior in hex color inputs
 - ✅ Created `railsAPI` Rails 8 backend scaffold and configured PostgreSQL in `railsAPI/config/database.yml` using `dotenv` for environment variables, with the database renamed to `quilt_box`
-- ✅ Updated `utils/constants.js` canvas bounds defaults to 4"–20" and default block size to 6"
+- ✅ Updated `utils/constants.js` canvas bounds defaults to 4"–20" and default block size to 4"
 - ✅ Dependencies installed (konva, react-konva, react-router-dom, react-colorful)
 - ✅ Routing setup (/ for landing page, /editor for canvas)
 - ✅ File structure updated to split editor rendering into `EditorHeader.jsx`, `EditorCanvas.jsx`, and `EditorSidebar.jsx`

@@ -1,7 +1,7 @@
 .toolbar {
   background-color: white;
   margin-top: 243m;
-  padding: 2.3rem 1.5rem;
+  padding: 2.3rem 2rem;
   box-shadow: 2px 0 8px rgba(0, 0, 0, 0.1);
   min-width: 200px;
   max-width: 200px;
@@ -11,8 +11,9 @@
 .toolbar h3 {
   color: #0c4d70;
   margin-bottom: 1.5rem;
-  font-size: 1.2rem;
+  font-size: 1.3rem;
   text-align: center;
+  border-bottom: solid 1px #0c4d70;
 }
 
 .toolbar-buttons {
@@ -48,7 +49,7 @@
 .shape-label {
   font-weight: 500;
   color: #333;
-  font-size: 0.9rem;
+  font-size: 1rem;
 }
 
 .shape-icon {
