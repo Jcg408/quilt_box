@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 import {
+  createShape,
   copyShapes,
   pasteShapes,
   flipShapesHorizontal,
@@ -10,7 +11,8 @@ import {
   sendBackward,
   moveShapes,
 } from "../utils/shapeHelpers.js";
-import { PASTE_OFFSET } from "../utils/constants.js";
+import { PASTE_OFFSET, RIGHT_TRIANGLE_PATH_DATA } from "../utils/constants.js";
+import { convertShapeToPath } from "../utils/pathHelpers.js";
 
 describe("shapeHelpers", () => {
   const baseShapes = [
@@ -21,6 +23,32 @@ describe("shapeHelpers", () => {
 
   afterEach(() => {
     vi.useRealTimers();
+  });
+
+  it("creates a right triangle with the expected default path data", () => {
+    const shape = createShape("right-triangle");
+
+    expect(shape).toEqual(
+      expect.objectContaining({
+        type: "right-triangle",
+        data: RIGHT_TRIANGLE_PATH_DATA,
+        x: 100,
+        y: 100,
+      }),
+    );
+  });
+
+  it("creates an equilateral triangle with the same rendered height as the right triangle", () => {
+    const shape = createShape("triangle");
+
+    expect(shape.radius).toBeCloseTo(0.62 * 100);
+    expect(shape.sides).toBe(3);
+  });
+
+  it("converts a right triangle to its path data", () => {
+    const pathData = convertShapeToPath(createShape("right-triangle"));
+
+    expect(pathData).toBe(RIGHT_TRIANGLE_PATH_DATA);
   });
 
   it("copies only the selected shapes", () => {

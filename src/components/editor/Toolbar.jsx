@@ -4,6 +4,7 @@ import rectangleIcon from "../../svgs/shapes/rectangle.svg";
 import circleIcon from "../../svgs/shapes/circle.svg";
 import quarterCircleIcon from "../../svgs/shapes/quarterCircle.svg";
 import triangleIcon from "../../svgs/shapes/triangle.svg";
+import rightTriangleIcon from "../../svgs/shapes/rightTriangle.svg";
 import hexagonIcon from "../../svgs/shapes/hexagon.svg";
 import pentagonIcon from "../../svgs/shapes/pentagon.svg";
 import parallelogramIcon from "../../svgs/shapes/parallelogram.svg";
@@ -22,6 +23,11 @@ function Toolbar({ onAddShape }) {
       icon: quarterCircleIcon,
     },
     { type: "triangle", label: "Triangle", icon: triangleIcon },
+    {
+      type: "right-triangle",
+      label: "Right Triangle",
+      icon: rightTriangleIcon,
+    },
     { type: "hexagon", label: "Hexagon", icon: hexagonIcon },
     { type: "pentagon", label: "Pentagon", icon: pentagonIcon },
   ];

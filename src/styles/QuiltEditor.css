@@ -166,6 +166,24 @@
   transform: translateY(-1px);
 }
 
+.snap-toggle-button {
+  padding: 0.6rem 1rem;
+  background-color: #f0f0f0;
+  color: #333;
+  border: 2px solid #d0d0d0;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+  font-size: 0.95rem;
+}
+
+.snap-toggle-button:hover {
+  background-color: #e0e0e0;
+  border-color: #0c4d70;
+  transform: translateY(-1px);
+}
+
 .layer-controls {
   display: flex;
   gap: 0.5rem;

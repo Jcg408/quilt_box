@@ -19,6 +19,7 @@ import {
   canUndo as canUndoHelper,
 } from "../utils/historyManager.js";
 import { createPathFromShape } from "../utils/pathHelpers.js";
+import { snapShapeToGrid } from "../utils/gridHelpers.js";
 
 const getShapeFallbackBoundingBox = (shape) => {
   if (shape.width !== undefined && shape.height !== undefined) {
@@ -117,11 +118,25 @@ const clampMovement = (
   return { dx: clampedDx, dy: clampedDy };
 };
 
-export function useShapeOperations(clearSelection) {
+export function useShapeOperations(clearSelection, options = {}) {
+  const { snapToGrid = false } = options;
   const [shapes, setShapes] = useState([]);
   const [copiedShapes, setCopiedShapes] = useState([]);
   const [history, setHistory] = useState([[]]);
   const [historyStep, setHistoryStep] = useState(0);
+
+  const maybeSnapShape = (shape) =>
+    snapToGrid ? snapShapeToGrid(shape) : shape;
+
+  const maybeSnapShapesById = (nextShapes, shapeIds) => {
+    if (!snapToGrid || shapeIds.length === 0) {
+      return nextShapes;
+    }
+
+    return nextShapes.map((shape) =>
+      shapeIds.includes(shape.id) ? snapShapeToGrid(shape) : shape,
+    );
+  };
 
   const saveToHistory = (newShapes) => {
     const { history: newHistory, step: newStep } = saveToHistoryHelper(
@@ -148,7 +163,7 @@ export function useShapeOperations(clearSelection) {
 
   const addShape = (type) => {
     const newShape = createShape(type);
-    updateShapes([...shapes, newShape]);
+    updateShapes([...shapes, maybeSnapShape(newShape)]);
     return newShape.id;
   };
 
@@ -175,7 +190,7 @@ export function useShapeOperations(clearSelection) {
   const paste = (setSelectedIds) => {
     if (copiedShapes.length === 0) return;
     const { shapes: updatedShapes, newIds } = pasteShapes(shapes, copiedShapes);
-    updateShapes(updatedShapes);
+    updateShapes(maybeSnapShapesById(updatedShapes, newIds));
     setSelectedIds(newIds);
   };
 
@@ -212,7 +227,12 @@ export function useShapeOperations(clearSelection) {
       canvasHeight,
     );
     if (movement.dx === 0 && movement.dy === 0) return;
-    updateShapes(moveShapes(shapes, selectedIds, movement.dx, movement.dy));
+    updateShapes(
+      maybeSnapShapesById(
+        moveShapes(shapes, selectedIds, movement.dx, movement.dy),
+        selectedIds,
+      ),
+    );
   };
 
   const convertToPath = (selectedIds, setSelectedIds) => {
@@ -275,7 +295,7 @@ export function useShapeOperations(clearSelection) {
         : shape,
     );
 
-    updateShapes(newShapes);
+    updateShapes(maybeSnapShapesById(newShapes, [id]));
     const container = e.target.getStage().container();
     container.style.cursor = "crosshair";
   };
@@ -315,7 +335,7 @@ export function useShapeOperations(clearSelection) {
       return updatedShape;
     });
 
-    updateShapes(newShapes);
+    updateShapes(maybeSnapShapesById(newShapes, [id]));
   };
 
   const handleGroupDragEnd = (transformingIds, groupNode) => {
@@ -331,7 +351,7 @@ export function useShapeOperations(clearSelection) {
     );
 
     groupNode.position({ x: 0, y: 0 });
-    updateShapes(newShapes);
+    updateShapes(maybeSnapShapesById(newShapes, transformingIds));
   };
 
   const handleGroupTransformEnd = (transformingIds, groupNode, shapeRefs) => {
@@ -373,7 +393,7 @@ export function useShapeOperations(clearSelection) {
     groupNode.position({ x: 0, y: 0 });
     groupNode.rotation(0);
     groupNode.scale({ x: 1, y: 1 });
-    updateShapes(newShapes);
+    updateShapes(maybeSnapShapesById(newShapes, transformingIds));
   };
 
   return {

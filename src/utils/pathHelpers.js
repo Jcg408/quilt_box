@@ -1,3 +1,5 @@
+import { RIGHT_TRIANGLE_PATH_DATA } from "./constants.js";
+
 /**
  * Path Helpers - Utilities for converting shapes to paths and path manipulation
  *
@@ -108,6 +110,7 @@ const shapeConverters = {
   pentagon: ({ radius, sides }) => polygonToPath(radius, sides),
   hexagon: ({ radius, sides }) => polygonToPath(radius, sides),
   "quarter-circle": ({ radius, angle }) => wedgeToPath(radius, angle),
+  "right-triangle": () => RIGHT_TRIANGLE_PATH_DATA,
   parallelogram: ({ width, height, skewX }) =>
     parallelogramToPath(width, height, skewX),
   line: ({ points }) => lineToPath(points),

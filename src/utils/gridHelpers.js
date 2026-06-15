@@ -64,6 +64,28 @@ export function generateGridData(canvasWidth, canvasHeight, gridMode) {
   return { lines, dots };
 }
 
+export const GRID_SNAP_STEP = PIXELS_PER_INCH / 4;
+
+export function snapToGridValue(value, step = GRID_SNAP_STEP) {
+  return Math.round(value / step) * step;
+}
+
+export function snapPointToGrid(point, step = GRID_SNAP_STEP) {
+  return {
+    x: snapToGridValue(point.x, step),
+    y: snapToGridValue(point.y, step),
+  };
+}
+
+export function snapShapeToGrid(shape, step = GRID_SNAP_STEP) {
+  const snappedPoint = snapPointToGrid(shape, step);
+  return {
+    ...shape,
+    x: snappedPoint.x,
+    y: snappedPoint.y,
+  };
+}
+
 /**
  * Get grid button text based on mode
  * @param {string} gridMode - Grid mode: "full", "dots", or "off"

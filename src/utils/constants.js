@@ -13,6 +13,8 @@ export const DEFAULT_FILL_COLOR = "transparent";
 export const DEFAULT_STROKE_COLOR = "#0c4d70";
 export const DEFAULT_STROKE_WIDTH = 1;
 
+export const RIGHT_TRIANGLE_PATH_DATA = "M 0 100 L 100 100 L 0 0 Z";
+
 // Grid colors
 export const GRID_LINE_COLOR = "#d0d0d0";
 export const GRID_MAJOR_COLOR = "#a0a0a0";
@@ -26,7 +28,8 @@ export const DEFAULT_SHAPE_SIZES = {
   circle: { radius: 0.5 },
   "quarter-circle": { radius: 0.5, angle: 90 },
   line: { points: [10, 15, 100, 15], stroke: 1 },
-  triangle: { radius: 0.5, sides: 3 },
+  triangle: { radius: 0.62, sides: 3 },
+  "right-triangle": { data: RIGHT_TRIANGLE_PATH_DATA },
   pentagon: { radius: 0.5, sides: 5 },
   hexagon: { radius: 0.5, sides: 6 },
   square: { width: 1, height: 1 },

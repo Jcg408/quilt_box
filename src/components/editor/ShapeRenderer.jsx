@@ -178,6 +178,10 @@ export function ShapeRenderer({
     );
   }
 
+  if (shape.type === "right-triangle") {
+    return <Path key={shape.id} {...commonProps} data={shape.data} />;
+  }
+
   if (
     shape.type === "triangle" ||
     shape.type === "hexagon" ||

@@ -6,9 +6,11 @@ function CanvasHeader({
   canvasWidth,
   canvasHeight,
   gridMode,
+  snapToGrid,
   onWidthChange,
   onHeightChange,
   onGridModeToggle,
+  onSnapToggle,
   onSaveDesign,
   isSaving,
   saveMessage,
@@ -43,6 +45,13 @@ function CanvasHeader({
           title="Cycle grid display: All → Dots Only → Off"
         >
           {getGridButtonText(gridMode)}
+        </button>
+        <button
+          className="snap-toggle-button"
+          onClick={onSnapToggle}
+          title="Toggle snap to quarter-inch grid"
+        >
+          {snapToGrid ? "⊟ Snap: On" : "⊞ Snap: Off"}
         </button>
         <div className="canvas-controls">
           <div className="control-group">

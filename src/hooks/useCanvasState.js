@@ -15,6 +15,7 @@ export function useCanvasState() {
     DEFAULT_CANVAS_SIZE * PIXELS_PER_INCH,
   );
   const [gridMode, setGridMode] = useState("full");
+  const [snapToGrid, setSnapToGrid] = useState(false);
 
   const handleWidthChange = (e) => {
     const inches = parseFloat(e.target.value) || DEFAULT_CANVAS_SIZE;
@@ -38,15 +39,22 @@ export function useCanvasState() {
     setGridMode((current) => cycleGridModeHelper(current));
   };
 
+  const toggleSnapToGrid = () => {
+    setSnapToGrid((current) => !current);
+  };
+
   return {
     canvasWidth,
     canvasHeight,
     gridMode,
+    snapToGrid,
     handleWidthChange,
     handleHeightChange,
     cycleGridMode,
+    toggleSnapToGrid,
     setCanvasWidth,
     setCanvasHeight,
     setGridMode,
+    setSnapToGrid,
   };
 }

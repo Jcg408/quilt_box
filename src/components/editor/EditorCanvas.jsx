@@ -1,0 +1,167 @@
+import { Stage, Layer, Transformer, Group } from "react-konva";
+import { ShapeRenderer } from "./ShapeRenderer";
+import PathAnchorEditor from "./PathAnchorEditor";
+import GridRenderer from "./GridRenderer";
+import { TRANSFORMER_CONFIG } from "../../utils/constants.js";
+
+export default function EditorCanvas({
+  stageRef,
+  canvasWidth,
+  canvasHeight,
+  gridMode,
+  shapes,
+  selectedIds,
+  transformingIds,
+  selectedShape,
+  shapeRefs,
+  handleSelect,
+  handleDoubleClick,
+  handleDeselect,
+  handleDragMove,
+  handleDragEnd,
+  handleTransformEnd,
+  handleTransformStart,
+  handleTransformEndCursor,
+  handleGroupDragEnd,
+  handleGroupTransformEnd,
+  transformerRef,
+  groupRef,
+  pathEditMode,
+  pathAddMode,
+  selectedPathShape,
+  updateShapeById,
+}) {
+  return (
+    <div className="canvas-area">
+      <div className="canvas-wrapper">
+        <Stage
+          ref={stageRef}
+          width={canvasWidth}
+          height={canvasHeight}
+          className="konva-stage"
+          onMouseDown={handleDeselect}
+          onTouchStart={handleDeselect}
+        >
+          <Layer>
+            <GridRenderer
+              canvasWidth={canvasWidth}
+              canvasHeight={canvasHeight}
+              gridMode={gridMode}
+            />
+
+            {shapes.map((shape) => {
+              const isTransforming = transformingIds.includes(shape.id);
+
+              if (isTransforming && transformingIds.length > 1) {
+                return null;
+              }
+
+              return (
+                <ShapeRenderer
+                  key={shape.id}
+                  shape={shape}
+                  isSelected={selectedIds.includes(shape.id)}
+                  selectedIds={selectedIds}
+                  transformingIds={transformingIds}
+                  shapeRefs={shapeRefs}
+                  canvasWidth={canvasWidth}
+                  canvasHeight={canvasHeight}
+                  handleSelect={handleSelect}
+                  handleDoubleClick={handleDoubleClick}
+                  handleDragMove={handleDragMove}
+                  handleDragEnd={handleDragEnd}
+                  handleTransformEnd={handleTransformEnd}
+                />
+              );
+            })}
+
+            {!pathEditMode && transformingIds.length > 1 && (
+              <Group
+                ref={groupRef}
+                draggable
+                onDragEnd={(e) => {
+                  handleGroupDragEnd(transformingIds, e.target, shapeRefs);
+                }}
+                onTransformEnd={(e) => {
+                  handleGroupTransformEnd(transformingIds, e.target, shapeRefs);
+                }}
+              >
+                {shapes
+                  .filter((shape) => transformingIds.includes(shape.id))
+                  .map((shape) => (
+                    <ShapeRenderer
+                      key={shape.id}
+                      shape={shape}
+                      isSelected={true}
+                      selectedIds={selectedIds}
+                      transformingIds={transformingIds}
+                      shapeRefs={shapeRefs}
+                      canvasWidth={canvasWidth}
+                      canvasHeight={canvasHeight}
+                      handleSelect={handleSelect}
+                      handleDoubleClick={handleDoubleClick}
+                      handleDragMove={() => {}}
+                      handleDragEnd={() => {}}
+                      handleTransformEnd={() => {}}
+                      inGroup={true}
+                    />
+                  ))}
+              </Group>
+            )}
+
+            {!pathEditMode && transformingIds.length > 0 && (
+              <Transformer
+                ref={transformerRef}
+                anchorSize={TRANSFORMER_CONFIG.anchorSize}
+                anchorCornerRadius={TRANSFORMER_CONFIG.anchorCornerRadius}
+                enabledAnchors={
+                  selectedShape?.type === "line"
+                    ? [
+                        "middle-left",
+                        "middle-right",
+                        "top-center",
+                        "bottom-center",
+                      ]
+                    : undefined
+                }
+                rotateAnchorOffset={TRANSFORMER_CONFIG.rotateAnchorOffset}
+                rotationSnaps={TRANSFORMER_CONFIG.rotationSnaps}
+                borderStroke={TRANSFORMER_CONFIG.borderStroke}
+                borderStrokeWidth={TRANSFORMER_CONFIG.borderStrokeWidth}
+                anchorStroke={TRANSFORMER_CONFIG.anchorStroke}
+                anchorFill={TRANSFORMER_CONFIG.anchorFill}
+                anchorStrokeWidth={TRANSFORMER_CONFIG.anchorStrokeWidth}
+                rotateAnchorCursor="grabbing"
+                keepRatio={
+                  transformingIds.length === 1
+                    ? (selectedShape?.aspectRatioLocked ?? true)
+                    : true
+                }
+                onTransformStart={handleTransformStart}
+                onTransformEnd={handleTransformEndCursor}
+                boundBoxFunc={(oldBox, newBox) => {
+                  const minSize = 5;
+                  newBox.width =
+                    Math.sign(newBox.width || 1) *
+                    Math.max(minSize, Math.abs(newBox.width));
+                  newBox.height =
+                    Math.sign(newBox.height || 1) *
+                    Math.max(minSize, Math.abs(newBox.height));
+                  return newBox;
+                }}
+              />
+            )}
+
+            {selectedPathShape && (
+              <PathAnchorEditor
+                pathShape={selectedPathShape}
+                onPathUpdate={updateShapeById}
+                pathAddMode={pathAddMode}
+              />
+            )}
+          </Layer>
+        </Stage>
+      </div>
+    </div>
+  );
+}
