@@ -5,7 +5,7 @@
   background-color: #b7d9f13c;
 }
 
-.editor-header {
+.editor-topbar {
   background-color: white;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   padding: 1rem 2rem;
@@ -17,7 +17,7 @@
   z-index: 100;
 }
 
-.editor-header h1 {
+.editor-topbar h1 {
   color: #0c4d70;
   font-size: 1.8rem;
   margin: 0;
@@ -233,6 +233,7 @@
   display: flex;
   flex: 1;
   overflow: hidden;
+  align-items: stretch;
 }
 
 .canvas-area {
@@ -243,6 +244,10 @@
   align-items: center;
   padding: 2rem;
   overflow: auto;
+}
+
+.toolbar {
+  align-self: flex-start;
 }
 
 .canvas-controls {

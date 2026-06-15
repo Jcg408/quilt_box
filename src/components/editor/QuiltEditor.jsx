@@ -3,6 +3,7 @@ import EditorHeader from "./EditorHeader";
 import BlockDesignForm from "./BlockDesignForm";
 import EditorCanvas from "./EditorCanvas";
 import EditorSidebar from "./EditorSidebar";
+import Toolbar from "./Toolbar";
 import { useQuiltEditor } from "../../hooks/useQuiltEditor.js";
 import "../../styles/QuiltEditor.css";
 
@@ -126,7 +127,6 @@ function QuiltEditor() {
         onSaveDesign={openDesignForm}
         isSaving={isSaving}
         saveMessage={saveMessage}
-        onAddShape={addShapeAndSelect}
       />
 
       {isLoadingDesign && (
@@ -161,6 +161,8 @@ function QuiltEditor() {
       )}
 
       <div className="editor-main" onMouseDown={handleEditorMouseDown}>
+        <Toolbar onAddShape={addShapeAndSelect} />
+
         <EditorCanvas
           stageRef={stageRef}
           canvasWidth={canvasWidth}
@@ -171,7 +173,6 @@ function QuiltEditor() {
           transformingIds={transformingIds}
           selectedShape={selectedShape}
           shapeRefs={shapeRefs}
-          onAddShape={addShapeAndSelect}
           handleSelect={handleSelect}
           handleDoubleClick={handleDoubleClick}
           handleDeselect={handleDeselect}

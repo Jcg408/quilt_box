@@ -60,12 +60,17 @@
 - ✅ Added a custom `quarter-circle` `Shape` implementation in `ShapeRenderer.jsx` with adjusted origin/bounding behavior so it can drag cleanly to canvas edges and respect transformer bounds
 - ✅ Updated `components/ShapeRenderer.jsx` selection highlight logic for passive selections with a brighter blue dashed outline and glow, making selected shapes visible without changing their fill/stroke data
 - ✅ Refactored `src/components/QuiltEditor.jsx` to use a new `useQuiltEditor` hook, moving state and interaction logic out of the component so it is primarily a render layer
+- ✅ Extracted `hooks/useDesignManager.js` to manage design persistence, form state, metadata, thumbnail generation, loading state, and save/load error handling
+- ✅ Extracted `hooks/usePathEditing.js` to isolate path edit/add modes, auto-convert selected shapes to paths, toggle controls, and path edit undo reset
+- ✅ Extracted `hooks/useTransformManager.js` to own Konva transformer/group refs and synchronize transformer nodes when selection changes
+- ✅ Refactored `useQuiltEditor.js` to return grouped editor state objects (`canvas`, `selection`, `transform`, `pathEditing`, `actions`, `design`) instead of one large flat prop bag
+- ✅ Split `src/components/editor/QuiltEditor.jsx` into `EditorHeader.jsx`, `EditorCanvas.jsx`, and `EditorSidebar.jsx` for cleaner render layer separation
 - ✅ Fixed `hooks/useKeyboardShortcuts.js` so global keyboard shortcuts ignore focus in input/select/textarea fields, restoring normal backspace/delete behavior in hex color inputs
 - ✅ Created `railsAPI` Rails 8 backend scaffold and configured PostgreSQL in `railsAPI/config/database.yml` using `dotenv` for environment variables, with the database renamed to `quilt_box`
 - ✅ Updated `utils/constants.js` canvas bounds defaults to 4"–20" and default block size to 6"
 - ✅ Dependencies installed (konva, react-konva, react-router-dom, react-colorful)
 - ✅ Routing setup (/ for landing page, /editor for canvas)
-- ✅ File structure created (QuiltEditor.jsx, Toolbar.jsx)
+- ✅ File structure updated to split editor rendering into `EditorHeader.jsx`, `EditorCanvas.jsx`, and `EditorSidebar.jsx`
 - ✅ Landing page complete with navigation
 - ✅ **Code organization** - Refactored into modular utilities:
   - **Utilities:**
@@ -88,6 +93,9 @@
     - `components/ShapeActions.jsx` - Action buttons UI
     - `components/ShapeProperties.jsx` - Properties form UI
     - `components/CanvasHeader.jsx` - Canvas header with grid toggle and size controls
+    - `components/EditorHeader.jsx` - Editor topbar wrapper for header controls
+    - `components/EditorCanvas.jsx` - Canvas area and stage rendering component
+    - `components/EditorSidebar.jsx` - Right sidebar properties/actions wrapper
     - `components/GridRenderer.jsx` - Grid lines and dots rendering
   - **Results:**
     - QuiltEditor: 737 → 206 lines (72% reduction)

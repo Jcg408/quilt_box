@@ -137,10 +137,7 @@ export function useQuiltEditor(stageRef) {
   });
 
   return {
-    canvas: {
-      ...canvasState,
-      snapToGrid,
-    },
+    canvas: canvasState,
     shapes,
     copiedShapes,
     canUndo,

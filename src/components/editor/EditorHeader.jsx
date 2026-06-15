@@ -1,5 +1,4 @@
 import CanvasHeader from "./CanvasHeader";
-import Toolbar from "./Toolbar";
 
 export default function EditorHeader({
   canvasWidth,
@@ -13,10 +12,9 @@ export default function EditorHeader({
   onSaveDesign,
   isSaving,
   saveMessage,
-  onAddShape,
 }) {
   return (
-    <div className="editor-header">
+    <div className="editor-topbar">
       <CanvasHeader
         canvasWidth={canvasWidth}
         canvasHeight={canvasHeight}
@@ -30,7 +28,6 @@ export default function EditorHeader({
         isSaving={isSaving}
         saveMessage={saveMessage}
       />
-      <Toolbar onAddShape={onAddShape} />
     </div>
   );
 }
