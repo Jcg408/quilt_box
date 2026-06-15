@@ -29,7 +29,6 @@ export const DEFAULT_SHAPE_SIZES = {
   triangle: { radius: 0.5, sides: 3 },
   pentagon: { radius: 0.5, sides: 5 },
   hexagon: { radius: 0.5, sides: 6 },
-  octagon: { radius: 0.5, sides: 8 },
   square: { width: 1, height: 1 },
   rectangle: { width: 1.5, height: 1 },
   parallelogram: { width: 1.5, height: 1, skewX: 0.524 }, // 30 degrees in radians

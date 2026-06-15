@@ -181,8 +181,7 @@ export function ShapeRenderer({
   if (
     shape.type === "triangle" ||
     shape.type === "hexagon" ||
-    shape.type === "pentagon" ||
-    shape.type === "octagon"
+    shape.type === "pentagon"
   ) {
     return (
       <RegularPolygon

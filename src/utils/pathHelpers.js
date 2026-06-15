@@ -107,7 +107,6 @@ const shapeConverters = {
   triangle: ({ radius, sides }) => polygonToPath(radius, sides),
   pentagon: ({ radius, sides }) => polygonToPath(radius, sides),
   hexagon: ({ radius, sides }) => polygonToPath(radius, sides),
-  octagon: ({ radius, sides }) => polygonToPath(radius, sides),
   "quarter-circle": ({ radius, angle }) => wedgeToPath(radius, angle),
   parallelogram: ({ width, height, skewX }) =>
     parallelogramToPath(width, height, skewX),

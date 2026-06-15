@@ -20,7 +20,7 @@
 
 **What's Working Now:**
 
-- ✅ Full shape editor with 10 shapes (square, rectangle, circle, half-circle, quarter-circle, triangle, hexagon, pentagon, octagon, parallelogram)
+- ✅ Full shape editor with 10 shapes (square, rectangle, circle, half-circle, quarter-circle, triangle, hexagon, pentagon, parallelogram)
 - ✅ Complete shape manipulation (drag, resize, rotate, flip, layer ordering)
 - ✅ Multi-selection and group operations
 - ✅ Copy/paste with keyboard shortcuts
@@ -110,7 +110,6 @@
   - Triangle (0.5" radius default)
   - Hexagon (0.5" radius default)
   - Pentagon (0.5" radius default)
-  - Octagon (0.5" radius default)
   - Parallelogram (1.5" × 1" default, 30° skew)
 - ✅ All shapes render with transparent fill and blue stroke outline
 - ✅ **Drag and drop functionality** - Shapes stay within canvas bounds:
