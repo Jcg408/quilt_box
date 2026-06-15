@@ -20,9 +20,9 @@ function CanvasHeader({
   const heightInInches = canvasHeight / PIXELS_PER_INCH;
 
   return (
-    <div className="editor-header">
+    <div>
       <h1>Quilt Block Canvas</h1>
-      <div className="header-actions">
+      <div className="flex space-x-2 ms-100">
         <button
           className="bg-theme-blue text-white text-sm font-semibold py-4 px-6 rounded-md hover:bg-hover-blue"
           onClick={() => navigate("/")}

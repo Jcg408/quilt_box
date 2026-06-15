@@ -23,19 +23,6 @@
   margin: 0;
 }
 
-.header-actions {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-}
-
-.header-actions button {
-  box-sizing: border-box;
-  height: 40px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
 
 .undo-button {
   padding: 0.6rem 1rem;
