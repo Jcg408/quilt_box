@@ -33,6 +33,21 @@ export default function EditorCanvas({
 }) {
   return (
     <div className="canvas-area">
+      <div className="grid-legend">
+        <div className="legend-item">
+          <span className="legend-label">Dot spacing</span>
+          <span className="legend-value">0.25&quot;</span>
+        </div>
+        <div className="legend-item">
+          <span className="legend-label">Small square</span>
+          <span className="legend-value">0.5&quot; × 0.5&quot;</span>
+        </div>
+        <div className="legend-item">
+          <span className="legend-label">Large square</span>
+          <span className="legend-value">1&quot; × 1&quot;</span>
+        </div>
+      </div>
+
       <div className="canvas-wrapper">
         <Stage
           ref={stageRef}

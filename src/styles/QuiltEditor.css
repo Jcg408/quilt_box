@@ -285,6 +285,39 @@
   overflow: auto;
 }
 
+.grid-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  width: 100%;
+  max-width: 95%;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.8rem 1rem;
+  background-color: #f5f7f9;
+  border: 1px solid #dbeef7;
+  border-radius: 8px;
+}
+
+.legend-label {
+  font-size: 0.70rem;
+  font-weight: 700;
+  color: #0c4d70;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.legend-value {
+  font-size: 0.82rem;
+  color: #334e6d;
+}
+
 .konva-stage {
   border: 2px solid #e0e0e0;
   border-radius: 4px;
