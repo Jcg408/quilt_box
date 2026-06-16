@@ -106,9 +106,23 @@ function LandingPage() {
           <h3 className="hero-subtitle">
             Create, save and organize your quilting projects
           </h3>
-          <button className="cta-button" onClick={() => navigate("/editor")}>
-            Start Project
+          <button
+            className="cta-button"
+            onClick={() => handleOpenAuthDialog("signup")}
+          >
+            Sign up to get started
           </button>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-lg rounded-md bg-white shadow-md py-6 px-6">
+        <div className="text-center italic font-semibold">
+            <p className="text-xl">
+              “QuiltBox makes it easy to customize quilt designs and keep track
+              of my fabric stash and project notes.<br/> The editor is intuitive, and
+              I am able to save and store all of my block designs.”
+            </p>
+            <div className="mt-4">— Grace, Cozy Quilting</div>
         </div>
       </section>
 

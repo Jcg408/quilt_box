@@ -38,13 +38,13 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  font-size: 1.5rem;
+  font-size: 2rem;
   font-weight: 700;
   color: #0c4d70;
 }
 
 .logo-icon {
-  font-size: 1.75rem;
+  font-size: 1.80rem;
 }
 
 .menu-toggle {
@@ -129,7 +129,7 @@
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: 4rem 2rem;
+  padding: 4rem 3rem;
   margin: 3rem 1rem;
   position: relative;
 }
@@ -152,8 +152,9 @@
 }
 
 .hero-title {
-  font-size: 3.5rem;
+  font-size: 3rem;
   margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
   font-weight: 800;
   color: #fff;
   text-shadow:
@@ -164,8 +165,8 @@
 
 .hero-subtitle {
   font-size: 1.25rem;
-  margin-bottom: 2rem;
-  line-height: 1.6;
+  margin-bottom: 3rem;
+  line-height: 1.4;
   color: #fff;
   text-shadow:
     2px 2px 6px rgba(0, 0, 0, 0.8),
@@ -174,8 +175,9 @@
 }
 
 .cta-button {
-  padding: 1rem 2.5rem;
-  font-size: 2rem;
+  padding: 0.8rem 1.2rem;
+  margin-top: 2rem;
+  font-size: 1.4rem;
   font-weight: 600;
   background-color: white;
   color: #0c4d70;
@@ -193,7 +195,7 @@
 
 /* Features Section */
 .features {
-  padding: 5rem 2rem;
+  padding: 2rem 2rem;
   flex-grow: 1;
 }
 
@@ -280,7 +282,7 @@
   }
 
   .hero-title {
-    font-size: 2.8rem;
+    font-size: 3rem;
   }
 
   .features-grid {
@@ -386,7 +388,7 @@
   }
 
   .hero-title {
-    font-size: 2.2rem;
+    font-size: 2.3rem;
   }
 
   .hero-subtitle {
@@ -415,15 +417,15 @@
 /* Large Screens */
 @media (min-width: 1400px) {
   .hero-title {
-    font-size: 4rem;
+    font-size: 3.5rem;
   }
 
   .hero-subtitle {
-    font-size: 1.8rem;
+    font-size: 1.6rem;
   }
 
   .features-grid {
-    gap: 2.5rem;
+    gap: 3rem;
   }
 
   .feature-card {
