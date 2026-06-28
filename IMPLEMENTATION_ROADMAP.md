@@ -36,6 +36,8 @@
 - ✅ **Update existing designs** - Save changes to previously saved designs
 - ✅ **Navigation flow** - Back button and seamless navigation between pages
 - ✅ **Gallery navigation buttons** - Home Page and Quilt Block Canvas buttons added to design list
+- ✅ **Library navigation dropdown** - Landing page now includes a library section picker with consistent nav styling
+- ✅ **Library section routing** - Added `/library` and `/library/:section` routes plus a styled home button on the library page
 - ✅ **Background click deselection** - Click outside canvas/toolbar/panel to deselect
 - ✅ **Tailwind CSS v4 installed for future styling enhancements**
 - ✅ **Tailwind Vite plugin configured** in `vite.config.js` for Tailwind processing
@@ -216,6 +218,8 @@
   - Grid toggle button
   - Block width/height controls
   - Removed all action buttons (moved to sidebar)
+- ✅ **Library navigation UI** - Landing page navigation now includes a consistent library dropdown with section selection
+- ✅ **Compact library page layout** - Added a lean library page with section picker and home navigation button
 - ✅ **Transformer Customization** - Enhanced selection handles:
   - Smaller anchor size (8px vs default 10px)
   - Rounded corners on anchors (4px corner radius)
