@@ -12,7 +12,7 @@ function LandingPage() {
   const [authMode, setAuthMode] = useState("login");
   const [isAuthDialogOpen, setIsAuthDialogOpen] = useState(false);
   const navigate = useNavigate();
-  const {user} = useAuth()
+  const { user } = useAuth();
 
   const currentDate = new Date().toLocaleDateString("en-US", {
     year: "numeric",
@@ -66,24 +66,28 @@ function LandingPage() {
           </div>
 
           <div className="header-right">
-            <button
-              className="menu-toggle"
-              onClick={() => setIsMenuOpen(!isMenuOpen)}
-              aria-label="Toggle menu"
-            >
-              ☰
-            </button>
-      
-            <nav className={`nav ${isMenuOpen ? "nav-open" : ""}`}>
-              <ul className="nav-list">
-                <li>
-                  <Link to="/designs">Designs</Link>
-                </li>
-                <li>
-                  <Link to="/library">Library</Link>
-                </li>
-              </ul>
-            </nav>
+            {user && (
+              <div>
+                <button
+                  className="menu-toggle"
+                  onClick={() => setIsMenuOpen(!isMenuOpen)}
+                  aria-label="Toggle menu"
+                >
+                  ☰
+                </button>
+
+                <nav className={`nav ${isMenuOpen ? "nav-open" : ""}`}>
+                  <ul className="nav-list">
+                    <li>
+                      <Link to="/designs">Designs</Link>
+                    </li>
+                    <li>
+                      <Link to="/library">Library</Link>
+                    </li>
+                  </ul>
+                </nav>
+              </div>
+            )}
 
             <div className="header-actions flex items-center gap-4">
               <LandingPageAuthActions onOpenAuthDialog={handleOpenAuthDialog} />
@@ -110,12 +114,13 @@ function LandingPage() {
 
       <section className="mx-auto max-w-lg rounded-md bg-white shadow-md py-6 px-6">
         <div className="text-center italic font-semibold">
-            <p className="text-xl">
-              “QuiltBox makes it easy to customize quilt designs and keep track
-              of my fabric stash and project notes.<br/> The editor is intuitive, and
-              I am able to save and store all of my block designs.”
-            </p>
-            <div className="mt-4">— Grace, Cozy Quilting</div>
+          <p className="text-xl">
+            “QuiltBox makes it easy to customize quilt designs and keep track of
+            my fabric stash and project notes.
+            <br /> The editor is intuitive, and I am able to save and store all
+            of my block designs.”
+          </p>
+          <div className="mt-4">— Grace, Cozy Quilting</div>
         </div>
       </section>
 
