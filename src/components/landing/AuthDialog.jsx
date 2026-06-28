@@ -89,7 +89,7 @@ function AuthDialog({ isOpen, initialMode = "login", onClose }) {
               <label className="grid gap-2 text-sm font-semibold text-slate-700">
                 First Name
                 <input
-                  className="rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-[#0c4d70] focus:ring-2 focus:ring-[#0c4d70]/20"
+                  className="rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-theme-blue focus:ring-2 focus:ring-theme-blue/20"
                   type="text"
                   value={formState.firstName}
                   onChange={updateField("firstName")}
@@ -99,8 +99,8 @@ function AuthDialog({ isOpen, initialMode = "login", onClose }) {
               <label className="grid gap-2 text-sm font-semibold text-slate-700">
                 Last Name
                 <input
-                  className="rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-[#0c4d70] focus:ring-2 focus:ring-[#0c4d70]/20"
-                  type="text"
+                  className="rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-theme-blue focus:ring-2 focus:ring-theme-blue/20"
+                  type="text"f
                   value={formState.lastName}
                   onChange={updateField("lastName")}
                   required
@@ -111,7 +111,7 @@ function AuthDialog({ isOpen, initialMode = "login", onClose }) {
           <label className="grid gap-2 text-sm font-semibold text-slate-700">
             Email
             <input
-              className="rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-[#0c4d70] focus:ring-2 focus:ring-[#0c4d70]/20"
+              className="rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-theme-blue focus:ring-2 focus:ring-theme-blue/20"
               type="email"
               value={formState.email}
               onChange={updateField("email")}
@@ -121,7 +121,7 @@ function AuthDialog({ isOpen, initialMode = "login", onClose }) {
           <label className="grid gap-2 text-sm font-semibold text-slate-700">
             Password
             <input
-              className="rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-[#0c4d70] focus:ring-2 focus:ring-[#0c4d70]/20"
+              className="rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-theme-blue focus:ring-2 focus:ring-theme-blue/20"
               type="password"
               value={formState.password}
               onChange={updateField("password")}
@@ -148,7 +148,7 @@ function AuthDialog({ isOpen, initialMode = "login", onClose }) {
             <label className="grid gap-2 text-sm font-semibold text-slate-700">
               Confirm Password
               <input
-                className="rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-[#0c4d70] focus:ring-2 focus:ring-[#0c4d70]/20"
+                className="rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-theme-blue focus:ring-2 focus:ring-theme-blue/20"
                 type="password"
                 value={formState.passwordConfirmation}
                 onChange={updateField("passwordConfirmation")}
