@@ -65,7 +65,7 @@ function BlockDesignList() {
       <div className="mx-auto mb-8 flex max-w-300 flex-wrap items-center justify-between gap-4">
         <div>
           <h2 className="text-[2.5rem] font-semibold text-theme-blue">
-            Saved Quilt Blocks
+            Block Designs
           </h2>
           <p className="max-w-180 text-[#4b5f7a] leading-[1.7]">
             Browse your saved block designs.
@@ -84,7 +84,7 @@ function BlockDesignList() {
             className="rounded-[10px] bg-theme-blue px-4 py-3 font-bold text-white text-sm hover:bg-hover-blue"
             onClick={() => navigate("/editor")}
           >
-            Quilt Block Canvas
+            Block Design Canvas
           </button>
         </div>{" "}
       </div>

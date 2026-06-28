@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import AuthDialog from "./AuthDialog.jsx";
+import { useAuth } from "../../contexts/AuthContext.jsx";
 import LandingPageAuthActions from "./LandingPageAuthActions.jsx";
 import geometricIcon from "../../svgs/geometric.svg";
 import saveFileIcon from "../../svgs/saveFile.svg";
@@ -11,6 +12,7 @@ function LandingPage() {
   const [authMode, setAuthMode] = useState("login");
   const [isAuthDialogOpen, setIsAuthDialogOpen] = useState(false);
   const navigate = useNavigate();
+  const {user} = useAuth()
 
   const currentDate = new Date().toLocaleDateString("en-US", {
     year: "numeric",
@@ -71,17 +73,14 @@ function LandingPage() {
             >
               ☰
             </button>
-
+      
             <nav className={`nav ${isMenuOpen ? "nav-open" : ""}`}>
               <ul className="nav-list">
                 <li>
                   <Link to="/designs">Designs</Link>
                 </li>
                 <li>
-                  <Link to="/resources">Resources</Link>
-                </li>
-                <li>
-                  <Link to="/templates">Templates</Link>
+                  <Link to="/library">Library</Link>
                 </li>
               </ul>
             </nav>
@@ -106,12 +105,6 @@ function LandingPage() {
           <h3 className="hero-subtitle">
             Create, save and organize your quilting projects
           </h3>
-          <button
-            className="cta-button"
-            onClick={() => handleOpenAuthDialog("signup")}
-          >
-            Sign up to get started
-          </button>
         </div>
       </section>
 
