@@ -15,5 +15,29 @@ Rails.application.config.middleware.insert_before 0, Rack::Cors do
       methods: [ :get, :post, :put, :patch, :delete, :options, :head ],
       credentials: true,
       expose: [ "Content-Disposition", "Content-Type" ]
+
+    resource "/rails/active_storage/blobs/*",
+      headers: :any,
+      methods: [ :get, :options, :head ],
+      credentials: true,
+      expose: [ "Content-Disposition", "Content-Type" ]
+
+    resource "/rails/active_storage/representations/*",
+      headers: :any,
+      methods: [ :get, :options, :head ],
+      credentials: true,
+      expose: [ "Content-Disposition", "Content-Type" ]
+
+    resource "/rails/active_storage/disk/*",
+      headers: :any,
+      methods: [ :get, :options, :head ],
+      credentials: true,
+      expose: [ "Content-Disposition", "Content-Type" ]
+
+    resource "/rails/active_storage/direct_uploads/*",
+      headers: :any,
+      methods: [ :get, :options, :head ],
+      credentials: true,
+      expose: [ "Content-Disposition", "Content-Type" ]
   end
 end
