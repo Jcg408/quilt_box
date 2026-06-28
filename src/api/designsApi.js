@@ -229,3 +229,17 @@ export const deleteDesign = async (id) => {
     throw error;
   }
 };
+
+export const fetchDesignImageBlob = async (design) => {
+  const thumbnailUrl = design?.thumbnail?.url || design?.thumbnail_url;
+  if (!thumbnailUrl) {
+    throw new Error("No image available for download.");
+  }
+
+  const response = await fetch(thumbnailUrl, { credentials: "include" });
+  if (!response.ok) {
+    throw new Error("Failed to download image.");
+  }
+
+  return response.blob();
+};

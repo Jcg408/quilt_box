@@ -1,63 +1,13 @@
-import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { deleteDesign, fetchDesigns } from "../../api/designsApi.js";
+import { useDesignGallery } from "../../hooks/useDesignGallery.js";
 
 function BlockDesignList() {
   const navigate = useNavigate();
-  const [designs, setDesigns] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-
-  useEffect(() => {
-    let active = true;
-
-    const loadDesigns = async () => {
-      setLoading(true);
-      setError(null);
-
-      try {
-        const data = await fetchDesigns();
-        if (active) {
-          setDesigns(data);
-        }
-      } catch (fetchError) {
-        if (active) {
-          setError(fetchError.message || "Failed to load designs.");
-        }
-      } finally {
-        if (active) {
-          setLoading(false);
-        }
-      }
-    };
-
-    loadDesigns();
-
-    return () => {
-      active = false;
-    };
-  }, []);
+  const { designs, loading, error, handleDeleteDesign, handleDownloadDesign } =
+    useDesignGallery();
 
   const handleEditDesign = (designId) => {
     navigate(`/editor/${designId}`);
-  };
-
-  const handleDeleteDesign = async (designId) => {
-    const confirmed = window.confirm(
-      "This action is irreversible. Are you sure you want to delete?",
-    );
-    if (!confirmed) return;
-
-    setError(null);
-
-    try {
-      await deleteDesign(designId);
-      setDesigns((current) =>
-        current.filter((design) => design.id !== designId),
-      );
-    } catch (deleteError) {
-      setError(deleteError.message || "Failed to delete design.");
-    }
   };
 
   return (
@@ -157,6 +107,13 @@ function BlockDesignList() {
                   onClick={() => handleDeleteDesign(design.id)}
                 >
                   Delete
+                </button>
+                <button
+                  type="button"
+                  className="flex-1 rounded-[10px] bg-theme-gold px-4 py-2 font-bold text-white text-sm hover:-translate-y-0.5 hover:bg-hover-gold"
+                  onClick={() => handleDownloadDesign(design)}
+                >
+                  Download Image
                 </button>
               </div>
             </div>
