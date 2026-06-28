@@ -116,7 +116,7 @@ function ResetPasswordPage() {
               className="inline-flex rounded-2xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-100"
               to="/"
             >
-              Back to home
+              Home
             </Link>
           </div>
         </section>

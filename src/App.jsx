@@ -3,6 +3,7 @@ import "./App.css";
 import { AuthProvider } from "./contexts/AuthContext.jsx";
 import LandingPage from "./components/landing/LandingPage";
 import DesignsPage from "./components/landing/DesignsPage";
+import LibraryPage from "./components/landing/LibraryPage";
 import QuiltEditor from "./components/editor/QuiltEditor";
 import ResetPasswordPage from "./components/landing/ResetPasswordPage";
 
@@ -14,6 +15,8 @@ function App() {
           <Route path="/" element={<LandingPage />} />
           <Route path="/reset-password" element={<ResetPasswordPage />} />
           <Route path="/designs" element={<DesignsPage />} />
+          <Route path="/library" element={<LibraryPage />} />
+          <Route path="/library/:section" element={<LibraryPage />} />
           <Route path="/editor" element={<QuiltEditor />} />
           <Route path="/editor/:designId" element={<QuiltEditor />} />
         </Routes>

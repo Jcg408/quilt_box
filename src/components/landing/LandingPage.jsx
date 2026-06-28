@@ -79,10 +79,37 @@ function LandingPage() {
                 <nav className={`nav ${isMenuOpen ? "nav-open" : ""}`}>
                   <ul className="nav-list">
                     <li>
-                      <Link to="/designs">Designs</Link>
+                      <Link to="/designs">Block Designs</Link>
                     </li>
                     <li>
-                      <Link to="/library">Library</Link>
+                      <label className="sr-only" htmlFor="library-select">
+                        Library section
+                      </label>
+                      <select
+                        id="library-select"
+                        className="nav-dropdown"
+                        defaultValue=""
+                        onChange={(event) => {
+                          const selectedPath = event.target.value;
+                          if (selectedPath) {
+                            navigate(selectedPath);
+                          }
+                        }}
+                      >
+                        <option value="" hidden>
+                          Library
+                        </option>
+                        <option value="/library/quilt-patterns">
+                          Quilt Patterns & Designs
+                        </option>
+                        <option value="/library/fabric-swatches">
+                          Fabric Swatches
+                        </option>
+                        <option value="/library/reference-materials">
+                          Reference Materials
+                        </option>
+                        <option value="/library/how-to">How To ...</option>
+                      </select>
                     </li>
                   </ul>
                 </nav>

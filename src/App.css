@@ -77,8 +77,36 @@
   transition: color 0.3s;
 }
 
-.nav-list a:hover {
+.nav-list a:hover,
+.nav-list .nav-dropdown:hover {
   color: #0c4d70;
+}
+
+.nav-dropdown {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  border: none;
+  background: transparent;
+  color: #333;
+  font-weight: 500;
+  font-size: 1rem;
+  cursor: pointer;
+  padding: 0;
+  margin: 0;
+  min-width: 140px;
+}
+
+.nav-dropdown option[hidden] {
+  color: #333;
+}
+
+.nav-dropdown:focus {
+  outline: none;
+}
+
+.nav-dropdown option {
+  color: #111;
 }
 
 .header-actions {
