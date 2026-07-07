@@ -139,7 +139,7 @@ function LandingPage() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-lg rounded-md bg-white shadow-md py-6 px-6">
+      <section className="mx-auto max-w-lg rounded-md bg-white shadow-md py-4 px-4">
         <div className="text-center italic font-semibold">
           <p className="text-xl">
             “QuiltBox makes it easy to customize quilt designs and keep track of
