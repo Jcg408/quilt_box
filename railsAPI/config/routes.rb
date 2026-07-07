@@ -19,6 +19,8 @@ Rails.application.routes.draw do
           get "export/template", to: "designs#export_template", as: "export_template"
         end
       end
+
+      resources :import_images, only: %i[index show create update destroy]
     end
   end
 

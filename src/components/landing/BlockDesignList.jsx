@@ -11,7 +11,7 @@ function BlockDesignList() {
   };
 
   return (
-    <section className="bg-[#eef6fb] py-16 px-8" id="library">
+    <section className="bg-[#52b6fe3c] py-16 px-8" id="library">
       <div className="mx-auto mb-8 flex max-w-300 flex-wrap items-center justify-between gap-4">
         <div>
           <h2 className="text-[2.5rem] font-semibold text-theme-blue">
@@ -56,7 +56,7 @@ function BlockDesignList() {
         </p>
       )}
 
-      <div className="mx-auto grid w-full max-w-300 grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-6">
+      <div className="mx-auto grid w-full max-w-300 grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-6">
         {designs.map((design) => {
           const thumbnailUrl =
             design?.thumbnail?.url || design?.thumbnail_url || null;

@@ -103,7 +103,7 @@ function LandingPage() {
                           Quilt Patterns & Designs
                         </option>
                         <option value="/library/fabric-swatches">
-                          Fabric Swatches
+                          Fabric Samples
                         </option>
                         <option value="/library/reference-materials">
                           Reference Materials

@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 
 const sections = [
@@ -8,8 +9,8 @@ const sections = [
       "PDFs and images uploaded for reference, with notes for each pattern.",
   },
   {
-    value: "fabric-swatches",
-    label: "Fabric Swatches",
+    value: "fabric-image",
+    label: "Fabric Samples",
     description:
       "Image files of fabric samples for color and texture reference.",
   },
@@ -29,43 +30,46 @@ const sections = [
 function LibraryPage() {
   const { section } = useParams();
   const navigate = useNavigate();
+  const uploadInputRef = useRef(null);
   const selectedSection =
     sections.find((item) => item.value === section) || sections[0];
+
+  const handleUploadClick = () => {
+    uploadInputRef.current?.click();
+  };
 
   return (
     <div className="app">
       <main className="mx-auto my-16 max-w-6xl px-6">
-        <div className="mb-8">
+        <div className="mb-8 flex flex-wrap gap-4">
           <button
             type="button"
-            className="mb-4 rounded-2xl bg-theme-blue px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#09537b]"
+            className="rounded-2xl bg-theme-blue px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#09537b]"
             onClick={() => navigate("/")}
           >
-            ← Back to Home
+            Home Page
           </button>
 
-          <div className="max-w-xs">
-            <label
-              htmlFor="library-section"
-              className="mb-2 block text-xs font-semibold uppercase tracking-[0.16em] text-slate-600"
-            >
-              Select a library section
-            </label>
-            <select
-              id="library-section"
-              className="w-full rounded-2xl border border-slate-300 bg-white px-4 py-2 text-sm text-slate-900 outline-none transition focus:border-theme-blue focus:ring-2 focus:ring-theme-blue/20"
-              value={selectedSection.value}
-              onChange={(event) => {
-                navigate(`/library/${event.target.value}`);
-              }}
-            >
-              {sections.map((item) => (
-                <option key={item.value} value={item.value}>
-                  {item.label}
-                </option>
-              ))}
-            </select>
-          </div>
+          {selectedSection.value === "fabric-image" && (
+            <>
+              <button
+                type="button"
+                className="rounded-2xl bg-theme-blue px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#09537b]"
+                onClick={handleUploadClick}
+              >
+                Upload Fabric Image
+              </button>
+              <input
+                ref={uploadInputRef}
+                type="file"
+                accept="image/png,image/svg+xml,image/jpeg"
+                className="hidden"
+                onChange={() => {
+                  /* upload handling will be added later */
+                }}
+              />
+            </>
+          )}
         </div>
 
         <section className="rounded-[28px] bg-white p-8 shadow-2xl shadow-slate-200/60">
