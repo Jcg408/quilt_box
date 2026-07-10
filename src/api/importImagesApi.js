@@ -27,6 +27,15 @@ const parseJson = async (response) => {
   throw new Error(response.statusText || "Request failed");
 };
 
+export const fetchImportImages = async () => {
+  const response = await fetch(`${API_BASE_URL}/import_images`, {
+    method: "GET",
+    credentials: "include",
+  });
+
+  return parseJson(response);
+};
+
 export const createImportImage = async (formData) => {
   const response = await fetch(`${API_BASE_URL}/import_images`, {
     method: "POST",

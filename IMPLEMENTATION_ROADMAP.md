@@ -2,7 +2,7 @@
 
 ## Current Status
 
-**Last Updated:** June 9, 2026
+**Last Updated:** July 10, 2026
 
 ### 📋 Next Immediate Steps
 
@@ -286,10 +286,15 @@
   - Environment-based API URL configuration via `.env` (VITE_API_URL)
   - Tested and verified with Postman (all endpoints working correctly)
 - ✅ **Import Images API Module** - `src/api/importImagesApi.js` supports multipart `FormData` uploads for fabric sample image imports
-- ✅ **Library Fabric Sample upload CTA** - `LibraryPage.jsx` includes an `Upload Fabric Image` button on `/library/fabric-swatches`
-  - button opens a hidden file picker for PNG/SVG/JPEG files
-  - selected file is posted to `/api/v1/import_images`
-  - upload flow tracks submitting state and displays errors
+- ✅ **Library Fabric Sample UI** - `LibraryPage.jsx` renders fabric swatch cards and uses a modal upload flow on `/library/fabric-swatches`
+  - upload modal collects required `name` and `image`, plus optional `description`, `tags`, and `quantity`
+  - modal accepts only PNG/JPEG files and sends multipart form data to `/api/v1/import_images`
+  - request includes normalized `metadata` JSON for tags/quantity
+  - swatch cards display image preview, name, description, and metadata badges
+  - library header actions now align to the right for a cleaner toolbar layout
+  - wider two-column swatch list uses more page width with compact cards and smaller thumbnails
+  - empty state invites users to upload their first fabric swatch
+- ✅ **Import image list hook** - `src/hooks/useImportImages.js` manages swatch loading, upload, and error state
 - ✅ **Authentication Client Module** - `src/api/authApi.js` support for login, signup, logout, and session-based credentials
 - ✅ **Frontend Auth Integration** - `src/contexts/AuthContext.jsx` plus landing page auth modal for login/signup
 - ✅ **Frontend Password Reset Integration** - `src/components/ResetPasswordPage.jsx` + `requestPasswordReset()` wired to the Rails reset endpoint

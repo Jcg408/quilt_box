@@ -12,7 +12,7 @@ RSpec.describe ImportImageSerializer do
     end
 
     it 'includes a fully qualified image_url when an image is attached' do
-      import_image = ImportImage.create!(name: 'Fabric sample', metadata: { source: 'library' }, user: create_user)
+      import_image = ImportImage.new(name: 'Fabric sample', metadata: { source: 'library' }, user: create_user)
 
       png_data = Base64.decode64(
         'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR4nGMAAQAABQABDQottAAAAABJRU5ErkJggg=='
@@ -23,6 +23,7 @@ RSpec.describe ImportImageSerializer do
         filename: 'fabric-sample.png',
         content_type: 'image/png'
       )
+      import_image.save!
 
       serialized = ImportImageSerializer.new(import_image).as_json
 
@@ -32,12 +33,13 @@ RSpec.describe ImportImageSerializer do
     end
 
     it 'includes the image_url key in serialized output for attached images' do
-      import_image = ImportImage.create!(name: 'Fabric sample', metadata: { source: 'library' }, user: create_user)
+      import_image = ImportImage.new(name: 'Fabric sample', metadata: { source: 'library' }, user: create_user)
       import_image.image.attach(
         io: StringIO.new(Base64.decode64('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR4nGMAAQAABQABDQottAAAAABJRU5ErkJggg==')),
         filename: 'fabric-sample.png',
         content_type: 'image/png'
       )
+      import_image.save!
 
       serialized = ImportImageSerializer.new(import_image).as_json
 
@@ -46,7 +48,7 @@ RSpec.describe ImportImageSerializer do
     end
 
     it 'returns nil image_url when no image is attached' do
-      import_image = ImportImage.create!(name: 'Fabric sample', user: create_user)
+      import_image = ImportImage.new(name: 'Fabric sample', user: create_user)
       serialized = ImportImageSerializer.new(import_image).as_json
 
       expect(serialized[:image_url]).to be_nil

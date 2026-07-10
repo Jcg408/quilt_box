@@ -1,6 +1,8 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { createImportImage } from "../../api/importImagesApi.js";
+import { useImportImages } from "../../hooks/useImportImages.js";
+import FabricSwatchCard from "./FabricSwatchCard.jsx";
+import FabricSwatchUploadDialog from "./FabricSwatchUploadDialog.jsx";
 
 const sections = [
   {
@@ -12,8 +14,7 @@ const sections = [
   {
     value: "fabric-swatches",
     label: "Fabric Samples",
-    description:
-      "Image files of fabric samples for color and texture reference.",
+    description: "Image files and descriptions",
   },
   {
     value: "reference-materials",
@@ -31,96 +32,112 @@ const sections = [
 function LibraryPage() {
   const { section } = useParams();
   const navigate = useNavigate();
-  const uploadInputRef = useRef(null);
-  const [uploadError, setUploadError] = useState(null);
-  const [uploading, setUploading] = useState(false);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+
   const selectedSection =
     sections.find((item) => item.value === section) || sections[0];
 
-  const handleUploadClick = () => {
-    uploadInputRef.current?.click();
+  const { swatches, loading, error, createSwatch, clearError } =
+    useImportImages(selectedSection.value === "fabric-swatches");
+
+  const handleOpenDialog = () => {
+    clearError();
+    setIsDialogOpen(true);
   };
 
-  const handleFileSelected = async (event) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
+  const handleCloseDialog = () => {
+    clearError();
+    setIsDialogOpen(false);
+  };
 
-    setUploadError(null);
-    setUploading(true);
-
-    try {
-      const formData = new FormData();
-      formData.append("import_image[name]", file.name);
-      formData.append("import_image[image]", file);
-
-      await createImportImage(formData);
-      navigate("/library/fabric-swatches");
-    } catch (error) {
-      setUploadError(error.message || "Failed to upload fabric image.");
-    } finally {
-      setUploading(false);
-      event.target.value = null;
-    }
+  const handleDialogSubmit = async (formData) => {
+    await createSwatch(formData);
+    setIsDialogOpen(false);
   };
 
   return (
     <div className="app">
-      <main className="mx-auto my-16 max-w-6xl px-6">
-        <div className="mb-8 flex flex-wrap gap-4">
-          <button
-            type="button"
-            className="rounded-2xl bg-theme-blue px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#09537b]"
-            onClick={() => navigate("/")}
-          >
-            Home Page
-          </button>
+      <main className="mx-auto my-16 max-w-screen-2xl px-8">
+        <div className="mb-6 flex flex-wrap items-center justify-end gap-4">
+          <div className="flex flex-wrap gap-4">
+            <button
+              type="button"
+              className="rounded-2xl bg-theme-blue px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#09537b]"
+              onClick={() => navigate("/")}
+            >
+              Home Page
+            </button>
 
-          {selectedSection.value === "fabric-swatches" && (
-            <>
+            {selectedSection.value === "fabric-swatches" && (
               <button
                 type="button"
-                className="rounded-2xl bg-theme-blue px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#09537b] disabled:opacity-60"
-                onClick={handleUploadClick}
-                disabled={uploading}
+                className="rounded-2xl bg-theme-blue px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#09537b]"
+                onClick={handleOpenDialog}
               >
-                {uploading ? "Uploading..." : "Upload Fabric Image"}
+                Upload Fabric Image
               </button>
-              <input
-                ref={uploadInputRef}
-                type="file"
-                accept="image/png,image/svg+xml,image/jpeg"
-                className="hidden"
-                onChange={handleFileSelected}
-              />
-            </>
-          )}
+            )}
+          </div>
         </div>
 
         <section className="rounded-[28px] bg-white p-8 shadow-2xl shadow-slate-200/60">
-          <h2 className="mb-4 text-2xl font-semibold text-theme-blue">
+          <h2 className="mb-1 text-2xl font-semibold text-theme-blue">
             {selectedSection.label}
           </h2>
           <p className="mb-6 max-w-3xl text-sm leading-6 text-slate-700">
             {selectedSection.description}
           </p>
 
-          {uploadError && (
-            <div className="mb-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-              {uploadError}
+          {selectedSection.value === "fabric-swatches" ? (
+            <>
+              {error && (
+                <div className="mb-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+                  {error}
+                </div>
+              )}
+
+              {loading ? (
+                <div className="rounded-3xl border border-slate-200 bg-slate-50 p-12 text-center text-slate-600">
+                  Loading fabric swatches...
+                </div>
+              ) : swatches.length === 0 ? (
+                <div className="rounded-3xl border border-slate-200 bg-slate-50 p-12 text-center text-slate-600">
+                  <p className="mb-3 text-lg font-semibold text-slate-900">
+                    No fabric swatches yet
+                  </p>
+                  <p className="text-sm text-slate-600">
+                    Upload a fabric image to build your fabric library.
+                  </p>
+                </div>
+              ) : (
+                <div className="grid gap-y-6 gap-x-8 xl:grid-cols-2">
+                  {swatches.map((swatch) => (
+                    <FabricSwatchCard key={swatch.id} swatch={swatch} />
+                  ))}
+                </div>
+              )}
+            </>
+          ) : (
+            <div className="rounded-3xl border border-slate-200 bg-slate-50 p-6">
+              <h3 className="mb-3 text-xl font-semibold text-slate-900">
+                Coming soon
+              </h3>
+              <p className="text-sm leading-6 text-slate-600">
+                This section will display content relevant to{" "}
+                {selectedSection.label.toLowerCase()}.
+              </p>
             </div>
           )}
-
-          <div className="rounded-3xl border border-slate-200 bg-slate-50 p-6">
-            <h3 className="mb-3 text-xl font-semibold text-slate-900">
-              Coming soon
-            </h3>
-            <p className="text-sm leading-6 text-slate-600">
-              This section will display content relevant to{" "}
-              {selectedSection.label.toLowerCase()}.
-            </p>
-          </div>
         </section>
       </main>
+
+      <FabricSwatchUploadDialog
+        isOpen={isDialogOpen}
+        onClose={handleCloseDialog}
+        onSubmit={handleDialogSubmit}
+        uploading={loading}
+        error={error}
+      />
     </div>
   );
 }

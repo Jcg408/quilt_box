@@ -138,20 +138,22 @@
 
 ### 8. Library Image Import
 
-**File**: `railsAPI/spec/requests/api/v1/import_images_spec.rb` and `railsAPI/spec/serializers/import_image_serializer_spec.rb`
+**File**: `railsAPI/spec/requests/api/v1/import_images_spec.rb`, `railsAPI/spec/serializers/import_image_serializer_spec.rb`, and future `src/test/LibraryPage.test.jsx`
 
 **What to Test**:
 
-- ✅ Upload button is visible on the Fabric Samples library page (`/library/fabric-swatches`)
-- ✅ File picker accepts `png`, `svg`, and `jpeg` files only
-- ✅ Uploading a valid image POSTs multipart form data to `/api/v1/import_images`
+- ✅ Upload CTA is visible on the Fabric Samples library page (`/library/fabric-swatches`)
+- ✅ Upload modal opens and collects required `name` and image, plus optional `description`, `tags`, and `quantity`
+- ✅ Modal only accepts PNG/JPEG files
+- ✅ Submitting the modal sends multipart `FormData` with `import_image[metadata]` as normalized JSON
 - ✅ Response includes `image_url` for attached import images
-- ✅ Uploaded import image is persisted in the database with the correct user association
-- ✅ `GET /api/v1/import_images` returns the imported image records and includes `image_url`
-- ✅ Serializer output includes `image_url` even when the image is attached
-- ✅ Error handling surfaces upload failures cleanly in the frontend
+- ✅ Uploaded import image persists with the correct user association and metadata
+- ✅ `GET /api/v1/import_images` returns imported swatches with `image_url`
+- ✅ Library page renders swatch cards with image preview, name, description, and metadata badges
+- ✅ Empty state displays a user-friendly upload prompt when no swatches exist
+- ✅ Upload errors are surfaced cleanly in modal and do not leave stale form state
 
-**Why These Matter**: Importing fabric sample images is a core library feature, and the frontend/backend contract must be solid for user-facing file uploads.
+**Why These Matter**: Fabric swatch import is a primary library workflow, and both API contract and UI flow must be robust and discoverable.
 
 ---
 
