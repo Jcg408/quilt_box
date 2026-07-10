@@ -9,10 +9,13 @@
 1. **Design Management** - Improve save validation and error handling
    - Add stronger design metadata validation for name, description, and notes
    - Improve save failure feedback instead of relying on the form submit button state alone
-2. **Export Features** - PNG/SVG export and print templates
+2. **Fabric Fill UX** - Refine image fill controls and drag positioning
+   - Finish fabric swatch drag mode so users can reposition patterns inside shapes
+   - Add preview helpers for scale and offset when using fabric fills
+3. **Export Features** - PNG/SVG export and print templates
    - Implement client-side export using Konva's built-in methods
    - Add export buttons to editor or design cards
-3. **Alignment Tools** - Snap-to-grid and shape alignment helpers
+4. **Alignment Tools** - Snap-to-grid and shape alignment helpers
    - Enable snap-to-grid option for precise placement
    - Add alignment helpers (align left, center, right, top, middle, bottom)
 
@@ -22,6 +25,7 @@
 
 - ✅ Full shape editor with 10 shapes (square, rectangle, circle, half-circle, quarter-circle, triangle, hexagon, pentagon, parallelogram)
 - ✅ Complete shape manipulation (drag, resize, rotate, flip, layer ordering)
+- ✅ Fabric image fill support with scale, offset, and drag repositioning
 - ✅ Multi-selection and group operations
 - ✅ Copy/paste with keyboard shortcuts
 - ✅ SVG path editing with anchor point manipulation

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useColorManagement } from "../../hooks/useColorManagement.js";
 import { useShapeDimensions } from "../../hooks/useShapeDimensions.js";
+import { useImportImages } from "../../hooks/useImportImages.js";
 import PanelNavigation from "./PanelNavigation.jsx";
 import ShapeActions from "./ShapeActions.jsx";
 import ShapeProperties from "./ShapeProperties.jsx";
@@ -26,6 +27,8 @@ function PropertiesPanel({
   onAddPath,
   canUndo,
   canPaste,
+  fillDragMode,
+  onToggleFillDragMode,
 }) {
   const [activeTab, setActiveTab] = useState(null);
 
@@ -60,6 +63,12 @@ function PropertiesPanel({
     handleRadiusChange,
   } = useShapeDimensions(selectedShape, onUpdateShape);
 
+  const {
+    swatches,
+    loading: swatchesLoading,
+    error: swatchesError,
+  } = useImportImages(true);
+
   return (
     <div className="properties-panel">
       <h3>Shape Editor</h3>
@@ -93,6 +102,11 @@ function PropertiesPanel({
             handleWidthChange={handleWidthChange}
             handleHeightChange={handleHeightChange}
             handleRadiusChange={handleRadiusChange}
+            swatches={swatches}
+            swatchesLoading={swatchesLoading}
+            swatchesError={swatchesError}
+            fillDragMode={fillDragMode}
+            onToggleFillDragMode={onToggleFillDragMode}
             onUpdateShape={onUpdateShape}
           />
         )}

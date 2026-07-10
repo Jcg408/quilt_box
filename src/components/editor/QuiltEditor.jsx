@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import EditorHeader from "./EditorHeader";
 import BlockDesignForm from "./BlockDesignForm";
 import EditorCanvas from "./EditorCanvas";
@@ -82,7 +82,7 @@ function QuiltEditor() {
     handleGroupDragEnd,
     handleGroupTransformEnd,
   } = actions;
-
+  const [fillDragMode, setFillDragMode] = useState(false);
   const {
     designFormValues,
     setDesignFormValues,
@@ -189,6 +189,7 @@ function QuiltEditor() {
           pathAddMode={pathAddMode}
           selectedPathShape={selectedPathShape}
           updateShapeById={updateShapeById}
+          fillDragMode={fillDragMode}
         />
 
         <EditorSidebar
@@ -211,6 +212,8 @@ function QuiltEditor() {
           pathAddMode={pathAddMode}
           togglePathEdit={togglePathEdit}
           toggleAddPath={toggleAddPath}
+          fillDragMode={fillDragMode}
+          onToggleFillDragMode={(value) => setFillDragMode(value)}
         />
       </div>
     </div>

@@ -45,6 +45,20 @@ describe("shapeHelpers", () => {
     expect(shape.sides).toBe(3);
   });
 
+  it("creates shapes with default image fill metadata", () => {
+    const shape = createShape("rectangle");
+
+    expect(shape).toEqual(
+      expect.objectContaining({
+        fillType: "color",
+        fill: "transparent",
+        fillImageUrl: null,
+        fillPatternScale: 0.1,
+        fillPatternRepeat: "no-repeat",
+      }),
+    );
+  });
+
   it("converts a right triangle to its path data", () => {
     const pathData = convertShapeToPath(createShape("right-triangle"));
 

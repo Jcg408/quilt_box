@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 import {
   Rect,
   Circle,
@@ -36,6 +37,8 @@ export function ShapeRenderer({
   handleDragMove,
   handleDragEnd,
   handleTransformEnd,
+  updateShapeById,
+  fillDragMode = false,
   inGroup = false,
 }) {
   const isSelectionOnly = isSelected && !transformingIds.includes(shape.id);
@@ -51,13 +54,132 @@ export function ShapeRenderer({
       }
     : {};
 
+  const [fillImage, setFillImage] = useState(null);
+  const dragPatternRef = useRef(null);
+
+  useEffect(() => {
+    if (shape.fillType !== "image" || !shape.fillImageUrl) {
+      setFillImage(null);
+      return;
+    }
+
+    const image = new window.Image();
+    image.crossOrigin = "anonymous";
+    image.src = shape.fillImageUrl;
+
+    const handleLoad = () => setFillImage(image);
+    const handleError = () => setFillImage(null);
+
+    image.addEventListener("load", handleLoad);
+    image.addEventListener("error", handleError);
+
+    return () => {
+      image.removeEventListener("load", handleLoad);
+      image.removeEventListener("error", handleError);
+    };
+  }, [shape.fillType, shape.fillImageUrl]);
+
+  const resolvedPatternScale = (() => {
+    if (shape.fillType !== "image") return undefined;
+
+    const scale = shape.fillPatternScale ?? 1;
+    if (typeof scale === "number") {
+      return { x: scale, y: scale };
+    }
+    if (scale && typeof scale === "object") {
+      return {
+        x: typeof scale.x === "number" ? scale.x : 1,
+        y: typeof scale.y === "number" ? scale.y : 1,
+      };
+    }
+    return { x: 1, y: 1 };
+  })();
+
+  const patternPosition = (() => {
+    if (shape.fillType !== "image") return { x: 0, y: 0 };
+
+    const baseOffset = {
+      x: shape.fillPatternOffset?.x ?? 0,
+      y: shape.fillPatternOffset?.y ?? 0,
+    };
+
+    if (
+      shape.type === "circle" ||
+      shape.type === "triangle" ||
+      shape.type === "hexagon" ||
+      shape.type === "pentagon"
+    ) {
+      const radius = shape.radius ?? 0;
+      return {
+        x: baseOffset.x - radius,
+        y: baseOffset.y - radius,
+      };
+    }
+
+    return baseOffset;
+  })();
+
+  const handleFabricPointerDown = (e) => {
+    if (!fillDragMode || shape.locked) return;
+    const stage = e.target.getStage();
+    const pointer = stage.getPointerPosition();
+    if (!pointer) return;
+
+    dragPatternRef.current = {
+      startX: pointer.x,
+      startY: pointer.y,
+      offsetX: shape.fillPatternOffset?.x ?? 0,
+      offsetY: shape.fillPatternOffset?.y ?? 0,
+    };
+
+    const container = stage.container();
+    container.style.cursor = "grabbing";
+  };
+
+  const handleFabricPointerMove = (e) => {
+    if (!fillDragMode || !dragPatternRef.current) return;
+    const stage = e.target.getStage();
+    const pointer = stage.getPointerPosition();
+    if (!pointer) return;
+
+    const { startX, startY, offsetX, offsetY } = dragPatternRef.current;
+    updateShapeById(
+      shape.id,
+      {
+        fillPatternOffset: {
+          x: offsetX + pointer.x - startX,
+          y: offsetY + pointer.y - startY,
+        },
+      },
+      { saveHistory: false },
+    );
+  };
+
+  const handleFabricPointerUp = (e) => {
+    if (!fillDragMode || !dragPatternRef.current) return;
+    dragPatternRef.current = null;
+    const stage = e.target.getStage();
+    const container = stage.container();
+    container.style.cursor = "crosshair";
+  };
+
   const commonProps = {
     ref: (node) => {
       shapeRefs.current[shape.id] = node;
     },
     x: shape.x,
     y: shape.y,
-    fill: shape.fill,
+    fill: shape.fillType === "image" ? undefined : shape.fill,
+    fillPatternImage: shape.fillType === "image" ? fillImage : undefined,
+    fillPatternScale:
+      shape.fillType === "image" ? resolvedPatternScale : undefined,
+    fillPatternX: shape.fillType === "image" ? patternPosition.x : undefined,
+    fillPatternY: shape.fillType === "image" ? patternPosition.y : undefined,
+    fillPatternRepeat:
+      shape.fillType === "image"
+        ? shape.fillPatternRepeat || "no-repeat"
+        : undefined,
+    fillPatternOpacity: shape.fillType === "image" ? 1 : undefined,
     stroke: shape.stroke,
     strokeWidth: shape.strokeWidth,
     strokeScaleEnabled: false,
@@ -65,6 +187,7 @@ export function ShapeRenderer({
     scaleX: shape.scaleX,
     scaleY: shape.scaleY,
     draggable:
+      !fillDragMode &&
       !inGroup &&
       (selectedIds.includes(shape.id) ||
         (transformingIds.includes(shape.id) && !shape.locked)),
@@ -102,9 +225,14 @@ export function ShapeRenderer({
 
       return { x: constrainedX, y: constrainedY };
     },
-    onPointerDown: (e) => handleSelect(shape.id, e),
+    onPointerDown: (e) => {
+      handleSelect(shape.id, e);
+      handleFabricPointerDown(e);
+    },
     onDblClick: (e) => handleDoubleClick(shape.id, e),
     onDblTap: (e) => handleDoubleClick(shape.id, e),
+    onPointerMove: handleFabricPointerMove,
+    onPointerUp: handleFabricPointerUp,
     onDragMove: (e) => handleDragMove(shape.id, e, selectedIds, shapeRefs),
     onDragEnd: (e) => handleDragEnd(shape.id, e, selectedIds),
     onTransformEnd: (e) => handleTransformEnd(shape.id, e),

@@ -1,6 +1,11 @@
 * {
   box-sizing: border-box;
 }
+img {
+  image-rendering: -webkit-optimize-contrast; /* Safari */
+  image-rendering: crisp-edges;               /* Standard */
+  image-rendering: pixelated;                 /* For pixel art */
+}
 
 .app {
   min-height: 100vh;

@@ -27,6 +27,11 @@ function ShapeProperties({
   handleWidthChange,
   handleHeightChange,
   handleRadiusChange,
+  swatches,
+  swatchesLoading,
+  swatchesError,
+  fillDragMode,
+  onToggleFillDragMode,
   onUpdateShape,
 }) {
   if (!selectedShape) {
@@ -54,40 +59,169 @@ function ShapeProperties({
   return (
     <div className="properties-content">
       <div className="property-group">
-        <label>Fill Color</label>
-        <div className="color-input-group">
-          <div className="color-picker-wrapper" ref={fillPickerRef}>
-            <button
-              className="color-swatch"
-              style={{ backgroundColor: fillColor }}
-              onClick={() => setShowFillPicker(!showFillPicker)}
-              title="Click to open color picker"
+        <label>Fill Type</label>
+        <div className="fill-type-options">
+          <button
+            type="button"
+            className={`fill-type-button ${selectedShape.fillType === "color" ? "active" : ""}`}
+            onClick={() =>
+              onUpdateShape(selectedShape.id, {
+                fillType: "color",
+                fillImageUrl: null,
+              })
+            }
+          >
+            Color
+          </button>
+          <button
+            type="button"
+            className={`fill-type-button ${selectedShape.fillType === "image" ? "active" : ""}`}
+            onClick={() =>
+              onUpdateShape(selectedShape.id, {
+                fillType: "image",
+                fillImageUrl: swatches?.[0]?.image_url || null,
+                fillPatternScale: 0.1,
+                fillPatternRepeat: "no-repeat",
+                fillPatternOffset: { x: 0, y: 0 },
+              })
+            }
+          >
+            Fabric
+          </button>
+        </div>
+      </div>
+
+      {selectedShape.fillType === "color" ? (
+        <div className="property-group">
+          <label>Fill Color</label>
+          <div className="color-input-group">
+            <div className="color-picker-wrapper" ref={fillPickerRef}>
+              <button
+                className="color-swatch"
+                style={{ backgroundColor: fillColor }}
+                onClick={() => setShowFillPicker(!showFillPicker)}
+                title="Click to open color picker"
+              />
+              {showFillPicker && (
+                <div className="color-picker-popover">
+                  <HexColorPicker
+                    color={fillColor}
+                    onChange={handleFillColorChange}
+                  />
+                </div>
+              )}
+            </div>
+            <input
+              type="text"
+              value={fillColor}
+              onChange={handleFillColorTextChange}
+              className="color-text"
+              placeholder="#ffffff"
             />
-            {showFillPicker && (
-              <div className="color-picker-popover">
-                <HexColorPicker
-                  color={fillColor}
-                  onChange={handleFillColorChange}
+          </div>
+          <button
+            onClick={copyStrokeToFill}
+            className="copy-color-btn"
+            title="Copy stroke color to fill"
+          >
+            ← Copy from Stroke
+          </button>
+        </div>
+      ) : (
+        <div className="property-group">
+          <label>Fabric Swatch</label>
+          {swatchesLoading ? (
+            <p className="text-sm text-slate-600">Loading swatches...</p>
+          ) : swatchesError ? (
+            <p className="text-sm text-red-600">{swatchesError}</p>
+          ) : swatches?.length > 0 ? (
+            <>
+              <select
+                value={selectedShape.fillImageUrl || ""}
+                onChange={(event) =>
+                  onUpdateShape(selectedShape.id, {
+                    fillType: "image",
+                    fillImageUrl: event.target.value || null,
+                  })
+                }
+                className="fabric-select"
+              >
+                <option value="">Choose fabric swatch</option>
+                {swatches.map((swatch, index) => (
+                  <option key={swatch.id} value={swatch.image_url}>
+                    {swatch.name || `Fabric ${index + 1}`}
+                  </option>
+                ))}
+              </select>
+
+              <div className="property-group">
+                <label>Fabric Drag</label>
+                <button
+                  type="button"
+                  className={`fill-type-button ${fillDragMode ? "active" : ""}`}
+                  onClick={() => onToggleFillDragMode(!fillDragMode)}
+                >
+                  {fillDragMode ? "Dragging on" : "Enable drag"}
+                </button>
+              </div>
+
+              <div className="property-group">
+                <label>Fabric Scale</label>
+                <input
+                  type="number"
+                  value={selectedShape.fillPatternScale ?? 1}
+                  min="0.1"
+                  step="0.1"
+                  className="number-input"
+                  onChange={(event) =>
+                    onUpdateShape(selectedShape.id, {
+                      fillPatternScale: Number(event.target.value) || 1,
+                    })
+                  }
                 />
               </div>
-            )}
-          </div>
-          <input
-            type="text"
-            value={fillColor}
-            onChange={handleFillColorTextChange}
-            className="color-text"
-            placeholder="#ffffff"
-          />
+              <div className="property-group">
+                <label>Fabric Offset X</label>
+                <input
+                  type="number"
+                  value={selectedShape.fillPatternOffset?.x ?? 0}
+                  step="1"
+                  className="number-input"
+                  onChange={(event) =>
+                    onUpdateShape(selectedShape.id, {
+                      fillPatternOffset: {
+                        ...(selectedShape.fillPatternOffset || { x: 0, y: 0 }),
+                        x: Number(event.target.value) || 0,
+                      },
+                    })
+                  }
+                />
+              </div>
+              <div className="property-group">
+                <label>Fabric Offset Y</label>
+                <input
+                  type="number"
+                  value={selectedShape.fillPatternOffset?.y ?? 0}
+                  step="1"
+                  className="number-input"
+                  onChange={(event) =>
+                    onUpdateShape(selectedShape.id, {
+                      fillPatternOffset: {
+                        ...(selectedShape.fillPatternOffset || { x: 0, y: 0 }),
+                        y: Number(event.target.value) || 0,
+                      },
+                    })
+                  }
+                />
+              </div>
+            </>
+          ) : (
+            <p className="text-sm text-slate-600">
+              No fabric swatches available.
+            </p>
+          )}
         </div>
-        <button
-          onClick={copyStrokeToFill}
-          className="copy-color-btn"
-          title="Copy stroke color to fill"
-        >
-          ← Copy from Stroke
-        </button>
-      </div>
+      )}
 
       <div className="property-group">
         <label>Stroke Color</label>

@@ -114,7 +114,7 @@ function FabricSwatchUploadDialog({
               <img
                 src={existingImageUrl}
                 alt={swatch.name || "Current fabric swatch image"}
-                className="max-h-48 w-full rounded-3xl object-cover"
+                className="max-h-48 w-full rounded-3xl object-contain"
               />
             </div>
           )}
