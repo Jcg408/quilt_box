@@ -45,3 +45,22 @@ export const createImportImage = async (formData) => {
 
   return parseJson(response);
 };
+
+export const updateImportImage = async (id, formData) => {
+  const response = await fetch(`${API_BASE_URL}/import_images/${id}`, {
+    method: "PUT",
+    body: formData,
+    credentials: "include",
+  });
+
+  return parseJson(response);
+};
+
+export const deleteImportImage = async (id) => {
+  const response = await fetch(`${API_BASE_URL}/import_images/${id}`, {
+    method: "DELETE",
+    credentials: "include",
+  });
+
+  return parseJson(response);
+};

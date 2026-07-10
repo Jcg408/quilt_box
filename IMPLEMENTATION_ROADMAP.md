@@ -291,6 +291,9 @@
   - modal accepts only PNG/JPEG files and sends multipart form data to `/api/v1/import_images`
   - request includes normalized `metadata` JSON for tags/quantity
   - swatch cards display image preview, name, description, and metadata badges
+  - cards now include always-visible pencil and trash button actions with transparent backgrounds and hover states
+  - edit opens the upload dialog prefilled with current swatch data and allows optional image replacement
+  - delete prompts for confirmation and removes the swatch from the current list
   - library header actions now align to the right for a cleaner toolbar layout
   - wider two-column swatch list uses more page width with compact cards and smaller thumbnails
   - empty state invites users to upload their first fabric swatch

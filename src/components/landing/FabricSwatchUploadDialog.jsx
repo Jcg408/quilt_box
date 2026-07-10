@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 function FabricSwatchUploadDialog({
   isOpen,
@@ -6,24 +6,22 @@ function FabricSwatchUploadDialog({
   onSubmit,
   uploading,
   error,
+  mode = "create",
+  swatch,
 }) {
-  const [file, setFile] = useState(null);
-  const [name, setName] = useState("");
-  const [description, setDescription] = useState("");
-  const [tags, setTags] = useState("");
-  const [quantity, setQuantity] = useState("");
-  const [localError, setLocalError] = useState(null);
+  const isEditMode = mode === "edit";
+  const existingImageUrl = swatch?.image_url;
 
-  useEffect(() => {
-    if (!isOpen) {
-      setFile(null);
-      setName("");
-      setDescription("");
-      setTags("");
-      setQuantity("");
-      setLocalError(null);
-    }
-  }, [isOpen]);
+  const [file, setFile] = useState(null);
+  const [name, setName] = useState(swatch?.name || "");
+  const [description, setDescription] = useState(swatch?.description || "");
+  const [tags, setTags] = useState(
+    Array.isArray(swatch?.metadata?.tags)
+      ? swatch.metadata.tags.join(", ")
+      : swatch?.metadata?.tags || "",
+  );
+  const [quantity, setQuantity] = useState(swatch?.metadata?.quantity || "");
+  const [localError, setLocalError] = useState(null);
 
   if (!isOpen) {
     return null;
@@ -32,7 +30,7 @@ function FabricSwatchUploadDialog({
   const handleSubmit = async (event) => {
     event.preventDefault();
 
-    if (!file) {
+    if (!isEditMode && !file) {
       setLocalError("Please select a PNG or JPEG file.");
       return;
     }
@@ -58,7 +56,9 @@ function FabricSwatchUploadDialog({
     const formData = new FormData();
     formData.append("import_image[name]", name.trim());
     formData.append("import_image[description]", description.trim());
-    formData.append("import_image[image]", file);
+    if (file) {
+      formData.append("import_image[image]", file);
+    }
     formData.append("import_image[metadata]", JSON.stringify(metadata));
 
     await onSubmit(formData);
@@ -70,11 +70,12 @@ function FabricSwatchUploadDialog({
         <div className="mb-6 flex items-start justify-between gap-6">
           <div>
             <h2 className="text-2xl font-semibold text-slate-900">
-              Upload Fabric Swatch
+              {isEditMode ? "Edit Fabric Swatch" : "Upload Fabric Swatch"}
             </h2>
             <p className="mt-2 text-sm text-slate-600">
-              Add a name, description, and optional tags before importing your
-              fabric sample.
+              {isEditMode
+                ? "Update the swatch details or replace the image. Leave the file field empty to keep the current image."
+                : "Add a name, description, and optional tags before importing your fabric sample."}
             </p>
           </div>
           <button
@@ -88,15 +89,35 @@ function FabricSwatchUploadDialog({
 
         <form onSubmit={handleSubmit} className="grid gap-5">
           <label className="grid gap-2 text-sm font-semibold text-slate-700">
-            Image file <span className="text-red-600">*</span>
+            {isEditMode ? "Replace image file" : "Image file"}
+            {isEditMode ? (
+              <span className="text-xs text-slate-500">
+                Optional — leave blank to keep existing image.
+              </span>
+            ) : (
+              <span className="text-red-600">*</span>
+            )}
             <input
               type="file"
               accept="image/png,image/jpeg"
               onChange={(event) => setFile(event.target.files?.[0] || null)}
               className="rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none"
-              required
+              required={!isEditMode}
             />
           </label>
+
+          {isEditMode && existingImageUrl && (
+            <div className="rounded-3xl border border-slate-200 bg-slate-50 p-4">
+              <p className="mb-3 text-sm font-semibold text-slate-700">
+                Current image preview
+              </p>
+              <img
+                src={existingImageUrl}
+                alt={swatch.name || "Current fabric swatch image"}
+                className="max-h-48 w-full rounded-3xl object-cover"
+              />
+            </div>
+          )}
 
           <label className="grid gap-2 text-sm font-semibold text-slate-700">
             Name <span className="text-red-600">*</span>
@@ -161,7 +182,11 @@ function FabricSwatchUploadDialog({
               className="rounded-2xl bg-theme-blue px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#09537b] disabled:opacity-60"
               disabled={uploading}
             >
-              {uploading ? "Uploading..." : "Save Swatch"}
+              {uploading
+                ? "Uploading..."
+                : isEditMode
+                  ? "Update Swatch"
+                  : "Save Swatch"}
             </button>
           </div>
         </form>

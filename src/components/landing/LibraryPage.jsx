@@ -33,26 +33,60 @@ function LibraryPage() {
   const { section } = useParams();
   const navigate = useNavigate();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [editingSwatch, setEditingSwatch] = useState(null);
 
   const selectedSection =
     sections.find((item) => item.value === section) || sections[0];
 
-  const { swatches, loading, error, createSwatch, clearError } =
-    useImportImages(selectedSection.value === "fabric-swatches");
+  const {
+    swatches,
+    loading,
+    error,
+    createSwatch,
+    updateSwatch,
+    deleteSwatch,
+    clearError,
+  } = useImportImages(selectedSection.value === "fabric-swatches");
 
   const handleOpenDialog = () => {
     clearError();
+    setEditingSwatch(null);
+    setIsDialogOpen(true);
+  };
+
+  const handleEditSwatch = (swatch) => {
+    clearError();
+    setEditingSwatch(swatch);
     setIsDialogOpen(true);
   };
 
   const handleCloseDialog = () => {
     clearError();
+    setEditingSwatch(null);
     setIsDialogOpen(false);
   };
 
   const handleDialogSubmit = async (formData) => {
-    await createSwatch(formData);
+    if (editingSwatch) {
+      await updateSwatch(editingSwatch.id, formData);
+    } else {
+      await createSwatch(formData);
+    }
+
+    setEditingSwatch(null);
     setIsDialogOpen(false);
+  };
+
+  const handleDeleteSwatch = async (swatchId) => {
+    if (!window.confirm("Delete this fabric swatch?")) {
+      return;
+    }
+
+    try {
+      await deleteSwatch(swatchId);
+    } catch {
+      // Error state is handled in the hook.
+    }
   };
 
   return (
@@ -112,7 +146,12 @@ function LibraryPage() {
               ) : (
                 <div className="grid gap-y-6 gap-x-8 xl:grid-cols-2">
                   {swatches.map((swatch) => (
-                    <FabricSwatchCard key={swatch.id} swatch={swatch} />
+                    <FabricSwatchCard
+                      key={swatch.id}
+                      swatch={swatch}
+                      onEdit={() => handleEditSwatch(swatch)}
+                      onDelete={() => handleDeleteSwatch(swatch.id)}
+                    />
                   ))}
                 </div>
               )}
@@ -132,11 +171,14 @@ function LibraryPage() {
       </main>
 
       <FabricSwatchUploadDialog
+        key={`${editingSwatch ? `edit-${editingSwatch.id}` : "create"}-${isDialogOpen}`}
         isOpen={isDialogOpen}
         onClose={handleCloseDialog}
         onSubmit={handleDialogSubmit}
         uploading={loading}
         error={error}
+        mode={editingSwatch ? "edit" : "create"}
+        swatch={editingSwatch}
       />
     </div>
   );
