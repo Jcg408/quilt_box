@@ -256,6 +256,10 @@
   - `Api::V1::PasswordResetsController` supports single-step password reset in demo mode via `POST /api/v1/password_resets`
   - `Api::V1::DesignsController` - full CRUD operations now scoped to current user (index, show, create, update, destroy)
   - `Api::V1::DesignsController` normalizes multipart JSON string payloads (`canvas_data`, `settings`, `metadata`) before persistence
+  - ✅ **Import Image support** - new `ImportImage` model with `has_one_attached :image`, `metadata: :json`, and `user` association
+  - ✅ `Api::V1::ImportImagesController` added with `index`, `show`, `create`, `update`, and `destroy`
+  - ✅ Route added: `resources :import_images, only: %i[index show create update destroy]`
+  - ✅ Serializer-based API responses include `image_url` using Active Storage blob URL helpers
   - Clean route helpers: `designs_path`, `design_path(id)` (no `api_v1_` prefix)
   - Export endpoints (placeholders): `/api/v1/designs/:id/export/png`, `/export/svg`, `/export/template`
 - ✅ **CORS Configuration** - React frontend integration:
@@ -281,6 +285,11 @@
   - All functions use const arrow syntax and include proper error handling
   - Environment-based API URL configuration via `.env` (VITE_API_URL)
   - Tested and verified with Postman (all endpoints working correctly)
+- ✅ **Import Images API Module** - `src/api/importImagesApi.js` supports multipart `FormData` uploads for fabric sample image imports
+- ✅ **Library Fabric Sample upload CTA** - `LibraryPage.jsx` includes an `Upload Fabric Image` button on `/library/fabric-swatches`
+  - button opens a hidden file picker for PNG/SVG/JPEG files
+  - selected file is posted to `/api/v1/import_images`
+  - upload flow tracks submitting state and displays errors
 - ✅ **Authentication Client Module** - `src/api/authApi.js` support for login, signup, logout, and session-based credentials
 - ✅ **Frontend Auth Integration** - `src/contexts/AuthContext.jsx` plus landing page auth modal for login/signup
 - ✅ **Frontend Password Reset Integration** - `src/components/ResetPasswordPage.jsx` + `requestPasswordReset()` wired to the Rails reset endpoint
@@ -348,7 +357,9 @@
   - `src/test/QuiltEditor.test.jsx` - Grid state and canvas size validation tests
   - `src/test/LandingPage.test.jsx` - Landing page smoke test
   - `src/test/designsApi.test.js - Tests for api calls
-  - All tests passing with Vitest
+  - ✅ `railsAPI/spec/serializers/import_image_serializer_spec.rb` - validates serialized import image `image_url`
+  - ✅ `railsAPI/spec/requests/api/v1/import_images_spec.rb` - validates authenticated import image upload and listing
+  - All tests passing with Vitest and RSpec
 
 ### ⏳ Pending Features
 

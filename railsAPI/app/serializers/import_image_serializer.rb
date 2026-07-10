@@ -22,10 +22,10 @@ class ImportImageSerializer
   def image_url
     return unless @import_image.image.attached?
 
-    rails_blob_url(@import_image.image, **url_options)
+    rails_blob_url(@import_image.image, **blob_url_options)
   end
 
-  def url_options
+  def blob_url_options
     options = Rails.application.config.action_mailer.default_url_options || {}
     options.slice(:host, :protocol, :port).compact
   end

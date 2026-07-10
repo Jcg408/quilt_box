@@ -136,6 +136,23 @@
 
 **Why These Matter**: Basic functionality - creating shapes.
 
+### 8. Library Image Import
+
+**File**: `railsAPI/spec/requests/api/v1/import_images_spec.rb` and `railsAPI/spec/serializers/import_image_serializer_spec.rb`
+
+**What to Test**:
+
+- ✅ Upload button is visible on the Fabric Samples library page (`/library/fabric-swatches`)
+- ✅ File picker accepts `png`, `svg`, and `jpeg` files only
+- ✅ Uploading a valid image POSTs multipart form data to `/api/v1/import_images`
+- ✅ Response includes `image_url` for attached import images
+- ✅ Uploaded import image is persisted in the database with the correct user association
+- ✅ `GET /api/v1/import_images` returns the imported image records and includes `image_url`
+- ✅ Serializer output includes `image_url` even when the image is attached
+- ✅ Error handling surfaces upload failures cleanly in the frontend
+
+**Why These Matter**: Importing fabric sample images is a core library feature, and the frontend/backend contract must be solid for user-facing file uploads.
+
 ---
 
 ## Test Structure Example
