@@ -170,7 +170,7 @@ function ShapeProperties({
                 <input
                   type="number"
                   value={selectedShape.fillPatternScale ?? 1}
-                  min="0.1"
+                  min="0.05"
                   step="0.1"
                   className="number-input"
                   onChange={(event) =>
