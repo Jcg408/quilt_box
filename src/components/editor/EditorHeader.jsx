@@ -6,6 +6,7 @@ export default function EditorHeader({
   gridMode,
   snapToGrid,
   showCenterGuides,
+  hasShapes,
   onWidthChange,
   onHeightChange,
   onGridModeToggle,
@@ -23,6 +24,7 @@ export default function EditorHeader({
         gridMode={gridMode}
         snapToGrid={snapToGrid}
         showCenterGuides={showCenterGuides}
+        hasShapes={hasShapes}
         onWidthChange={onWidthChange}
         onHeightChange={onHeightChange}
         onGridModeToggle={onGridModeToggle}

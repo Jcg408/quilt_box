@@ -42,12 +42,7 @@ function QuiltEditor() {
     handleSelect,
     handleDoubleClick,
     handleDeselect,
-    selectAll,
-    exitTransform,
-    enterTransform,
     clearSelection,
-    setSelectedIds,
-    setTransformingIds,
   } = selection;
 
   const {
@@ -92,6 +87,7 @@ function QuiltEditor() {
     openDesignForm,
     closeDesignForm,
     isDesignFormValid,
+    validationErrors,
     isSaving,
     saveMessage,
     saveDesign,
@@ -123,6 +119,7 @@ function QuiltEditor() {
         gridMode={gridMode}
         snapToGrid={snapToGrid}
         showCenterGuides={showCenterGuides}
+        hasShapes={shapes.length > 0}
         onWidthChange={handleWidthChange}
         onHeightChange={handleHeightChange}
         onGridModeToggle={cycleGridMode}
@@ -152,12 +149,17 @@ function QuiltEditor() {
           values={designFormValues}
           onChange={setDesignFormValues}
           onSubmit={async (values) => {
-            await saveDesign(values);
-            closeDesignForm();
+            try {
+              await saveDesign(values);
+              closeDesignForm();
+            } catch {
+              // keep the modal open so the user can fix validation issues
+            }
           }}
           onClose={closeDesignForm}
           isSaving={isSaving}
           isValid={isDesignFormValid}
+          validationErrors={validationErrors}
           errorMessage={
             saveMessage?.startsWith("Save failed") ? saveMessage : null
           }

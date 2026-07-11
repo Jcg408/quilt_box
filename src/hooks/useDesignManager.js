@@ -19,6 +19,7 @@ export function useDesignManager(stageRef, canvasState, shapes, shapeActions) {
   const [isDesignFormOpen, setIsDesignFormOpen] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState(null);
+  const [submitErrors, setSubmitErrors] = useState({});
   const [isLoadingDesign, setIsLoadingDesign] = useState(false);
   const [loadError, setLoadError] = useState(null);
 
@@ -38,6 +39,39 @@ export function useDesignManager(stageRef, canvasState, shapes, shapeActions) {
     if (transformer) transformer.visible(transformerVisible);
 
     return dataUrl;
+  };
+
+  const NAME_MIN_LENGTH = 3;
+  const NAME_MAX_LENGTH = 60;
+  const TEXT_MAX_LENGTH = 255;
+
+  const validateDesignValues = (values) => {
+    const errors = {};
+    const name = values.name?.trim() || "";
+    const description = values.description || "";
+    const notes = values.notes || "";
+
+    if (!name) {
+      errors.name = "Design name is required.";
+    } else if (name.length < NAME_MIN_LENGTH) {
+      errors.name = `Name must be at least ${NAME_MIN_LENGTH} characters.`;
+    } else if (name.length > NAME_MAX_LENGTH) {
+      errors.name = `Name cannot exceed ${NAME_MAX_LENGTH} characters.`;
+    }
+
+    if (description.length > TEXT_MAX_LENGTH) {
+      errors.description = `Description cannot exceed ${TEXT_MAX_LENGTH} characters.`;
+    }
+
+    if (notes.length > TEXT_MAX_LENGTH) {
+      errors.notes = `Notes cannot exceed ${TEXT_MAX_LENGTH} characters.`;
+    }
+
+    if (!Array.isArray(shapes) || shapes.length === 0) {
+      errors.shapes = "Add at least one shape before saving.";
+    }
+
+    return errors;
   };
 
   const buildDesignPayload = ({ name, description, notes }) => ({
@@ -60,11 +94,21 @@ export function useDesignManager(stageRef, canvasState, shapes, shapeActions) {
   });
 
   const saveDesign = async (formValues) => {
-    const name = formValues.name?.trim();
-    if (!name) {
-      throw new Error("Design name is required.");
+    const errors = validateDesignValues(formValues);
+    if (Object.keys(errors).length > 0) {
+      setSubmitErrors(errors);
+      const message =
+        errors.name ||
+        errors.description ||
+        errors.notes ||
+        errors.shapes ||
+        errors.base;
+      setSaveMessage(`Save failed: ${message}`);
+      throw new Error(message);
     }
 
+    setSubmitErrors({});
+    const name = formValues.name.trim();
     setIsSaving(true);
     setSaveMessage(null);
 
@@ -82,9 +126,16 @@ export function useDesignManager(stageRef, canvasState, shapes, shapeActions) {
       setCurrentDesignId(savedDesign.id);
       setCurrentDesignName(savedDesign.name || name);
       setSaveMessage("Saved successfully");
+      setSubmitErrors({});
       return savedDesign;
     } catch (error) {
-      setSaveMessage(`Save failed: ${error.message}`);
+      const errorMessage = error.message || "Save failed.";
+      setSaveMessage(`Save failed: ${errorMessage}`);
+      if (error.errors && typeof error.errors === "object") {
+        setSubmitErrors(error.errors);
+      } else {
+        setSubmitErrors({ base: errorMessage });
+      }
       throw error;
     } finally {
       setIsSaving(false);
@@ -113,6 +164,7 @@ export function useDesignManager(stageRef, canvasState, shapes, shapeActions) {
       notes: currentDesignNotes || "",
     });
     setSaveMessage(null);
+    setSubmitErrors({});
     setIsDesignFormOpen(true);
   };
 
@@ -120,7 +172,19 @@ export function useDesignManager(stageRef, canvasState, shapes, shapeActions) {
     setIsDesignFormOpen(false);
   };
 
-  const isDesignFormValid = designFormValues.name.trim().length > 0;
+  const clientValidationErrors = validateDesignValues(designFormValues);
+  const validationErrors = {
+    ...clientValidationErrors,
+    ...submitErrors,
+  };
+  const isDesignFormValid = Object.keys(clientValidationErrors).length === 0;
+
+  const handleDesignFormValuesChange = (nextValues) => {
+    setDesignFormValues(nextValues);
+    if (Object.keys(submitErrors).length > 0) {
+      setSubmitErrors({});
+    }
+  };
 
   useEffect(() => {
     const loadDesignFromUrl = async () => {
@@ -175,11 +239,12 @@ export function useDesignManager(stageRef, canvasState, shapes, shapeActions) {
     currentDesignDescription,
     currentDesignNotes,
     designFormValues,
-    setDesignFormValues,
+    setDesignFormValues: handleDesignFormValuesChange,
     isDesignFormOpen,
     openDesignForm,
     closeDesignForm,
     isDesignFormValid,
+    validationErrors,
     isSaving,
     saveMessage,
     saveDesign,

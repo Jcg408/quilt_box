@@ -79,6 +79,27 @@ export function ShapeRenderer({
     };
   }, [shape.fillType, shape.fillImageUrl]);
 
+  useEffect(() => {
+    if (!fillDragMode) return undefined;
+
+    const handleGlobalPointerUp = () => {
+      if (!dragPatternRef.current) return;
+      dragPatternRef.current = null;
+      const stageContainer = document.querySelector(".konva-stage");
+      if (stageContainer) {
+        stageContainer.style.cursor = "crosshair";
+      }
+    };
+
+    window.addEventListener("pointerup", handleGlobalPointerUp);
+    window.addEventListener("pointercancel", handleGlobalPointerUp);
+
+    return () => {
+      window.removeEventListener("pointerup", handleGlobalPointerUp);
+      window.removeEventListener("pointercancel", handleGlobalPointerUp);
+    };
+  }, [fillDragMode]);
+
   const resolvedPatternScale = (() => {
     if (shape.fillType !== "image") return undefined;
 
@@ -125,14 +146,15 @@ export function ShapeRenderer({
     const pointer = stage.getPointerPosition();
     if (!pointer) return;
 
+    const container = stage.container();
     dragPatternRef.current = {
       startX: pointer.x,
       startY: pointer.y,
       offsetX: shape.fillPatternOffset?.x ?? 0,
       offsetY: shape.fillPatternOffset?.y ?? 0,
+      container,
     };
 
-    const container = stage.container();
     container.style.cursor = "grabbing";
   };
 
@@ -155,12 +177,13 @@ export function ShapeRenderer({
     );
   };
 
-  const handleFabricPointerUp = (e) => {
+  const handleFabricPointerUp = () => {
     if (!fillDragMode || !dragPatternRef.current) return;
+    const { container } = dragPatternRef.current;
     dragPatternRef.current = null;
-    const stage = e.target.getStage();
-    const container = stage.container();
-    container.style.cursor = "crosshair";
+    if (container) {
+      container.style.cursor = "crosshair";
+    }
   };
 
   const commonProps = {

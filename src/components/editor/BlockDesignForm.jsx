@@ -5,6 +5,7 @@ function BlockDesignForm({
   onClose,
   isSaving,
   isValid,
+  validationErrors = {},
   errorMessage,
 }) {
   const handleChange = (key) => (event) => {
@@ -30,8 +31,14 @@ function BlockDesignForm({
             value={values.name}
             onChange={handleChange("name")}
             required
+            minLength={3}
+            maxLength={60}
             placeholder="Enter a design name"
+            aria-invalid={validationErrors.name ? "true" : "false"}
           />
+          {validationErrors.name && (
+            <div className="design-field-error">{validationErrors.name}</div>
+          )}
         </div>
 
         <div className="design-form-field">
@@ -42,7 +49,14 @@ function BlockDesignForm({
             onChange={handleChange("description")}
             placeholder="Short summary of the design"
             rows="3"
+            maxLength={255}
+            aria-invalid={validationErrors.description ? "true" : "false"}
           />
+          {validationErrors.description && (
+            <div className="design-field-error">
+              {validationErrors.description}
+            </div>
+          )}
         </div>
 
         <div className="design-form-field">
@@ -53,11 +67,18 @@ function BlockDesignForm({
             onChange={handleChange("notes")}
             placeholder="Optional notes for the design"
             rows="3"
+            maxLength={255}
+            aria-invalid={validationErrors.notes ? "true" : "false"}
           />
+          {validationErrors.notes && (
+            <div className="design-field-error">{validationErrors.notes}</div>
+          )}
         </div>
 
-        {errorMessage && (
-          <div className="design-form-error">{errorMessage}</div>
+        {(validationErrors.shapes || errorMessage || validationErrors.base) && (
+          <div className="design-form-error">
+            {validationErrors.shapes || validationErrors.base || errorMessage}
+          </div>
         )}
 
         <div className="design-form-actions">

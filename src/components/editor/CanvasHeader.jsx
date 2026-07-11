@@ -8,6 +8,7 @@ function CanvasHeader({
   gridMode,
   snapToGrid,
   showCenterGuides,
+  hasShapes,
   onWidthChange,
   onHeightChange,
   onGridModeToggle,
@@ -33,10 +34,12 @@ function CanvasHeader({
           Home
         </button>
         <button
-          className="bg-theme-blue text-white text-sm font-semibold py-4 px-5 rounded-md hover:bg-hover-blue"
+          className="save-design-button bg-theme-blue text-white text-sm font-semibold py-4 px-5 rounded-md hover:bg-hover-blue"
           onClick={onSaveDesign}
-          disabled={isSaving}
-          title="Save current design"
+          disabled={isSaving || !hasShapes}
+          title={
+            hasShapes ? "Save current design" : "Add a shape before saving"
+          }
         >
           {isSaving ? "Saving…" : "Save Design"}
         </button>

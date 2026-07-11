@@ -98,28 +98,25 @@ module Api
           reference_images: []
         )
 
-        %i[canvas_data settings metadata].each do |field|
-          permitted[field] = parse_json_field(permitted[field])
+        design_payload = DesignPayloadSerializer.new(
+          canvas_data: permitted[:canvas_data],
+          settings: permitted[:settings],
+          metadata: permitted[:metadata]
+        )
+
+        unless design_payload.valid?
+          raise ActiveRecord::RecordInvalid.new(
+            Design.new.tap do |design|
+              design.errors.copy!(design_payload.errors)
+            end
+          )
         end
+
+        permitted[:canvas_data] = design_payload.canvas_data
+        permitted[:settings] = design_payload.settings
+        permitted[:metadata] = design_payload.metadata
 
         permitted
-      end
-
-      def parse_json_field(value)
-        case value
-        when ActionController::Parameters
-          value.to_unsafe_h
-        when Hash
-          value
-        when String
-          return {} if value.blank?
-
-          JSON.parse(value)
-        else
-          value || {}
-        end
-      rescue JSON::ParserError
-        {}
       end
     end
   end
