@@ -5,10 +5,12 @@ export default function EditorHeader({
   canvasHeight,
   gridMode,
   snapToGrid,
+  showCenterGuides,
   onWidthChange,
   onHeightChange,
   onGridModeToggle,
   onSnapToggle,
+  onToggleCenterGuides,
   onSaveDesign,
   isSaving,
   saveMessage,
@@ -20,10 +22,12 @@ export default function EditorHeader({
         canvasHeight={canvasHeight}
         gridMode={gridMode}
         snapToGrid={snapToGrid}
+        showCenterGuides={showCenterGuides}
         onWidthChange={onWidthChange}
         onHeightChange={onHeightChange}
         onGridModeToggle={onGridModeToggle}
         onSnapToggle={onSnapToggle}
+        onToggleCenterGuides={onToggleCenterGuides}
         onSaveDesign={onSaveDesign}
         isSaving={isSaving}
         saveMessage={saveMessage}

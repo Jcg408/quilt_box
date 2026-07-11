@@ -27,9 +27,4 @@ The QuiltBox implementation roadmap has been split into focused layer documents:
    - Add export buttons to the editor or design cards
    - Keep server-side export endpoints in sync with UI expectations
 
-4. **Alignment Tools** — Finalize explicit alignment helpers
-   - Snap-to-grid is already implemented with quarter-inch snapping
-   - Add visible alignment helpers for shape alignment: left, center, right, top, middle, bottom
-   - Make alignment controls easy to access in the sidebar or toolbar
-
 For full details, review the split documents above.

@@ -6,23 +6,6 @@
 
 This document captures the backend architecture, Rails API, persistence model, and server-side integration for QuiltBox.
 
-### 📋 Next Immediate Backend Steps
-
-1. **Design Management** — Harden backend save validation and error handling
-   - Keep the backend `Design` model validation for required `name`
-   - Return structured validation errors from API responses
-   - Verify frontend save payloads include correctly parsed JSON fields: `canvas_data`, `settings`, and `metadata`
-   - Add additional validation for `canvas_data` and `settings` shape integrity if needed
-
-2. **Export Features** — Complete backend export support
-   - Implement `DesignExportService` or equivalent
-   - Add server-side PNG/SVG export generation and template rendering
-   - Wire export endpoints to frontend export UI once available
-
-3. **Alignment Tools** — Backend support for saved alignment state
-   - Persist any alignment helper settings in `settings` if necessary
-   - Ensure snap-to-grid and alignment preferences are stored with designs
-
 ### 🎯 Current Backend Capabilities
 
 - ✅ Rails 8 API backend scaffold with PostgreSQL setup

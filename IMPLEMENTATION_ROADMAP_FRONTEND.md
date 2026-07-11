@@ -6,28 +6,6 @@
 
 This document captures the client-side implementation status for the QuiltBox editor, UI, and frontend integration with the Rails API.
 
-### 📋 Next Immediate Frontend Steps
-
-1. **Design Management** — Improve save validation and error handling
-   - Enforce required design name clearly in `BlockDesignForm.jsx`
-   - Map backend validation errors to the save form instead of only showing a generic message
-   - Preserve form state and keep the save modal open on failure for user correction
-   - Consider adding max lengths or additional metadata validation for description/notes
-
-2. **Fabric Fill UX** — Review in QA, not an active blocker
-   - Fabric fill with scale, offset, and drag repositioning is already functional
-   - Monitor usability around the fabric pattern controls during user testing
-
-3. **Export Features** — Build the editor export workflow
-   - Add client-side PNG/SVG export buttons to the editor or saved design cards
-   - Implement export helpers in the frontend using Konva stage methods
-   - Keep server-side export endpoints in sync with UI expectations
-
-4. **Alignment Tools** — Finalize explicit alignment helpers
-   - Snap-to-grid is implemented with quarter-inch snapping
-   - Add visible alignment helpers for shape alignment: left, center, right, top, middle, bottom
-   - Make alignment controls easy to access in the sidebar or toolbar
-
 ### 🎯 Current Frontend Capabilities
 
 - ✅ Full shape editor with 10 shape types
@@ -38,6 +16,7 @@ This document captures the client-side implementation status for the QuiltBox ed
 - ✅ SVG path editing with anchor point and segment control
 - ✅ Color customization with hex color pickers and color history
 - ✅ Grid system with half-inch and 1-inch display modes
+- ✅ Board center guide lines with toggle support
 - ✅ Undo functionality with history management
 - ✅ Save/load UI wired to Rails API
 - ✅ Design gallery browsing, edit, and delete flows
@@ -59,5 +38,5 @@ This document captures the client-side implementation status for the QuiltBox ed
 
 - Export to PNG/SVG
 - Auto-save and local working cache
-- Alignment helpers and guided shape snapping
+- Explicit shape alignment helpers beyond center guides
 - Print templates and seam allowance overlays

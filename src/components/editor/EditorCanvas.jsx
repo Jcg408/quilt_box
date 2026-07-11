@@ -1,4 +1,4 @@
-import { Stage, Layer, Transformer, Group } from "react-konva";
+import { Stage, Layer, Transformer, Group, Line } from "react-konva";
 import { ShapeRenderer } from "./ShapeRenderer";
 import PathAnchorEditor from "./PathAnchorEditor";
 import GridRenderer from "./GridRenderer";
@@ -9,6 +9,7 @@ export default function EditorCanvas({
   canvasWidth,
   canvasHeight,
   gridMode,
+  showCenterGuides,
   shapes,
   selectedIds,
   transformingIds,
@@ -64,6 +65,25 @@ export default function EditorCanvas({
               canvasHeight={canvasHeight}
               gridMode={gridMode}
             />
+
+            {showCenterGuides && (
+              <>
+                <Line
+                  points={[canvasWidth / 2, 0, canvasWidth / 2, canvasHeight]}
+                  stroke="#a940ef"
+                  dash={[8, 6]}
+                  strokeWidth={1}
+                  opacity={0.65}
+                />
+                <Line
+                  points={[0, canvasHeight / 2, canvasWidth, canvasHeight / 2]}
+                  stroke="#a940ef"
+                  dash={[8, 6]}
+                  strokeWidth={2}
+                  opacity={0.65}
+                />
+              </>
+            )}
 
             {shapes.map((shape) => {
               const isTransforming = transformingIds.includes(shape.id);

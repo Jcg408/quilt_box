@@ -16,6 +16,7 @@ export function useCanvasState() {
   );
   const [gridMode, setGridMode] = useState("full");
   const [snapToGrid, setSnapToGrid] = useState(false);
+  const [showCenterGuides, setShowCenterGuides] = useState(false);
 
   const handleWidthChange = (e) => {
     const inches = parseFloat(e.target.value) || DEFAULT_CANVAS_SIZE;
@@ -43,18 +44,25 @@ export function useCanvasState() {
     setSnapToGrid((current) => !current);
   };
 
+  const toggleCenterGuides = () => {
+    setShowCenterGuides((current) => !current);
+  };
+
   return {
     canvasWidth,
     canvasHeight,
     gridMode,
     snapToGrid,
+    showCenterGuides,
     handleWidthChange,
     handleHeightChange,
     cycleGridMode,
     toggleSnapToGrid,
+    toggleCenterGuides,
     setCanvasWidth,
     setCanvasHeight,
     setGridMode,
     setSnapToGrid,
+    setShowCenterGuides,
   };
 }

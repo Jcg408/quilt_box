@@ -7,10 +7,12 @@ function CanvasHeader({
   canvasHeight,
   gridMode,
   snapToGrid,
+  showCenterGuides,
   onWidthChange,
   onHeightChange,
   onGridModeToggle,
   onSnapToggle,
+  onToggleCenterGuides,
   onSaveDesign,
   isSaving,
   saveMessage,
@@ -52,6 +54,13 @@ function CanvasHeader({
           title="Toggle snap to quarter-inch grid"
         >
           {snapToGrid ? "⊟ Snap: On" : "⊞ Snap: Off"}
+        </button>
+        <button
+          className="snap-toggle-button"
+          onClick={onToggleCenterGuides}
+          title="Toggle board center guide lines"
+        >
+          {showCenterGuides ? "Center Guides: On" : "Center Guides: Off"}
         </button>
         <div className="canvas-controls">
           <div className="control-group">

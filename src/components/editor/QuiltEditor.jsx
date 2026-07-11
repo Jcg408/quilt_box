@@ -27,10 +27,12 @@ function QuiltEditor() {
     canvasHeight,
     gridMode,
     snapToGrid,
+    showCenterGuides,
     handleWidthChange,
     handleHeightChange,
     cycleGridMode,
     toggleSnapToGrid,
+    toggleCenterGuides,
   } = canvas;
 
   const {
@@ -120,10 +122,12 @@ function QuiltEditor() {
         canvasHeight={canvasHeight}
         gridMode={gridMode}
         snapToGrid={snapToGrid}
+        showCenterGuides={showCenterGuides}
         onWidthChange={handleWidthChange}
         onHeightChange={handleHeightChange}
         onGridModeToggle={cycleGridMode}
         onSnapToggle={toggleSnapToGrid}
+        onToggleCenterGuides={toggleCenterGuides}
         onSaveDesign={openDesignForm}
         isSaving={isSaving}
         saveMessage={saveMessage}
@@ -168,6 +172,7 @@ function QuiltEditor() {
           canvasWidth={canvasWidth}
           canvasHeight={canvasHeight}
           gridMode={gridMode}
+          showCenterGuides={showCenterGuides}
           shapes={shapes}
           selectedIds={selectedIds}
           transformingIds={transformingIds}
