@@ -21,6 +21,7 @@ This document captures the testing strategy, current coverage, and follow-up qua
 1. **Save / Validation Coverage**
    - Add tests for frontend save form validation and backend error rendering
    - Cover design save/update failure cases and UI error display
+   - Add request/serializer tests for backend `DesignPayloadSerializer` and canvas shape schema validation
 
 2. **Export Workflow Tests**
    - Add unit tests for client-side PNG/SVG export helpers when implemented

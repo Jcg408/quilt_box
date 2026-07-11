@@ -33,8 +33,11 @@ This document captures the client-side implementation status for the QuiltBox ed
 - Thumbnail generation from Konva stage for design save previews
 - Route-driven design loading using `/editor/:designId?`
 - Save form validation for design name and save UX feedback
+- Save button stays disabled until at least one shape exists on canvas
+- Disabled save button styling updated for clearer disabled state
 
 ### 🛠 Ready to Build
+- Error banner design for save failures and validation feedback (deferred until UX is decided)
 
 - Export to PNG/SVG
 - Auto-save and local working cache

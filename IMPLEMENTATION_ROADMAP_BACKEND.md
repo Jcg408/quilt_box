@@ -23,6 +23,7 @@ This document captures the backend architecture, Rails API, persistence model, a
 
 - `Design` model validation: `name` presence
 - `DesignsController` strong params and JSON parsing for `canvas_data`, `settings`, `metadata`
+- `DesignPayloadSerializer` validates canvas payloads and shape schema before saving
 - `Design` serialization includes `thumbnail_url` and `reference_image_urls`
 - Backend error rescue for `ActiveRecord::RecordNotFound`, `RecordInvalid`, and `ParameterMissing`
 - User authentication and session handling for secure design access
@@ -32,7 +33,6 @@ This document captures the backend architecture, Rails API, persistence model, a
 ### 🛠 Ready to Build
 
 - Export generation service and file streaming endpoints
-- Validation of design payload structure for saved shapes and settings
 - Auto-save endpoint / draft persistence strategy
 - Improved backend logging and diagnostics for save failures
 
