@@ -16,7 +16,7 @@ QuiltBox is a prototype web application for generating quilting ideas and planni
 - **Frontend:** React with Vite
 - **Rendering:** react-konva for vector and canvas-style shape rendering
 - **Styling:** Lightweight CSS modules and component styles
-- **History / state management:** Local React state and custom hooks
+- **History / state management:** Local React state, context and custom hooks
 - **Backend direction:** Rails is the intended backend for data persistence and API services, though the current prototype is frontend-focused.
 
 ## Vision for the Final Application

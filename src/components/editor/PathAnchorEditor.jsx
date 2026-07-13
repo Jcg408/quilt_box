@@ -1,13 +1,13 @@
-import { Circle, Group, Path } from "react-konva";
-import { useCallback, useEffect, useState } from "react";
+import { Circle, Group, Path, Text } from "react-konva";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   parsePathData,
   extractAnchorPoints,
   updateCommandsFromAnchors,
   commandsToPathData,
-  addAnchorPoint,
   addAnchorPointAtPosition,
   deleteAnchorPoint,
+  isValidPathData,
 } from "../../utils/pathHelpers.js";
 
 /**
@@ -17,17 +17,50 @@ import {
  * @param {function} onPathUpdate - Callback when path is modified
  */
 function PathAnchorEditor({ pathShape, onPathUpdate, pathAddMode = false }) {
+  const isValidPathShape = pathShape?.type === "path";
   const [selectedAnchorId, setSelectedAnchorId] = useState(null);
+  const pathData = pathShape?.data ?? "";
+  const pathShapeId = pathShape?.id;
+  const isDev = typeof import.meta !== "undefined" && import.meta?.env?.DEV;
 
-  // Parse the path data into commands and extract anchor points
-  const commands =
-    pathShape?.type === "path" ? parsePathData(pathShape.data) : [];
-  const anchors =
-    pathShape?.type === "path" ? extractAnchorPoints(commands) : [];
+  const pathError = useMemo(() => {
+    return isValidPathShape && !isValidPathData(pathData)
+      ? `Invalid SVG path data for pathShape id=${pathShape?.id}`
+      : null;
+  }, [isValidPathShape, pathData, pathShape?.id]);
 
-  if (!pathShape || pathShape.type !== "path") {
-    return null;
-  }
+  const commands = useMemo(
+    () => (pathError ? [] : parsePathData(pathData)),
+    [pathError, pathData],
+  );
+
+  const anchors = useMemo(
+    () => (pathError ? [] : extractAnchorPoints(commands)),
+    [pathError, commands],
+  );
+
+  const handleAnchorDelete = useCallback(
+    (anchorId) => {
+      if (pathError) return;
+
+      const updatedCommands = deleteAnchorPoint(commands, anchorId);
+      if (!updatedCommands) return;
+
+      const newPathData = commandsToPathData(updatedCommands);
+      onPathUpdate(pathShapeId, { data: newPathData });
+      setSelectedAnchorId(null);
+    },
+    [commands, onPathUpdate, pathError, pathShapeId],
+  );
+
+  useEffect(() => {
+    if (!pathError || !isDev) return;
+
+    console.error("PathAnchorEditor:", pathError, {
+      pathShape,
+      pathData,
+    });
+  }, [pathError, pathShape, pathData, isDev]);
 
   /**
    * Handle anchor point drag
@@ -66,7 +99,7 @@ function PathAnchorEditor({ pathShape, onPathUpdate, pathAddMode = false }) {
    */
 
   const handlePathClick = (e) => {
-    if (!pathAddMode) return;
+    if (!pathAddMode || pathError) return;
 
     e.cancelBubble = true;
     const stage = e.target.getStage();
@@ -83,7 +116,7 @@ function PathAnchorEditor({ pathShape, onPathUpdate, pathAddMode = false }) {
     if (!updatedCommands) return;
 
     const newPathData = commandsToPathData(updatedCommands);
-    onPathUpdate(pathShape.id, { data: newPathData });
+    onPathUpdate(pathShapeId, { data: newPathData });
 
     const newAnchors = extractAnchorPoints(updatedCommands);
     const addedAnchor = newAnchors.find(
@@ -98,34 +131,6 @@ function PathAnchorEditor({ pathShape, onPathUpdate, pathAddMode = false }) {
     }
   };
 
-  /**
-   * Handle anchor point deletion
-   */
-  const handleAnchorDelete = useCallback(
-    (anchorId) => {
-      // Delete the anchor point from the path
-      const updatedCommands = deleteAnchorPoint(commands, anchorId);
-
-      if (!updatedCommands) {
-        // Deletion not allowed (logged in deleteAnchorPoint function)
-        return;
-      }
-
-      // Convert back to SVG path data
-      const newPathData = commandsToPathData(updatedCommands);
-
-      // Update the shape
-      onPathUpdate(pathShape.id, { data: newPathData });
-
-      // Clear selection after delete
-      setSelectedAnchorId(null);
-    },
-    [commands, onPathUpdate, pathShape.id],
-  );
-
-  /**
-   * Keyboard event handler for Delete/Backspace and Escape
-   */
   useEffect(() => {
     const handleKeyDown = (e) => {
       if ((e.key === "Delete" || e.key === "Backspace") && selectedAnchorId) {
@@ -152,7 +157,7 @@ function PathAnchorEditor({ pathShape, onPathUpdate, pathAddMode = false }) {
       scaleX={pathShape.scaleX}
       scaleY={pathShape.scaleY}
     >
-      {pathAddMode && (
+      {pathAddMode && !pathError && (
         <Path
           data={pathShape.data}
           fill="transparent"
@@ -169,6 +174,16 @@ function PathAnchorEditor({ pathShape, onPathUpdate, pathAddMode = false }) {
             const container = e.target.getStage().container();
             container.style.cursor = "default";
           }}
+        />
+      )}
+      {pathError && (
+        <Text
+          x={0}
+          y={0}
+          text={pathError}
+          fill="#ff4d4f"
+          fontSize={14}
+          fontStyle="bold"
         />
       )}
       {anchors.map((anchor) => {

@@ -131,6 +131,7 @@ function QuiltEditor() {
       onSendBackward: () => sendBackward(selectedIds),
       onFlipHorizontal: () => flipHorizontal(selectedIds),
       onFlipVertical: () => flipVertical(selectedIds),
+      addShapeAndSelect,
       flipHorizontal,
       flipVertical,
       shapeRefs,
@@ -173,6 +174,7 @@ function QuiltEditor() {
       togglePathEdit,
       toggleAddPath,
       updateShapeById,
+      addShapeAndSelect,
       handleUndo,
       copySelected,
       pasteShapes,
@@ -266,7 +268,7 @@ function QuiltEditor() {
         )}
 
         <div className="editor-main" onMouseDown={handleEditorMouseDown}>
-          <Toolbar onAddShape={addShapeAndSelect} />
+          <Toolbar />
 
           <EditorCanvas
             stageRef={stageRef}

@@ -183,6 +183,33 @@ export function parsePathData(pathData) {
   return commands;
 }
 
+export function isValidPathData(pathData) {
+  if (typeof pathData !== "string" || !pathData.trim()) return false;
+
+  const commands = parsePathData(pathData);
+  if (!commands.length) return false;
+
+  const validCommands = new Set([
+    "M",
+    "L",
+    "H",
+    "V",
+    "C",
+    "S",
+    "Q",
+    "T",
+    "A",
+    "Z",
+  ]);
+
+  return commands.every(
+    ({ type, args }) =>
+      validCommands.has(type) &&
+      Array.isArray(args) &&
+      args.every((arg) => typeof arg === "number" && !Number.isNaN(arg)),
+  );
+}
+
 /**
  * Convert path commands back to SVG path data string
  * @param {Array} commands - Array of path command objects

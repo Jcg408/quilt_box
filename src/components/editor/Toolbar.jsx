@@ -1,4 +1,5 @@
 import "../../styles/Toolbar.css";
+import { useEditorContext } from "../../contexts/EditorContext.jsx";
 import squareIcon from "../../svgs/shapes/square.svg";
 import rectangleIcon from "../../svgs/shapes/rectangle.svg";
 import circleIcon from "../../svgs/shapes/circle.svg";
@@ -10,7 +11,9 @@ import pentagonIcon from "../../svgs/shapes/pentagon.svg";
 import parallelogramIcon from "../../svgs/shapes/parallelogram.svg";
 import lineIcon from "../../svgs/shapes/line.svg";
 
-function Toolbar({ onAddShape }) {
+function Toolbar() {
+  const { addShapeAndSelect } = useEditorContext();
+
   const shapes = [
     { type: "line", label: "Line", icon: lineIcon },
     { type: "square", label: "Square", icon: squareIcon },
@@ -40,7 +43,7 @@ function Toolbar({ onAddShape }) {
           <button
             key={shape.type}
             className="tool-button"
-            onClick={() => onAddShape(shape.type)}
+            onClick={() => addShapeAndSelect(shape.type)}
             title={`Add ${shape.label}`}
           >
             <img src={shape.icon} alt={shape.label} className="shape-icon" />

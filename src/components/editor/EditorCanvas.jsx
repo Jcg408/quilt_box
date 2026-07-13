@@ -105,7 +105,7 @@ export default function EditorCanvas({
                   isSelected={selectedIds.includes(shape.id)}
                   selectedIds={selectedIds}
                   transformingIds={transformingIds}
-                  shapeRefs={shapeRefs}
+                  shapeRefsRef={shapeRefs}
                   canvasWidth={canvasWidth}
                   canvasHeight={canvasHeight}
                   handleSelect={handleSelect}
@@ -138,7 +138,7 @@ export default function EditorCanvas({
                       isSelected={true}
                       selectedIds={selectedIds}
                       transformingIds={transformingIds}
-                      shapeRefs={shapeRefs}
+                      shapeRefsRef={shapeRefs}
                       canvasWidth={canvasWidth}
                       canvasHeight={canvasHeight}
                       handleSelect={handleSelect}

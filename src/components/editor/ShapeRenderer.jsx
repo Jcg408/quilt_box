@@ -22,7 +22,7 @@ export function ShapeRenderer({
   isSelected,
   selectedIds,
   transformingIds,
-  shapeRefs,
+  shapeRefsRef,
   canvasWidth,
   canvasHeight,
   handleSelect,
@@ -52,8 +52,7 @@ export function ShapeRenderer({
 
   useEffect(() => {
     if (shape.fillType !== "image" || !shape.fillImageUrl) {
-      setFillImage(null);
-      return;
+      return undefined;
     }
 
     const image = new window.Image();
@@ -181,11 +180,10 @@ export function ShapeRenderer({
 
   const setShapeRef = useCallback(
     (node) => {
-      if (shapeRefs?.current) {
-        shapeRefs.current[shape.id] = node;
-      }
+      if (!shapeRefsRef?.current) return;
+      shapeRefsRef.current[shape.id] = node;
     },
-    [shape.id, shapeRefs],
+    [shapeRefsRef, shape.id],
   );
 
   const commonProps = {
@@ -215,7 +213,7 @@ export function ShapeRenderer({
       (selectedIds.includes(shape.id) ||
         (transformingIds.includes(shape.id) && !shape.locked)),
     dragBoundFunc: (pos) => {
-      const node = shapeRefs.current[shape.id];
+      const node = shapeRefsRef.current[shape.id];
       if (!node) return pos;
 
       const box = node.getClientRect({
@@ -256,7 +254,7 @@ export function ShapeRenderer({
     onDblTap: (e) => handleDoubleClick(shape.id, e),
     onPointerMove: handleFabricPointerMove,
     onPointerUp: handleFabricPointerUp,
-    onDragMove: (e) => handleDragMove(shape.id, e, selectedIds, shapeRefs),
+    onDragMove: (e) => handleDragMove(shape.id, e, selectedIds, shapeRefsRef),
     onDragEnd: (e) => handleDragEnd(shape.id, e, selectedIds),
     onTransformEnd: (e) => handleTransformEnd(shape.id, e),
     onMouseEnter: (e) => {
