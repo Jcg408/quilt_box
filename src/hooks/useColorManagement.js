@@ -1,5 +1,4 @@
-import { useState, useEffect, useRef } from "react";
-import { PIXELS_PER_INCH } from "../utils/constants.js";
+import { useState, useEffect, useRef, useCallback } from "react";
 
 /**
  * Custom hook for managing color pickers and color history
@@ -20,16 +19,70 @@ export function useColorManagement(selectedShape, onUpdateShape) {
 
   const fillPickerRef = useRef(null);
   const strokePickerRef = useRef(null);
+  const pendingFillColorRef = useRef(null);
+  const pendingStrokeColorRef = useRef(null);
+
+  const commitFillHistory = useCallback((color) => {
+    if (color === "transparent") return;
+
+    setColorHistory((currentHistory) => {
+      if (color === currentHistory[0]) return currentHistory;
+      const newHistory = [
+        color,
+        ...currentHistory.filter((c) => c !== color),
+      ].slice(0, 12);
+      localStorage.setItem(
+        "quiltbox-color-history",
+        JSON.stringify(newHistory),
+      );
+      return newHistory;
+    });
+  }, []);
+
+  const commitStrokeHistory = useCallback((color) => {
+    if (color === "transparent") return;
+
+    setColorHistory((currentHistory) => {
+      if (color === currentHistory[0]) return currentHistory;
+      const newHistory = [
+        color,
+        ...currentHistory.filter((c) => c !== color),
+      ].slice(0, 12);
+      localStorage.setItem(
+        "quiltbox-color-history",
+        JSON.stringify(newHistory),
+      );
+      return newHistory;
+    });
+  }, []);
+
+  const commitPendingFillHistory = useCallback(() => {
+    const pending = pendingFillColorRef.current;
+    if (pending) {
+      commitFillHistory(pending);
+      pendingFillColorRef.current = null;
+    }
+  }, [commitFillHistory]);
+
+  const commitPendingStrokeHistory = useCallback(() => {
+    const pending = pendingStrokeColorRef.current;
+    if (pending) {
+      commitStrokeHistory(pending);
+      pendingStrokeColorRef.current = null;
+    }
+  }, [commitStrokeHistory]);
 
   // Update local state when selected shape changes
   useEffect(() => {
-    if (selectedShape) {
-      setFillColor(
-        selectedShape.fill === "transparent" ? "#ffffff" : selectedShape.fill,
-      );
-      setStrokeColor(selectedShape.stroke || "#0c4d70");
-      setStrokeWidth(selectedShape.strokeWidth || 1);
-    }
+    if (!selectedShape) return;
+
+    // Sync local input state to newly selected shape.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setFillColor(
+      selectedShape.fill === "transparent" ? "#ffffff" : selectedShape.fill,
+    );
+    setStrokeColor(selectedShape.stroke || "#0c4d70");
+    setStrokeWidth(selectedShape.strokeWidth || 1);
   }, [selectedShape]);
 
   // Clean up old localStorage key (one-time migration)
@@ -58,6 +111,25 @@ export function useColorManagement(selectedShape, onUpdateShape) {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
+  useEffect(() => {
+    if (!showFillPicker) {
+      commitPendingFillHistory();
+    }
+  }, [showFillPicker, commitPendingFillHistory]);
+
+  useEffect(() => {
+    if (!showStrokePicker) {
+      commitPendingStrokeHistory();
+    }
+  }, [showStrokePicker, commitPendingStrokeHistory]);
+
+  useEffect(() => {
+    return () => {
+      commitPendingFillHistory();
+      commitPendingStrokeHistory();
+    };
+  }, [commitPendingFillHistory, commitPendingStrokeHistory]);
+
   const addToColorHistory = (color) => {
     if (color === "transparent" || color === colorHistory[0]) return;
 
@@ -73,15 +145,15 @@ export function useColorManagement(selectedShape, onUpdateShape) {
     if (!selectedShape) return;
     setFillColor(color);
     onUpdateShape(selectedShape.id, { fill: color });
-    addToColorHistory(color);
+    pendingFillColorRef.current = color;
   };
 
   const handleFillColorTextChange = (e) => {
     const color = e.target.value;
+    setFillColor(color);
     if (/^#[0-9A-F]{6}$/i.test(color)) {
-      handleFillColorChange(color);
-    } else {
-      setFillColor(color);
+      onUpdateShape(selectedShape.id, { fill: color });
+      pendingFillColorRef.current = color;
     }
   };
 
@@ -89,7 +161,7 @@ export function useColorManagement(selectedShape, onUpdateShape) {
     if (!selectedShape) return;
     setStrokeColor(color);
     onUpdateShape(selectedShape.id, { stroke: color });
-    addToColorHistory(color);
+    pendingStrokeColorRef.current = color;
   };
 
   const handleStrokeColorTextChange = (e) => {
@@ -135,6 +207,13 @@ export function useColorManagement(selectedShape, onUpdateShape) {
     }
   };
 
+  const clearColorHistory = () => {
+    setColorHistory([]);
+    localStorage.removeItem("quiltbox-color-history");
+    pendingFillColorRef.current = null;
+    pendingStrokeColorRef.current = null;
+  };
+
   return {
     fillColor,
     strokeColor,
@@ -154,5 +233,6 @@ export function useColorManagement(selectedShape, onUpdateShape) {
     copyFillToStroke,
     copyStrokeToFill,
     applyHistoryColor,
+    clearColorHistory,
   };
 }

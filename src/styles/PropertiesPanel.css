@@ -472,10 +472,10 @@
 }
 
 .history-color-swatch {
-  width: 28px;
-  height: 28px;
-  border: 2px solid #ccc;
-  border-radius: 4px;
+  width: 14px;
+  height: 14px;
+  border: 1px solid #ccc;
+  border-radius: 3px;
   cursor: pointer;
   transition: all 0.2s;
   padding: 0;
@@ -485,6 +485,26 @@
   border-color: #0c4d70;
   transform: scale(1.1);
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.history-clear-row {
+  margin-top: 6px;
+}
+
+.clear-history-button {
+  padding: 4px 8px;
+  font-size: 0.7em;
+  color: #ffffff;
+  background-color: #0c4d70;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  align-self: flex-start;
+  transition: background-color 0.2s ease;
+}
+
+.clear-history-button:hover {
+  background-color: #08445b;
 }
 
 .number-input {

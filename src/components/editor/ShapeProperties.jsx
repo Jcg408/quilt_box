@@ -1,5 +1,4 @@
 import { HexColorPicker } from "react-colorful";
-import { useEditorContext } from "../../contexts/EditorContext.jsx";
 
 function ShapeProperties({
   selectedShape,
@@ -22,6 +21,7 @@ function ShapeProperties({
   copyFillToStroke,
   copyStrokeToFill,
   applyHistoryColor,
+  clearColorHistory,
   width,
   height,
   radius,
@@ -31,9 +31,10 @@ function ShapeProperties({
   swatches,
   swatchesLoading,
   swatchesError,
+  fillDragMode,
+  onToggleFillDragMode,
   onUpdateShape,
 }) {
-  const { fillDragMode, toggleFillDragMode } = useEditorContext();
   if (!selectedShape) {
     return (
       <div className="empty-state">
@@ -159,7 +160,7 @@ function ShapeProperties({
                 <button
                   type="button"
                   className={`fill-type-button ${fillDragMode ? "active" : ""}`}
-                  onClick={() => toggleFillDragMode(!fillDragMode)}
+                  onClick={() => onToggleFillDragMode(!fillDragMode)}
                 >
                   {fillDragMode ? "Dragging on" : "Enable drag"}
                 </button>
@@ -286,6 +287,15 @@ function ShapeProperties({
                   title={`Apply ${color} to stroke`}
                 />
               ))}
+            </div>
+            <div className="history-clear-row">
+              <button
+                type="button"
+                className="clear-history-button"
+                onClick={clearColorHistory}
+              >
+                Clear recent colors
+              </button>
             </div>
           </div>
         </div>

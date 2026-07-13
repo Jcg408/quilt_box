@@ -34,6 +34,7 @@ function PropertiesPanel() {
     copyFillToStroke,
     copyStrokeToFill,
     applyHistoryColor,
+    clearColorHistory,
   } = useColorManagement(selectedShape, onUpdateShape);
 
   const {
@@ -78,6 +79,7 @@ function PropertiesPanel() {
             copyFillToStroke={copyFillToStroke}
             copyStrokeToFill={copyStrokeToFill}
             applyHistoryColor={applyHistoryColor}
+            clearColorHistory={clearColorHistory}
             width={width}
             height={height}
             radius={radius}
