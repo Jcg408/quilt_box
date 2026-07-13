@@ -1,24 +1,28 @@
-function ShapeActions({
-  selectedCount,
-  selectedShape,
-  canUndo,
-  canPaste,
-  pathEditMode,
-  pathAddMode,
-  onUndo,
-  onCopy,
-  onPaste,
-  onDelete,
-  onFlipHorizontal,
-  onFlipVertical,
-  onBringToFront,
-  onSendToBack,
-  onBringForward,
-  onSendBackward,
-  onTogglePathEdit,
-  onAddPath,
-}) {
-  // Check if selected shape is already a path
+import { useEditorContext } from "../../contexts/EditorContext.jsx";
+
+function ShapeActions() {
+  const {
+    selectedIds,
+    selectedShape,
+    canUndo,
+    canPaste,
+    pathEditMode,
+    pathAddMode,
+    onUndo,
+    onCopy,
+    onPaste,
+    onDelete,
+    onFlipHorizontal,
+    onFlipVertical,
+    onBringToFront,
+    onSendToBack,
+    onBringForward,
+    onSendBackward,
+    onTogglePathEdit,
+    onAddPath,
+  } = useEditorContext();
+
+  const selectedCount = selectedIds.length;
   const isPath = selectedShape?.type === "path";
   const hasSelection = selectedCount === 1;
 

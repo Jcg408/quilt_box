@@ -2,33 +2,37 @@ import { useState } from "react";
 import { useColorManagement } from "../../hooks/useColorManagement.js";
 import { useShapeDimensions } from "../../hooks/useShapeDimensions.js";
 import { useImportImages } from "../../hooks/useImportImages.js";
+import { useEditorContext } from "../../contexts/EditorContext.jsx";
 import PanelNavigation from "./PanelNavigation.jsx";
 import ShapeActions from "./ShapeActions.jsx";
 import ShapeProperties from "./ShapeProperties.jsx";
 import "../../styles/PropertiesPanel.css";
 
-function PropertiesPanel({
-  selectedShape,
-  selectedCount,
-  pathEditMode,
-  pathAddMode,
-  onUpdateShape,
-  onUndo,
-  onCopy,
-  onPaste,
-  onDelete,
-  onBringToFront,
-  onSendToBack,
-  onBringForward,
-  onSendBackward,
-  onFlipHorizontal,
-  onFlipVertical,
-  onTogglePathEdit,
-  onAddPath,
-  canUndo,
-  canPaste,
-}) {
+function PropertiesPanel() {
   const [activeTab, setActiveTab] = useState(null);
+  const {
+    selectedShape,
+    selectedCount,
+    pathEditMode,
+    pathAddMode,
+    updateShapeById,
+    onUndo,
+    onCopy,
+    onPaste,
+    onDelete,
+    onBringToFront,
+    onSendToBack,
+    onBringForward,
+    onSendBackward,
+    onFlipHorizontal,
+    onFlipVertical,
+    onTogglePathEdit,
+    onAddPath,
+    canUndo,
+    canPaste,
+  } = useEditorContext();
+
+  const onUpdateShape = updateShapeById;
 
   // Use custom hooks for color and dimension management
   const {
@@ -106,28 +110,7 @@ function PropertiesPanel({
             onUpdateShape={onUpdateShape}
           />
         )}
-        {activeTab === "actions" && (
-          <ShapeActions
-            selectedCount={selectedCount}
-            selectedShape={selectedShape}
-            pathEditMode={pathEditMode}
-            pathAddMode={pathAddMode}
-            canUndo={canUndo}
-            canPaste={canPaste}
-            onUndo={onUndo}
-            onCopy={onCopy}
-            onPaste={onPaste}
-            onDelete={onDelete}
-            onFlipHorizontal={onFlipHorizontal}
-            onFlipVertical={onFlipVertical}
-            onBringToFront={onBringToFront}
-            onSendToBack={onSendToBack}
-            onBringForward={onBringForward}
-            onSendBackward={onSendBackward}
-            onTogglePathEdit={onTogglePathEdit}
-            onAddPath={onAddPath}
-          />
-        )}
+        {activeTab === "actions" && <ShapeActions />}
       </div>
       <div className="shortcuts-section">
         <h4>Quick Reference</h4>

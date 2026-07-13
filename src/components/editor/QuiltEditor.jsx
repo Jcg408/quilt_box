@@ -57,17 +57,6 @@ function QuiltEditor() {
     handleTransformEndCursor,
   } = transform;
 
-  const editorContextValue = useMemo(
-    () => ({
-      fillDragMode,
-      setFillDragMode,
-      toggleFillDragMode: (value) =>
-        setFillDragMode((prev) => (typeof value === "boolean" ? value : !prev)),
-      resetFillDragMode: () => setFillDragMode(false),
-    }),
-    [fillDragMode],
-  );
-
   const {
     pathEditMode,
     pathAddMode,
@@ -94,6 +83,64 @@ function QuiltEditor() {
     handleGroupDragEnd,
     handleGroupTransformEnd,
   } = actions;
+
+  const editorContextValue = useMemo(
+    () => ({
+      fillDragMode,
+      setFillDragMode,
+      toggleFillDragMode: (value) =>
+        setFillDragMode((prev) => (typeof value === "boolean" ? value : !prev)),
+      resetFillDragMode: () => setFillDragMode(false),
+      selectedShape,
+      selectedIds,
+      selectedCount: selectedIds.length,
+      canUndo,
+      canPaste: copiedShapes.length > 0,
+      copiedShapes,
+      pathEditMode,
+      pathAddMode,
+      togglePathEdit,
+      toggleAddPath,
+      updateShapeById,
+      onUpdateShape: updateShapeById,
+      onTogglePathEdit: togglePathEdit,
+      onAddPath: toggleAddPath,
+      onUndo: handleUndo,
+      onCopy: () => copySelected(selectedIds),
+      onPaste: pasteShapes,
+      onDelete: () => deleteSelected(selectedIds),
+      onBringToFront: () => bringToFront(selectedIds),
+      onSendToBack: () => sendToBack(selectedIds),
+      onBringForward: () => bringForward(selectedIds),
+      onSendBackward: () => sendBackward(selectedIds),
+      onFlipHorizontal: () => flipHorizontal(selectedIds),
+      onFlipVertical: () => flipVertical(selectedIds),
+      flipHorizontal,
+      flipVertical,
+    }),
+    [
+      fillDragMode,
+      selectedShape,
+      selectedIds,
+      canUndo,
+      copiedShapes,
+      pathEditMode,
+      pathAddMode,
+      togglePathEdit,
+      toggleAddPath,
+      updateShapeById,
+      handleUndo,
+      copySelected,
+      pasteShapes,
+      deleteSelected,
+      bringToFront,
+      sendToBack,
+      bringForward,
+      sendBackward,
+      flipHorizontal,
+      flipVertical,
+    ],
+  );
   const {
     designFormValues,
     setDesignFormValues,
@@ -213,27 +260,7 @@ function QuiltEditor() {
             updateShapeById={updateShapeById}
           />
 
-          <EditorSidebar
-            selectedShape={selectedShape}
-            selectedIds={selectedIds}
-            canUndo={canUndo}
-            copiedShapes={copiedShapes}
-            updateShapeById={updateShapeById}
-            handleUndo={handleUndo}
-            copySelected={copySelected}
-            pasteShapes={pasteShapes}
-            deleteSelected={deleteSelected}
-            bringToFront={bringToFront}
-            sendToBack={sendToBack}
-            bringForward={bringForward}
-            sendBackward={sendBackward}
-            flipHorizontal={flipHorizontal}
-            flipVertical={flipVertical}
-            pathEditMode={pathEditMode}
-            pathAddMode={pathAddMode}
-            togglePathEdit={togglePathEdit}
-            toggleAddPath={toggleAddPath}
-          />
+          <EditorSidebar />
         </div>
       </EditorProvider>
     </div>
