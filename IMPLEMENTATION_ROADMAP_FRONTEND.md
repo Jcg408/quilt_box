@@ -25,8 +25,10 @@ This document captures the client-side implementation status for the QuiltBox ed
 ### ✅ Frontend Completed Features
 
 - Modular editor architecture: `QuiltEditor`, `EditorCanvas`, `EditorHeader`, `EditorSidebar`
-- Refactored editor logic into reusable hooks: `useQuiltEditor`, `useShapeOperations`, `useDesignManager`
-- Added editor state context for shared fill drag mode and removed prop drilling between sidebar, properties panel, and canvas
+- Refactored editor logic into reusable hooks: `useQuiltEditor`, `useShapeOperations`, `useTransformManager`, `usePathEditing`, `useDesignManager`
+- Added editor state context for selection, transform refs, path edit mode, fill drag mode, and shared action handlers
+- Cleaned up canvas rendering by moving `ShapeRenderer` fill drag mode out of direct context consumption and into explicit props
+- Path editor cleanup with memoized path parsing, anchor extraction, and stable hook ordering in `PathAnchorEditor`
 - Canvas header with grid mode toggle, snap toggle, and canvas size controls
 - Shape properties panel with fill type, color, stroke, and fabric controls
 - Shape actions panel with undo, copy, paste, delete, flip, and layer ordering
