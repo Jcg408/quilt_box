@@ -1,6 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Rect, Circle, Line, RegularPolygon, Path, Shape } from "react-konva";
-import { useEditorContext } from "../../contexts/EditorContext.jsx";
 
 /**
  * Renders a single shape based on its type
@@ -31,6 +30,7 @@ export function ShapeRenderer({
   handleDragEnd,
   handleTransformEnd,
   updateShapeById,
+  fillDragMode,
   inGroup = false,
 }) {
   const isSelectionOnly = isSelected && !transformingIds.includes(shape.id);
@@ -46,7 +46,6 @@ export function ShapeRenderer({
       }
     : {};
 
-  const { fillDragMode } = useEditorContext();
   const [fillImage, setFillImage] = useState(null);
   const dragPatternRef = useRef(null);
 
@@ -92,7 +91,7 @@ export function ShapeRenderer({
     };
   }, [fillDragMode]);
 
-  const resolvedPatternScale = (() => {
+  const resolvedPatternScale = useMemo(() => {
     if (shape.fillType !== "image") return undefined;
 
     const scale = shape.fillPatternScale ?? 1;
@@ -106,9 +105,9 @@ export function ShapeRenderer({
       };
     }
     return { x: 1, y: 1 };
-  })();
+  }, [shape.fillType, shape.fillPatternScale]);
 
-  const patternPosition = (() => {
+  const patternPosition = useMemo(() => {
     if (shape.fillType !== "image") return { x: 0, y: 0 };
 
     const baseOffset = {
@@ -130,7 +129,7 @@ export function ShapeRenderer({
     }
 
     return baseOffset;
-  })();
+  }, [shape.fillType, shape.fillPatternOffset, shape.type, shape.radius]);
 
   const handleFabricPointerDown = (e) => {
     if (!fillDragMode || shape.locked) return;
