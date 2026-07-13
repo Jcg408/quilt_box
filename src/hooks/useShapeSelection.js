@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-export function useShapeSelection() {
+export function useShapeSelection({ onSelectionCleared } = {}) {
   const [selectedIds, setSelectedIds] = useState([]);
   const [transformingIds, setTransformingIds] = useState([]);
 
@@ -57,6 +57,7 @@ export function useShapeSelection() {
     if (clickedOnEmpty) {
       setSelectedIds([]);
       setTransformingIds([]);
+      onSelectionCleared?.();
     }
   };
 
@@ -75,6 +76,7 @@ export function useShapeSelection() {
   const clearSelection = () => {
     setSelectedIds([]);
     setTransformingIds([]);
+    onSelectionCleared?.();
   };
 
   return {

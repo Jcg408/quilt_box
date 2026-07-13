@@ -1,4 +1,5 @@
 import { HexColorPicker } from "react-colorful";
+import { useEditorContext } from "../../contexts/EditorContext.jsx";
 
 function ShapeProperties({
   selectedShape,
@@ -30,10 +31,9 @@ function ShapeProperties({
   swatches,
   swatchesLoading,
   swatchesError,
-  fillDragMode,
-  onToggleFillDragMode,
   onUpdateShape,
 }) {
+  const { fillDragMode, toggleFillDragMode } = useEditorContext();
   if (!selectedShape) {
     return (
       <div className="empty-state">
@@ -159,7 +159,7 @@ function ShapeProperties({
                 <button
                   type="button"
                   className={`fill-type-button ${fillDragMode ? "active" : ""}`}
-                  onClick={() => onToggleFillDragMode(!fillDragMode)}
+                  onClick={() => toggleFillDragMode(!fillDragMode)}
                 >
                   {fillDragMode ? "Dragging on" : "Enable drag"}
                 </button>

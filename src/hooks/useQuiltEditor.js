@@ -6,9 +6,9 @@ import { useShapeOperations } from "./useShapeOperations.js";
 import { useKeyboardShortcuts } from "./useKeyboardShortcuts.js";
 import { useTransformManager } from "./useTransformManager.js";
 
-export function useQuiltEditor(stageRef) {
+export function useQuiltEditor(stageRef, selectionOptions = {}) {
   const canvasState = useCanvasState();
-  const selection = useShapeSelection();
+  const selection = useShapeSelection(selectionOptions);
   const shapeOperations = useShapeOperations(selection.clearSelection, {
     snapToGrid: canvasState.snapToGrid,
   });

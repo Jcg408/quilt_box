@@ -31,7 +31,6 @@ export default function EditorCanvas({
   pathAddMode,
   selectedPathShape,
   updateShapeById,
-  fillDragMode,
 }) {
   return (
     <div className="canvas-area">
@@ -108,7 +107,6 @@ export default function EditorCanvas({
                   handleDragEnd={handleDragEnd}
                   handleTransformEnd={handleTransformEnd}
                   updateShapeById={updateShapeById}
-                  fillDragMode={fillDragMode}
                 />
               );
             })}
@@ -142,7 +140,6 @@ export default function EditorCanvas({
                       handleDragEnd={() => {}}
                       handleTransformEnd={() => {}}
                       updateShapeById={updateShapeById}
-                      fillDragMode={fillDragMode}
                       inGroup={true}
                     />
                   ))}

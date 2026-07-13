@@ -1,10 +1,11 @@
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import EditorHeader from "./EditorHeader";
 import BlockDesignForm from "./BlockDesignForm";
 import EditorCanvas from "./EditorCanvas";
 import EditorSidebar from "./EditorSidebar";
 import Toolbar from "./Toolbar";
 import { useQuiltEditor } from "../../hooks/useQuiltEditor.js";
+import { EditorProvider } from "../../contexts/EditorContext.jsx";
 import "../../styles/QuiltEditor.css";
 
 function QuiltEditor() {
@@ -20,7 +21,9 @@ function QuiltEditor() {
     pathEditing,
     actions,
     design,
-  } = useQuiltEditor(stageRef);
+  } = useQuiltEditor(stageRef, {
+    onSelectionCleared: () => setFillDragMode(false),
+  });
 
   const {
     canvasWidth,
@@ -53,6 +56,19 @@ function QuiltEditor() {
     handleTransformEndCursor,
   } = transform;
 
+  const [fillDragMode, setFillDragMode] = useState(false);
+
+  const editorContextValue = useMemo(
+    () => ({
+      fillDragMode,
+      setFillDragMode,
+      toggleFillDragMode: (value) =>
+        setFillDragMode((prev) => (typeof value === "boolean" ? value : !prev)),
+      resetFillDragMode: () => setFillDragMode(false),
+    }),
+    [fillDragMode],
+  );
+
   const {
     pathEditMode,
     pathAddMode,
@@ -79,7 +95,6 @@ function QuiltEditor() {
     handleGroupDragEnd,
     handleGroupTransformEnd,
   } = actions;
-  const [fillDragMode, setFillDragMode] = useState(false);
   const {
     designFormValues,
     setDesignFormValues,
@@ -166,63 +181,62 @@ function QuiltEditor() {
         />
       )}
 
-      <div className="editor-main" onMouseDown={handleEditorMouseDown}>
-        <Toolbar onAddShape={addShapeAndSelect} />
+      <EditorProvider value={editorContextValue}>
+        <div className="editor-main" onMouseDown={handleEditorMouseDown}>
+          <Toolbar onAddShape={addShapeAndSelect} />
 
-        <EditorCanvas
-          stageRef={stageRef}
-          canvasWidth={canvasWidth}
-          canvasHeight={canvasHeight}
-          gridMode={gridMode}
-          showCenterGuides={showCenterGuides}
-          shapes={shapes}
-          selectedIds={selectedIds}
-          transformingIds={transformingIds}
-          selectedShape={selectedShape}
-          shapeRefs={shapeRefs}
-          handleSelect={handleSelect}
-          handleDoubleClick={handleDoubleClick}
-          handleDeselect={handleDeselect}
-          handleDragMove={handleDragMove}
-          handleDragEnd={handleDragEnd}
-          handleTransformEnd={handleTransformEnd}
-          handleTransformStart={handleTransformStart}
-          handleTransformEndCursor={handleTransformEndCursor}
-          handleGroupDragEnd={handleGroupDragEnd}
-          handleGroupTransformEnd={handleGroupTransformEnd}
-          transformerRef={transformerRef}
-          groupRef={groupRef}
-          pathEditMode={pathEditMode}
-          pathAddMode={pathAddMode}
-          selectedPathShape={selectedPathShape}
-          updateShapeById={updateShapeById}
-          fillDragMode={fillDragMode}
-        />
+          <EditorCanvas
+            stageRef={stageRef}
+            canvasWidth={canvasWidth}
+            canvasHeight={canvasHeight}
+            gridMode={gridMode}
+            showCenterGuides={showCenterGuides}
+            shapes={shapes}
+            selectedIds={selectedIds}
+            transformingIds={transformingIds}
+            selectedShape={selectedShape}
+            shapeRefs={shapeRefs}
+            handleSelect={handleSelect}
+            handleDoubleClick={handleDoubleClick}
+            handleDeselect={handleDeselect}
+            handleDragMove={handleDragMove}
+            handleDragEnd={handleDragEnd}
+            handleTransformEnd={handleTransformEnd}
+            handleTransformStart={handleTransformStart}
+            handleTransformEndCursor={handleTransformEndCursor}
+            handleGroupDragEnd={handleGroupDragEnd}
+            handleGroupTransformEnd={handleGroupTransformEnd}
+            transformerRef={transformerRef}
+            groupRef={groupRef}
+            pathEditMode={pathEditMode}
+            pathAddMode={pathAddMode}
+            selectedPathShape={selectedPathShape}
+            updateShapeById={updateShapeById}
+          />
 
-        <EditorSidebar
-          selectedShape={selectedShape}
-          selectedIds={selectedIds}
-          canUndo={canUndo}
-          copiedShapes={copiedShapes}
-          updateShapeById={updateShapeById}
-          handleUndo={handleUndo}
-          copySelected={copySelected}
-          pasteShapes={pasteShapes}
-          deleteSelected={deleteSelected}
-          bringToFront={bringToFront}
-          sendToBack={sendToBack}
-          bringForward={bringForward}
-          sendBackward={sendBackward}
-          flipHorizontal={flipHorizontal}
-          flipVertical={flipVertical}
-          pathEditMode={pathEditMode}
-          pathAddMode={pathAddMode}
-          togglePathEdit={togglePathEdit}
-          toggleAddPath={toggleAddPath}
-          fillDragMode={fillDragMode}
-          onToggleFillDragMode={(value) => setFillDragMode(value)}
-        />
-      </div>
+          <EditorSidebar
+            selectedShape={selectedShape}
+            selectedIds={selectedIds}
+            canUndo={canUndo}
+            copiedShapes={copiedShapes}
+            updateShapeById={updateShapeById}
+            handleUndo={handleUndo}
+            copySelected={copySelected}
+            pasteShapes={pasteShapes}
+            deleteSelected={deleteSelected}
+            bringToFront={bringToFront}
+            sendToBack={sendToBack}
+            bringForward={bringForward}
+            sendBackward={sendBackward}
+            flipHorizontal={flipHorizontal}
+            flipVertical={flipVertical}
+            pathEditMode={pathEditMode}
+            pathAddMode={pathAddMode}
+            togglePathEdit={togglePathEdit}
+            toggleAddPath={toggleAddPath}
+          />
+        </div>
+      </EditorProvider>
     </div>
   );
 }

@@ -8,6 +8,7 @@ import {
   Path,
   Shape,
 } from "react-konva";
+import { useEditorContext } from "../../contexts/EditorContext.jsx";
 
 /**
  * Renders a single shape based on its type
@@ -38,7 +39,6 @@ export function ShapeRenderer({
   handleDragEnd,
   handleTransformEnd,
   updateShapeById,
-  fillDragMode = false,
   inGroup = false,
 }) {
   const isSelectionOnly = isSelected && !transformingIds.includes(shape.id);
@@ -54,6 +54,7 @@ export function ShapeRenderer({
       }
     : {};
 
+  const { fillDragMode } = useEditorContext();
   const [fillImage, setFillImage] = useState(null);
   const dragPatternRef = useRef(null);
 

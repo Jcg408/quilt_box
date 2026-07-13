@@ -101,6 +101,13 @@ function LibraryPage() {
             >
               Home Page
             </button>
+            <button
+              type="button"
+              className="rounded-2xl bg-theme-blue px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#09537b]"
+              onClick={() => navigate("/editor")}
+            >
+              Block Design Canvas
+            </button>
 
             {selectedSection.value === "fabric-swatches" && (
               <button

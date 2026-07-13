@@ -27,8 +27,6 @@ function PropertiesPanel({
   onAddPath,
   canUndo,
   canPaste,
-  fillDragMode,
-  onToggleFillDragMode,
 }) {
   const [activeTab, setActiveTab] = useState(null);
 
@@ -105,8 +103,6 @@ function PropertiesPanel({
             swatches={swatches}
             swatchesLoading={swatchesLoading}
             swatchesError={swatchesError}
-            fillDragMode={fillDragMode}
-            onToggleFillDragMode={onToggleFillDragMode}
             onUpdateShape={onUpdateShape}
           />
         )}

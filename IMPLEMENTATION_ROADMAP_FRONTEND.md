@@ -2,7 +2,7 @@
 
 ## Current Status
 
-**Last Updated:** July 10, 2026
+**Last Updated:** July 13, 2026
 
 This document captures the client-side implementation status for the QuiltBox editor, UI, and frontend integration with the Rails API.
 
@@ -26,10 +26,12 @@ This document captures the client-side implementation status for the QuiltBox ed
 
 - Modular editor architecture: `QuiltEditor`, `EditorCanvas`, `EditorHeader`, `EditorSidebar`
 - Refactored editor logic into reusable hooks: `useQuiltEditor`, `useShapeOperations`, `useDesignManager`
+- Added editor state context for shared fill drag mode and removed prop drilling between sidebar, properties panel, and canvas
 - Canvas header with grid mode toggle, snap toggle, and canvas size controls
 - Shape properties panel with fill type, color, stroke, and fabric controls
 - Shape actions panel with undo, copy, paste, delete, flip, and layer ordering
 - Fabric fill controls: swatch selection, scale, offset, and drag reposition mode
+- Added fabric swatch page navigation button to open the block design canvas directly
 - Thumbnail generation from Konva stage for design save previews
 - Route-driven design loading using `/editor/:designId?`
 - Save form validation for design name and save UX feedback

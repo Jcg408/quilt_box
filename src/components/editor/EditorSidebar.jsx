@@ -20,8 +20,6 @@ export default function EditorSidebar({
   pathAddMode,
   togglePathEdit,
   toggleAddPath,
-  fillDragMode,
-  onToggleFillDragMode,
 }) {
   return (
     <PropertiesPanel
@@ -44,8 +42,6 @@ export default function EditorSidebar({
       onAddPath={toggleAddPath}
       canUndo={canUndo}
       canPaste={copiedShapes.length > 0}
-      fillDragMode={fillDragMode}
-      onToggleFillDragMode={onToggleFillDragMode}
     />
   );
 }
