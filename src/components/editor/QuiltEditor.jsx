@@ -10,6 +10,7 @@ import "../../styles/QuiltEditor.css";
 
 function QuiltEditor() {
   const stageRef = useRef(null);
+  const [fillDragMode, setFillDragMode] = useState(false);
 
   const {
     canvas,
@@ -55,8 +56,6 @@ function QuiltEditor() {
     handleTransformStart,
     handleTransformEndCursor,
   } = transform;
-
-  const [fillDragMode, setFillDragMode] = useState(false);
 
   const editorContextValue = useMemo(
     () => ({
