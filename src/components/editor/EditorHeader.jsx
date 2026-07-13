@@ -1,21 +1,24 @@
+import { useEditorContext } from "../../contexts/EditorContext.jsx";
 import CanvasHeader from "./CanvasHeader";
 
-export default function EditorHeader({
-  canvasWidth,
-  canvasHeight,
-  gridMode,
-  snapToGrid,
-  showCenterGuides,
-  hasShapes,
-  onWidthChange,
-  onHeightChange,
-  onGridModeToggle,
-  onSnapToggle,
-  onToggleCenterGuides,
-  onSaveDesign,
-  isSaving,
-  saveMessage,
-}) {
+export default function EditorHeader() {
+  const {
+    canvasWidth,
+    canvasHeight,
+    gridMode,
+    snapToGrid,
+    showCenterGuides,
+    hasShapes,
+    handleWidthChange,
+    handleHeightChange,
+    cycleGridMode,
+    toggleSnapToGrid,
+    toggleCenterGuides,
+    openDesignForm,
+    isSaving,
+    saveMessage,
+  } = useEditorContext();
+
   return (
     <div className="editor-topbar">
       <CanvasHeader
@@ -25,12 +28,12 @@ export default function EditorHeader({
         snapToGrid={snapToGrid}
         showCenterGuides={showCenterGuides}
         hasShapes={hasShapes}
-        onWidthChange={onWidthChange}
-        onHeightChange={onHeightChange}
-        onGridModeToggle={onGridModeToggle}
-        onSnapToggle={onSnapToggle}
-        onToggleCenterGuides={onToggleCenterGuides}
-        onSaveDesign={onSaveDesign}
+        onWidthChange={handleWidthChange}
+        onHeightChange={handleHeightChange}
+        onGridModeToggle={cycleGridMode}
+        onSnapToggle={toggleSnapToGrid}
+        onToggleCenterGuides={toggleCenterGuides}
+        onSaveDesign={openDesignForm}
         isSaving={isSaving}
         saveMessage={saveMessage}
       />

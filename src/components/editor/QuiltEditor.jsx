@@ -66,6 +66,21 @@ function QuiltEditor() {
   } = pathEditing;
 
   const {
+    designFormValues,
+    setDesignFormValues,
+    isDesignFormOpen,
+    openDesignForm,
+    closeDesignForm,
+    isDesignFormValid,
+    validationErrors,
+    isSaving,
+    saveMessage,
+    saveDesign,
+    isLoadingDesign,
+    loadError,
+  } = design;
+
+  const {
     addShapeAndSelect,
     updateShapeById,
     deleteSelected,
@@ -131,6 +146,20 @@ function QuiltEditor() {
       handleTransformEndCursor,
       handleGroupDragEnd,
       handleGroupTransformEnd,
+      canvasWidth,
+      canvasHeight,
+      gridMode,
+      snapToGrid,
+      showCenterGuides,
+      handleWidthChange,
+      handleHeightChange,
+      cycleGridMode,
+      toggleSnapToGrid,
+      toggleCenterGuides,
+      hasShapes: shapes.length > 0,
+      openDesignForm,
+      isSaving,
+      saveMessage,
     }),
     [
       fillDragMode,
@@ -167,22 +196,22 @@ function QuiltEditor() {
       handleTransformEndCursor,
       handleGroupDragEnd,
       handleGroupTransformEnd,
+      canvasWidth,
+      canvasHeight,
+      gridMode,
+      snapToGrid,
+      showCenterGuides,
+      handleWidthChange,
+      handleHeightChange,
+      cycleGridMode,
+      toggleSnapToGrid,
+      toggleCenterGuides,
+      shapes,
+      openDesignForm,
+      isSaving,
+      saveMessage,
     ],
   );
-  const {
-    designFormValues,
-    setDesignFormValues,
-    isDesignFormOpen,
-    openDesignForm,
-    closeDesignForm,
-    isDesignFormValid,
-    validationErrors,
-    isSaving,
-    saveMessage,
-    saveDesign,
-    isLoadingDesign,
-    loadError,
-  } = design;
 
   const handleEditorMouseDown = (e) => {
     const isCanvasClick =
@@ -196,61 +225,46 @@ function QuiltEditor() {
   };
 
   return (
-    <div className="editor-container">
-      <EditorHeader
-        canvasWidth={canvasWidth}
-        canvasHeight={canvasHeight}
-        gridMode={gridMode}
-        snapToGrid={snapToGrid}
-        showCenterGuides={showCenterGuides}
-        hasShapes={shapes.length > 0}
-        onWidthChange={handleWidthChange}
-        onHeightChange={handleHeightChange}
-        onGridModeToggle={cycleGridMode}
-        onSnapToggle={toggleSnapToGrid}
-        onToggleCenterGuides={toggleCenterGuides}
-        onSaveDesign={openDesignForm}
-        isSaving={isSaving}
-        saveMessage={saveMessage}
-      />
+    <EditorProvider value={editorContextValue}>
+      <div className="editor-container">
+        <EditorHeader />
 
-      {isLoadingDesign && (
-        <div className="loading-overlay">
-          <div className="loading-message">Loading design...</div>
-        </div>
-      )}
-
-      {loadError && (
-        <div className="error-overlay">
-          <div className="error-message">
-            <strong>Error:</strong> {loadError}
+        {isLoadingDesign && (
+          <div className="loading-overlay">
+            <div className="loading-message">Loading design...</div>
           </div>
-        </div>
-      )}
+        )}
 
-      {isDesignFormOpen && (
-        <BlockDesignForm
-          values={designFormValues}
-          onChange={setDesignFormValues}
-          onSubmit={async (values) => {
-            try {
-              await saveDesign(values);
-              closeDesignForm();
-            } catch {
-              // keep the modal open so the user can fix validation issues
+        {loadError && (
+          <div className="error-overlay">
+            <div className="error-message">
+              <strong>Error:</strong> {loadError}
+            </div>
+          </div>
+        )}
+
+        {isDesignFormOpen && (
+          <BlockDesignForm
+            values={designFormValues}
+            onChange={setDesignFormValues}
+            onSubmit={async (values) => {
+              try {
+                await saveDesign(values);
+                closeDesignForm();
+              } catch {
+                // keep the modal open so the user can fix validation issues
+              }
+            }}
+            onClose={closeDesignForm}
+            isSaving={isSaving}
+            isValid={isDesignFormValid}
+            validationErrors={validationErrors}
+            errorMessage={
+              saveMessage?.startsWith("Save failed") ? saveMessage : null
             }
-          }}
-          onClose={closeDesignForm}
-          isSaving={isSaving}
-          isValid={isDesignFormValid}
-          validationErrors={validationErrors}
-          errorMessage={
-            saveMessage?.startsWith("Save failed") ? saveMessage : null
-          }
-        />
-      )}
+          />
+        )}
 
-      <EditorProvider value={editorContextValue}>
         <div className="editor-main" onMouseDown={handleEditorMouseDown}>
           <Toolbar onAddShape={addShapeAndSelect} />
 
@@ -265,8 +279,8 @@ function QuiltEditor() {
 
           <EditorSidebar />
         </div>
-      </EditorProvider>
-    </div>
+      </div>
+    </EditorProvider>
   );
 }
 
