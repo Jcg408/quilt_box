@@ -1,3 +1,4 @@
+import { useEditorContext } from "../../contexts/EditorContext.jsx";
 import { Stage, Layer, Transformer, Group, Line } from "react-konva";
 import { ShapeRenderer } from "./ShapeRenderer";
 import PathAnchorEditor from "./PathAnchorEditor";
@@ -11,27 +12,33 @@ export default function EditorCanvas({
   gridMode,
   showCenterGuides,
   shapes,
-  selectedIds,
-  transformingIds,
-  selectedShape,
-  shapeRefs,
-  handleSelect,
-  handleDoubleClick,
-  handleDeselect,
-  handleDragMove,
-  handleDragEnd,
-  handleTransformEnd,
-  handleTransformStart,
-  handleTransformEndCursor,
-  handleGroupDragEnd,
-  handleGroupTransformEnd,
-  transformerRef,
-  groupRef,
-  pathEditMode,
-  pathAddMode,
-  selectedPathShape,
-  updateShapeById,
 }) {
+  const {
+    selectedIds,
+    transformingIds,
+    selectedShape,
+    shapeRefs,
+    handleSelect,
+    handleDoubleClick,
+    handleDeselect,
+    handleDragMove,
+    handleDragEnd,
+    handleTransformEnd,
+    handleTransformStart,
+    handleTransformEndCursor,
+    handleGroupDragEnd,
+    handleGroupTransformEnd,
+    transformerRef,
+    groupRef,
+    pathEditMode,
+    pathAddMode,
+    updateShapeById,
+  } = useEditorContext();
+
+  const selectedPathShape =
+    (pathEditMode || pathAddMode) && selectedShape?.type === "path"
+      ? selectedShape
+      : null;
   return (
     <div className="canvas-area">
       <div className="grid-legend">

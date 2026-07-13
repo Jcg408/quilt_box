@@ -93,6 +93,7 @@ function QuiltEditor() {
       resetFillDragMode: () => setFillDragMode(false),
       selectedShape,
       selectedIds,
+      transformingIds,
       selectedCount: selectedIds.length,
       canUndo,
       canPaste: copiedShapes.length > 0,
@@ -117,11 +118,25 @@ function QuiltEditor() {
       onFlipVertical: () => flipVertical(selectedIds),
       flipHorizontal,
       flipVertical,
+      shapeRefs,
+      transformerRef,
+      groupRef,
+      handleSelect,
+      handleDoubleClick,
+      handleDeselect,
+      handleDragMove,
+      handleDragEnd,
+      handleTransformEnd,
+      handleTransformStart,
+      handleTransformEndCursor,
+      handleGroupDragEnd,
+      handleGroupTransformEnd,
     }),
     [
       fillDragMode,
       selectedShape,
       selectedIds,
+      transformingIds,
       canUndo,
       copiedShapes,
       pathEditMode,
@@ -139,6 +154,19 @@ function QuiltEditor() {
       sendBackward,
       flipHorizontal,
       flipVertical,
+      shapeRefs,
+      transformerRef,
+      groupRef,
+      handleSelect,
+      handleDoubleClick,
+      handleDeselect,
+      handleDragMove,
+      handleDragEnd,
+      handleTransformEnd,
+      handleTransformStart,
+      handleTransformEndCursor,
+      handleGroupDragEnd,
+      handleGroupTransformEnd,
     ],
   );
   const {
@@ -238,26 +266,6 @@ function QuiltEditor() {
             gridMode={gridMode}
             showCenterGuides={showCenterGuides}
             shapes={shapes}
-            selectedIds={selectedIds}
-            transformingIds={transformingIds}
-            selectedShape={selectedShape}
-            shapeRefs={shapeRefs}
-            handleSelect={handleSelect}
-            handleDoubleClick={handleDoubleClick}
-            handleDeselect={handleDeselect}
-            handleDragMove={handleDragMove}
-            handleDragEnd={handleDragEnd}
-            handleTransformEnd={handleTransformEnd}
-            handleTransformStart={handleTransformStart}
-            handleTransformEndCursor={handleTransformEndCursor}
-            handleGroupDragEnd={handleGroupDragEnd}
-            handleGroupTransformEnd={handleGroupTransformEnd}
-            transformerRef={transformerRef}
-            groupRef={groupRef}
-            pathEditMode={pathEditMode}
-            pathAddMode={pathAddMode}
-            selectedPathShape={selectedPathShape}
-            updateShapeById={updateShapeById}
           />
 
           <EditorSidebar />
