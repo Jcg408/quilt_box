@@ -9,28 +9,8 @@ import ShapeProperties from "./ShapeProperties.jsx";
 import "../../styles/PropertiesPanel.css";
 
 function PropertiesPanel() {
-  const [activeTab, setActiveTab] = useState(null);
-  const {
-    selectedShape,
-    selectedCount,
-    pathEditMode,
-    pathAddMode,
-    updateShapeById,
-    onUndo,
-    onCopy,
-    onPaste,
-    onDelete,
-    onBringToFront,
-    onSendToBack,
-    onBringForward,
-    onSendBackward,
-    onFlipHorizontal,
-    onFlipVertical,
-    onTogglePathEdit,
-    onAddPath,
-    canUndo,
-    canPaste,
-  } = useEditorContext();
+  const [activeTab, setActiveTab] = useState("properties");
+  const { selectedShape, selectedCount, updateShapeById } = useEditorContext();
 
   const onUpdateShape = updateShapeById;
 

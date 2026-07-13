@@ -184,11 +184,6 @@ function QuiltEditor() {
     loadError,
   } = design;
 
-  const selectedPathShape =
-    (pathEditMode || pathAddMode) && selectedShape?.type === "path"
-      ? selectedShape
-      : null;
-
   const handleEditorMouseDown = (e) => {
     const isCanvasClick =
       e.target.closest(".konva-stage") || e.target.tagName === "CANVAS";

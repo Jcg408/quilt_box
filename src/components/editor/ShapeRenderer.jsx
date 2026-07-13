@@ -1,13 +1,5 @@
-import { useEffect, useRef, useState } from "react";
-import {
-  Rect,
-  Circle,
-  Line,
-  Wedge,
-  RegularPolygon,
-  Path,
-  Shape,
-} from "react-konva";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Rect, Circle, Line, RegularPolygon, Path, Shape } from "react-konva";
 import { useEditorContext } from "../../contexts/EditorContext.jsx";
 
 /**
@@ -187,10 +179,17 @@ export function ShapeRenderer({
     }
   };
 
-  const commonProps = {
-    ref: (node) => {
-      shapeRefs.current[shape.id] = node;
+  const setShapeRef = useCallback(
+    (node) => {
+      if (shapeRefs?.current) {
+        shapeRefs.current[shape.id] = node;
+      }
     },
+    [shape.id, shapeRefs],
+  );
+
+  const commonProps = {
+    ref: setShapeRef,
     x: shape.x,
     y: shape.y,
     fill: shape.fillType === "image" ? undefined : shape.fill,
