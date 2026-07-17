@@ -28,6 +28,7 @@ This document captures the client-side implementation status for the QuiltBox ed
 - Refactored editor logic into reusable hooks: `useQuiltEditor`, `useShapeOperations`, `useTransformManager`, `usePathEditing`, `useDesignManager`
 - Added editor state context for selection, transform refs, path edit mode, fill drag mode, and shared action handlers
 - Cleaned up canvas rendering by moving `ShapeRenderer` fill drag mode out of direct context consumption and into explicit props
+- Refactored landing, library, and auth pages to use Tailwind utility classes, while preserving dedicated editor stylesheet files for complex canvas layout needs
 - Path editor cleanup with memoized path parsing, anchor extraction, and stable hook ordering in `PathAnchorEditor`
 - Canvas header with grid mode toggle, snap toggle, and canvas size controls
 - Shape properties panel with fill type, color, stroke, and fabric controls
