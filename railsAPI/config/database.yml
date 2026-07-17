@@ -84,6 +84,7 @@ test:
 production:
   primary: &primary_production
     <<: *default
+    url: <%= ENV["DATABASE_URL"] %>
     database: quilt_box_production
     username: quilt_box
     password: <%= ENV["quilt_box_DATABASE_PASSWORD"] %>
