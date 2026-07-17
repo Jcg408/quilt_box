@@ -53,7 +53,7 @@ describe("shapeHelpers", () => {
         fillType: "color",
         fill: "transparent",
         fillImageUrl: null,
-        fillPatternScale: 0.1,
+        fillPatternScale: 0.25,
         fillPatternRepeat: "no-repeat",
       }),
     );

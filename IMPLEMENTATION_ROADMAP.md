@@ -22,6 +22,7 @@ The QuiltBox implementation roadmap has been split into focused layer documents:
 2. **Fabric Fill UX** — Review in QA, not an active blocker
    - Fabric fill with scale, offset, and drag repositioning is already functional
    - Monitor usability around the fabric pattern controls during user testing
+   - Optimize imported fabric preview images in the API serializer using Active Storage variants, while keeping the original file available for download
 
 3. **Export Features** — PNG/SVG export and print templates
    - Implement client-side export using Konva's built-in methods

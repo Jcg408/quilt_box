@@ -81,7 +81,7 @@ function ShapeProperties({
               onUpdateShape(selectedShape.id, {
                 fillType: "image",
                 fillImageUrl: swatches?.[0]?.image_url || null,
-                fillPatternScale: 0.1,
+                fillPatternScale: 0.25,
                 fillPatternRepeat: "no-repeat",
                 fillPatternOffset: { x: 0, y: 0 },
               })

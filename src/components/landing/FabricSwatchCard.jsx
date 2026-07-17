@@ -35,7 +35,20 @@ function FabricSwatchCard({ swatch, onEdit, onDelete }) {
             )}
           </div>
 
-          <div className="flex gap-2 shrink-0 transition duration-200">
+          <div className="flex flex-wrap items-center gap-2 transition duration-200">
+            {swatch.download_url && (
+              <a
+                href={swatch.download_url}
+                download={
+                  swatch.name
+                    ? `${swatch.name.replace(/[^a-zA-Z0-9_.-]/g, "-")}.png`
+                    : "fabric-image.png"
+                }
+                className="rounded-2xl border border-slate-200/70 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-100"
+              >
+                Download Image
+              </a>
+            )}
             <button
               type="button"
               onClick={onEdit}

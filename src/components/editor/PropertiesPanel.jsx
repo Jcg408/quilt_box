@@ -10,7 +10,13 @@ import "../../styles/PropertiesPanel.css";
 
 function PropertiesPanel() {
   const [activeTab, setActiveTab] = useState("properties");
-  const { selectedShape, selectedCount, updateShapeById } = useEditorContext();
+  const {
+    selectedShape,
+    selectedCount,
+    updateShapeById,
+    fillDragMode,
+    toggleFillDragMode,
+  } = useEditorContext();
 
   const onUpdateShape = updateShapeById;
 
@@ -90,6 +96,8 @@ function PropertiesPanel() {
             swatchesLoading={swatchesLoading}
             swatchesError={swatchesError}
             onUpdateShape={onUpdateShape}
+            fillDragMode={fillDragMode}
+            onToggleFillDragMode={toggleFillDragMode}
           />
         )}
         {activeTab === "actions" && <ShapeActions />}

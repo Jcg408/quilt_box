@@ -42,6 +42,7 @@ This document captures the client-side implementation status for the QuiltBox ed
 - Save form validation for design name and save UX feedback
 - Save button stays disabled until at least one shape exists on canvas
 - Disabled save button styling updated for clearer disabled state
+- Optimized fabric swatch image delivery by returning an Active Storage variant URL for preview, while preserving the original file URL for download
 
 ### 🛠 Ready to Build
 - Error banner design for save failures and validation feedback (deferred until UX is decided)

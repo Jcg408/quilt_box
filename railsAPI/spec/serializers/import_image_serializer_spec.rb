@@ -29,10 +29,13 @@ RSpec.describe ImportImageSerializer do
 
       expect(serialized[:image_url]).to be_present
       expect(serialized[:image_url]).to include('http://example.com')
-      expect(serialized[:image_url]).to include('rails/active_storage/blobs')
+      expect(serialized[:image_url]).to match(/rails\/active_storage\/(blobs|representations)/)
+      expect(serialized[:download_url]).to be_present
+      expect(serialized[:download_url]).to include('rails/active_storage/blobs')
+      expect(serialized[:download_url]).to include('disposition=attachment')
     end
 
-    it 'includes the image_url key in serialized output for attached images' do
+    it 'includes the image_url and download_url keys in serialized output for attached images' do
       import_image = ImportImage.new(name: 'Fabric sample', metadata: { source: 'library' }, user: create_user)
       import_image.image.attach(
         io: StringIO.new(Base64.decode64('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR4nGMAAQAABQABDQottAAAAABJRU5ErkJggg==')),
@@ -43,8 +46,9 @@ RSpec.describe ImportImageSerializer do
 
       serialized = ImportImageSerializer.new(import_image).as_json
 
-      expect(serialized).to include(:image_url)
+      expect(serialized).to include(:image_url, :download_url)
       expect(serialized[:image_url]).not_to be_nil
+      expect(serialized[:download_url]).not_to be_nil
     end
 
     it 'returns nil image_url when no image is attached' do
