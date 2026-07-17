@@ -36,13 +36,6 @@ body {
   flex-direction: column;
 }
 
-h1,
-h2,
-h3 {
-  font-weight: 600;
-  color: #333;
-}
-
 button {
   font-family: inherit;
 }

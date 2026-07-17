@@ -6,6 +6,7 @@ import LandingPageAuthActions from "./LandingPageAuthActions.jsx";
 import geometricIcon from "../../svgs/geometric.svg";
 import saveFileIcon from "../../svgs/saveFile.svg";
 import dragDropIcon from "../../svgs/dragDrop.svg";
+import backgroundQuilt from "../../assets/background_quilt.png";
 
 function LandingPage() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -34,7 +35,7 @@ function LandingPage() {
         <img
           src={geometricIcon}
           alt="Design with Shapes"
-          className="feature-icon"
+          className="h-14 w-14 mb-3"
         />
       ),
     },
@@ -43,7 +44,7 @@ function LandingPage() {
       description:
         "Save your quilt ideas, edit them anytime, and organize your creative library. Import templates and images of fabric stashes.",
       icon: (
-        <img src={saveFileIcon} alt="Save Project" className="feature-icon" />
+        <img src={saveFileIcon} alt="Save Project" className="h-14 w-14 mb-3" />
       ),
     },
     {
@@ -51,7 +52,11 @@ function LandingPage() {
       description:
         "Easily arrange your quilt blocks with drag-and-drop functionality. Position shapes, lines, and elements exactly where you want them with precision and ease.",
       icon: (
-        <img src={dragDropIcon} alt="Drag and Drop" className="feature-icon" />
+        <img
+          src={dragDropIcon}
+          alt="Drag and Drop"
+          className="h-14 w-14 mb-3"
+        />
       ),
     },
   ];
@@ -130,37 +135,47 @@ function LandingPage() {
       />
 
       {/* Hero Section */}
-      <section className="hero">
-        <div className="hero-content">
-          <h1 className="hero-title">Design Your Dream Quilt</h1>
-          <h3 className="hero-subtitle">
+      <section
+        className="relative flex h-screen min-h-10 flex-col justify-between overflow-hidden rounded-2xl text-center text-white mx-4 mb-4 bg-cover bg-center px-6 py-4"
+        style={{ backgroundImage: `url(${backgroundQuilt})` }}
+      >
+        <div className="absolute inset-0 bg-slate-950/10"></div>
+
+        <div className="relative z-10 mx-auto flex w-full max-w-300 flex-col items-start">
+          <h1 className="self-center mt-4 pt-8 text-5xl font-bold tracking-tight text-title-blue text-shadow-md md:text-6xl">
+            Design Your Dream Quilt
+          </h1>
+          <h3 className="self-center mt-2 mb-6 max-w-3xl text-center text-2xl tracking-tight text-title-blue text-shadow-sm md:text-3xl">
             Create, save and organize your quilting projects
           </h3>
         </div>
-      </section>
 
-      <section className="mx-auto max-w-lg rounded-md bg-white shadow-md py-4 px-4">
-        <div className="text-center italic font-semibold">
-          <p className="text-xl">
-            “QuiltBox makes it easy to customize quilt designs and keep track of
-            my fabric stash and project notes.
-            <br /> The editor is intuitive, and I am able to save and store all
-            of my block designs.”
+        <div className="mx-20 mt-15 max-w-xl text-left italic font-semibold text-wrap text-title-blue">
+          <p>
+            “QuiltBox makes it easy to customize quilt block designs and keep
+            track
+            <br /> of my fabric stash and project notes. The editor is
+            intuitive, and I am able to save and store all of my block designs.”
           </p>
-          <div className="mt-4">— Grace, Cozy Quilting</div>
+          <div className="mt-4 text-sm font-semibold text-title-blue">
+            — Grace, Cozy Quilting
+          </div>
         </div>
-      </section>
 
-      {/* Features Section */}
-      <section className="features">
-        <div className="features-container">
-          <h2 className="features-heading"></h2>
-          <div className="features-grid">
+        <div className="relative z-10 mt-2 w-full max-w-300 mx-auto">
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {features.map((feature, index) => (
-              <div key={index} className="feature-card">
-                <div className="feature-icon">{feature.icon}</div>
-                <h3 className="feature-title">{feature.title}</h3>
-                <p className="feature-description">{feature.description}</p>
+              <div
+                key={index}
+                className="rounded-2xl border border-white/30 bg-white/40 p-3 shadow-lg backdrop-blur-md transition duration-300 hover:-translate-y-1 hover:shadow-xl"
+              >
+                <div>{feature.icon}</div>
+                <h3 className="mt-3 text-lg  text-title-blue font-bold">
+                  {feature.title}
+                </h3>
+                <p className="mt-2 text-sm leading-6 text-title-blue font-medium">
+                  {feature.description}
+                </p>
               </div>
             ))}
           </div>
