@@ -3,6 +3,10 @@
         {
             "source": "/api/:path*",
             "destination": "https://quilt-box.onrender.com/api/:path*"
+        },
+        {
+            "source": "/rails/active_storage/:path*",
+            "destination": "https://quilt-box.onrender.com/rails/active_storage/:path*"
         }
     ]
 }
