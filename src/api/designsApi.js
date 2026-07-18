@@ -1,5 +1,4 @@
-const API_BASE_URL =
-  import.meta.env.VITE_API_URL || "http://localhost:3000/api/v1";
+const API_BASE_URL = import.meta.env.VITE_API_URL || "/api/v1";
 
 const dataUrlToFile = async (dataUrl, filename = "thumbnail.png") => {
   if (!dataUrl || typeof dataUrl !== "string") return null;

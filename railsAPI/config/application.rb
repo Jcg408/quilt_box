@@ -15,14 +15,10 @@ module RailsApi
     config.session_store :cookie_store,
       key: "_quilt_box_session",
       same_site: :none,
-      secure: Rails.env.production?
-    config.action_dispatch.cookies_same_site_protection = :none
-    config.middleware.use ActionDispatch::Cookies
-    config.middleware.use ActionDispatch::Session::CookieStore,
-      key: "_quilt_box_session",
-      same_site: :none,
       secure: Rails.env.production?,
       httponly: true
+    config.action_dispatch.cookies_same_site_protection = :none
+    config.middleware.use ActionDispatch::Cookies
 
     # Please, add to the `ignore` list any other `lib` subdirectories that do
     # not contain `.rb` files, or that should not be reloaded or eager loaded.
