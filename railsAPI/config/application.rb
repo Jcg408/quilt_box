@@ -11,6 +11,13 @@ module RailsApi
     # Initialize configuration defaults for originally generated Rails version.
     config.load_defaults 8.1
 
+    # Ensure session cookies can be shared cross-site for deployed frontend/backends.
+    config.session_store :cookie_store,
+      key: "_quilt_box_session",
+      same_site: :none,
+      secure: Rails.env.production?
+    config.action_dispatch.cookies_same_site_protection = :none
+
     # Please, add to the `ignore` list any other `lib` subdirectories that do
     # not contain `.rb` files, or that should not be reloaded or eager loaded.
     # Common ones are `templates`, `generators`, or `middleware`, for example.
