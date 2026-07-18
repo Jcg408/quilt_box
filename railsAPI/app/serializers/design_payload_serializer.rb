@@ -246,7 +246,14 @@ class DesignPayloadSerializer
   end
 
   def boolean_field?(shape, index, field)
-    value = shape[field] || shape[field.to_sym]
+    if shape.key?(field)
+      value = shape[field]
+    elsif shape.key?(field.to_sym)
+      value = shape[field.to_sym]
+    else
+      value = nil
+    end
+
     return true if value == true || value == false
 
     errors.add(:canvas_data, "shape at index #{index} has invalid #{field}")
