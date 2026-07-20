@@ -235,7 +235,7 @@ export const fetchDesignImageBlob = async (design) => {
     throw new Error("No image available for download.");
   }
 
-  const response = await fetch(thumbnailUrl, { credentials: "include" });
+  const response = await fetch(thumbnailUrl);
   if (!response.ok) {
     throw new Error("Failed to download image.");
   }
