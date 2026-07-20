@@ -11,10 +11,10 @@ module RailsApi
     # Initialize configuration defaults for originally generated Rails version.
     config.load_defaults 8.1
 
-    # Ensure session cookies can be shared cross-site for deployed frontend/backends.
+    # Ensure session cookies are configured for both dev and production.
     config.session_store :cookie_store,
       key: "_quilt_box_session",
-      same_site: :none,
+      same_site: Rails.env.production? ? :none : :lax,
       secure: Rails.env.production?,
       httponly: true
     config.action_dispatch.cookies_same_site_protection = :none
