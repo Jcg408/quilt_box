@@ -11,7 +11,7 @@ module Api
                                .with_attached_reference_images
                                .order(created_at: :desc)
 
-        render json: @designs, methods: [ :thumbnail_url, :reference_image_urls ]
+        render json: @designs, methods: [ :thumbnail_url, :thumbnail_download_url, :reference_image_urls ]
       end
 
       # GET /api/v1/designs/:id
@@ -24,7 +24,7 @@ module Api
         @design = current_user.designs.build(design_params)
 
         if @design.save
-          render json: @design, status: :created, methods: [ :thumbnail_url, :reference_image_urls ]
+          render json: @design, status: :created, methods: [ :thumbnail_url, :thumbnail_download_url, :reference_image_urls ]
         else
           render json: { errors: @design.errors }, status: :unprocessable_entity
         end
@@ -33,7 +33,7 @@ module Api
       # PATCH/PUT /api/v1/designs/:id
       def update
         if @design.update(design_params)
-          render json: @design, methods: [ :thumbnail_url, :reference_image_urls ]
+          render json: @design, methods: [ :thumbnail_url, :thumbnail_download_url, :reference_image_urls ]
         else
           render json: { errors: @design.errors }, status: :unprocessable_entity
         end

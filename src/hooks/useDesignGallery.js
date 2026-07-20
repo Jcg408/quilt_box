@@ -74,15 +74,18 @@ export function useDesignGallery() {
   const handleDownloadDesign = useCallback((design) => {
     setError(null);
 
-    const thumbnailUrl = design?.thumbnail?.url || design?.thumbnail_url;
-    if (!thumbnailUrl) {
+    const downloadUrl =
+      design?.thumbnail_download_url ||
+      design?.thumbnail?.url ||
+      design?.thumbnail_url;
+    if (!downloadUrl) {
       setError("No image available for download.");
       return;
     }
 
     const filename = createDownloadFilename(design.name);
     const anchor = document.createElement("a");
-    anchor.href = thumbnailUrl;
+    anchor.href = downloadUrl;
     anchor.download = filename;
     document.body.appendChild(anchor);
     anchor.click();

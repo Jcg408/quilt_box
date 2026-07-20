@@ -37,4 +37,17 @@ class Design < ApplicationRecord
       )
     end
   end
+
+  def thumbnail_download_url
+    return unless thumbnail.attached?
+
+    host_options = Rails.application.config.action_mailer.default_url_options
+
+    Rails.application.routes.url_helpers.rails_blob_url(
+      thumbnail,
+      disposition: "attachment",
+      host: host_options[:host],
+      port: host_options[:port]
+    )
+  end
 end
