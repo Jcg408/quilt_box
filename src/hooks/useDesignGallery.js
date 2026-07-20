@@ -1,9 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import {
-  deleteDesign,
-  fetchDesigns,
-  fetchDesignImageBlob,
-} from "../api/designsApi.js";
+import { deleteDesign, fetchDesigns } from "../api/designsApi.js";
 
 const createDownloadFilename = (name) => {
   const slug = (name || "quilt-design")
@@ -75,16 +71,22 @@ export function useDesignGallery() {
     [setDesigns],
   );
 
-  const handleDownloadDesign = useCallback(async (design) => {
+  const handleDownloadDesign = useCallback((design) => {
     setError(null);
 
-    try {
-      const blob = await fetchDesignImageBlob(design);
-      const filename = createDownloadFilename(design.name);
-      downloadBlob(blob, filename);
-    } catch (downloadError) {
-      setError(downloadError.message || "Failed to download image.");
+    const thumbnailUrl = design?.thumbnail?.url || design?.thumbnail_url;
+    if (!thumbnailUrl) {
+      setError("No image available for download.");
+      return;
     }
+
+    const filename = createDownloadFilename(design.name);
+    const anchor = document.createElement("a");
+    anchor.href = thumbnailUrl;
+    anchor.download = filename;
+    document.body.appendChild(anchor);
+    anchor.click();
+    document.body.removeChild(anchor);
   }, []);
 
   return {
