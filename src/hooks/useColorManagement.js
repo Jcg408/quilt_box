@@ -7,8 +7,8 @@ import { useState, useEffect, useRef, useCallback } from "react";
  * @returns {object} Color state and handlers
  */
 export function useColorManagement(selectedShape, onUpdateShape) {
-  const [fillColor, setFillColor] = useState("#ffffff");
-  const [strokeColor, setStrokeColor] = useState("#0c4d70");
+  const [fillColor, setFillColor] = useState("");
+  const [strokeColor, setStrokeColor] = useState("");
   const [strokeWidth, setStrokeWidth] = useState(1);
   const [colorHistory, setColorHistory] = useState(() => {
     const saved = localStorage.getItem("quiltbox-color-history");
@@ -79,9 +79,16 @@ export function useColorManagement(selectedShape, onUpdateShape) {
     // Sync local input state to newly selected shape.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setFillColor(
-      selectedShape.fill === "transparent" ? "#ffffff" : selectedShape.fill,
+      selectedShape.fill === "transparent" || selectedShape.fill === "#ffffff"
+        ? ""
+        : selectedShape.fill || "",
     );
-    setStrokeColor(selectedShape.stroke || "#0c4d70");
+    setStrokeColor(
+      selectedShape.stroke === "transparent" ||
+        selectedShape.stroke === "#0c4d70"
+        ? ""
+        : selectedShape.stroke || "",
+    );
     setStrokeWidth(selectedShape.strokeWidth || 1);
   }, [selectedShape]);
 

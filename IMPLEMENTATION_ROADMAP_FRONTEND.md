@@ -32,6 +32,7 @@ This document captures the client-side implementation status for the QuiltBox ed
 - Path editor cleanup with memoized path parsing, anchor extraction, and stable hook ordering in `PathAnchorEditor`
 - Canvas header with grid mode toggle, snap toggle, and canvas size controls
 - Shape properties panel with fill type, color, stroke, and fabric controls
+- Reconfigured the properties panel layout for more compact inline controls and reduced scrolling
 - Added recent color history with clear-history button and compact swatches
 - Updated color history to save only after picker interaction completes, preventing intermediate palette changes from polluting history
 - Shape actions panel with undo, copy, paste, delete, flip, and layer ordering

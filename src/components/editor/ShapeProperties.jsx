@@ -94,19 +94,22 @@ function ShapeProperties({
 
       {selectedShape.fillType === "color" ? (
         <div className="property-group">
-          <label>Fill Color</label>
+          <div className="label-with-hint">
+            <label>Fill Color</label>
+            <span className="inline-help">Click swatch to open palette</span>
+          </div>
           <div className="color-input-group">
             <div className="color-picker-wrapper" ref={fillPickerRef}>
               <button
                 className="color-swatch"
-                style={{ backgroundColor: fillColor }}
+                style={{ backgroundColor: fillColor || "#ffffff" }}
                 onClick={() => setShowFillPicker(!showFillPicker)}
                 title="Click to open color picker"
               />
               {showFillPicker && (
-                <div className="color-picker-popover">
+                <div className="color-picker-popover color-picker-popover--side">
                   <HexColorPicker
-                    color={fillColor}
+                    color={fillColor || "#ffffff"}
                     onChange={handleFillColorChange}
                   />
                 </div>
@@ -117,7 +120,7 @@ function ShapeProperties({
               value={fillColor}
               onChange={handleFillColorTextChange}
               className="color-text"
-              placeholder="#ffffff"
+              placeholder="Enter hex code here"
             />
           </div>
           <button
@@ -181,39 +184,47 @@ function ShapeProperties({
                   }
                 />
               </div>
-              <div className="property-group">
-                <label>Fabric Offset X</label>
-                <input
-                  type="number"
-                  value={selectedShape.fillPatternOffset?.x ?? 0}
-                  step="1"
-                  className="number-input"
-                  onChange={(event) =>
-                    onUpdateShape(selectedShape.id, {
-                      fillPatternOffset: {
-                        ...(selectedShape.fillPatternOffset || { x: 0, y: 0 }),
-                        x: Number(event.target.value) || 0,
-                      },
-                    })
-                  }
-                />
-              </div>
-              <div className="property-group">
-                <label>Fabric Offset Y</label>
-                <input
-                  type="number"
-                  value={selectedShape.fillPatternOffset?.y ?? 0}
-                  step="1"
-                  className="number-input"
-                  onChange={(event) =>
-                    onUpdateShape(selectedShape.id, {
-                      fillPatternOffset: {
-                        ...(selectedShape.fillPatternOffset || { x: 0, y: 0 }),
-                        y: Number(event.target.value) || 0,
-                      },
-                    })
-                  }
-                />
+              <div className="property-group fabric-offset-row">
+                <div>
+                  <label>Fabric Offset X</label>
+                  <input
+                    type="number"
+                    value={selectedShape.fillPatternOffset?.x ?? 0}
+                    step="1"
+                    className="number-input number-input--small"
+                    onChange={(event) =>
+                      onUpdateShape(selectedShape.id, {
+                        fillPatternOffset: {
+                          ...(selectedShape.fillPatternOffset || {
+                            x: 0,
+                            y: 0,
+                          }),
+                          x: Number(event.target.value) || 0,
+                        },
+                      })
+                    }
+                  />
+                </div>
+                <div>
+                  <label>Fabric Offset Y</label>
+                  <input
+                    type="number"
+                    value={selectedShape.fillPatternOffset?.y ?? 0}
+                    step="1"
+                    className="number-input number-input--small"
+                    onChange={(event) =>
+                      onUpdateShape(selectedShape.id, {
+                        fillPatternOffset: {
+                          ...(selectedShape.fillPatternOffset || {
+                            x: 0,
+                            y: 0,
+                          }),
+                          y: Number(event.target.value) || 0,
+                        },
+                      })
+                    }
+                  />
+                </div>
               </div>
             </>
           ) : (
@@ -225,19 +236,22 @@ function ShapeProperties({
       )}
 
       <div className="property-group">
-        <label>Stroke Color</label>
+        <div className="label-with-hint">
+          <label>Stroke Color</label>
+          <span className="inline-help">Click swatch to open palette</span>
+        </div>
         <div className="color-input-group">
           <div className="color-picker-wrapper" ref={strokePickerRef}>
             <button
               className="color-swatch"
-              style={{ backgroundColor: strokeColor }}
+              style={{ backgroundColor: strokeColor || "#0c4d70" }}
               onClick={() => setShowStrokePicker(!showStrokePicker)}
               title="Click to open color picker"
             />
             {showStrokePicker && (
               <div className="color-picker-popover">
                 <HexColorPicker
-                  color={strokeColor}
+                  color={strokeColor || "#0c4d70"}
                   onChange={handleStrokeColorChange}
                 />
               </div>
@@ -248,7 +262,7 @@ function ShapeProperties({
             value={strokeColor}
             onChange={handleStrokeColorTextChange}
             className="color-text"
-            placeholder="#0c4d70"
+            placeholder="Enter hex code here"
           />
         </div>
         <button
@@ -260,7 +274,7 @@ function ShapeProperties({
         </button>
       </div>
 
-      {colorHistory.length > 0 && (
+      {selectedShape.fillType === "color" && colorHistory.length > 0 && (
         <div className="property-group">
           <label>Recent Colors</label>
           <div className="color-history">
@@ -301,23 +315,23 @@ function ShapeProperties({
         </div>
       )}
 
-      <div className="property-group">
-        <label>Stroke Width (px)</label>
-        <input
-          type="number"
-          value={strokeWidth}
-          onChange={handleStrokeWidthChange}
-          min="0"
-          max="10"
-          step="0.5"
-          className="number-input"
-        />
-      </div>
-
-      <div className="property-group">
-        <label>Aspect Ratio</label>
+      <div className="property-group property-row">
+        <div className="field-inline">
+          <label htmlFor="stroke-width">Stroke Width (px)</label>
+          <input
+            id="stroke-width"
+            type="number"
+            value={strokeWidth}
+            onChange={handleStrokeWidthChange}
+            min="0"
+            max="5"
+            step="0.5"
+            className="number-input number-input--small"
+          />
+        </div>
         <button
-          className={`lock-button ${selectedShape.aspectRatioLocked ? "locked" : "unlocked"}`}
+          type="button"
+          className={`aspect-ratio-button ${selectedShape.aspectRatioLocked ? "locked" : "unlocked"}`}
           onClick={() =>
             onUpdateShape(selectedShape.id, {
               aspectRatioLocked: !selectedShape.aspectRatioLocked,
@@ -329,7 +343,9 @@ function ShapeProperties({
               : "Lock to resize proportionally"
           }
         >
-          {selectedShape.aspectRatioLocked ? "🔒 Locked" : "🔓 Unlocked"}
+          {selectedShape.aspectRatioLocked
+            ? "Aspect Ratio: Locked"
+            : "Aspect Ratio: Unlocked"}
         </button>
       </div>
 
@@ -348,37 +364,33 @@ function ShapeProperties({
       )}
 
       {hasWidthHeight && (
-        <>
-          <div className="property-group">
-            <label>Width (inches)</label>
+        <div className="property-group size-row">
+          <div className="field-inline">
+            <label htmlFor="width-inches">Width (inches)</label>
             <input
+              id="width-inches"
               type="number"
               value={width}
               onChange={handleWidthChange}
               min="0.1"
               step="0.1"
-              className="number-input"
+              className="number-input number-input--small"
             />
           </div>
-          <div className="property-group">
-            <label>Height (inches)</label>
+          <div className="field-inline">
+            <label htmlFor="height-inches">Height (inches)</label>
             <input
+              id="height-inches"
               type="number"
               value={height}
               onChange={handleHeightChange}
               min="0.1"
               step="0.1"
-              className="number-input"
+              className="number-input number-input--small"
             />
           </div>
-        </>
+        </div>
       )}
-
-      <div className="shape-info">
-        <small>
-          <strong>Type:</strong> {selectedShape.type}
-        </small>
-      </div>
     </div>
   );
 }
