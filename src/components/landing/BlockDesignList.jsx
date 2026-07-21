@@ -56,7 +56,7 @@ function BlockDesignList() {
         </p>
       )}
 
-      <div className="mx-auto grid w-full max-w-300 grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-6">
+      <div className="mx-auto grid w-full max-w-[1320px] grid-cols-1 sm:grid-cols-2 md:grid-cols-[repeat(4,minmax(180px,1fr))] gap-6">
         {designs.map((design) => {
           const thumbnailUrl =
             design?.thumbnail?.url || design?.thumbnail_url || null;
