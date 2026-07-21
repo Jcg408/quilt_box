@@ -6,5 +6,17 @@
   --color-hover-red: #c82333;
   --color-theme-gold: #ddaa0f;
   --color-hover-gold: #edc65c;
-  --color-title-blue: #181e54; 
+  --color-title-blue: #181e54;
+  --color-welcome-blue: #0567B4;
+}
+
+.welcome-cta-button {
+  background-color: var(--color-welcome-blue);
+  border-color: var(--color-welcome-blue);
+  border-style: solid;
+  border-width: 1px;
+}
+
+.welcome-cta-button:hover {
+  background-color: rgba(5, 103, 180, 0.95);
 }

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import AuthDialog from "./AuthDialog.jsx";
 import { useAuth } from "../../contexts/AuthContext.jsx";
@@ -12,8 +12,19 @@ function LandingPage() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [authMode, setAuthMode] = useState("login");
   const [isAuthDialogOpen, setIsAuthDialogOpen] = useState(false);
+  const [hasVisitedEditor, setHasVisitedEditor] = useState(false);
   const navigate = useNavigate();
   const { user } = useAuth();
+
+  useEffect(() => {
+    const visited = window.localStorage.getItem("quiltbox-editor-visited") === "true";
+    setHasVisitedEditor(visited);
+  }, []);
+
+  const markEditorVisited = () => {
+    window.localStorage.setItem("quiltbox-editor-visited", "true");
+    setHasVisitedEditor(true);
+  };
 
   const currentDate = new Date().toLocaleDateString("en-US", {
     year: "numeric",
@@ -84,7 +95,10 @@ function LandingPage() {
                 <nav className={`nav ${isMenuOpen ? "nav-open" : ""}`}>
                   <ul className="nav-list">
                     <li>
-                      <Link to="/designs">Block Designs</Link>
+                      <Link to="/designs">Block Design Gallery</Link>
+                    </li>
+                    <li>
+                      <Link to="/editor">Block Design Editor</Link>
                     </li>
                     <li>
                       <label className="sr-only" htmlFor="library-select">
@@ -149,6 +163,25 @@ function LandingPage() {
             Create, save and organize your quilting projects
           </h3>
         </div>
+
+        {user && !hasVisitedEditor && (
+          <div className="mx-20 mt-6 flex max-w-3xl flex-col items-start justify-start px-0 py-0 text-left">
+            <div className="text-4xl italic tracking-tight text-title-blue font-semibold sm:text-5xl">
+              Welcome!
+            </div>
+            <button
+              type="button"
+              className="mt-4 rounded-2xl z-20 px-5 py-3 text-xl font-bold italic text-white transition welcome-cta-button"
+              onClick={() => {
+                markEditorVisited();
+                navigate("/editor");
+              }}
+              aria-label="Get started by creating a block design"
+            >
+              Get started by creating a block design
+            </button>
+          </div>
+        )}
 
         <div className="mx-20 mt-15 max-w-xl text-left italic font-semibold text-wrap text-title-blue">
           <p>

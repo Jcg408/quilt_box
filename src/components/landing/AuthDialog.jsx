@@ -59,12 +59,12 @@ function AuthDialog({ isOpen, initialMode = "login", onClose }) {
           password: formState.password,
           password_confirmation: formState.passwordConfirmation,
         });
+        handleClose();
       } else {
         await login(formState.email.trim(), formState.password);
+        handleClose();
+        navigate("/designs");
       }
-
-      handleClose();
-      navigate("/designs");
     } catch (error) {
       setLoginError(error.message || "Failed to authenticate.");
     }
@@ -100,7 +100,8 @@ function AuthDialog({ isOpen, initialMode = "login", onClose }) {
                 Last Name
                 <input
                   className="rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-theme-blue focus:ring-2 focus:ring-theme-blue/20"
-                  type="text"f
+                  type="text"
+                  f
                   value={formState.lastName}
                   onChange={updateField("lastName")}
                   required
