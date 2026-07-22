@@ -14,8 +14,8 @@ function BlockDesignList() {
     <section className="bg-[#52b6fe3c] py-16 px-8" id="library">
       <div className="mx-auto mb-8 flex max-w-300 flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="text-[2.5rem] font-semibold text-theme-blue">
-            Block Designs
+          <h2 className="text-[2rem] font-semibold text-theme-blue">
+            Gallery of Block Designs
           </h2>
           <p className="max-w-180 text-[#4b5f7a] leading-[1.7]">
             Browse your saved block designs.
@@ -40,12 +40,12 @@ function BlockDesignList() {
       </div>
 
       {loading && (
-        <p className="mx-auto mb-6 max-w-300 text-[#334155] text-base">
+        <p className="mx-auto mb-6 max-w-250 text-[#334155] text-base">
           Loading saved designs…
         </p>
       )}
       {error && (
-        <p className="mx-auto mb-6 max-w-300 text-[#9b2c2c] text-base">
+        <p className="mx-auto mb-6 max-w-250 text-[#9b2c2c] text-base">
           {error}
         </p>
       )}

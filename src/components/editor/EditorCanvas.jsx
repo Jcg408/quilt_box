@@ -34,14 +34,27 @@ export default function EditorCanvas({
     pathAddMode,
     updateShapeById,
     fillDragMode,
+    saveMessage,
   } = useEditorContext();
 
   const selectedPathShape =
     (pathEditMode || pathAddMode) && selectedShape?.type === "path"
       ? selectedShape
       : null;
+
   return (
     <div className="canvas-area">
+      {saveMessage && (
+        <div
+          className={`save-status-banner ${
+            saveMessage?.startsWith("Save failed") ? "error" : "success"
+          }`}
+          role="status"
+        >
+          {saveMessage}
+        </div>
+      )}
+
       <div className="grid-legend">
         <div className="legend-item">
           <span className="legend-label">Dot spacing</span>

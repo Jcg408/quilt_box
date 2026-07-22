@@ -4,7 +4,6 @@ import { createDesign, updateDesign, fetchDesign } from "../api/designsApi.js";
 
 export function useDesignManager(stageRef, canvasState, shapes, shapeActions) {
   const { designId } = useParams();
-  const { setShapes, saveToHistory } = shapeActions;
   const [currentDesignId, setCurrentDesignId] = useState(null);
   const [currentDesignName, setCurrentDesignName] = useState(
     "Untitled Quilt Block",
@@ -93,6 +92,8 @@ export function useDesignManager(stageRef, canvasState, shapes, shapeActions) {
     thumbnail: generateThumbnail(),
   });
 
+  const { setShapes, saveToHistory } = shapeActions;
+
   const saveDesign = async (formValues) => {
     const errors = validateDesignValues(formValues);
     if (Object.keys(errors).length > 0) {
@@ -125,7 +126,7 @@ export function useDesignManager(stageRef, canvasState, shapes, shapeActions) {
 
       setCurrentDesignId(savedDesign.id);
       setCurrentDesignName(savedDesign.name || name);
-      setSaveMessage("Saved successfully");
+      setSaveMessage(null);
       setSubmitErrors({});
       return savedDesign;
     } catch (error) {

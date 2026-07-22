@@ -95,10 +95,10 @@ function LandingPage() {
                 <nav className={`nav ${isMenuOpen ? "nav-open" : ""}`}>
                   <ul className="nav-list">
                     <li>
-                      <Link to="/designs">Block Design Gallery</Link>
+                      <Link to="/editor">Block Design Editor</Link>
                     </li>
                     <li>
-                      <Link to="/editor">Block Design Editor</Link>
+                      <Link to="/designs">Block Design Gallery</Link>
                     </li>
                     <li>
                       <label className="sr-only" htmlFor="library-select">

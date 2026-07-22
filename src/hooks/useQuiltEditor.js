@@ -81,6 +81,7 @@ export function useQuiltEditor(stageRef, selectionOptions = {}) {
   const designManager = useDesignManager(stageRef, canvasState, shapes, {
     setShapes,
     saveToHistory,
+    clearSelection,
   });
 
   const {

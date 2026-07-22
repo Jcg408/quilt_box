@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import EditorHeader from "./EditorHeader";
 import BlockDesignForm from "./BlockDesignForm";
 import EditorCanvas from "./EditorCanvas";
@@ -215,6 +216,8 @@ function QuiltEditor() {
     ],
   );
 
+  const navigate = useNavigate();
+
   const handleEditorMouseDown = (e) => {
     const isCanvasClick =
       e.target.closest(".konva-stage") || e.target.tagName === "CANVAS";
@@ -253,6 +256,7 @@ function QuiltEditor() {
               try {
                 await saveDesign(values);
                 closeDesignForm();
+                navigate("/designs");
               } catch {
                 // keep the modal open so the user can fix validation issues
               }

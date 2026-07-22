@@ -16,14 +16,13 @@ function CanvasHeader({
   onToggleCenterGuides,
   onSaveDesign,
   isSaving,
-  saveMessage,
 }) {
   const navigate = useNavigate();
   const widthInInches = canvasWidth / PIXELS_PER_INCH;
   const heightInInches = canvasHeight / PIXELS_PER_INCH;
 
   return (
-    <div>
+    <div className="canvas-header">
       <h1>Quilt Block Canvas</h1>
       <div className="flex space-x-2 ms-100">
         <button
@@ -32,6 +31,13 @@ function CanvasHeader({
           title="Back to landing page"
         >
           Home
+        </button>
+        <button
+          className="bg-theme-blue text-white text-sm font-semibold py-4 px-6 rounded-md hover:bg-hover-blue"
+          onClick={() => navigate("/designs")}
+          title="View saved block designs"
+        >
+          Block Design Gallery
         </button>
         <button
           className="save-design-button bg-theme-blue text-white text-sm font-semibold py-4 px-5 rounded-md hover:bg-hover-blue"
@@ -43,7 +49,7 @@ function CanvasHeader({
         >
           {isSaving ? "Saving…" : "Save Design"}
         </button>
-        {saveMessage && <span className="save-status">{saveMessage}</span>}
+
         <button
           className="grid-toggle-button"
           onClick={onGridModeToggle}

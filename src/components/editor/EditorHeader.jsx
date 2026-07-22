@@ -35,7 +35,6 @@ export default function EditorHeader() {
         onToggleCenterGuides={toggleCenterGuides}
         onSaveDesign={openDesignForm}
         isSaving={isSaving}
-        saveMessage={saveMessage}
       />
     </div>
   );
