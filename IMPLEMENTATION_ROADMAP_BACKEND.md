@@ -27,6 +27,7 @@ This document captures the backend architecture, Rails API, persistence model, a
 - `Design` serialization includes `thumbnail_url` and `reference_image_urls`
 - Backend error rescue for `ActiveRecord::RecordNotFound`, `RecordInvalid`, and `ParameterMissing`
 - User authentication and session handling for secure design access
+- Added server-side password validation rule enforcement for strong sign-up passwords
 - `railsAPI/config/database.yml` configured to use `dotenv` with `quilt_box` database
 - Save/load path for frontend designs with proper persistence and thumbnail association
 

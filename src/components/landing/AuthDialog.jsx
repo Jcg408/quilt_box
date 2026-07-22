@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext.jsx";
+import eyeOpenIcon from "../../svgs/eyeOpen.svg";
+import eyeSlashIcon from "../../svgs/eyeSlash.svg";
 
 function getInitialFormState() {
   return {
@@ -16,6 +18,10 @@ function AuthDialog({ isOpen, initialMode = "login", onClose }) {
   const [authMode, setAuthMode] = useState(initialMode);
   const [formState, setFormState] = useState(getInitialFormState);
   const [loginError, setLoginError] = useState(null);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showPasswordConfirmation, setShowPasswordConfirmation] =
+    useState(false);
+  const [showConfirmMatch, setShowConfirmMatch] = useState(false);
   const navigate = useNavigate();
   const { login, signup } = useAuth();
 
@@ -29,10 +35,6 @@ function AuthDialog({ isOpen, initialMode = "login", onClose }) {
     setLoginError(null);
   }, [initialMode, isOpen]);
 
-  if (!isOpen) {
-    return null;
-  }
-
   const updateField = (fieldName) => (event) => {
     const { value } = event.target;
     setFormState((currentState) => ({
@@ -40,6 +42,28 @@ function AuthDialog({ isOpen, initialMode = "login", onClose }) {
       [fieldName]: value,
     }));
   };
+
+  const passwordsMatch =
+    formState.passwordConfirmation.length > 0 &&
+    formState.password === formState.passwordConfirmation;
+
+  useEffect(() => {
+    if (formState.passwordConfirmation.length === 0) {
+      setShowConfirmMatch(false);
+      return;
+    }
+
+    setShowConfirmMatch(false);
+    const timeout = setTimeout(() => {
+      setShowConfirmMatch(true);
+    }, 400);
+
+    return () => clearTimeout(timeout);
+  }, [formState.passwordConfirmation, formState.password]);
+
+  if (!isOpen) {
+    return null;
+  }
 
   const handleClose = () => {
     setLoginError(null);
@@ -121,13 +145,27 @@ function AuthDialog({ isOpen, initialMode = "login", onClose }) {
           </label>
           <label className="grid gap-2 text-sm font-semibold text-slate-700">
             Password
-            <input
-              className="rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-theme-blue focus:ring-2 focus:ring-theme-blue/20"
-              type="password"
-              value={formState.password}
-              onChange={updateField("password")}
-              required
-            />
+            <div className="relative">
+              <input
+                className="w-full rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 pr-12 text-sm text-slate-900 outline-none transition focus:border-theme-blue focus:ring-2 focus:ring-theme-blue/20"
+                type={showPassword ? "text" : "password"}
+                value={formState.password}
+                onChange={updateField("password")}
+                required
+              />
+              <button
+                type="button"
+                className="absolute inset-y-0 right-3 flex items-center text-slate-500 transition hover:text-slate-900"
+                onClick={() => setShowPassword((current) => !current)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+              >
+                <img
+                  src={showPassword ? eyeSlashIcon : eyeOpenIcon}
+                  alt=""
+                  className="h-5 w-5"
+                />
+              </button>
+            </div>
           </label>
           {authMode === "login" && (
             <div className="-mt-1 flex justify-end">
@@ -148,13 +186,42 @@ function AuthDialog({ isOpen, initialMode = "login", onClose }) {
           {authMode === "signup" && (
             <label className="grid gap-2 text-sm font-semibold text-slate-700">
               Confirm Password
-              <input
-                className="rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-theme-blue focus:ring-2 focus:ring-theme-blue/20"
-                type="password"
-                value={formState.passwordConfirmation}
-                onChange={updateField("passwordConfirmation")}
-                required
-              />
+              <div className="relative">
+                <input
+                  className="w-full rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 pr-12 text-sm text-slate-900 outline-none transition focus:border-theme-blue focus:ring-2 focus:ring-theme-blue/20"
+                  type={showPasswordConfirmation ? "text" : "password"}
+                  value={formState.passwordConfirmation}
+                  onChange={updateField("passwordConfirmation")}
+                  required
+                />
+                <button
+                  type="button"
+                  className="absolute inset-y-0 right-3 flex items-center text-slate-500 transition hover:text-slate-900"
+                  onClick={() =>
+                    setShowPasswordConfirmation((current) => !current)
+                  }
+                  aria-label={
+                    showPasswordConfirmation
+                      ? "Hide password confirmation"
+                      : "Show password confirmation"
+                  }
+                >
+                  <img
+                    src={showPasswordConfirmation ? eyeSlashIcon : eyeOpenIcon}
+                    alt=""
+                    className="h-5 w-5"
+                  />
+                </button>
+              </div>
+              {showConfirmMatch && (
+                <p
+                  className={`text-sm ${
+                    passwordsMatch ? "text-emerald-600" : "text-red-600"
+                  }`}
+                >
+                  {passwordsMatch ? "Match" : "Not a match"}
+                </p>
+              )}
             </label>
           )}
           {loginError && <p className="text-sm text-red-600">{loginError}</p>}
