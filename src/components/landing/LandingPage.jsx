@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import AuthDialog from "./AuthDialog.jsx";
+import { updateCurrentUser } from "../../api/authApi.js";
 import { useAuth } from "../../contexts/AuthContext.jsx";
 import LandingPageAuthActions from "./LandingPageAuthActions.jsx";
 import geometricIcon from "../../svgs/geometric.svg";
@@ -17,15 +18,27 @@ function LandingPage() {
   const { user } = useAuth();
 
   useEffect(() => {
-    const visited =
-      window.localStorage.getItem("quiltbox-editor-visited") === "true";
-    setHasVisitedEditor(visited);
-  }, []);
+    setHasVisitedEditor(user?.metadata?.welcome_banner === true);
+  }, [user]);
 
-  const markEditorVisited = () => {
-    window.localStorage.setItem("quiltbox-editor-visited", "true");
-    setHasVisitedEditor(true);
+  const markEditorVisited = async () => {
+    if (!user || hasVisitedEditor) {
+      return;
+    }
+
+    const updatedUser = await updateCurrentUser({
+      metadata: { welcome_banner: true },
+    });
+    setHasVisitedEditor(updatedUser.metadata?.welcome_banner === true);
   };
+
+  useEffect(() => {
+    return () => {
+      if (user && !hasVisitedEditor) {
+        void markEditorVisited();
+      }
+    };
+  }, [user, hasVisitedEditor]);
 
   const currentDate = new Date().toLocaleDateString("en-US", {
     year: "numeric",
@@ -172,9 +185,9 @@ function LandingPage() {
             </div>
             <button
               type="button"
-              className="mt-4 rounded-2xl z-20 px-5 py-3 text-xl font-bold italic bg-theme-blue text-white transition welcome-cta-button"
-              onClick={() => {
-                markEditorVisited();
+              className="mt-4 rounded-2xl z-20 px-5 py-3 text-xl font-bold italic text-white transition welcome-cta-button"
+              onClick={async () => {
+                await markEditorVisited();
                 navigate("/editor");
               }}
               aria-label="Get started by creating a block design"

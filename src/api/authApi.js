@@ -71,6 +71,19 @@ export const logout = async () => {
   await parseJson(response);
 };
 
+export const updateCurrentUser = async (userPayload) => {
+  const response = await fetch(`${API_BASE_URL}/user`, {
+    method: "PATCH",
+    credentials: "include",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ user: userPayload }),
+  });
+
+  return parseJson(response);
+};
+
 export const fetchCurrentUser = async () => {
   const response = await fetch(`${API_BASE_URL}/session`, {
     method: "GET",

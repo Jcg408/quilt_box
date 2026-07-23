@@ -28,6 +28,8 @@ This document captures the backend architecture, Rails API, persistence model, a
 - Backend error rescue for `ActiveRecord::RecordNotFound`, `RecordInvalid`, and `ParameterMissing`
 - User authentication and session handling for secure design access
 - Added server-side password validation rule enforcement for strong sign-up passwords
+- Added user metadata JSONB storage and exposed user metadata via serialized session/user responses
+- Added `/api/v1/user` PATCH endpoint for updating current user metadata
 - `railsAPI/config/database.yml` configured to use `dotenv` with `quilt_box` database
 - Save/load path for frontend designs with proper persistence and thumbnail association
 

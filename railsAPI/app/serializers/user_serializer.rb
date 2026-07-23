@@ -5,11 +5,13 @@ class UserSerializer
 
   def as_json(*_args)
     {
-      id: @user.id,
-      email: @user.email,
-      first_name: @user.first_name,
-      last_name: @user.last_name,
-      metadata: @user.metadata || {}
+        id: @user.id,
+        email: @user.email,
+        first_name: @user.first_name,
+        last_name: @user.last_name,
+        first_initial: @user.first_name[0],
+        last_initial: @user.last_name[0],
+        metadata: @user.metadata || {}
     }
   end
 end
