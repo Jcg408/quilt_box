@@ -125,7 +125,6 @@ function AuthDialog({ isOpen, initialMode = "login", onClose }) {
                 <input
                   className="rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-theme-blue focus:ring-2 focus:ring-theme-blue/20"
                   type="text"
-                  f
                   value={formState.lastName}
                   onChange={updateField("lastName")}
                   required

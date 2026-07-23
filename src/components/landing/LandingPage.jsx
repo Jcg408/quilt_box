@@ -17,7 +17,8 @@ function LandingPage() {
   const { user } = useAuth();
 
   useEffect(() => {
-    const visited = window.localStorage.getItem("quiltbox-editor-visited") === "true";
+    const visited =
+      window.localStorage.getItem("quiltbox-editor-visited") === "true";
     setHasVisitedEditor(visited);
   }, []);
 
@@ -171,7 +172,7 @@ function LandingPage() {
             </div>
             <button
               type="button"
-              className="mt-4 rounded-2xl z-20 px-5 py-3 text-xl font-bold italic text-white transition welcome-cta-button"
+              className="mt-4 rounded-2xl z-20 px-5 py-3 text-xl font-bold italic bg-theme-blue text-white transition welcome-cta-button"
               onClick={() => {
                 markEditorVisited();
                 navigate("/editor");
