@@ -170,7 +170,7 @@ function LandingPage() {
         <div className="absolute inset-0 bg-slate-950/10"></div>
 
         <div className="relative z-10 mx-auto flex w-full max-w-300 flex-col items-start">
-          <h1 className="self-center mt-4 pt-8 text-5xl font-bold tracking-tight text-title-blue text-shadow-md md:text-6xl">
+          <h1 className="self-center mt-4 pt-8 text-5xl font-bold tracking-tight text-title-blue text-shadow-sm md:text-6xl">
             Design Your Dream Quilt
           </h1>
           <h3 className="self-center mt-2 mb-6 max-w-3xl text-center text-2xl tracking-tight text-title-blue text-shadow-sm md:text-3xl">
@@ -185,7 +185,7 @@ function LandingPage() {
             </div>
             <button
               type="button"
-              className="mt-4 rounded-2xl z-20 px-5 py-3 text-xl font-bold italic text-white transition welcome-cta-button"
+              className="mt-6 rounded-2xl z-20 px-5 py-3 text-xl font-bold bg-get-started text-white transition welcome-cta-button"
               onClick={async () => {
                 await markEditorVisited();
                 navigate("/editor");
