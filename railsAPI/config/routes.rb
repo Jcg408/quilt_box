@@ -9,6 +9,7 @@ Rails.application.routes.draw do
   scope :api, defaults: { format: :json } do
     scope :v1, module: "api/v1" do
       resources :users, only: [ :create ]
+      resource :user, only: [ :update ]
       resource :session, only: [ :create, :show, :destroy ]
       resources :password_resets, only: [ :create ]
 

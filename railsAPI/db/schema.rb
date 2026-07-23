@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_07_18_210825) do
+ActiveRecord::Schema[8.1].define(version: 2026_07_23_143000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -196,6 +196,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_07_18_210825) do
     t.string "email", null: false
     t.string "first_name"
     t.string "last_name"
+    t.jsonb "metadata", default: {}, null: false
     t.string "password_digest", null: false
     t.datetime "reset_password_sent_at"
     t.string "reset_password_token_digest"

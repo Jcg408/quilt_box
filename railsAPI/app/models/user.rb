@@ -7,12 +7,19 @@ class User < ApplicationRecord
   before_validation :downcase_email
 
   validates :email, presence: true, uniqueness: { case_sensitive: false }
-  validates :password, presence: true, length: {minimum: 10}, format: { with: /\A(?=.*[A-Z])[A-Za-z0-9]+\z/, 
-            message: "must contain at least one uppercase letter, alphnumeric" }
+  validates :password,
+            presence: true,
+            length: { minimum: 10 },
+            format: { with: /\A(?=.*[A-Z])[A-Za-z0-9]+\z/, message: "must contain at least one uppercase letter, alphanumeric" },
+            if: :password_required?
 
   private
 
   def downcase_email
     email&.downcase!
+  end
+
+  def password_required?
+    new_record? || password.present?
   end
 end
