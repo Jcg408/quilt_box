@@ -223,6 +223,58 @@ export function commandsToPathData(commands) {
     .join(" ");
 }
 
+export function scalePoints(points = [], scaleX = 1, scaleY = 1) {
+  if (!Array.isArray(points)) return points;
+  return points.map((value, index) =>
+    index % 2 === 0 ? value * scaleX : value * scaleY,
+  );
+}
+
+export function scalePathData(pathData, scaleX = 1, scaleY = 1) {
+  if (typeof pathData !== "string") return pathData;
+
+  const commands = parsePathData(pathData);
+  const scaledCommands = commands.map((cmd) => {
+    if (!Array.isArray(cmd.args) || cmd.args.length === 0) {
+      return cmd;
+    }
+
+    if (cmd.type === "H") {
+      return {
+        ...cmd,
+        args: cmd.args.map((x) => x * scaleX),
+      };
+    }
+
+    if (cmd.type === "V") {
+      return {
+        ...cmd,
+        args: cmd.args.map((y) => y * scaleY),
+      };
+    }
+
+    if (cmd.type === "A") {
+      const args = [...cmd.args];
+      if (args.length >= 7) {
+        args[0] *= scaleX;
+        args[1] *= scaleY;
+        args[5] *= scaleX;
+        args[6] *= scaleY;
+      }
+      return { ...cmd, args };
+    }
+
+    return {
+      ...cmd,
+      args: cmd.args.map((value, index) =>
+        index % 2 === 0 ? value * scaleX : value * scaleY,
+      ),
+    };
+  });
+
+  return commandsToPathData(scaledCommands);
+}
+
 const anchorHandlers = {
   M(cmd, index, anchors) {
     const [x, y] = cmd.args;

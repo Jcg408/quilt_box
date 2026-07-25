@@ -18,7 +18,11 @@ import {
   undo as undoHelper,
   canUndo as canUndoHelper,
 } from "../utils/historyManager.js";
-import { createPathFromShape } from "../utils/pathHelpers.js";
+import {
+  createPathFromShape,
+  scalePathData,
+  scalePoints,
+} from "../utils/pathHelpers.js";
 import { snapShapeToGrid } from "../utils/gridHelpers.js";
 
 const getShapeFallbackBoundingBox = (shape) => {
@@ -118,10 +122,128 @@ const clampMovement = (
   return { dx: clampedDx, dy: clampedDy };
 };
 
+const bakeShapeGeometry = (shape, scaleX, scaleY) => {
+  switch (shape.type) {
+    case "rectangle":
+    case "square":
+      return {
+        width: shape.width * scaleX,
+        height: shape.height * scaleY,
+        scaleX: 1,
+        scaleY: 1,
+      };
+    case "parallelogram":
+      return {
+        width: shape.width * scaleX,
+        height: shape.height * scaleY,
+        skewX: shape.skewX,
+        skewY: shape.skewY,
+        scaleX: 1,
+        scaleY: 1,
+      };
+    case "circle":
+    case "triangle":
+    case "hexagon":
+    case "pentagon":
+    case "quarter-circle":
+      return {
+        radius: shape.radius * scaleX,
+        scaleX: 1,
+        scaleY: 1,
+      };
+    case "line":
+      return {
+        points: scalePoints(shape.points, scaleX, scaleY),
+        scaleX: 1,
+        scaleY: 1,
+      };
+    case "right-triangle":
+    case "path":
+      return {
+        data: scalePathData(shape.data, scaleX, scaleY),
+        scaleX: 1,
+        scaleY: 1,
+      };
+    default:
+      return {
+        scaleX: shape.scaleX * scaleX,
+        scaleY: shape.scaleY * scaleY,
+      };
+  }
+};
+
+const loadCustomShapes = () => {
+  if (typeof window === "undefined") return [];
+  try {
+    const stored = window.localStorage.getItem("quiltbox-custom-shapes");
+    return stored ? JSON.parse(stored) : [];
+  } catch {
+    return [];
+  }
+};
+
+const persistCustomShapes = (nextShapes) => {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(
+      "quiltbox-custom-shapes",
+      JSON.stringify(nextShapes),
+    );
+  } catch {
+    // ignore storage errors
+  }
+};
+
+const createCustomShapeTemplate = (shape, name) => {
+  const template = {
+    id: Date.now(),
+    name,
+    type: shape.type,
+    fillType: shape.fillType,
+    fill: shape.fill,
+    fillImageUrl: shape.fillImageUrl,
+    fillPatternScale: shape.fillPatternScale,
+    fillPatternRepeat: shape.fillPatternRepeat,
+    fillPatternOffset: shape.fillPatternOffset,
+    stroke: shape.stroke,
+    strokeWidth: shape.strokeWidth,
+    rotation: shape.rotation,
+    aspectRatioLocked: shape.aspectRatioLocked ?? true,
+  };
+
+  if (shape.type === "line") {
+    template.points = shape.points;
+  } else if (shape.type === "path" || shape.type === "right-triangle") {
+    template.data = shape.data;
+  } else if (
+    shape.type === "circle" ||
+    shape.type === "triangle" ||
+    shape.type === "hexagon" ||
+    shape.type === "pentagon" ||
+    shape.type === "quarter-circle"
+  ) {
+    template.radius = shape.radius;
+    if (shape.sides !== undefined) template.sides = shape.sides;
+    if (shape.angle !== undefined) template.angle = shape.angle;
+  } else if (
+    shape.type === "rectangle" ||
+    shape.type === "square" ||
+    shape.type === "parallelogram"
+  ) {
+    template.width = shape.width;
+    template.height = shape.height;
+    if (shape.skewX !== undefined) template.skewX = shape.skewX;
+    if (shape.skewY !== undefined) template.skewY = shape.skewY;
+  }
+
+  return template;
+};
+
 export function useShapeOperations(clearSelection, options = {}) {
   const { snapToGrid = false } = options;
   const [shapes, setShapes] = useState([]);
   const [copiedShapes, setCopiedShapes] = useState([]);
+  const [customShapes, setCustomShapes] = useState(() => loadCustomShapes());
   const [history, setHistory] = useState([[]]);
   const [historyStep, setHistoryStep] = useState(0);
 
@@ -185,6 +307,37 @@ export function useShapeOperations(clearSelection, options = {}) {
     if (shapesToCopy.length > 0) {
       setCopiedShapes(shapesToCopy);
     }
+  };
+
+  const saveCustomShape = (shape, name) => {
+    if (!shape || !name?.trim()) return null;
+    const template = createCustomShapeTemplate(shape, name.trim());
+    const nextShapes = [...customShapes, template];
+    setCustomShapes(nextShapes);
+    persistCustomShapes(nextShapes);
+    return template.id;
+  };
+
+  const addCustomShape = (templateId) => {
+    const template = customShapes.find((item) => item.id === templateId);
+    if (!template) return null;
+    const newShape = {
+      ...template,
+      id: Date.now(),
+      x: 150,
+      y: 150,
+      scaleX: 1,
+      scaleY: 1,
+      locked: false,
+    };
+    updateShapes([...shapes, maybeSnapShape(newShape)]);
+    return newShape.id;
+  };
+
+  const deleteCustomShape = (templateId) => {
+    const nextShapes = customShapes.filter((item) => item.id !== templateId);
+    setCustomShapes(nextShapes);
+    persistCustomShapes(nextShapes);
   };
 
   const paste = (setSelectedIds) => {
@@ -313,23 +466,24 @@ export function useShapeOperations(clearSelection, options = {}) {
         x: node.x(),
         y: node.y(),
         rotation: node.rotation(),
+        ...bakeShapeGeometry(shape, scaleX, scaleY),
       };
 
-      if (shape.type === "rectangle" || shape.type === "square") {
+      if (
+        shape.type === "rectangle" ||
+        shape.type === "square" ||
+        shape.type === "parallelogram" ||
+        shape.type === "circle" ||
+        shape.type === "triangle" ||
+        shape.type === "hexagon" ||
+        shape.type === "pentagon" ||
+        shape.type === "quarter-circle" ||
+        shape.type === "line" ||
+        shape.type === "right-triangle" ||
+        shape.type === "path"
+      ) {
         node.scaleX(1);
         node.scaleY(1);
-        updatedShape.width = shape.width * scaleX;
-        updatedShape.height = shape.height * scaleY;
-      } else if (shape.type === "parallelogram") {
-        node.scaleX(1);
-        node.scaleY(1);
-        updatedShape.width = shape.width * scaleX;
-        updatedShape.height = shape.height * scaleY;
-        updatedShape.skewX = node.skewX();
-        updatedShape.skewY = node.skewY();
-      } else {
-        updatedShape.scaleX = scaleX;
-        updatedShape.scaleY = scaleY;
       }
 
       return updatedShape;
@@ -383,8 +537,12 @@ export function useShapeOperations(clearSelection, options = {}) {
         updatedShape.skewX = shapeNode.skewX();
         updatedShape.skewY = shapeNode.skewY();
       } else {
-        updatedShape.scaleX = shape.scaleX * groupScaleX;
-        updatedShape.scaleY = shape.scaleY * groupScaleY;
+        const baked = bakeShapeGeometry(shape, groupScaleX, groupScaleY);
+        updatedShape.scaleX = baked.scaleX ?? shape.scaleX * groupScaleX;
+        updatedShape.scaleY = baked.scaleY ?? shape.scaleY * groupScaleY;
+        if (baked.radius !== undefined) updatedShape.radius = baked.radius;
+        if (baked.points !== undefined) updatedShape.points = baked.points;
+        if (baked.data !== undefined) updatedShape.data = baked.data;
       }
 
       return updatedShape;
@@ -419,6 +577,10 @@ export function useShapeOperations(clearSelection, options = {}) {
     handleTransformEnd,
     handleGroupDragEnd,
     handleGroupTransformEnd,
+    customShapes,
+    saveCustomShape,
+    addCustomShape,
+    deleteCustomShape,
     setShapes,
     saveToHistory,
   };

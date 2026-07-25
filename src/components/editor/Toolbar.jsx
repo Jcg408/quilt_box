@@ -10,6 +10,7 @@ import hexagonIcon from "../../svgs/shapes/hexagon.svg";
 import pentagonIcon from "../../svgs/shapes/pentagon.svg";
 import parallelogramIcon from "../../svgs/shapes/parallelogram.svg";
 import lineIcon from "../../svgs/shapes/line.svg";
+import ToolbarCustomShapes from "./ToolbarCustomShapes.jsx";
 
 function Toolbar() {
   const { addShapeAndSelect } = useEditorContext();
@@ -51,6 +52,7 @@ function Toolbar() {
           </button>
         ))}
       </div>
+      <ToolbarCustomShapes />
     </div>
   );
 }

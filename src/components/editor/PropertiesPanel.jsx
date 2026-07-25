@@ -17,6 +17,10 @@ function PropertiesPanel() {
     updateShapeById,
     fillDragMode,
     toggleFillDragMode,
+    customShapes,
+    saveCustomShape,
+    addCustomShape,
+    deleteCustomShape,
   } = useEditorContext();
 
   const onUpdateShape = updateShapeById;
@@ -158,6 +162,10 @@ function PropertiesPanel() {
             onUpdateShape={onUpdateShape}
             fillDragMode={fillDragMode}
             onToggleFillDragMode={toggleFillDragMode}
+            customShapes={customShapes}
+            saveCustomShape={saveCustomShape}
+            addCustomShape={addCustomShape}
+            deleteCustomShape={deleteCustomShape}
           />
         )}
         {effectiveActiveTab === "actions" && <ShapeActions />}

@@ -207,12 +207,12 @@ function LandingPage() {
           </div>
         </div>
 
-        <div className="relative z-10 mt-2 w-full max-w-300 mx-auto">
+        <div className="relative z-10 mt-2 mb-8 w-full max-w-300 mx-auto">
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {features.map((feature, index) => (
               <div
                 key={index}
-                className="rounded-2xl border border-white/30 bg-white/40 p-3 shadow-lg backdrop-blur-md transition duration-300 hover:-translate-y-1 hover:shadow-xl"
+                className="rounded-2xl border border-white/30 bg-white/50 p-3 shadow-lg backdrop-blur-md transition duration-300 hover:-translate-y-1 hover:shadow-xl"
               >
                 <div>{feature.icon}</div>
                 <h3 className="mt-3 text-lg  text-title-blue font-bold">

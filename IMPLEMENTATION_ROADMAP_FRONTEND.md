@@ -2,13 +2,14 @@
 
 ## Current Status
 
-**Last Updated:** July 13, 2026
+**Last Updated:** July 25, 2026
 
 This document captures the client-side implementation status for the QuiltBox editor, UI, and frontend integration with the Rails API.
 
 ### 🎯 Current Frontend Capabilities
 
 - ✅ Full shape editor with 10 shape types
+- ✅ Custom shape template toolbar for save / select / delete flows
 - ✅ Drag, resize, rotate, flip, and layer ordering
 - ✅ Fabric image fill support with scale, offset, and drag repositioning
 - ✅ Multi-selection and group operations
@@ -27,6 +28,7 @@ This document captures the client-side implementation status for the QuiltBox ed
 - Modular editor architecture: `QuiltEditor`, `EditorCanvas`, `EditorHeader`, `EditorSidebar`
 - Refactored editor logic into reusable hooks: `useQuiltEditor`, `useShapeOperations`, `useTransformManager`, `usePathEditing`, `useDesignManager`
 - Added editor state context for selection, transform refs, path edit mode, fill drag mode, and shared action handlers
+- Added `ToolbarCustomShapes` to host custom shape template save/select/delete actions in the toolbar instead of the properties panel
 - Cleaned up canvas rendering by moving `ShapeRenderer` fill drag mode out of direct context consumption and into explicit props
 - Refactored landing, library, and auth pages to use Tailwind utility classes, while preserving dedicated editor stylesheet files for complex canvas layout needs
 - Added auth dialog password field show/hide toggles with SVG eye icons and confirm-password visibility toggle

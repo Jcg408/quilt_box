@@ -2,7 +2,7 @@
 
 ## Current Status
 
-**Last Updated:** July 11, 2026
+**Last Updated:** July 25, 2026
 
 The QuiltBox implementation roadmap has been split into focused layer documents:
 
