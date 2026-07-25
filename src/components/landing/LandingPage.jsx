@@ -15,7 +15,7 @@ function LandingPage() {
   const [isAuthDialogOpen, setIsAuthDialogOpen] = useState(false);
   const [hasVisitedEditor, setHasVisitedEditor] = useState(false);
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, refreshCurrentUser } = useAuth();
 
   useEffect(() => {
     setHasVisitedEditor(user?.metadata?.welcome_banner === true);
@@ -26,10 +26,8 @@ function LandingPage() {
       return;
     }
 
-    const updatedUser = await updateCurrentUser({
-      metadata: { welcome_banner: true },
-    });
-    setHasVisitedEditor(updatedUser.metadata?.welcome_banner === true);
+    await updateCurrentUser({ metadata: { welcome_banner: true } });
+    await refreshCurrentUser();
   };
 
   useEffect(() => {

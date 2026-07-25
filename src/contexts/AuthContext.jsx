@@ -56,8 +56,14 @@ export function AuthProvider({ children }) {
     setUser(null);
   };
 
+  const refreshCurrentUser = async () => {
+    const currentUser = await fetchCurrentUser();
+    setUser(currentUser);
+    return currentUser;
+  };
+
   const value = useMemo(
-    () => ({ user, loading, login, signup, logout }),
+    () => ({ user, loading, login, signup, logout, refreshCurrentUser }),
     [user, loading],
   );
 
