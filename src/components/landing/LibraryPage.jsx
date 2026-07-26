@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useImportImages } from "../../hooks/useImportImages.js";
+import FabricCalculatorSection from "./fabricCalculator/FabricCalculatorSection.jsx";
 import FabricSwatchCard from "./FabricSwatchCard.jsx";
 import FabricSwatchUploadDialog from "./FabricSwatchUploadDialog.jsx";
 
@@ -10,6 +11,12 @@ const sections = [
     label: "Quilt Patterns & Designs",
     description:
       "PDFs and images uploaded for reference, with notes for each pattern.",
+  },
+  {
+    value: "fabric-calculator",
+    label: "Fabric Calculator",
+    description:
+      "Calculate fabric requirements for blocks, bindings and backings",
   },
   {
     value: "fabric-swatches",
@@ -163,6 +170,8 @@ function LibraryPage() {
                 </div>
               )}
             </>
+          ) : selectedSection.value === "fabric-calculator" ? (
+            <FabricCalculatorSection />
           ) : (
             <div className="rounded-3xl border border-slate-200 bg-slate-50 p-6">
               <h3 className="mb-3 text-xl font-semibold text-slate-900">

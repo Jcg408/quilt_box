@@ -133,6 +133,9 @@ function LandingPage() {
                         <option value="/library/quilt-patterns">
                           Quilt Patterns & Designs
                         </option>
+                        <option value="/library/fabric-calculator">
+                          Fabric Calculator
+                        </option>
                         <option value="/library/fabric-swatches">
                           Fabric Samples
                         </option>
