@@ -60,6 +60,12 @@ RSpec.describe ImportImageSerializer do
   end
 
   def create_user
-    User.create!(first_name: 'Test', last_name: 'User', email: "test+#{SecureRandom.hex(4)}@example.com", password: 'password', password_confirmation: 'password')
+    User.create!(
+      first_name: 'Test',
+      last_name: 'User',
+      email: "test+#{SecureRandom.hex(4)}@example.com",
+      password: 'Password123',
+      password_confirmation: 'Password123'
+    )
   end
 end

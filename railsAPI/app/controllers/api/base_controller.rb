@@ -1,8 +1,11 @@
 module Api
   class BaseController < ActionController::API
     include ActionController::Cookies
+    include ActionController::RequestForgeryProtection
 
     helper_method :current_user
+
+    protect_from_forgery with: :exception
 
     # Set default format to JSON
     before_action :set_default_format
@@ -11,6 +14,7 @@ module Api
     rescue_from ActiveRecord::RecordNotFound, with: :not_found
     rescue_from ActiveRecord::RecordInvalid, with: :unprocessable_entity
     rescue_from ActionController::ParameterMissing, with: :bad_request
+    rescue_from ActionController::InvalidAuthenticityToken, with: :invalid_authenticity_token
 
     private
 
@@ -41,6 +45,10 @@ module Api
 
     def bad_request(exception)
       render json: { error: exception.message }, status: :bad_request
+    end
+
+    def invalid_authenticity_token
+      render json: { error: "Invalid CSRF token" }, status: :unprocessable_entity
     end
   end
 end

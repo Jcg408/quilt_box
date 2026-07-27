@@ -1,4 +1,4 @@
-const API_BASE_URL = import.meta.env.VITE_API_URL || "/api/v1";
+import { fetchJson, fetchFormData } from "./apiClient.js";
 
 const dataUrlToFile = async (dataUrl, filename = "thumbnail.png") => {
   if (!dataUrl || typeof dataUrl !== "string") return null;
@@ -63,22 +63,7 @@ const buildDesignFormData = async (design) => {
  */
 export const fetchDesigns = async () => {
   try {
-    const response = await fetch(`${API_BASE_URL}/designs`, {
-      method: "GET",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      credentials: "include",
-    });
-
-    if (!response.ok) {
-      const errorData = await response.json().catch(() => ({}));
-      throw new Error(
-        errorData.error || `Failed to fetch designs: ${response.statusText}`,
-      );
-    }
-    const data = await response.json();
-    return data;
+    return await fetchJson("/designs", { method: "GET" });
   } catch (error) {
     console.error("Error fetching designs:", error);
     throw error;
@@ -93,23 +78,7 @@ export const fetchDesigns = async () => {
  */
 export const fetchDesign = async (id) => {
   try {
-    const response = await fetch(`${API_BASE_URL}/designs/${id}`, {
-      method: "GET",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      credentials: "include",
-    });
-
-    if (!response.ok) {
-      const errorData = await response.json().catch(() => ({}));
-      throw new Error(
-        errorData.error || `Failed to fetch design: ${response.statusText}`,
-      );
-    }
-
-    const data = await response.json();
-    return data;
+    return await fetchJson(`/designs/${id}`, { method: "GET" });
   } catch (error) {
     console.error(`Error fetching design ${id}:`, error);
     throw error;
@@ -132,26 +101,10 @@ export const createDesign = async (design) => {
   try {
     const formData = await buildDesignFormData(design);
 
-    const response = await fetch(`${API_BASE_URL}/designs`, {
+    return await fetchFormData("/designs", {
       method: "POST",
       body: formData,
-      credentials: "include",
     });
-
-    if (!response.ok) {
-      const errorData = await response.json().catch(() => ({}));
-      const errorMessage =
-        errorData.error ||
-        (errorData.errors && typeof errorData.errors === "object"
-          ? Object.entries(errorData.errors)
-              .map(([field, messages]) => `${field}: ${messages.join(", ")}`)
-              .join("; ")
-          : `Failed to create design: ${response.statusText}`);
-      throw new Error(errorMessage);
-    }
-
-    const data = await response.json();
-    return data;
   } catch (error) {
     console.error("Error creating design:", error);
     throw error;
@@ -175,26 +128,10 @@ export const updateDesign = async (id, design) => {
   try {
     const formData = await buildDesignFormData(design);
 
-    const response = await fetch(`${API_BASE_URL}/designs/${id}`, {
+    return await fetchFormData(`/designs/${id}`, {
       method: "PUT",
       body: formData,
-      credentials: "include",
     });
-
-    if (!response.ok) {
-      const errorData = await response.json().catch(() => ({}));
-      const errorMessage =
-        errorData.error ||
-        (errorData.errors && typeof errorData.errors === "object"
-          ? Object.entries(errorData.errors)
-              .map(([field, messages]) => `${field}: ${messages.join(", ")}`)
-              .join("; ")
-          : `Failed to update design: ${response.statusText}`);
-      throw new Error(errorMessage);
-    }
-
-    const data = await response.json();
-    return data;
   } catch (error) {
     console.error(`Error updating design ${id}:`, error);
     throw error;
@@ -209,20 +146,7 @@ export const updateDesign = async (id, design) => {
  */
 export const deleteDesign = async (id) => {
   try {
-    const response = await fetch(`${API_BASE_URL}/designs/${id}`, {
-      method: "DELETE",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      credentials: "include",
-    });
-
-    if (!response.ok) {
-      const errorData = await response.json().catch(() => ({}));
-      throw new Error(
-        errorData.error || `Failed to delete design: ${response.statusText}`,
-      );
-    }
+    await fetchJson(`/designs/${id}`, { method: "DELETE" });
   } catch (error) {
     console.error(`Error deleting design ${id}:`, error);
     throw error;

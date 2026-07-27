@@ -11,6 +11,7 @@ Rails.application.routes.draw do
       resources :users, only: [ :create ]
       resource :user, only: [ :update ]
       resource :session, only: [ :create, :show, :destroy ]
+      resource :csrf_token, only: [ :show ], controller: "csrf_tokens"
       resources :password_resets, only: [ :create ]
 
       resources :designs, only: %i[index show create update destroy] do
