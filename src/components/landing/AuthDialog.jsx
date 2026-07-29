@@ -232,7 +232,7 @@ function AuthDialog({ isOpen, initialMode = "login", onClose }) {
             </span>
             <button
               type="button"
-              className="font-semibold text-theme-blue transition hover:text-[#09537b]"
+              className="font-semibold text-theme-blue transition hover:text-theme-blue"
               onClick={() => {
                 setAuthMode(authMode === "signup" ? "login" : "signup");
                 setLoginError(null);
@@ -244,7 +244,7 @@ function AuthDialog({ isOpen, initialMode = "login", onClose }) {
           <div className="flex flex-wrap justify-end gap-3 pt-2">
             <button
               type="submit"
-              className="rounded-2xl bg-theme-blue px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#09537b]"
+              className="rounded-2xl bg-theme-blue px-5 py-3 text-sm font-semibold text-white transition hover:bg-hover-blue"
             >
               {authMode === "signup" ? "Create Account" : "Sign In"}
             </button>

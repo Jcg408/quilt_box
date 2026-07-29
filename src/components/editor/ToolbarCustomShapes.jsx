@@ -1,43 +1,22 @@
-import { useMemo, useState } from "react";
-import { useEditorContext } from "../../contexts/EditorContext.jsx";
+import { useToolbarCustomShapes } from "../../hooks/useToolbarCustomShapes.js";
 import trashIcon from "../../svgs/trash.svg";
 
 function ToolbarCustomShapes() {
   const {
     selectedShape,
-    customShapes,
-    saveCustomShape,
-    addCustomShape,
-    deleteCustomShape,
-  } = useEditorContext();
-  const [selectedTemplateId, setSelectedTemplateId] = useState("");
-
-  const hasSavedShapes = customShapes.length > 0;
-
-  const handleSaveShape = () => {
-    if (!selectedShape) return;
-    const name = window.prompt("Enter a name for this custom shape:");
-    if (!name?.trim()) return;
-    saveCustomShape(selectedShape, name.trim());
-  };
-
-  const handleSelectShape = (event) => {
-    const templateId = event.target.value;
-    setSelectedTemplateId(templateId);
-    if (!templateId) return;
-    addCustomShape(Number(templateId));
-  };
-
-  const handleDeleteShape = () => {
-    if (!selectedTemplateId) return;
-    deleteCustomShape(Number(selectedTemplateId));
-    setSelectedTemplateId("");
-  };
-
-  const options = useMemo(
-    () => customShapes.map((shape) => ({ id: shape.id, name: shape.name })),
-    [customShapes],
-  );
+    hasSavedShapes,
+    options,
+    selectedTemplateId,
+    isSaveModalOpen,
+    templateName,
+    saveError,
+    openSaveModal,
+    closeSaveModal,
+    handleSaveModal,
+    handleSelectShape,
+    handleDeleteShape,
+    handleTemplateNameChange,
+  } = useToolbarCustomShapes();
 
   return (
     <div className="toolbar-section toolbar-custom-shapes">
@@ -45,7 +24,7 @@ function ToolbarCustomShapes() {
       <button
         type="button"
         className="toolbar-save-button"
-        onClick={handleSaveShape}
+        onClick={openSaveModal}
         disabled={!selectedShape}
       >
         Save Shape
@@ -81,6 +60,59 @@ function ToolbarCustomShapes() {
           </button>
         </div>
       </div>
+
+      {isSaveModalOpen && (
+        <div className="save-shape-dialog" role="dialog" aria-modal="true">
+          <div className="save-shape-dialog-panel">
+            <div className="save-shape-dialog-header">
+              <span className="save-shape-dialog-title">Save Custom Shape</span>
+              <button
+                type="button"
+                className="save-shape-dialog-close"
+                onClick={closeSaveModal}
+                aria-label="Close save shape dialog"
+              >
+                ×
+              </button>
+            </div>
+            <div className="save-shape-dialog-body">
+              <label
+                className="save-shape-dialog-label"
+                htmlFor="save-shape-name"
+              >
+                Shape name
+              </label>
+              <input
+                id="save-shape-name"
+                type="text"
+                value={templateName}
+                onChange={handleTemplateNameChange}
+                className="save-shape-dialog-input"
+                placeholder="Enter shape name"
+              />
+              {saveError && (
+                <p className="save-shape-dialog-error">{saveError}</p>
+              )}
+            </div>
+            <div className="save-shape-dialog-actions">
+              <button
+                type="button"
+                className="save-shape-dialog-button save-shape-dialog-cancel"
+                onClick={closeSaveModal}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="save-shape-dialog-button save-shape-dialog-submit"
+                onClick={handleSaveModal}
+              >
+                Save
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

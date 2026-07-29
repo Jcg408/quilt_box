@@ -139,6 +139,114 @@
   height: 20px;
 }
 
+.save-shape-dialog {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(15, 23, 42, 0.7);
+  z-index: 9999;
+  padding: 1.5rem;
+}
+
+.save-shape-dialog-panel {
+  width: min(100%, 360px);
+  background: white;
+  border-radius: 20px;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.18);
+  overflow: hidden;
+}
+
+.save-shape-dialog-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.save-shape-dialog-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.save-shape-dialog-close {
+  border: none;
+  background: transparent;
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+  color: #475569;
+}
+
+.save-shape-dialog-body {
+  padding: 1rem 1.25rem;
+}
+
+.save-shape-dialog-label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #334155;
+}
+
+.save-shape-dialog-input {
+  width: 100%;
+  padding: 0.85rem 1rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 14px;
+  background: #f8fafc;
+  font-size: 0.95rem;
+  color: #0f172a;
+  outline: none;
+}
+
+.save-shape-dialog-input:focus {
+  border-color: #0c4d70;
+  box-shadow: 0 0 0 3px rgba(12, 77, 112, 0.15);
+}
+
+.save-shape-dialog-error {
+  margin-top: 0.75rem;
+  color: #b91c1c;
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+.save-shape-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem 1.25rem;
+}
+
+.save-shape-dialog-button {
+  border-radius: 14px;
+  padding: 0.85rem 1rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+
+.save-shape-dialog-cancel {
+  background: white;
+  color: #334155;
+  border-color: #cbd5e1;
+}
+
+.save-shape-dialog-submit {
+  background: #0c4d70;
+  color: white;
+}
+
+.save-shape-dialog-submit:hover {
+  background: #09537b;
+}
+
 /* Responsive */
 @media (max-width: 768px) {
   .toolbar {
