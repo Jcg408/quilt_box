@@ -29,8 +29,10 @@ This document captures the client-side implementation status for the QuiltBox ed
 - Refactored editor logic into reusable hooks: `useQuiltEditor`, `useShapeOperations`, `useTransformManager`, `usePathEditing`, `useDesignManager`
 - Added editor state context for selection, transform refs, path edit mode, fill drag mode, and shared action handlers
 - Added `ToolbarCustomShapes` to host custom shape template save/select/delete actions in the toolbar instead of the properties panel
+- Replaced old `window.prompt` save shape input flow with an inline Tailwind-driven modal dialog for frontend custom shape naming
 - Cleaned up canvas rendering by moving `ShapeRenderer` fill drag mode out of direct context consumption and into explicit props
 - Refactored landing, library, and auth pages to use Tailwind utility classes, while preserving dedicated editor stylesheet files for complex canvas layout needs
+- Fixed Konva transformer aspect ratio handling so unlocked shapes resize freely from side anchors across non-rectangular shapes
 - Added auth dialog password field show/hide toggles with SVG eye icons and confirm-password visibility toggle
 - Implemented live password confirmation feedback with debounced `Match` / `Not a match` messaging
 - Added landing page welcome banner state driven by server-side user metadata (`welcome_banner`)
