@@ -18,7 +18,6 @@ export default function SizeProperties({
     <>
       <div className="property-group property-row">
         <div className="field-inline">
-          <label htmlFor="aspect-ratio-toggle">Aspect Ratio</label>
           <button
             id="aspect-ratio-toggle"
             type="button"

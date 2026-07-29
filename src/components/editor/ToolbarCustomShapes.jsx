@@ -19,27 +19,31 @@ function ToolbarCustomShapes() {
   } = useToolbarCustomShapes();
 
   return (
-    <div className="toolbar-section toolbar-custom-shapes">
-      <h4>Custom Shapes</h4>
+    <div className="space-y-3 border-t border-slate-200 pt-6">
+      <h4 className="text-base font-bold text-theme-blue">Custom Shapes</h4>
+
       <button
         type="button"
-        className="toolbar-save-button"
+        className="w-full rounded-2xl border border-slate-300 bg-theme-blue px-4 py-3 text-sm font-semibold text-white transition hover:bg-hover-blue disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed"
         onClick={openSaveModal}
         disabled={!selectedShape}
       >
         Save Shape
       </button>
 
-      <div className="toolbar-custom-shapes-row">
-        <label htmlFor="custom-shape-select" className="toolbar-select-label">
+      <div className="space-y-2">
+        <label
+          htmlFor="custom-shape-select"
+          className="text-sm font-semibold text-slate-600"
+        >
           Select Shape
         </label>
-        <div className="toolbar-select-with-action">
+        <div className="flex gap-2">
           <select
             id="custom-shape-select"
             value={selectedTemplateId}
             onChange={handleSelectShape}
-            className="toolbar-select"
+            className="min-w-0 flex-1 rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-700 outline-none transition focus:border-theme-blue focus:ring-2 focus:ring-theme-blue"
             disabled={!hasSavedShapes}
           >
             <option value="">Select Shape</option>
@@ -51,33 +55,39 @@ function ToolbarCustomShapes() {
           </select>
           <button
             type="button"
-            className="toolbar-icon-button"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-slate-300 bg-white text-slate-700 transition hover:border-theme-blue hover:text-theme-blue disabled:opacity-50 disabled:cursor-not-allowed"
             onClick={handleDeleteShape}
             disabled={!selectedTemplateId}
             aria-label="Delete selected custom shape"
           >
-            <img src={trashIcon} alt="Delete" />
+            <img src={trashIcon} alt="Delete" className="h-5 w-5" />
           </button>
         </div>
       </div>
 
       {isSaveModalOpen && (
-        <div className="save-shape-dialog" role="dialog" aria-modal="true">
-          <div className="save-shape-dialog-panel">
-            <div className="save-shape-dialog-header">
-              <span className="save-shape-dialog-title">Save Custom Shape</span>
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-6 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+        >
+          <div className="w-full max-w-md overflow-hidden rounded-[1.25rem] bg-white shadow-[0_24px_60px_rgba(15,23,42,0.18)]">
+            <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+              <span className="text-sm font-bold text-slate-900">
+                Save Custom Shape
+              </span>
               <button
                 type="button"
-                className="save-shape-dialog-close"
+                className="text-xl text-slate-500 transition hover:text-slate-900"
                 onClick={closeSaveModal}
                 aria-label="Close save shape dialog"
               >
                 ×
               </button>
             </div>
-            <div className="save-shape-dialog-body">
+            <div className="space-y-3 px-5 py-4">
               <label
-                className="save-shape-dialog-label"
+                className="block text-sm font-semibold text-slate-700"
                 htmlFor="save-shape-name"
               >
                 Shape name
@@ -87,24 +97,22 @@ function ToolbarCustomShapes() {
                 type="text"
                 value={templateName}
                 onChange={handleTemplateNameChange}
-                className="save-shape-dialog-input"
+                className="w-full rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-theme-blue focus:ring-2 focus:ring-theme-blue"
                 placeholder="Enter shape name"
               />
-              {saveError && (
-                <p className="save-shape-dialog-error">{saveError}</p>
-              )}
+              {saveError && <p className="text-sm text-red-600">{saveError}</p>}
             </div>
-            <div className="save-shape-dialog-actions">
+            <div className="flex justify-end gap-3 border-t border-slate-200 px-5 pb-5 pt-3">
               <button
                 type="button"
-                className="save-shape-dialog-button save-shape-dialog-cancel"
+                className="rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
                 onClick={closeSaveModal}
               >
                 Cancel
               </button>
               <button
                 type="button"
-                className="save-shape-dialog-button save-shape-dialog-submit"
+                className="rounded-2xl bg-theme-blue px-4 py-3 text-sm font-semibold text-white transition hover:bg-hover-blue"
                 onClick={handleSaveModal}
               >
                 Save

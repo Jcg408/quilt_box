@@ -146,10 +146,17 @@ const bakeShapeGeometry = (shape, scaleX, scaleY) => {
     case "hexagon":
     case "pentagon":
     case "quarter-circle":
+      if (scaleX === scaleY) {
+        return {
+          radius: shape.radius * scaleX,
+          scaleX: 1,
+          scaleY: 1,
+        };
+      }
       return {
-        radius: shape.radius * scaleX,
-        scaleX: 1,
-        scaleY: 1,
+        radius: shape.radius,
+        scaleX,
+        scaleY,
       };
     case "line":
       return {
@@ -159,10 +166,16 @@ const bakeShapeGeometry = (shape, scaleX, scaleY) => {
       };
     case "right-triangle":
     case "path":
+      if (scaleX === scaleY) {
+        return {
+          data: scalePathData(shape.data, scaleX, scaleY),
+          scaleX: 1,
+          scaleY: 1,
+        };
+      }
       return {
-        data: scalePathData(shape.data, scaleX, scaleY),
-        scaleX: 1,
-        scaleY: 1,
+        scaleX,
+        scaleY,
       };
     default:
       return {

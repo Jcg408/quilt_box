@@ -170,6 +170,11 @@ export default function EditorCanvas({
 
             {!pathEditMode && transformingIds.length > 0 && (
               <Transformer
+                key={
+                  transformingIds.length === 1 && selectedShape
+                    ? `transformer-${selectedShape.id}-${selectedShape.aspectRatioLocked}`
+                    : `group-transformer`
+                }
                 ref={transformerRef}
                 anchorSize={TRANSFORMER_CONFIG.anchorSize}
                 anchorCornerRadius={TRANSFORMER_CONFIG.anchorCornerRadius}
@@ -181,7 +186,9 @@ export default function EditorCanvas({
                         "top-center",
                         "bottom-center",
                       ]
-                    : undefined
+                    : selectedShape?.aspectRatioLocked === false
+                      ? undefined
+                      : ["top-left", "top-right", "bottom-left", "bottom-right"]
                 }
                 rotateAnchorOffset={TRANSFORMER_CONFIG.rotateAnchorOffset}
                 rotationSnaps={TRANSFORMER_CONFIG.rotationSnaps}
@@ -200,13 +207,15 @@ export default function EditorCanvas({
                 onTransformEnd={handleTransformEndCursor}
                 boundBoxFunc={(oldBox, newBox) => {
                   const minSize = 5;
-                  newBox.width =
-                    Math.sign(newBox.width || 1) *
-                    Math.max(minSize, Math.abs(newBox.width));
-                  newBox.height =
-                    Math.sign(newBox.height || 1) *
-                    Math.max(minSize, Math.abs(newBox.height));
-                  return newBox;
+                  return {
+                    ...newBox,
+                    width:
+                      Math.sign(newBox.width || 1) *
+                      Math.max(minSize, Math.abs(newBox.width)),
+                    height:
+                      Math.sign(newBox.height || 1) *
+                      Math.max(minSize, Math.abs(newBox.height)),
+                  };
                 }}
               />
             )}
