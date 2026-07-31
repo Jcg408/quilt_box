@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_07_31_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_08_01_000000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -81,6 +81,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_07_31_120000) do
     t.datetime "updated_at", null: false
     t.uuid "user_id"
     t.index ["user_id"], name: "index_import_images_on_user_id"
+  end
+
+  create_table "quilt_designs", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.jsonb "construction", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.string "created_by"
+    t.string "designed_by"
+    t.jsonb "metadata", default: {}, null: false
+    t.string "name", null: false
+    t.text "notes"
+    t.string "quilting", default: "hand quilted", null: false
+    t.string "status", default: "In progress", null: false
+    t.datetime "updated_at", null: false
+    t.uuid "user_id", null: false
+    t.index ["user_id"], name: "index_quilt_designs_on_user_id"
   end
 
   create_table "solid_queue_blocked_executions", force: :cascade do |t|

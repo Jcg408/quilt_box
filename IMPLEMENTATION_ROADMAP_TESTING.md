@@ -24,6 +24,7 @@ This document captures the testing strategy, current coverage, and follow-up qua
    - Cover design save/update failure cases and UI error display
    - Add request/serializer tests for backend `DesignPayloadSerializer` and canvas shape schema validation
    - Expand backend request coverage for custom shape persistence and duplicate-name validation
+   - Add coverage for Quilt Designs save/load and image upload flows, including the new `quilt_designs` API endpoints
 
 2. **Export Workflow Tests**
    - Add unit tests for client-side PNG/SVG export helpers when implemented

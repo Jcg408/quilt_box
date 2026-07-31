@@ -35,7 +35,7 @@ function AddQuiltDialog({ isOpen, onClose, onSubmit, uploading, error }) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4">
       <div className="w-full max-w-2xl overflow-hidden rounded-[28px] bg-white p-10 shadow-2xl">
         <div className="mb-4 flex items-start justify-between gap-4">
           <div>
@@ -86,7 +86,7 @@ function AddQuiltDialog({ isOpen, onClose, onSubmit, uploading, error }) {
           <div className="rounded-3xl border border-slate-200 bg-slate-50 p-4">
             <div className="mb-3 flex items-center justify-between gap-3">
               <h3 className="text-sm font-semibold text-slate-900">
-                Construction
+                Quilt Construction
               </h3>
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
@@ -169,7 +169,7 @@ function AddQuiltDialog({ isOpen, onClose, onSubmit, uploading, error }) {
             <textarea
               value={notes}
               onChange={(event) => setNotes(event.target.value)}
-              className="min-h-25 w-full rounded-2xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-theme-blue focus:ring-2 focus:ring-theme-blue/20"
+              className="min-h-20 w-full rounded-2xl border border-slate-300 bg-white px-3 py-1 text-sm text-slate-900 outline-none focus:border-theme-blue focus:ring-2 focus:ring-theme-blue/20"
               placeholder="Project notes"
             />
           </label>
@@ -192,7 +192,7 @@ function AddQuiltDialog({ isOpen, onClose, onSubmit, uploading, error }) {
               <img
                 src={previewUrl}
                 alt="Quilt preview"
-                className="max-h-48 w-full rounded-3xl object-contain"
+                className="max-h-30 w-full rounded-3xl object-contain"
               />
             </div>
           )}

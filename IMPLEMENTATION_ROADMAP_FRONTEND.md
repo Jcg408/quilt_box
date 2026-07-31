@@ -22,6 +22,7 @@ This document captures the client-side implementation status for the QuiltBox ed
 - ✅ Undo functionality with history management
 - ✅ Save/load UI wired to Rails API
 - ✅ Design gallery browsing, edit, and delete flows
+- ✅ Quilt Designs library section with backend-persisted quilt project cards, construction metadata, quilting details, designer/maker fields, and image preview
 - ✅ Responsive UI with desktop and mobile-friendly layouts
 
 ### ✅ Frontend Completed Features
