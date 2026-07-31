@@ -1,4 +1,3 @@
-import "../../styles/Toolbar.css";
 import { useEditorContext } from "../../contexts/EditorContext.jsx";
 import squareIcon from "../../svgs/shapes/square.svg";
 import rectangleIcon from "../../svgs/shapes/rectangle.svg";
@@ -37,22 +36,30 @@ function Toolbar() {
   ];
 
   return (
-    <div className="toolbar">
-      <h3>Select Shape</h3>
-      <div className="toolbar-buttons">
+    <div className="toolbar rounded-[1.5rem] border border-slate-200 bg-white p-6 shadow-[2px_0_8px_rgba(0,0,0,0.1)] min-w-[200px] max-w-fit overflow-y-auto self-start">
+      <h3 className="mb-6 text-center text-xl font-semibold text-theme-blue border-b border-slate-200 pb-4">
+        Select Shape
+      </h3>
+      <div className="flex flex-col gap-2">
         {shapes.map((shape) => (
           <button
             key={shape.type}
-            className="tool-button"
+            className="flex w-full items-center gap-3 rounded-2xl border border-transparent bg-transparent px-4 py-3 text-left text-slate-900 transition hover:bg-slate-100 hover:translate-x-1"
             onClick={() => addShapeAndSelect(shape.type)}
             title={`Add ${shape.label}`}
           >
-            <img src={shape.icon} alt={shape.label} className="shape-icon" />
-            <span className="shape-label">{shape.label}</span>
+            <img
+              src={shape.icon}
+              alt={shape.label}
+              className="h-7 w-7 object-contain"
+            />
+            <span className="text-base font-medium">{shape.label}</span>
           </button>
         ))}
       </div>
-      <ToolbarCustomShapes />
+      <div className="mt-6 border-t border-slate-200 pt-6">
+        <ToolbarCustomShapes />
+      </div>
     </div>
   );
 }

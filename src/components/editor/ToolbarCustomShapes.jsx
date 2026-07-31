@@ -59,40 +59,6 @@ function ToolbarCustomShapes() {
         Save Custom Shape
       </button>
 
-      {/* <div className="space-y-2">
-        <label
-          htmlFor="custom-shape-select"
-          className="text-sm font-semibold text-slate-600"
-        >
-          Select Shape
-        </label>
-        <div className="flex gap-2">
-          <select
-            id="custom-shape-select"
-            value={selectedTemplateId}
-            onChange={handleSelectShape}
-            className="min-w-0 flex-1 rounded-2xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-700 outline-none transition focus:border-theme-blue focus:ring-2 focus:ring-theme-blue"
-            disabled={!hasSavedShapes}
-          >
-            <option value="">Select Shape</option>
-            {options.map((option) => (
-              <option key={option.id} value={option.id}>
-                {option.name}
-              </option>
-            ))}
-          </select>
-          <button
-            type="button"
-            className="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-slate-300 bg-white text-slate-700 transition hover:border-theme-blue hover:text-theme-blue disabled:opacity-50 disabled:cursor-not-allowed"
-            onClick={handleDeleteShape}
-            disabled={!selectedTemplateId}
-            aria-label="Delete selected custom shape"
-          >
-            <img src={trashIcon} alt="Delete" className="h-5 w-5" />
-          </button>
-        </div>
-      </div> */}
-
       {isSaveModalOpen && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-6 backdrop-blur-sm"
