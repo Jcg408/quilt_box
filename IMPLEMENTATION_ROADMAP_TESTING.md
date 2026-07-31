@@ -2,7 +2,7 @@
 
 ## Current Status
 
-**Last Updated:** July 25, 2026
+**Last Updated:** July 31, 2026
 
 This document captures the testing strategy, current coverage, and follow-up quality tasks for QuiltBox.
 
@@ -13,6 +13,7 @@ This document captures the testing strategy, current coverage, and follow-up qua
 - ✅ `src/test/QuiltEditor.test.jsx` — grid state cycling and canvas validation workflows
 - ✅ `src/test/LandingPage.test.jsx` — landing page smoke tests
 - ✅ `src/test/designsApi.test.js` — API client calls, including FormData and thumbnail upload behavior
+- ✅ `src/test/customShapesApi.test.js` — custom shape API client validation and request formatting
 - ✅ `railsAPI/spec/serializers/import_image_serializer_spec.rb` — validates serialized import image `image_url`
 - ✅ `railsAPI/spec/requests/api/v1/import_images_spec.rb` — authenticated import image upload and listing
 
@@ -22,6 +23,7 @@ This document captures the testing strategy, current coverage, and follow-up qua
    - Add tests for frontend save form validation and backend error rendering
    - Cover design save/update failure cases and UI error display
    - Add request/serializer tests for backend `DesignPayloadSerializer` and canvas shape schema validation
+   - Expand backend request coverage for custom shape persistence and duplicate-name validation
 
 2. **Export Workflow Tests**
    - Add unit tests for client-side PNG/SVG export helpers when implemented

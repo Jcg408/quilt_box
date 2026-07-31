@@ -2,7 +2,7 @@
 
 ## Current Status
 
-**Last Updated:** July 25, 2026
+**Last Updated:** July 31, 2026
 
 This document captures the backend architecture, Rails API, persistence model, and server-side integration for QuiltBox.
 
@@ -13,6 +13,7 @@ This document captures the backend architecture, Rails API, persistence model, a
 - ✅ Active Storage support for `thumbnail` and `reference_images`
 - ✅ Authenticated user-scoped designs
 - ✅ RESTful `Api::V1::DesignsController` with index/show/create/update/destroy
+- ✅ Backend `CustomShape` persistence API for user custom templates
 - ✅ Multipart form save support for thumbnail uploads
 - ✅ CORS enabled for Vite dev origins with credentials support
 - ✅ Standardized API error handling in `Api::BaseController`
@@ -24,6 +25,7 @@ This document captures the backend architecture, Rails API, persistence model, a
 - `Design` model validation: `name` presence
 - `DesignsController` strong params and JSON parsing for `canvas_data`, `settings`, `metadata`
 - `DesignPayloadSerializer` validates canvas payloads and shape schema before saving
+- `CustomShape` persistence with uniqueness validation and user-scoped storage
 - `Design` serialization includes `thumbnail_url` and `reference_image_urls`
 - Backend error rescue for `ActiveRecord::RecordNotFound`, `RecordInvalid`, and `ParameterMissing`
 - User authentication and session handling for secure design access

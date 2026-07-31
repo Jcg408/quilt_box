@@ -2,14 +2,15 @@
 
 ## Current Status
 
-**Last Updated:** July 25, 2026
+**Last Updated:** July 31, 2026
 
 This document captures the client-side implementation status for the QuiltBox editor, UI, and frontend integration with the Rails API.
 
 ### 🎯 Current Frontend Capabilities
 
 - ✅ Full shape editor with 10 shape types
-- ✅ Custom shape template toolbar for save / select / delete flows
+- ✅ Backend-persisted custom shape templates for save / select / delete flows
+- ✅ Tailwind-based toolbar rendering, replacing legacy external toolbar CSS
 - ✅ Drag, resize, rotate, flip, and layer ordering
 - ✅ Fabric image fill support with scale, offset, and drag repositioning
 - ✅ Multi-selection and group operations
@@ -44,6 +45,7 @@ This document captures the client-side implementation status for the QuiltBox ed
 - Reconfigured the properties panel layout for more compact inline controls and reduced scrolling
 - Added recent color history with clear-history button and compact swatches
 - Updated color history to save only after picker interaction completes, preventing intermediate palette changes from polluting history
+- Improved save error messaging for custom shapes and designs to surface backend validation details
 - Shape actions panel with undo, copy, paste, delete, flip, and layer ordering
 - Fabric fill controls: swatch selection, scale, offset, and drag reposition mode
 - Added fabric swatch page navigation button to open the block design canvas directly

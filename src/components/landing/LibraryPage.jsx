@@ -1,100 +1,30 @@
-import { useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
-import { useImportImages } from "../../hooks/useImportImages.js";
 import FabricCalculatorSection from "./fabricCalculator/FabricCalculatorSection.jsx";
 import FabricSwatchCard from "./FabricSwatchCard.jsx";
 import FabricSwatchUploadDialog from "./FabricSwatchUploadDialog.jsx";
-
-const sections = [
-  {
-    value: "quilt-patterns",
-    label: "Quilt Patterns & Designs",
-    description:
-      "PDFs and images uploaded for reference, with notes for each pattern.",
-  },
-  {
-    value: "fabric-calculator",
-    label: "Fabric Calculator",
-    description:
-      "Calculate fabric requirements for blocks, bindings and backings",
-  },
-  {
-    value: "fabric-swatches",
-    label: "Fabric Samples",
-    description: "Image files and descriptions",
-  },
-  {
-    value: "reference-materials",
-    label: "Reference Materials",
-    description: "General quilting supplies and informational reference lists.",
-  },
-  {
-    value: "how-to",
-    label: "How To ...",
-    description:
-      "Instructional articles, videos, and quilting technique guides.",
-  },
-];
+import AddQuiltDialog from "./AddQuiltDialog.jsx";
+import { useLibraryPage } from "../../hooks/useLibraryPage.js";
 
 function LibraryPage() {
-  const { section } = useParams();
-  const navigate = useNavigate();
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [editingSwatch, setEditingSwatch] = useState(null);
-
-  const selectedSection =
-    sections.find((item) => item.value === section) || sections[0];
-
   const {
+    selectedSection,
     swatches,
     loading,
     error,
-    createSwatch,
-    updateSwatch,
-    deleteSwatch,
-    clearError,
-  } = useImportImages(selectedSection.value === "fabric-swatches");
-
-  const handleOpenDialog = () => {
-    clearError();
-    setEditingSwatch(null);
-    setIsDialogOpen(true);
-  };
-
-  const handleEditSwatch = (swatch) => {
-    clearError();
-    setEditingSwatch(swatch);
-    setIsDialogOpen(true);
-  };
-
-  const handleCloseDialog = () => {
-    clearError();
-    setEditingSwatch(null);
-    setIsDialogOpen(false);
-  };
-
-  const handleDialogSubmit = async (formData) => {
-    if (editingSwatch) {
-      await updateSwatch(editingSwatch.id, formData);
-    } else {
-      await createSwatch(formData);
-    }
-
-    setEditingSwatch(null);
-    setIsDialogOpen(false);
-  };
-
-  const handleDeleteSwatch = async (swatchId) => {
-    if (!window.confirm("Delete this fabric swatch?")) {
-      return;
-    }
-
-    try {
-      await deleteSwatch(swatchId);
-    } catch {
-      // Error state is handled in the hook.
-    }
-  };
+    isDialogOpen,
+    editingSwatch,
+    quilts,
+    isQuiltDialogOpen,
+    handleOpenDialog,
+    handleOpenQuiltDialog,
+    handleEditSwatch,
+    handleCloseDialog,
+    handleCloseQuiltDialog,
+    handleDialogSubmit,
+    handleQuiltSubmit,
+    handleDeleteSwatch,
+    navigateHome,
+    navigateEditor,
+  } = useLibraryPage();
 
   return (
     <div className="app">
@@ -104,14 +34,14 @@ function LibraryPage() {
             <button
               type="button"
               className="rounded-2xl bg-theme-blue px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#09537b]"
-              onClick={() => navigate("/")}
+              onClick={navigateHome}
             >
               Home Page
             </button>
             <button
               type="button"
               className="rounded-2xl bg-theme-blue px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#09537b]"
-              onClick={() => navigate("/editor")}
+              onClick={navigateEditor}
             >
               Block Design Canvas
             </button>
@@ -123,6 +53,16 @@ function LibraryPage() {
                 onClick={handleOpenDialog}
               >
                 Upload Fabric Image
+              </button>
+            )}
+
+            {selectedSection.value === "quilt-designs" && (
+              <button
+                type="button"
+                className="rounded-2xl bg-theme-blue px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#09537b]"
+                onClick={handleOpenQuiltDialog}
+              >
+                Add Quilt Design
               </button>
             )}
           </div>
@@ -172,6 +112,77 @@ function LibraryPage() {
             </>
           ) : selectedSection.value === "fabric-calculator" ? (
             <FabricCalculatorSection />
+          ) : selectedSection.value === "quilt-designs" ? (
+            <div className="space-y-6">
+              <div className="rounded-3xl border border-slate-200 bg-slate-50 p-8">
+                <h3 className="mb-3 text-xl font-semibold text-slate-900">
+                  Quilt Designs library
+                </h3>
+                <p className="text-sm leading-6 text-slate-600">
+                  Track your projects with progress, construction notes, and
+                  important details.
+                </p>
+              </div>
+
+              {quilts.length === 0 ? (
+                <div className="rounded-3xl border border-slate-200 bg-slate-50 p-12 text-center text-slate-600">
+                  <p className="mb-3 text-lg font-semibold text-slate-900">
+                    No quilt designs yet
+                  </p>
+                  <p className="text-sm text-slate-600">
+                    Click Add Quilt Design to create your first project entry.
+                  </p>
+                </div>
+              ) : (
+                <div className="grid gap-6 xl:grid-cols-2">
+                  {quilts.map((quilt, index) => (
+                    <div
+                      key={`${quilt.name ?? "quilt"}-${index}`}
+                      className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm"
+                    >
+                      <h4 className="mb-2 text-xl font-semibold text-slate-900">
+                        {quilt.name || "Untitled Quilt"}
+                      </h4>
+                      <p className="text-sm text-slate-500">
+                        Status: {quilt.status || "Not specified"}
+                      </p>
+                      <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                        {quilt.constructionTop && (
+                          <div>
+                            <p className="text-xs uppercase tracking-[0.24em] text-slate-400">
+                              Construction Top
+                            </p>
+                            <p className="mt-1 text-sm text-slate-700">
+                              {quilt.constructionTop}
+                            </p>
+                          </div>
+                        )}
+                        {quilt.filler && (
+                          <div>
+                            <p className="text-xs uppercase tracking-[0.24em] text-slate-400">
+                              Filler
+                            </p>
+                            <p className="mt-1 text-sm text-slate-700">
+                              {quilt.filler}
+                            </p>
+                          </div>
+                        )}
+                        {quilt.stitching && (
+                          <div>
+                            <p className="text-xs uppercase tracking-[0.24em] text-slate-400">
+                              Stitching
+                            </p>
+                            <p className="mt-1 text-sm text-slate-700">
+                              {quilt.stitching}
+                            </p>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
           ) : (
             <div className="rounded-3xl border border-slate-200 bg-slate-50 p-6">
               <h3 className="mb-3 text-xl font-semibold text-slate-900">
@@ -195,6 +206,12 @@ function LibraryPage() {
         error={error}
         mode={editingSwatch ? "edit" : "create"}
         swatch={editingSwatch}
+      />
+
+      <AddQuiltDialog
+        isOpen={isQuiltDialogOpen}
+        onClose={handleCloseQuiltDialog}
+        onSubmit={handleQuiltSubmit}
       />
     </div>
   );

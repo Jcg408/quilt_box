@@ -2,7 +2,7 @@
 
 ## Current Status
 
-**Last Updated:** July 25, 2026
+**Last Updated:** July 31, 2026
 
 The QuiltBox implementation roadmap has been split into focused layer documents:
 
@@ -18,6 +18,8 @@ The QuiltBox implementation roadmap has been split into focused layer documents:
    - Preserve form state and keep the save modal open on failure for user correction
    - Defer UI error banner design until the UX layout and style are decided
    - Add backend payload validation for serialized canvas shapes to ensure safe save data
+   - Add backend-backed custom shape storage and remove localStorage-only template persistence
+   - Surface explicit backend validation messages for duplicate shape names and design save failures
 
 2. **Fabric Fill UX** — Review in QA, not an active blocker
    - Fabric fill with scale, offset, and drag repositioning is already functional
