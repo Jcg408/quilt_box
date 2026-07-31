@@ -36,8 +36,8 @@ function Toolbar() {
   ];
 
   return (
-    <div className="toolbar rounded-[1.5rem] border border-slate-200 bg-white p-6 shadow-[2px_0_8px_rgba(0,0,0,0.1)] min-w-[200px] max-w-fit overflow-y-auto self-start">
-      <h3 className="mb-6 text-center text-xl font-semibold text-theme-blue border-b border-slate-200 pb-4">
+    <div className="toolbar rounded-1 border border-slate-200 bg-white p-4 shadow-[2px_0_8px_rgba(0,0,0,0.1)] min-w-50 max-w-fit overflow-y-auto self-start">
+      <h3 className="mb-2 text-center text-xl font-semibold text-theme-blue underline">
         Select Shape
       </h3>
       <div className="flex flex-col gap-2">
