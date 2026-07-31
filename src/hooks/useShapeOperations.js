@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   createShape,
   updateShape,
@@ -24,6 +24,11 @@ import {
   scalePoints,
 } from "../utils/pathHelpers.js";
 import { snapShapeToGrid } from "../utils/gridHelpers.js";
+import {
+  fetchCustomShapes,
+  createCustomShape,
+  deleteCustomShape as deleteCustomShapeApi,
+} from "../api/customShapesApi.js";
 
 const getShapeFallbackBoundingBox = (shape) => {
   if (shape.width !== undefined && shape.height !== undefined) {
@@ -185,27 +190,13 @@ const bakeShapeGeometry = (shape, scaleX, scaleY) => {
   }
 };
 
-const loadCustomShapes = () => {
-  if (typeof window === "undefined") return [];
-  try {
-    const stored = window.localStorage.getItem("quiltbox-custom-shapes");
-    return stored ? JSON.parse(stored) : [];
-  } catch {
-    return [];
-  }
-};
-
-const persistCustomShapes = (nextShapes) => {
-  if (typeof window === "undefined") return;
-  try {
-    window.localStorage.setItem(
-      "quiltbox-custom-shapes",
-      JSON.stringify(nextShapes),
-    );
-  } catch {
-    // ignore storage errors
-  }
-};
+const mapBackendCustomShape = (shape) => ({
+  id: shape.id,
+  name: shape.name,
+  type: shape.shape_type,
+  metadata: shape.metadata || {},
+  ...shape.shape_data,
+});
 
 const createCustomShapeTemplate = (shape, name) => {
   const template = {
@@ -256,9 +247,22 @@ export function useShapeOperations(clearSelection, options = {}) {
   const { snapToGrid = false } = options;
   const [shapes, setShapes] = useState([]);
   const [copiedShapes, setCopiedShapes] = useState([]);
-  const [customShapes, setCustomShapes] = useState(() => loadCustomShapes());
+  const [customShapes, setCustomShapes] = useState([]);
   const [history, setHistory] = useState([[]]);
   const [historyStep, setHistoryStep] = useState(0);
+
+  useEffect(() => {
+    const loadCustomShapeTemplates = async () => {
+      try {
+        const backendShapes = await fetchCustomShapes();
+        setCustomShapes(backendShapes.map(mapBackendCustomShape));
+      } catch (error) {
+        console.error("Failed to load custom shapes:", error);
+      }
+    };
+
+    loadCustomShapeTemplates();
+  }, []);
 
   const maybeSnapShape = (shape) =>
     snapToGrid ? snapShapeToGrid(shape) : shape;
@@ -322,20 +326,41 @@ export function useShapeOperations(clearSelection, options = {}) {
     }
   };
 
-  const saveCustomShape = (shape, name) => {
+  const saveCustomShape = async (shape, name) => {
     if (!shape || !name?.trim()) return null;
     const template = createCustomShapeTemplate(shape, name.trim());
-    const nextShapes = [...customShapes, template];
-    setCustomShapes(nextShapes);
-    persistCustomShapes(nextShapes);
-    return template.id;
+
+    const payload = {
+      name: template.name,
+      shape_type: template.type,
+      shape_data: {
+        ...template,
+      },
+    };
+
+    delete payload.shape_data.id;
+    delete payload.shape_data.name;
+    delete payload.shape_data.type;
+
+    try {
+      const savedShape = await createCustomShape(payload);
+      const backendTemplate = mapBackendCustomShape(savedShape);
+
+      setCustomShapes((current) => [...current, backendTemplate]);
+      return backendTemplate.id;
+    } catch (error) {
+      console.error("Failed to save custom shape:", error);
+      throw error;
+    }
   };
 
   const addCustomShape = (templateId) => {
     const template = customShapes.find((item) => item.id === templateId);
     if (!template) return null;
+
+    const { name, metadata, ...shapeTemplate } = template;
     const newShape = {
-      ...template,
+      ...shapeTemplate,
       id: Date.now(),
       x: 150,
       y: 150,
@@ -343,14 +368,21 @@ export function useShapeOperations(clearSelection, options = {}) {
       scaleY: 1,
       locked: false,
     };
+
     updateShapes([...shapes, maybeSnapShape(newShape)]);
     return newShape.id;
   };
 
-  const deleteCustomShape = (templateId) => {
-    const nextShapes = customShapes.filter((item) => item.id !== templateId);
-    setCustomShapes(nextShapes);
-    persistCustomShapes(nextShapes);
+  const deleteCustomShape = async (templateId) => {
+    try {
+      await deleteCustomShapeApi(templateId);
+      setCustomShapes((current) =>
+        current.filter((item) => item.id !== templateId),
+      );
+    } catch (error) {
+      console.error("Failed to delete custom shape:", error);
+      throw error;
+    }
   };
 
   const paste = (setSelectedIds) => {

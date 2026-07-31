@@ -35,7 +35,7 @@ export function useToolbarCustomShapes() {
     setIsSaveModalOpen(false);
   };
 
-  const handleSaveModal = () => {
+  const handleSaveModal = async () => {
     const trimmedName = templateName.trim();
 
     if (!selectedShape || !trimmedName) {
@@ -43,21 +43,39 @@ export function useToolbarCustomShapes() {
       return;
     }
 
-    saveCustomShape(selectedShape, trimmedName);
-    closeSaveModal();
+    try {
+      await saveCustomShape(selectedShape, trimmedName);
+      closeSaveModal();
+    } catch (error) {
+      setSaveError(error.message || "Failed to save custom shape.");
+    }
   };
 
   const handleSelectShape = (event) => {
     const templateId = event.target.value;
     setSelectedTemplateId(templateId);
     if (!templateId) return;
-    addCustomShape(Number(templateId));
+    addCustomShape(templateId);
   };
 
-  const handleDeleteShape = () => {
+  const handleDeleteShape = async () => {
     if (!selectedTemplateId) return;
-    deleteCustomShape(Number(selectedTemplateId));
-    setSelectedTemplateId("");
+
+    const template = customShapes.find(
+      (item) => item.id === selectedTemplateId,
+    );
+    if (!template) return;
+
+    if (!window.confirm(`Delete custom shape "${template.name}"?`)) {
+      return;
+    }
+
+    try {
+      await deleteCustomShape(selectedTemplateId);
+      setSelectedTemplateId("");
+    } catch (error) {
+      setSaveError(error.message || "Failed to delete custom shape.");
+    }
   };
 
   const handleTemplateNameChange = (event) => {
