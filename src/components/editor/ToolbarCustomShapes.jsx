@@ -19,8 +19,36 @@ function ToolbarCustomShapes() {
   } = useToolbarCustomShapes();
 
   return (
-    <div className="space-y-3 border-t border-slate-200 pt-6">
-      <h4 className="text-base font-bold text-theme-blue">Custom Shapes</h4>
+    <div className="space-y-3 pt-6">
+      <h4 className="text-base font-bold text-theme-blue underline">Custom Shapes</h4>
+      <div className="space-y-2">
+        <div className="flex gap-2">
+          <select
+            id="custom-shape-select"
+            value={selectedTemplateId}
+            onChange={handleSelectShape}
+            className="min-w-0 flex-1 py-3 text-md text-slate-900 outline-none transition focus:border-theme-blue focus:ring-2 focus:ring-theme-blue"
+            disabled={!hasSavedShapes}
+          >
+            <option value="">Select Shape</option>
+            {options.map((option) => (
+              <option key={option.id} value={option.id}>
+                {option.name}
+              </option>
+            ))}
+          </select>
+          <button
+            type="button"
+            className="inline-flex h-11 w-4 items-center justify-center text-slate-700 transition disabled:opacity-50 disabled:cursor-not-allowed"
+            onClick={handleDeleteShape}
+            disabled={!selectedTemplateId}
+            aria-label="Delete selected custom shape"
+          >
+            <img src={trashIcon} alt="Delete" className="h-5 w-5" />
+          </button>
+        </div>
+      </div>
+     
 
       <button
         type="button"
@@ -28,10 +56,10 @@ function ToolbarCustomShapes() {
         onClick={openSaveModal}
         disabled={!selectedShape}
       >
-        Save Shape
+        Save Custom Shape
       </button>
 
-      <div className="space-y-2">
+      {/* <div className="space-y-2">
         <label
           htmlFor="custom-shape-select"
           className="text-sm font-semibold text-slate-600"
@@ -63,7 +91,7 @@ function ToolbarCustomShapes() {
             <img src={trashIcon} alt="Delete" className="h-5 w-5" />
           </button>
         </div>
-      </div>
+      </div> */}
 
       {isSaveModalOpen && (
         <div
