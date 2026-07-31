@@ -26,7 +26,7 @@ function ToolbarCustomShapes() {
           id="custom-shape-select"
           value={selectedTemplateId}
           onChange={handleSelectShape}
-          className="min-w-0 flex-1 py-3 text-md text-slate-900 outline-none transition focus:border-theme-blue focus:ring-2 focus:ring-theme-blue"
+          className="min-w-0 flex-1 py-3 text-sm/8 text-slate-900 outline-none"
           disabled={!hasSavedShapes}
         >
           <option value="">Select Shape</option>

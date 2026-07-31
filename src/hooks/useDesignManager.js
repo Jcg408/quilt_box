@@ -130,7 +130,14 @@ export function useDesignManager(stageRef, canvasState, shapes, shapeActions) {
       setSubmitErrors({});
       return savedDesign;
     } catch (error) {
-      const errorMessage = error.message || "Save failed.";
+      const errorMessage =
+        error.errors?.name ||
+        (error.errors && typeof error.errors === "object"
+          ? Object.values(error.errors).flat().join(" ")
+          : Array.isArray(error.details) && error.details.length > 0
+            ? error.details.join(" ")
+            : error.message) ||
+        "Unable to save right now. Please try again.";
       setSaveMessage(`Save failed: ${errorMessage}`);
       if (error.errors && typeof error.errors === "object") {
         setSubmitErrors(error.errors);

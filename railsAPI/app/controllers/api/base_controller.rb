@@ -39,7 +39,8 @@ module Api
     def unprocessable_entity(exception)
       render json: {
         error: exception.message,
-        details: exception.record&.errors&.full_messages
+        details: exception.record&.errors&.full_messages,
+        errors: exception.record&.errors&.to_hash(true)
       }, status: :unprocessable_entity
     end
 

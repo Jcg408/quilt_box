@@ -15,7 +15,7 @@ module Api
         if @custom_shape.save
           render json: CustomShapeSerializer.new(@custom_shape).as_json, status: :created
         else
-          render json: { errors: @custom_shape.errors }, status: :unprocessable_entity
+          render json: { errors: @custom_shape.errors.to_hash(true) }, status: :unprocessable_entity
         end
       end
 

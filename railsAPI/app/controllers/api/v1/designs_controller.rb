@@ -26,7 +26,7 @@ module Api
         if @design.save
           render json: @design, status: :created, methods: [ :thumbnail_url, :thumbnail_download_url, :reference_image_urls ]
         else
-          render json: { errors: @design.errors }, status: :unprocessable_entity
+          render json: { errors: @design.errors.to_hash(true) }, status: :unprocessable_entity
         end
       end
 
@@ -35,7 +35,7 @@ module Api
         if @design.update(design_params)
           render json: @design, methods: [ :thumbnail_url, :thumbnail_download_url, :reference_image_urls ]
         else
-          render json: { errors: @design.errors }, status: :unprocessable_entity
+          render json: { errors: @design.errors.to_hash(true) }, status: :unprocessable_entity
         end
       end
 

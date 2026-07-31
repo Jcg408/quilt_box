@@ -47,7 +47,21 @@ export function useToolbarCustomShapes() {
       await saveCustomShape(selectedShape, trimmedName);
       closeSaveModal();
     } catch (error) {
-      setSaveError(error.message || "Failed to save custom shape.");
+      if (error.errors?.name) {
+        setSaveError(
+          Array.isArray(error.errors.name)
+            ? error.errors.name.join(" ")
+            : String(error.errors.name),
+        );
+      } else if (error.details) {
+        setSaveError(
+          Array.isArray(error.details)
+            ? error.details.join(" ")
+            : error.details,
+        );
+      } else {
+        setSaveError(error.message || "Failed to save custom shape.");
+      }
     }
   };
 

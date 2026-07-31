@@ -8,21 +8,40 @@ const parseJson = async (response) => {
     return data;
   }
 
-  if (data.error) {
-    throw new Error(data.error);
-  }
+  if (data.error || data.errors || data.details) {
+    let message = data.error || response.statusText || "Request failed";
 
-  if (data.errors) {
-    const formattedErrors = Object.entries(data.errors)
-      .map(([field, messages]) => {
-        if (Array.isArray(messages)) {
-          return `${field}: ${messages.join(", ")}`;
-        }
-        return `${field}: ${String(messages)}`;
-      })
-      .join("; ");
+    if (data.errors && Object.keys(data.errors).length > 0) {
+      if (data.errors.name) {
+        message = Array.isArray(data.errors.name)
+          ? data.errors.name.join(" ")
+          : String(data.errors.name);
+      } else {
+        const formattedErrors = Object.entries(data.errors)
+          .map(([field, messages]) => {
+            if (Array.isArray(messages)) {
+              return `${field}: ${messages.join(", ")}`;
+            }
+            return `${field}: ${String(messages)}`;
+          })
+          .join("; ");
+        message = formattedErrors || message;
+      }
+    } else if (
+      data.details &&
+      Array.isArray(data.details) &&
+      data.details.length > 0
+    ) {
+      message = data.details.join("; ");
+    } else if (response.status >= 500) {
+      message = "Unable to save right now. Please try again later.";
+    }
 
-    throw new Error(formattedErrors);
+    const error = new Error(message || response.statusText || "Request failed");
+    error.errors = data.errors || null;
+    error.details = data.details || null;
+    error.status = response.status;
+    throw error;
   }
 
   throw new Error(response.statusText || "Request failed");
