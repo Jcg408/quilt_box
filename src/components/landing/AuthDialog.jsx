@@ -94,6 +94,13 @@ function AuthDialog({ isOpen, initialMode = "login", onClose }) {
     }
   };
 
+  const handleAuthKeyDown = async (event) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      await handleAuthSubmit(event);
+    }
+  };
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-6">
       <div className="relative w-full max-w-xl rounded-[28px] bg-white p-8 shadow-2xl ring-1 ring-slate-900/5">
@@ -139,6 +146,7 @@ function AuthDialog({ isOpen, initialMode = "login", onClose }) {
               type="email"
               value={formState.email}
               onChange={updateField("email")}
+              onKeyDown={handleAuthKeyDown}
               required
             />
           </label>
@@ -150,6 +158,7 @@ function AuthDialog({ isOpen, initialMode = "login", onClose }) {
                 type={showPassword ? "text" : "password"}
                 value={formState.password}
                 onChange={updateField("password")}
+                onKeyDown={handleAuthKeyDown}
                 required
               />
               <button
@@ -191,6 +200,7 @@ function AuthDialog({ isOpen, initialMode = "login", onClose }) {
                   type={showPasswordConfirmation ? "text" : "password"}
                   value={formState.passwordConfirmation}
                   onChange={updateField("passwordConfirmation")}
+                  onKeyDown={handleAuthKeyDown}
                   required
                 />
                 <button
