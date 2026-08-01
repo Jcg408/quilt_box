@@ -2,7 +2,7 @@
 
 ## Current Status
 
-**Last Updated:** July 31, 2026
+**Last Updated:** August 1, 2026
 
 This document captures the client-side implementation status for the QuiltBox editor, UI, and frontend integration with the Rails API.
 
@@ -23,6 +23,7 @@ This document captures the client-side implementation status for the QuiltBox ed
 - ✅ Save/load UI wired to Rails API
 - ✅ Design gallery browsing, edit, and delete flows
 - ✅ Quilt Designs library section with backend-persisted quilt project cards, construction metadata, quilting details, designer/maker fields, and image preview
+- ✅ Gallery and tooltip UI improvements: wider desktop cards capped at 4 columns and top-positioned icon tooltips
 - ✅ Responsive UI with desktop and mobile-friendly layouts
 
 ### ✅ Frontend Completed Features

@@ -110,9 +110,6 @@ function LandingPage() {
                       <Link to="/editor">Block Design Editor</Link>
                     </li>
                     <li>
-                      <Link to="/designs">Block Design Gallery</Link>
-                    </li>
-                    <li>
                       <label className="sr-only" htmlFor="library-select">
                         Library section
                       </label>
@@ -130,9 +127,8 @@ function LandingPage() {
                         <option value="" hidden>
                           Library
                         </option>
-                        <option value="/library/quilt-designs">
-                          Quilt Designs
-                        </option>
+                        <option value="/designs">Block Design Gallery</option>
+                        <option value="/quilt-designs">Quilt Design Gallery</option>
                         <option value="/library/fabric-calculator">
                           Fabric Calculator
                         </option>

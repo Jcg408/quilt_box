@@ -1,5 +1,9 @@
 import { useNavigate } from "react-router-dom";
 import { useDesignGallery } from "../../hooks/useDesignGallery.js";
+import Tooltip from "../ui/Tooltip.jsx";
+import pencilIcon from "../../svgs/pencil.svg";
+import trashIcon from "../../svgs/trash.svg";
+import downloadIcon from "../../svgs/download.svg";
 
 function BlockDesignList() {
   const navigate = useNavigate();
@@ -12,12 +16,12 @@ function BlockDesignList() {
 
   return (
     <section className="bg-theme-background py-16 px-8" id="library">
-      <div className="mx-auto mb-8 flex max-w-300 flex-wrap items-center justify-between gap-4">
+      <div className="mx-auto mb-8 flex w-full max-w-screen-2xl flex-wrap items-center justify-between gap-4 px-4 sm:px-6">
         <div>
           <h2 className="text-[2rem] font-semibold text-theme-blue">
-            Gallery of Block Designs
+            Block Design Gallery
           </h2>
-          <p className="max-w-180 text-[#4b5f7a] leading-[1.7]">
+          <p className="max-w-2xl text-[#4b5f7a] leading-[1.7]">
             Browse your saved block designs.
           </p>
         </div>
@@ -36,7 +40,7 @@ function BlockDesignList() {
           >
             Block Design Canvas
           </button>
-        </div>{" "}
+        </div>
       </div>
 
       {loading && (
@@ -56,7 +60,7 @@ function BlockDesignList() {
         </p>
       )}
 
-      <div className="mx-auto grid w-full max-w-330 grid-cols-1 sm:grid-cols-2 md:grid-cols-[repeat(4,minmax(180px,1fr))] gap-6">
+      <div className="mx-auto grid w-full max-w-screen-2xl grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 px-4 sm:px-6">
         {designs.map((design) => {
           const thumbnailUrl =
             design?.thumbnail?.url || design?.thumbnail_url || null;
@@ -85,36 +89,49 @@ function BlockDesignList() {
                 <h3 className="text-xl font-semibold text-theme-blue">
                   {design.name || "Untitled Design"}
                 </h3>
-                <p className="text-sm leading-[1.7] text-[#475569]">
+                <p className="text-sm leading-[1.8] text-[#475569]">
                   {design.description || "No description provided."}
                 </p>
-                <p className="text-sm leading-[1.7] text-[#475569]">
+                <p className="text-sm leading-[1.6] text-[#475569]">
                   <strong>Notes:</strong> {design.notes || "No notes provided."}
                 </p>
               </div>
 
-              <div className="flex gap-3 px-6 pb-6">
-                <button
-                  type="button"
-                  className="flex-1 rounded-[10px] bg-theme-blue px-3 py-2 font-bold text-white text-sm hover:bg-hover-blue"
-                  onClick={() => handleEditDesign(design.id)}
-                >
-                  Edit
-                </button>
-                <button
-                  type="button"
-                  className="flex-1 rounded-[10px] bg-theme-red px-4 py-2 font-bold text-white text-sm hover:-translate-y-0.5 hover:bg-hover-red"
-                  onClick={() => handleDeleteDesign(design.id)}
-                >
-                  Delete
-                </button>
-                <button
-                  type="button"
-                  className="flex-1 rounded-[10px] bg-theme-gold px-4 py-2 font-bold text-white text-sm hover:-translate-y-0.5 hover:bg-hover-gold"
-                  onClick={() => handleDownloadDesign(design)}
-                >
-                  Download Image
-                </button>
+              <div className="mt-auto flex items-center justify-end gap-2 px-6 pb-4">
+                <Tooltip label="Edit" position="top">
+                  <button
+                    type="button"
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200/70 bg-transparent text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
+                    aria-label="Edit block design"
+                    onClick={() => handleEditDesign(design.id)}
+                  >
+                    <img src={pencilIcon} alt="Edit" className="h-4 w-4" />
+                  </button>
+                </Tooltip>
+                <Tooltip label="Delete" position="top">
+                  <button
+                    type="button"
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200/70 bg-transparent text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
+                    aria-label="Delete block design"
+                    onClick={() => handleDeleteDesign(design.id)}
+                  >
+                    <img src={trashIcon} alt="Delete" className="h-4 w-4" />
+                  </button>
+                </Tooltip>
+                <Tooltip label="Download" position="top">
+                  <button
+                    type="button"
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200/70 text-slate-700 transition hover:bg-slate-100"
+                    aria-label="Download block design"
+                    onClick={() => handleDownloadDesign(design)}
+                  >
+                    <img
+                      src={downloadIcon}
+                      alt="Download"
+                      className="h-4 w-4"
+                    />
+                  </button>
+                </Tooltip>
               </div>
             </div>
           );

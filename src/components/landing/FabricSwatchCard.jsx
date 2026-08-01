@@ -1,3 +1,5 @@
+import Tooltip from "../ui/Tooltip.jsx";
+import downloadIcon from "../../svgs/download.svg";
 import pencilIcon from "../../svgs/pencil.svg";
 import trashIcon from "../../svgs/trash.svg";
 
@@ -36,35 +38,42 @@ function FabricSwatchCard({ swatch, onEdit, onDelete }) {
           </div>
 
           <div className="flex flex-wrap items-center gap-2 transition duration-200">
-            {swatch.download_url && (
-              <a
-                href={swatch.download_url}
-                download={
-                  swatch.name
-                    ? `${swatch.name.replace(/[^a-zA-Z0-9_.-]/g, "-")}.png`
-                    : "fabric-image.png"
-                }
-                className="rounded-2xl border border-slate-200/70 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-100"
+            <Tooltip label="Edit" position="top">
+              <button
+                type="button"
+                onClick={onEdit}
+                className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200/70 bg-transparent text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
+                aria-label="Edit fabric swatch"
               >
-                Download Image
-              </a>
+                <img src={pencilIcon} alt="Edit" className="h-3.5 w-3.5" />
+              </button>
+            </Tooltip>
+            <Tooltip label="Delete" position="top">
+              <button
+                type="button"
+                onClick={onDelete}
+                className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200/70 bg-transparent text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
+                aria-label="Delete fabric swatch"
+              >
+                <img src={trashIcon} alt="Delete" className="h-3.5 w-3.5" />
+              </button>
+            </Tooltip>
+            {swatch.download_url && (
+              <Tooltip label="Download" position="top">
+                <a
+                  href={swatch.download_url}
+                  download={
+                    swatch.name
+                      ? `${swatch.name.replace(/[^a-zA-Z0-9_.-]/g, "-")}.png`
+                      : "fabric-image.png"
+                  }
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200/70 text-slate-700 transition hover:bg-slate-100"
+                  aria-label="Download fabric image"
+                >
+                  <img src={downloadIcon} alt="Download" className="h-4 w-4" />
+                </a>
+              </Tooltip>
             )}
-            <button
-              type="button"
-              onClick={onEdit}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-2xl border border-slate-200/70 bg-transparent text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
-              aria-label="Edit fabric swatch"
-            >
-              <img src={pencilIcon} alt="Edit" className="h-3.5 w-3.5" />
-            </button>
-            <button
-              type="button"
-              onClick={onDelete}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-2xl border border-slate-200/70 bg-transparent text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
-              aria-label="Delete fabric swatch"
-            >
-              <img src={trashIcon} alt="Delete" className="h-3.5 w-3.5" />
-            </button>
           </div>
         </div>
 

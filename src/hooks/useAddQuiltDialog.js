@@ -10,7 +10,7 @@ const TOP_OPTIONS = [
 ];
 const QUILTING_OPTIONS = ["hand quilted", "machine quilted", "hybrid"];
 
-export function useAddQuiltDialog({ isOpen, onSubmit }) {
+export function useAddQuiltDialog({ isOpen, onSubmit, quilt }) {
   const [name, setName] = useState("");
   const [status, setStatus] = useState(STATUS_OPTIONS[0]);
   const [top, setTop] = useState(TOP_OPTIONS[0]);
@@ -40,13 +40,33 @@ export function useAddQuiltDialog({ isOpen, onSubmit }) {
   useEffect(() => {
     if (!isOpen) {
       resetForm();
+      return;
     }
-  }, [isOpen, resetForm]);
+
+    if (quilt) {
+      setName(quilt.name || "");
+      setStatus(quilt.status || STATUS_OPTIONS[0]);
+      setTop(quilt.construction?.top || TOP_OPTIONS[0]);
+      setFiller(quilt.construction?.filler || "");
+      setBottom(quilt.construction?.bottom || "");
+      setQuilting(quilt.quilting || QUILTING_OPTIONS[0]);
+      setDesignedBy(quilt.designed_by || "");
+      setCreatedBy(quilt.created_by || "");
+      setNotes(quilt.notes || "");
+      setFile(null);
+      setLocalError(null);
+    } else {
+      resetForm();
+    }
+  }, [isOpen, quilt, resetForm]);
 
   const previewUrl = useMemo(() => {
-    if (!file) return null;
-    return URL.createObjectURL(file);
-  }, [file]);
+    if (file) {
+      return URL.createObjectURL(file);
+    }
+
+    return quilt?.image_url || null;
+  }, [file, quilt?.image_url]);
 
   useEffect(() => {
     return () => {

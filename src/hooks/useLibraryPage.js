@@ -8,11 +8,6 @@ import {
 
 const sections = [
   {
-    value: "quilt-designs",
-    label: "Quilt Designs",
-    description: "Keep track of quilt progress and information",
-  },
-  {
     value: "fabric-calculator",
     label: "Fabric Calculator",
     description:

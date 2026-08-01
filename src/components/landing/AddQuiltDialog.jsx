@@ -1,6 +1,14 @@
 import { useAddQuiltDialog } from "../../hooks/useAddQuiltDialog.js";
 
-function AddQuiltDialog({ isOpen, onClose, onSubmit, uploading, error }) {
+function AddQuiltDialog({
+  isOpen,
+  quilt,
+  onClose,
+  onSubmit,
+  uploading,
+  error,
+  mode,
+}) {
   const {
     STATUS_OPTIONS,
     TOP_OPTIONS,
@@ -28,7 +36,7 @@ function AddQuiltDialog({ isOpen, onClose, onSubmit, uploading, error }) {
     setNotes,
     setFile,
     handleSubmit,
-  } = useAddQuiltDialog({ isOpen, onSubmit });
+  } = useAddQuiltDialog({ isOpen, onSubmit, quilt });
 
   if (!isOpen) {
     return null;
@@ -39,9 +47,13 @@ function AddQuiltDialog({ isOpen, onClose, onSubmit, uploading, error }) {
       <div className="w-full max-w-2xl overflow-hidden rounded-[28px] bg-white p-10 shadow-2xl">
         <div className="mb-4 flex items-start justify-between gap-4">
           <div>
-            <h2 className="text-xl font-semibold text-slate-900">Add Quilt</h2>
+            <h2 className="text-xl font-semibold text-slate-900">
+              {mode === "edit" ? "Edit Quilt" : "Add Quilt"}
+            </h2>
             <p className="mt-1 text-sm leading-5 text-slate-600">
-              Add core project details and a quilt image.
+              {mode === "edit"
+                ? "Update quilt project details and optionally upload a new image."
+                : "Add core project details and a quilt image."}
             </p>
           </div>
           <button
