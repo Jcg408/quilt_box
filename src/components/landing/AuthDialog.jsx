@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext.jsx";
 import eyeOpenIcon from "../../svgs/eyeOpen.svg";
 import eyeSlashIcon from "../../svgs/eyeSlash.svg";
+import Tooltip from "../ui/Tooltip.jsx";
 
 function getInitialFormState() {
   return {
@@ -161,19 +162,28 @@ function AuthDialog({ isOpen, initialMode = "login", onClose }) {
                 onKeyDown={handleAuthKeyDown}
                 required
               />
-              <button
-                type="button"
-                className="absolute inset-y-0 right-3 flex items-center text-slate-500 transition hover:text-slate-900"
-                onClick={() => setShowPassword((current) => !current)}
-                aria-label={showPassword ? "Hide password" : "Show password"}
-              >
-                <img
-                  src={showPassword ? eyeSlashIcon : eyeOpenIcon}
-                  alt=""
-                  className="h-5 w-5"
-                />
-              </button>
+              <div className="absolute inset-y-0 right-3 flex items-center">
+                <Tooltip label="Show/Hide">
+                  <button
+                    type="button"
+                    className="flex items-center text-slate-500 transition hover:text-slate-900"
+                    onClick={() => setShowPassword((current) => !current)}
+                    aria-label={
+                      showPassword ? "Hide password" : "Show password"
+                    }
+                  >
+                    <img
+                      src={showPassword ? eyeSlashIcon : eyeOpenIcon}
+                      alt=""
+                      className="h-5 w-5"
+                    />
+                  </button>
+                </Tooltip>
+              </div>
             </div>
+            <p className="text-xs text-theme-red pt-1">
+              Minimum 10 alphanumeric characters, at least 1 capitalized letter
+            </p>
           </label>
           {authMode === "login" && (
             <div className="-mt-1 flex justify-end">
@@ -203,24 +213,30 @@ function AuthDialog({ isOpen, initialMode = "login", onClose }) {
                   onKeyDown={handleAuthKeyDown}
                   required
                 />
-                <button
-                  type="button"
-                  className="absolute inset-y-0 right-3 flex items-center text-slate-500 transition hover:text-slate-900"
-                  onClick={() =>
-                    setShowPasswordConfirmation((current) => !current)
-                  }
-                  aria-label={
-                    showPasswordConfirmation
-                      ? "Hide password confirmation"
-                      : "Show password confirmation"
-                  }
-                >
-                  <img
-                    src={showPasswordConfirmation ? eyeSlashIcon : eyeOpenIcon}
-                    alt=""
-                    className="h-5 w-5"
-                  />
-                </button>
+                <div className="absolute inset-y-0 right-3 flex items-center">
+                  <Tooltip label="Show/Hide">
+                    <button
+                      type="button"
+                      className="right-3 items-center text-slate-500 transition hover:text-slate-900"
+                      onClick={() =>
+                        setShowPasswordConfirmation((current) => !current)
+                      }
+                      aria-label={
+                        showPasswordConfirmation
+                          ? "Hide password confirmation"
+                          : "Show password confirmation"
+                      }
+                    >
+                      <img
+                        src={
+                          showPasswordConfirmation ? eyeSlashIcon : eyeOpenIcon
+                        }
+                        alt=""
+                        className="h-5 w-5"
+                      />
+                    </button>
+                  </Tooltip>
+                </div>
               </div>
               {showConfirmMatch && (
                 <p

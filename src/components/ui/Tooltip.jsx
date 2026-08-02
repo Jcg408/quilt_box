@@ -8,7 +8,7 @@ function Tooltip({ label, position = "top", children }) {
     <div className="group relative inline-flex">
       {children}
       <div
-        className={`pointer-events-none absolute z-10 hidden rounded-xl bg-slate-900 px-2 py-1 text-[10px] font-semibold text-white shadow-md transition duration-150 ${positionClasses} group-hover:block group-focus-within:block`}
+        className={`pointer-events-none absolute z-10 hidden rounded-xl bg-slate-700 px-2 py-1 text-[10px] font-semibold text-white shadow-md transition duration-150 ${positionClasses} group-hover:block group-focus-within:block`}
       >
         {label}
       </div>
