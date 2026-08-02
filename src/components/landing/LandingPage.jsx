@@ -86,28 +86,39 @@ function LandingPage() {
 
   return (
     <div className="app">
-      <header className="header">
-        <div className="header-container">
-          <div className="logo">
-            <span className="logo-icon">🧵</span>
-            <span className="logo-text">QuiltBox</span>
+      <header className="sticky top-0 z-50 bg-white shadow-sm">
+        <div className="mx-auto flex max-w-350 items-center justify-between gap-4 px-4 py-3 md:px-6 md:py-4">
+          <div className="flex items-center gap-2 text-2xl font-bold text-theme-blue md:text-[2rem]">
+            <span className="text-2xl">🧵</span>
+            <span>QuiltBox</span>
           </div>
 
-          <div className="header-right">
+          <div className="relative flex items-center gap-4">
             {user && (
-              <div>
+              <div className="relative">
                 <button
-                  className="menu-toggle"
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-2xl border border-slate-200 bg-white text-xl text-slate-700 transition hover:bg-slate-100 md:hidden"
                   onClick={() => setIsMenuOpen(!isMenuOpen)}
                   aria-label="Toggle menu"
+                  aria-expanded={isMenuOpen}
                 >
                   ☰
                 </button>
 
-                <nav className={`nav ${isMenuOpen ? "nav-open" : ""}`}>
-                  <ul className="nav-list">
+                <nav
+                  className={`absolute right-0 top-full mt-2 w-[calc(100vw-2rem)] max-w-xs rounded-3xl border border-slate-200 bg-white p-4 shadow-xl transition duration-200 md:static md:top-auto md:mt-0 md:w-auto md:max-w-none md:border-none md:bg-transparent md:p-0 md:shadow-none ${
+                    isMenuOpen ? "opacity-100" : "pointer-events-none opacity-0"
+                  } md:pointer-events-auto md:opacity-100`}
+                >
+                  <ul className="flex flex-col gap-3 md:flex-row md:gap-8 md:items-center">
                     <li>
-                      <Link to="/editor">Block Design Editor</Link>
+                      <Link
+                        to="/editor"
+                        className="block text-sm font-medium text-slate-700 transition hover:text-theme-blue"
+                        onClick={() => setIsMenuOpen(false)}
+                      >
+                        Block Design Editor
+                      </Link>
                     </li>
                     <li>
                       <label className="sr-only" htmlFor="library-select">
@@ -115,12 +126,13 @@ function LandingPage() {
                       </label>
                       <select
                         id="library-select"
-                        className="nav-dropdown"
+                        className="rounded-2xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-medium text-slate-700 outline-none transition hover:border-slate-300 focus:border-theme-blue focus:ring-2 focus:ring-theme-blue/20 md:bg-transparent md:border-none md:px-0 md:py-0 md:text-slate-900"
                         defaultValue=""
                         onChange={(event) => {
                           const selectedPath = event.target.value;
                           if (selectedPath) {
                             navigate(selectedPath);
+                            setIsMenuOpen(false);
                           }
                         }}
                       >
@@ -128,7 +140,9 @@ function LandingPage() {
                           Library
                         </option>
                         <option value="/designs">Block Design Gallery</option>
-                        <option value="/quilt-designs">Quilt Design Gallery</option>
+                        <option value="/quilt-designs">
+                          Quilt Design Gallery
+                        </option>
                         <option value="/library/fabric-calculator">
                           Fabric Calculator
                         </option>
@@ -146,7 +160,7 @@ function LandingPage() {
               </div>
             )}
 
-            <div className="header-actions flex items-center gap-4">
+            <div className="flex items-center gap-3">
               <LandingPageAuthActions onOpenAuthDialog={handleOpenAuthDialog} />
             </div>
           </div>
@@ -161,28 +175,28 @@ function LandingPage() {
 
       {/* Hero Section */}
       <section
-        className="relative flex h-screen min-h-10 flex-col justify-between overflow-hidden rounded-2xl text-center text-white mx-4 mb-4 bg-cover bg-center px-6 py-4"
+        className="relative flex min-h-[85vh] flex-col justify-between rounded-2xl text-center text-white mx-4 mb-4 bg-cover bg-center px-4 py-6 sm:px-6 sm:py-8 md:min-h-screen md:px-8"
         style={{ backgroundImage: `url(${backgroundQuilt})` }}
       >
         <div className="absolute inset-0 bg-slate-950/10"></div>
 
-        <div className="relative z-10 mx-auto flex w-full max-w-300 flex-col items-start">
-          <h1 className="self-center mt-4 pt-8 text-5xl font-bold tracking-tight text-title-blue text-shadow-sm md:text-6xl">
+        <div className="relative z-10 mx-auto flex w-full max-w-3xl flex-col items-start">
+          <h1 className="self-center mt-4 pt-8 text-4xl font-bold tracking-tight text-title-blue text-shadow-sm sm:text-5xl md:text-6xl">
             Design Your Dream Quilt
           </h1>
-          <h3 className="self-center mt-2 mb-6 max-w-3xl text-center text-2xl tracking-tight text-title-blue text-shadow-sm md:text-3xl">
+          <h3 className="self-center mt-2 mb-6 max-w-3xl text-center text-2xl tracking-tight text-title-blue text-shadow-sm sm:text-3xl">
             Create, save and organize your quilting projects
           </h3>
         </div>
 
         {user && !hasVisitedEditor && (
-          <div className="mx-20 mt-6 flex max-w-3xl flex-col items-start justify-start px-0 py-0 text-left">
-            <div className="text-4xl italic tracking-tight text-title-blue font-semibold sm:text-5xl">
+          <div className="mx-auto mt-6 flex w-full max-w-3xl flex-col items-start px-4 text-left sm:px-0">
+            <div className="text-3xl italic tracking-tight text-title-blue font-semibold sm:text-4xl">
               Welcome!
             </div>
             <button
               type="button"
-              className="mt-6 rounded-2xl z-20 px-5 py-3 text-xl font-bold bg-get-started text-white transition welcome-cta-button"
+              className="mt-6 rounded-2xl z-20 px-5 py-3 text-base font-bold bg-get-started text-white transition hover:bg-hover-blue md:text-lg"
               onClick={async () => {
                 await markEditorVisited();
                 navigate("/editor");
@@ -194,7 +208,7 @@ function LandingPage() {
           </div>
         )}
 
-        <div className="mx-20 mt-15 max-w-xl text-left italic font-semibold text-wrap text-title-blue">
+        <div className="self-start mt-10 w-full max-w-xl px-4 text-left italic font-semibold text-title-blue sm:px-0">
           <p>
             “QuiltBox makes it easy to customize quilt block designs and keep
             track
@@ -206,15 +220,15 @@ function LandingPage() {
           </div>
         </div>
 
-        <div className="relative z-10 mt-2 mb-8 w-full max-w-300 mx-auto">
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="relative z-10 mt-8 mb-8 w-full max-w-6xl px-4 sm:px-0 mx-auto">
+          <div className="grid justify-center gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {features.map((feature, index) => (
               <div
                 key={index}
-                className="rounded-2xl border border-white/30 bg-white/50 p-3 shadow-lg backdrop-blur-md transition duration-300 hover:-translate-y-1 hover:shadow-xl"
+                className="max-w-104 rounded-2xl border border-white/30 bg-white/50 p-5 shadow-lg backdrop-blur-md transition duration-300 hover:-translate-y-1 hover:shadow-xl"
               >
                 <div>{feature.icon}</div>
-                <h3 className="mt-3 text-lg  text-title-blue font-bold">
+                <h3 className="mt-3 text-lg text-title-blue font-bold">
                   {feature.title}
                 </h3>
                 <p className="mt-2 text-sm leading-6 text-title-blue font-medium">
@@ -227,12 +241,12 @@ function LandingPage() {
       </section>
 
       {/* Footer */}
-      <footer className="footer">
-        <div className="footer-container">
-          <p className="footer-text">
+      <footer className="bg-slate-950 text-white">
+        <div className="mx-auto flex max-w-300 flex-col gap-2 px-4 py-6 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <p className="text-sm">
             © {new Date().getFullYear()} QuiltBox. All rights reserved.
           </p>
-          <p className="footer-date">{currentDate}</p>
+          <p className="text-sm text-slate-400">{currentDate}</p>
         </div>
       </footer>
     </div>
