@@ -181,9 +181,12 @@ function AuthDialog({ isOpen, initialMode = "login", onClose }) {
                 </Tooltip>
               </div>
             </div>
-            <p className="text-xs text-theme-red pt-1">
-              Minimum 10 alphanumeric characters, at least 1 capitalized letter
-            </p>
+            {authMode === "signup" && (
+              <p className="text-xs text-theme-red pt-1">
+                Minimum 10 alphanumeric characters, at least 1 capitalized
+                letter
+              </p>
+            )}
           </label>
           {authMode === "login" && (
             <div className="-mt-1 flex justify-end">
