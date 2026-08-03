@@ -9,6 +9,7 @@
   --color-hover-gold: #edc65c;
   --color-title-blue: #181e54; 
   --color-get-started: #0d7eddd9;
+  --color-disable-gray: #d9dadb
   }
   /* Home Button */
 
@@ -17,5 +18,17 @@
   }
 
   .btn-small-icon {
-    @apply inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200/70 text-slate-700 transition hover:bg-slate-100
+    @apply inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200/70 text-slate-700 transition hover:bg-slate-100;
+  }
+
+  .btn-save-disabled {
+    @apply rounded-lg bg-disable-gray px-4 py-3 font-semibold text-slate-900 text-sm disabled:cursor-not-allowed 
+  }
+  
+  .toggle-editor {
+    @apply rounded-lg border border-theme-blue text-sm font-semibold text-theme-blue px-4 py-3
+  }
+
+  .input-field {
+    @apply rounded-md border border-theme-blue text-sm px-2 py-2
   }

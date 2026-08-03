@@ -96,38 +96,6 @@
   opacity: 0.6;
 }
 
-.save-design-button,
-.grid-toggle-button {
-  padding: 0.6rem 1rem;
-  background-color: #f0f0f0;
-  color: #333;
-  border: 2px solid #d0d0d0;
-  border-radius: 6px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.3s;
-  font-size: 0.95rem;
-}
-
-.save-design-button {
-  background-color: #0c4d70;
-  color: white;
-  border-color: #0c4d70;
-}
-
-.save-design-button:hover:not(:disabled) {
-  background-color: #04344e;
-  transform: translateY(-1px);
-}
-
-.save-design-button:disabled {
-  background-color: #9b9b9b;
-  border-color: #8a8a8a;
-  color: #e0e0e0;
-  cursor: not-allowed;
-  opacity: 0.65;
-}
-
 .save-status-banner {
   display: inline-flex;
   width: fit-content;
@@ -150,30 +118,6 @@
 .save-status-banner.error {
   background-color: #b33a3a;
   border: 1px solid #8f2a2a;
-}
-
-.grid-toggle-button:hover {
-  background-color: #e0e0e0;
-  border-color: #0c4d70;
-  transform: translateY(-1px);
-}
-
-.snap-toggle-button {
-  padding: 0.6rem 1rem;
-  background-color: #f0f0f0;
-  color: #333;
-  border: 2px solid #d0d0d0;
-  border-radius: 6px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.3s;
-  font-size: 0.95rem;
-}
-
-.snap-toggle-button:hover {
-  background-color: #e0e0e0;
-  border-color: #0c4d70;
-  transform: translateY(-1px);
 }
 
 .layer-controls {
@@ -242,43 +186,6 @@
   align-self: flex-start;
 }
 
-.canvas-controls {
-  display: flex;
-  gap: 1.5rem;
-  align-items: center;
-}
-
-.control-group {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.control-group label {
-  font-weight: 600;
-  color: #0c4d70;
-  font-size: 0.9rem;
-}
-
-.control-group input[type="number"] {
-  width: 70px;
-  padding: 0.4rem;
-  border: 2px solid #ddd;
-  border-radius: 4px;
-  font-size: 0.95rem;
-  text-align: center;
-  transition: border-color 0.3s;
-}
-
-.control-group input[type="number"]:focus {
-  outline: none;
-  border-color: #0c4d70;
-}
-
-.control-group .unit {
-  color: #666;
-  font-size: 0.85rem;
-}
 
 .canvas-wrapper {
   background-color: white;

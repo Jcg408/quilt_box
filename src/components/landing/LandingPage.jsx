@@ -106,15 +106,17 @@ function LandingPage() {
                 </button>
 
                 <nav
-                  className={`absolute right-0 top-full mt-2 w-[calc(100vw-2rem)] max-w-xs rounded-3xl border border-slate-200 bg-white p-4 shadow-xl transition duration-200 md:static md:top-auto md:mt-0 md:w-auto md:max-w-none md:border-none md:bg-transparent md:p-0 md:shadow-none ${
-                    isMenuOpen ? "opacity-100" : "pointer-events-none opacity-0"
-                  } md:pointer-events-auto md:opacity-100`}
+                  className={`absolute right-0 top-full mt-2 w-[calc(100vw-2rem)] max-w-xs rounded-3xl border border-slate-200 bg-white p-4 shadow-xl text-theme-blue transition-opacity duration-200 md:static md:mt-0 md:w-auto md:max-w-none md:border-none md:bg-transparent md:p-0 md:shadow-none ${
+                    isMenuOpen
+                      ? "opacity-100"
+                      : "pointer-events-none opacity-0 md:pointer-events-auto md:opacity-100"
+                  }`}
                 >
-                  <ul className="flex flex-col gap-3 md:flex-row md:gap-8 md:items-center">
+                  <ul className="flex flex-col gap-3 text-base text-theme-blue md:flex-row md:gap-8 md:items-center">
                     <li>
                       <Link
                         to="/editor"
-                        className="block text-sm font-medium text-slate-700 transition hover:text-theme-blue"
+                        className="font-medium cursor-default transition duration-200 ease-in-out hover:opacity-80"
                         onClick={() => setIsMenuOpen(false)}
                       >
                         Block Design Editor
@@ -126,7 +128,7 @@ function LandingPage() {
                       </label>
                       <select
                         id="library-select"
-                        className="rounded-2xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-medium text-slate-700 outline-none transition hover:border-slate-300 focus:border-theme-blue focus:ring-2 focus:ring-theme-blue/20 md:bg-transparent md:border-none md:px-0 md:py-0 md:text-slate-900"
+                        className="rounded-2xl border border-slate-200 bg-slate-50 px-3 py-2 text-base font-medium text-theme-blue outline-none transition duration-200 ease-in-out hover:opacity-80 focus:border-theme-blue focus:ring-2 focus:ring-theme-blue/20 cursor-default md:bg-transparent md:border-none md:px-0 md:py-0"
                         defaultValue=""
                         onChange={(event) => {
                           const selectedPath = event.target.value;
