@@ -27,14 +27,14 @@ function LibraryPage() {
           <div className="flex flex-wrap gap-4">
             <button
               type="button"
-              className="rounded-2xl bg-theme-blue px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#09537b]"
+              className="btn-nav-blue"
               onClick={navigateHome}
             >
               Home Page
             </button>
             <button
               type="button"
-              className="rounded-2xl bg-theme-blue px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#09537b]"
+              className="btn-nav-blue"
               onClick={navigateEditor}
             >
               Block Design Canvas
@@ -43,7 +43,7 @@ function LibraryPage() {
             {selectedSection.value === "fabric-swatches" && (
               <button
                 type="button"
-                className="rounded-2xl bg-theme-blue px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#09537b]"
+                className="btn-nav-blue"
                 onClick={handleOpenDialog}
               >
                 Upload Fabric Image

@@ -9,4 +9,13 @@
   --color-hover-gold: #edc65c;
   --color-title-blue: #181e54; 
   --color-get-started: #0d7eddd9;
-}
+  }
+  /* Home Button */
+
+  .btn-nav-blue {
+    @apply rounded-lg bg-theme-blue px-4 py-3 font-bold text-white text-sm hover:bg-hover-blue;
+  }
+
+  .btn-small-icon {
+    @apply inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200/70 text-slate-700 transition hover:bg-slate-100
+  }

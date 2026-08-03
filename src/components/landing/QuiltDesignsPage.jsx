@@ -37,21 +37,21 @@ function QuiltDesignsPage() {
           <div className="flex flex-wrap gap-3">
             <button
               type="button"
-              className="rounded-2xl bg-theme-blue px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#09537b]"
+              className="btn-nav-blue"
               onClick={navigateHome}
             >
               Home Page
             </button>
             <button
               type="button"
-              className="rounded-2xl bg-theme-blue px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#09537b]"
+              className="btn-nav-blue"
               onClick={navigateEditor}
             >
               Block Design Canvas
             </button>
             <button
               type="button"
-              className="rounded-2xl bg-theme-blue px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#09537b]"
+              className="btn-nav-blue"
               onClick={handleOpenDialog}
             >
               Add Quilt Design
@@ -185,7 +185,7 @@ function QuiltDesignsPage() {
                   <Tooltip label="Edit" position="top">
                     <button
                       type="button"
-                      className="inline-flex h-10 w-10 items-center justify-center rounded-2xl border border-slate-200/70 bg-transparent text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
+                      className="btn-small-icon"
                       aria-label="Edit quilt design"
                       onClick={() => handleOpenEditDialog(quilt)}
                     >
@@ -195,7 +195,7 @@ function QuiltDesignsPage() {
                   <Tooltip label="Delete" position="top">
                     <button
                       type="button"
-                      className="inline-flex h-10 w-10 items-center justify-center rounded-2xl border border-slate-200/70 bg-transparent text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
+                      className="btn-small-icon"
                       aria-label="Delete quilt design"
                       onClick={() => handleDeleteQuilt(quilt)}
                     >

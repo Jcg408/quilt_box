@@ -28,14 +28,14 @@ function BlockDesignList() {
         <div className="flex flex-wrap gap-3">
           <button
             type="button"
-            className="rounded-[10px] bg-theme-blue px-4 py-3 font-bold text-white text-sm hover:bg-hover-blue"
+            className="btn-nav-blue"
             onClick={() => navigate("/")}
           >
             Home Page
           </button>
           <button
             type="button"
-            className="rounded-[10px] bg-theme-blue px-4 py-3 font-bold text-white text-sm hover:bg-hover-blue"
+            className="btn-nav-blue"
             onClick={() => navigate("/editor")}
           >
             Block Design Canvas
@@ -101,7 +101,7 @@ function BlockDesignList() {
                 <Tooltip label="Edit" position="top">
                   <button
                     type="button"
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200/70 bg-transparent text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
+                    className="btn-small-icon"
                     aria-label="Edit block design"
                     onClick={() => handleEditDesign(design.id)}
                   >
@@ -111,8 +111,7 @@ function BlockDesignList() {
                 <Tooltip label="Delete" position="top">
                   <button
                     type="button"
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200/70 bg-transparent text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
-                    aria-label="Delete block design"
+                    className="btn-small-icon"
                     onClick={() => handleDeleteDesign(design.id)}
                   >
                     <img src={trashIcon} alt="Delete" className="h-4 w-4" />
@@ -121,7 +120,7 @@ function BlockDesignList() {
                 <Tooltip label="Download" position="top">
                   <button
                     type="button"
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200/70 text-slate-700 transition hover:bg-slate-100"
+                    className="btn-small-icon"
                     aria-label="Download block design"
                     onClick={() => handleDownloadDesign(design)}
                   >
