@@ -58,7 +58,7 @@ function LandingPage() {
         <img
           src={geometricIcon}
           alt="Design with Shapes"
-          className="h-14 w-14 mb-3"
+          className="landing-icon"
         />
       ),
     },
@@ -67,7 +67,7 @@ function LandingPage() {
       description:
         "Save your quilt ideas, edit them anytime, and organize your creative library. Import templates and images of fabric stashes.",
       icon: (
-        <img src={saveFileIcon} alt="Save Project" className="h-14 w-14 mb-3" />
+        <img src={saveFileIcon} alt="Save Project" className="landing-icon" />
       ),
     },
     {
@@ -78,7 +78,7 @@ function LandingPage() {
         <img
           src={dragDropIcon}
           alt="Drag and Drop"
-          className="h-14 w-14 mb-3"
+          className="landing-icon"
         />
       ),
     },
@@ -88,8 +88,8 @@ function LandingPage() {
     <div className="app">
       <header className="sticky top-0 z-50 bg-white shadow-sm">
         <div className="mx-auto flex max-w-350 items-center justify-between gap-4 px-4 py-3 md:px-6 md:py-4">
-          <div className="flex items-center gap-2 text-2xl font-bold text-theme-blue md:text-[2rem]">
-            <span className="text-2xl">🧵</span>
+          <div className="flex items-center gap-2 sm:gap-3 text-xl sm:text-2xl font-bold text-theme-blue md:text-[2rem]">
+            <span className="text-base sm:text-2xl md:text-3xl">🧵</span>
             <span>QuiltBox</span>
           </div>
 
@@ -128,7 +128,7 @@ function LandingPage() {
                       </label>
                       <select
                         id="library-select"
-                        className="rounded-2xl border border-slate-200 bg-slate-50 px-3 py-2 text-base font-medium text-theme-blue outline-none transition duration-200 ease-in-out hover:opacity-80 focus:border-theme-blue focus:ring-2 focus:ring-theme-blue/20 cursor-default md:bg-transparent md:border-none md:px-0 md:py-0"
+                        className="rounded-2xl border border-slate-200 bg-slate-50 px-3 py-2 text-base font-medium text-theme-blue outline-none transition duration-200 ease-in-out hover:opacity-80 cursor-default md:bg-transparent md:border-none md:px-0 md:py-0"
                         defaultValue=""
                         onChange={(event) => {
                           const selectedPath = event.target.value;
@@ -183,10 +183,10 @@ function LandingPage() {
         <div className="absolute inset-0 bg-slate-950/10"></div>
 
         <div className="relative z-10 mx-auto flex w-full max-w-3xl flex-col items-start">
-          <h1 className="self-center mt-4 pt-8 text-4xl font-bold tracking-tight text-title-blue text-shadow-sm sm:text-5xl md:text-6xl">
+          <h1 className="self-center mt-1 sm:mt-4 pt-8 text-2xl sm:text-4xl font-bold tracking-tight text-title-blue text-shadow-sm">
             Design Your Dream Quilt
           </h1>
-          <h3 className="self-center mt-2 mb-6 max-w-3xl text-center text-2xl tracking-tight text-title-blue text-shadow-sm sm:text-3xl">
+          <h3 className="self-center mt-2 mb-6 max-w-3xl text-center text-xl sm:text-3xl tracking-tight text-title-blue text-shadow-sm">
             Create, save and organize your quilting projects
           </h3>
         </div>
@@ -210,11 +210,10 @@ function LandingPage() {
           </div>
         )}
 
-        <div className="self-start mt-10 w-full max-w-xl px-4 text-left italic font-semibold text-title-blue sm:px-0">
+        <div className="self-start sm:mt-8 md:mt-10 w-full max-w-xl px-4 sm:px-8 md:px-10 text-left italic font-semibold text-title-blue">
           <p>
-            “QuiltBox makes it easy to customize quilt block designs and keep
-            track
-            <br /> of my fabric stash and project notes. The editor is
+            “QuiltBox is easy for customizing quilt block designs. It keeps
+            track of all my quilting projects and notes. The editor is
             intuitive, and I am able to save and store all of my block designs.”
           </p>
           <div className="mt-4 text-sm font-semibold text-title-blue">
@@ -222,15 +221,15 @@ function LandingPage() {
           </div>
         </div>
 
-        <div className="relative z-10 mt-8 mb-8 w-full max-w-6xl px-4 sm:px-0 mx-auto">
-          <div className="grid justify-center gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="relative z-10 mt-4 sm:mt-8 mb-8 w-full max-w-6xl px-4 sm:px-0 mx-auto">
+          <div className="grid justify-center gap-3 sm:gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {features.map((feature, index) => (
               <div
                 key={index}
-                className="max-w-104 rounded-2xl border border-white/30 bg-white/50 p-5 shadow-lg backdrop-blur-md transition duration-300 hover:-translate-y-1 hover:shadow-xl"
+                className="max-w-100 sm:max-w-104 rounded-2xl border border-white/30 bg-white/40 p-4 shadow-lg backdrop-blur-md transition duration-300 hover:-translate-y-1 hover:shadow-xl"
               >
                 <div>{feature.icon}</div>
-                <h3 className="mt-3 text-lg text-title-blue font-bold">
+                <h3 className="sm:mt-3 text-base text-title-blue font-bold sm:text-lg">
                   {feature.title}
                 </h3>
                 <p className="mt-2 text-sm leading-6 text-title-blue font-medium">
