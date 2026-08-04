@@ -14,13 +14,15 @@ function LandingPageAuthActions({ onOpenAuthDialog }) {
     return (
       <>
         <button
-          className="rounded-2xl border-2 border-theme-blue bg-transparent px-4 py-2 text-sm font-semibold text-theme-blue transition hover:bg-theme-blue hover:text-white"
+          className="rounded-xl border-2 border-theme-blue/40 sm:border-theme-blue/60 bg-transparent px-4 py-2 mx-2 text-sm font-semibold text-theme-blue transition hover:bg-theme-blue hover:text-white"
           onClick={handleLogout}
         >
           Log Out
         </button>
         <div className="flex h-10 w-10 items-center justify-center rounded-full bg-linear-to-br from-theme-blue to-theme-light-blue text-sm font-semibold text-white">
-          {user.first_initial + user.last_initial  || user.email?.charAt(0) || "U"}
+          {user.first_initial + user.last_initial ||
+            user.email?.charAt(0) ||
+            "U"}
         </div>
       </>
     );

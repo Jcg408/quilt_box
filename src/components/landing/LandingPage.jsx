@@ -4,6 +4,7 @@ import AuthDialog from "./AuthDialog.jsx";
 import { updateCurrentUser } from "../../api/authApi.js";
 import { useAuth } from "../../contexts/AuthContext.jsx";
 import LandingPageAuthActions from "./LandingPageAuthActions.jsx";
+import LibrarySelect from "./LibrarySelect.jsx";
 import geometricIcon from "../../svgs/geometric.svg";
 import saveFileIcon from "../../svgs/saveFile.svg";
 import dragDropIcon from "../../svgs/dragDrop.svg";
@@ -75,11 +76,7 @@ function LandingPage() {
       description:
         "Easily arrange your quilt blocks with drag-and-drop functionality. Position shapes, lines, and elements exactly where you want them with precision and ease.",
       icon: (
-        <img
-          src={dragDropIcon}
-          alt="Drag and Drop"
-          className="landing-icon"
-        />
+        <img src={dragDropIcon} alt="Drag and Drop" className="landing-icon" />
       ),
     },
   ];
@@ -97,7 +94,7 @@ function LandingPage() {
             {user && (
               <div className="relative">
                 <button
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-2xl border border-slate-200 bg-white text-xl text-slate-700 transition hover:bg-slate-100 md:hidden"
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-xl  bg-white text-2xl text-theme-blue transition hover:bg-slate-100 md:hidden"
                   onClick={() => setIsMenuOpen(!isMenuOpen)}
                   aria-label="Toggle menu"
                   aria-expanded={isMenuOpen}
@@ -106,13 +103,13 @@ function LandingPage() {
                 </button>
 
                 <nav
-                  className={`absolute right-0 top-full mt-2 w-[calc(100vw-2rem)] max-w-xs rounded-3xl border border-slate-200 bg-white p-4 shadow-xl text-theme-blue transition-opacity duration-200 md:static md:mt-0 md:w-auto md:max-w-none md:border-none md:bg-transparent md:p-0 md:shadow-none ${
+                  className={`absolute top-full mt-2 w-fit-content max-w-md rounded-xl bg-white/95 p-4 shadow-xl text-theme-blue transition-opacity duration-200 md:static md:mt-0 md:w-auto md:max-w-none md:border-none md:bg-transparent md:p-0 md:shadow-none ${
                     isMenuOpen
                       ? "opacity-100"
                       : "pointer-events-none opacity-0 md:pointer-events-auto md:opacity-100"
                   }`}
                 >
-                  <ul className="flex flex-col gap-3 text-base text-theme-blue md:flex-row md:gap-8 md:items-center">
+                  <ul className="flex flex-col gap-3 text-sm sm:text-base text-theme-blue md:flex-row md:gap-8 md:items-center">
                     <li>
                       <Link
                         to="/editor"
@@ -122,40 +119,81 @@ function LandingPage() {
                         Block Design Editor
                       </Link>
                     </li>
-                    <li>
-                      <label className="sr-only" htmlFor="library-select">
-                        Library section
-                      </label>
-                      <select
-                        id="library-select"
-                        className="rounded-2xl border border-slate-200 bg-slate-50 px-3 py-2 text-base font-medium text-theme-blue outline-none transition duration-200 ease-in-out hover:opacity-80 cursor-default md:bg-transparent md:border-none md:px-0 md:py-0"
-                        defaultValue=""
-                        onChange={(event) => {
-                          const selectedPath = event.target.value;
-                          if (selectedPath) {
-                            navigate(selectedPath);
-                            setIsMenuOpen(false);
-                          }
-                        }}
+                    <li className="md:hidden">
+                      <LibrarySelect
+                        navigate={navigate}
+                        setIsMenuOpen={setIsMenuOpen}
+                      />
+                    </li>
+                    <li className="hidden md:block relative group">
+                      <button
+                        type="button"
+                        className="inline-flex items-center gap-1 font-medium transition duration-200 ease-in-out hover:opacity-80"
                       >
-                        <option value="" hidden>
-                          Library
-                        </option>
-                        <option value="/designs">Block Design Gallery</option>
-                        <option value="/quilt-designs">
-                          Quilt Design Gallery
-                        </option>
-                        <option value="/library/fabric-calculator">
-                          Fabric Calculator
-                        </option>
-                        <option value="/library/fabric-swatches">
-                          Fabric Samples
-                        </option>
-                        <option value="/library/reference-materials">
-                          Reference Materials
-                        </option>
-                        <option value="/library/how-to">How To ...</option>
-                      </select>
+                        Library
+                        <span
+                          aria-hidden="true"
+                          className="text-lg leading-none"
+                        >
+                          ▾
+                        </span>
+                      </button>
+                      <ul className="invisible absolute left-0 top-full z-20 mt-2 min-w-48 rounded-2xl bg-white/95 border border-slate-200 p-3 text-sm text-theme-blue shadow-xl opacity-0 transition duration-200 ease-in-out group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
+                        <li>
+                          <Link
+                            to="/designs"
+                            className="block rounded-xl px-3 py-2 text-sm font-medium transition hover:bg-slate-100"
+                            onClick={() => setIsMenuOpen(false)}
+                          >
+                            Block Design Gallery
+                          </Link>
+                        </li>
+                        <li>
+                          <Link
+                            to="/quilt-designs"
+                            className="block rounded-xl px-3 py-2 text-sm font-medium transition hover:bg-slate-100"
+                            onClick={() => setIsMenuOpen(false)}
+                          >
+                            Quilt Design Gallery
+                          </Link>
+                        </li>
+                        <li>
+                          <Link
+                            to="/library/fabric-calculator"
+                            className="block rounded-xl px-3 py-2 text-sm font-medium transition hover:bg-slate-100"
+                            onClick={() => setIsMenuOpen(false)}
+                          >
+                            Fabric Calculator
+                          </Link>
+                        </li>
+                        <li>
+                          <Link
+                            to="/library/fabric-swatches"
+                            className="block rounded-xl px-3 py-2 text-sm font-medium transition hover:bg-slate-100"
+                            onClick={() => setIsMenuOpen(false)}
+                          >
+                            Fabric Samples
+                          </Link>
+                        </li>
+                        <li>
+                          <Link
+                            to="/library/reference-materials"
+                            className="block rounded-xl px-3 py-2 text-sm font-medium transition hover:bg-slate-100"
+                            onClick={() => setIsMenuOpen(false)}
+                          >
+                            Reference Materials
+                          </Link>
+                        </li>
+                        <li>
+                          <Link
+                            to="/library/how-to"
+                            className="block rounded-xl px-3 py-2 text-sm font-medium transition hover:bg-slate-100"
+                            onClick={() => setIsMenuOpen(false)}
+                          >
+                            How To ...
+                          </Link>
+                        </li>
+                      </ul>
                     </li>
                   </ul>
                 </nav>
