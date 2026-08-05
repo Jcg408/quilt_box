@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { PIXELS_PER_INCH } from "../../utils/constants.js";
 import { getGridButtonText } from "../../utils/gridHelpers.js";
 import { useNavigate } from "react-router-dom";
@@ -18,15 +19,36 @@ function CanvasHeader({
   isSaving,
 }) {
   const navigate = useNavigate();
+  const [isOpen, setIsOpen] = useState(false);
   const widthInInches = canvasWidth / PIXELS_PER_INCH;
   const heightInInches = canvasHeight / PIXELS_PER_INCH;
-  const disabled = isSaving || !hasShapes
+  const disabled = isSaving || !hasShapes;
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-4 bg-white sm:py-4 m-auto sticky top-0 z-50">
-      <p className="text-lg sm:text-2xl font-semibold text-theme-blue">Quilt Block Canvas</p>
+      <div className="flex flex-col">
+        <p className="text-lg sm:text-2xl font-semibold text-theme-blue">
+          Quilt Block Canvas
+        </p>
+        <p className="text-sm text-slate-500 sm:hidden">
+          Tap to expand editor controls.
+        </p>
+      </div>
 
-      <div className="flex flex-wrap items-center gap-1 sm:gap-3">
+      <button
+        type="button"
+        className="text-sm font-semibold text-theme-blue transition hover:text-hover-blue sm:hidden"
+        onClick={() => setIsOpen((current) => !current)}
+        aria-expanded={isOpen}
+        aria-controls="canvas-header-controls"
+      >
+        {isOpen ? "Hide controls ▾" : "Show controls ▸"}
+      </button>
+
+      <div
+        id="canvas-header-controls"
+        className={`${isOpen ? "flex" : "hidden"} flex-wrap items-center gap-1 sm:gap-3 sm:flex`}
+      >
         <button
           className="btn-nav-blue"
           onClick={() => navigate("/")}
@@ -80,7 +102,10 @@ function CanvasHeader({
 
         <div className="flex flex-wrap items-center gap-4">
           <div className="flex items-center gap-2">
-            <label htmlFor="canvas-width" className="py-1 sm:px-2 font-semibold text-theme-blue text-xs sm:text-sm">
+            <label
+              htmlFor="canvas-width"
+              className="py-1 sm:px-2 font-semibold text-theme-blue text-xs sm:text-sm"
+            >
               Block Width:
             </label>
             <input
@@ -97,7 +122,10 @@ function CanvasHeader({
           </div>
 
           <div className="flex items-center gap-2">
-            <label htmlFor="canvas-height" className="font-semibold text-theme-blue text-xs sm:text-sm">
+            <label
+              htmlFor="canvas-height"
+              className="font-semibold text-theme-blue text-xs sm:text-sm"
+            >
               Block Height:
             </label>
             <input
