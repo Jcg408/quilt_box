@@ -25,24 +25,21 @@ function CanvasHeader({
   const disabled = isSaving || !hasShapes;
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-4 bg-white sm:py-4 m-auto sticky top-0 z-50">
+    <div className="flex flex-wrap items-center justify-between gap-5 sm:gap-4 bg-white sm:py-4 m-auto sticky top-0 z-50">
       <div className="flex flex-col">
-        <p className="text-lg sm:text-2xl font-semibold text-theme-blue">
+        <p className="text-md sm:text-2xl font-semibold text-theme-blue">
           Quilt Block Canvas
-        </p>
-        <p className="text-sm text-slate-500 sm:hidden">
-          Tap to expand editor controls.
         </p>
       </div>
 
       <button
         type="button"
-        className="text-sm font-semibold text-theme-blue transition hover:text-hover-blue sm:hidden"
+        className="text-xs font-semibold text-theme-blue transition hover:text-hover-blue sm:hidden"
         onClick={() => setIsOpen((current) => !current)}
         aria-expanded={isOpen}
         aria-controls="canvas-header-controls"
       >
-        {isOpen ? "Hide controls ▾" : "Show controls ▸"}
+        {isOpen ? "Hide controls ▾" : "Show board controls ▸"}
       </button>
 
       <div

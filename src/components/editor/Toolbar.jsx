@@ -38,19 +38,18 @@ function Toolbar() {
   ];
 
   return (
-    <div className="toolbar rounded-1 border border-slate-200 bg-white p-1 sm:p-4 shadow-[2px_0_8px_rgba(0,0,0,0.1)] min-w-50 max-w-fit overflow-y-auto self-start">
-      <h3 className="mb-2 text-center text-sm sm:text-xl font-semibold text-theme-blue underline">
+    <div className="toolbar m-auto rounded border border-slate-200 bg-white p-1 sm:p-4 shadow-[2px_0_8px_rgba(0,0,0,0.1)] min-w-50 max-w-fit overflow-y-auto self-start">
+      <h3 className="sm:mb-2 text-center text-sm sm:text-xl font-semibold text-theme-blue underline">
         Select Shape
       </h3>
-      <p className="text-sm text-slate-500 sm:hidden">Tap to expand shapes.</p>
       <button
         type="button"
-        className="text-sm font-semibold text-theme-blue transition hover:text-hover-blue sm:hidden"
+        className="ml-5 text-xs font-semibold text-theme-blue transition hover:text-hover-blue sm:hidden"
         onClick={() => setIsShapeListOpen((current) => !current)}
         aria-expanded={isShapeListOpen}
         aria-controls="shape-list"
       >
-        {isShapeListOpen ? "Hide shapes ▾" : "Show shapes ▸"}
+        {isShapeListOpen ? "Hide shapes ▾" : "Show basic shapes ▸"}
       </button>
       <div
         id="shape-list"
@@ -74,7 +73,7 @@ function Toolbar() {
           </button>
         ))}
       </div>
-      <div className="mt-6 border-t border-slate-200 pt-6">
+      <div className="mt-3 border-t border-slate-200 pt-6">
         <ToolbarCustomShapes />
       </div>
     </div>

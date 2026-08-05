@@ -25,12 +25,9 @@ function ToolbarCustomShapes() {
       <h4 className="text-center text-sm sm:text-base font-bold text-theme-blue underline">
         Custom Shapes
       </h4>
-      <p className="text-sm text-slate-500 sm:hidden">
-        Tap to expand custom shapes.
-      </p>
       <button
         type="button"
-        className="text-sm font-semibold text-theme-blue transition hover:text-hover-blue sm:hidden"
+        className="mx-2 mt-2 text-xs font-semibold text-theme-blue transition hover:text-hover-blue sm:hidden"
         onClick={() => setIsCustomOpen((current) => !current)}
         aria-expanded={isCustomOpen}
         aria-controls="custom-shapes-controls"
@@ -70,7 +67,7 @@ function ToolbarCustomShapes() {
 
       <button
         type="button"
-        className="w-full rounded-lg border border-slate-300 bg-theme-blue px-2 sm:px-4 py-1 sm:py-3 text-xs sm:text-sm font-semibold text-white transition hover:bg-hover-blue disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed"
+        className="w-full rounded-lg border border-slate-300 bg-theme-blue mt-2 px-2 sm:px-4 py-1 sm:py-3 text-xs sm:text-sm font-semibold text-white transition hover:bg-hover-blue disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed"
         onClick={openSaveModal}
         disabled={!selectedShape}
       >
