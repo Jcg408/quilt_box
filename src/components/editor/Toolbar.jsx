@@ -36,24 +36,24 @@ function Toolbar() {
   ];
 
   return (
-    <div className="toolbar rounded-1 border border-slate-200 bg-white p-4 shadow-[2px_0_8px_rgba(0,0,0,0.1)] min-w-50 max-w-fit overflow-y-auto self-start">
-      <h3 className="mb-2 text-center text-xl font-semibold text-theme-blue underline">
+    <div className="toolbar rounded-1 border border-slate-200 bg-white p-1 sm:p-4 shadow-[2px_0_8px_rgba(0,0,0,0.1)] min-w-50 max-w-fit overflow-y-auto self-start">
+      <h3 className="mb-2 text-center text-sm sm:text-xl font-semibold text-theme-blue underline">
         Select Shape
       </h3>
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col sm:gap-2">
         {shapes.map((shape) => (
           <button
             key={shape.type}
-            className="flex w-full items-center gap-3 rounded-2xl border border-transparent bg-transparent px-4 py-3 text-left text-slate-900 transition hover:bg-slate-100 hover:translate-x-1"
+            className="flex w-full items-center gap-1 sm:gap-3 md:rounded-2xl border border-transparent bg-transparent px-2 sm:px-4 py-1 sm:py-3 text-left text-slate-900 transition hover:bg-slate-100 hover:translate-x-1"
             onClick={() => addShapeAndSelect(shape.type)}
             title={`Add ${shape.label}`}
           >
             <img
               src={shape.icon}
               alt={shape.label}
-              className="h-7 w-7 object-contain"
+              className="h-4 sm:h-7 w-4 sm:w-7 object-contain"
             />
-            <span className="text-base font-medium">{shape.label}</span>
+            <span className="text-sm sm:text-base font-medium">{shape.label}</span>
           </button>
         ))}
       </div>

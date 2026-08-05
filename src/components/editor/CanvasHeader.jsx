@@ -23,10 +23,10 @@ function CanvasHeader({
   const disabled = isSaving || !hasShapes
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-4 bg-white py-4 m-auto sticky top-0 z-50">
-      <h1 className="text-2xl font-semibold text-theme-blue">Quilt Block Canvas</h1>
+    <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-4 bg-white sm:py-4 m-auto sticky top-0 z-50">
+      <p className="text-lg sm:text-2xl font-semibold text-theme-blue">Quilt Block Canvas</p>
 
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center gap-1 sm:gap-3">
         <button
           className="btn-nav-blue"
           onClick={() => navigate("/")}
@@ -80,7 +80,7 @@ function CanvasHeader({
 
         <div className="flex flex-wrap items-center gap-4">
           <div className="flex items-center gap-2">
-            <label htmlFor="canvas-width" className="px-2 font-semibold text-theme-blue text-sm">
+            <label htmlFor="canvas-width" className="py-1 sm:px-2 font-semibold text-theme-blue text-xs sm:text-sm">
               Block Width:
             </label>
             <input
@@ -91,13 +91,13 @@ function CanvasHeader({
               min="2"
               max="24"
               step="0.5"
-              className="input-field"
+              className="block_input-field"
             />
             <span className="text-sm text-slate-600">in</span>
           </div>
 
           <div className="flex items-center gap-2">
-            <label htmlFor="canvas-height" className="font-semibold text-theme-blue text-sm">
+            <label htmlFor="canvas-height" className="font-semibold text-theme-blue text-xs sm:text-sm">
               Block Height:
             </label>
             <input
@@ -108,7 +108,7 @@ function CanvasHeader({
               min="2"
               max="24"
               step="0.5"
-              className="input-field"
+              className="block_input-field"
             />
             <span className="text-sm text-slate-600">in</span>
           </div>

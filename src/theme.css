@@ -14,7 +14,7 @@
   /* Home Button */
 
   .btn-nav-blue {
-    @apply rounded-lg bg-theme-blue px-4 py-3 font-bold text-white text-sm hover:bg-hover-blue;
+    @apply rounded-lg bg-theme-blue px-3 sm:px-4 py-1 sm:py-3 font-bold text-white text-xs sm:text-sm hover:bg-hover-blue;
   }
 
   .btn-small-icon {
@@ -22,15 +22,15 @@
   }
 
   .btn-save-disabled {
-    @apply rounded-lg bg-disable-gray px-4 py-3 font-semibold text-slate-900 text-sm disabled:cursor-not-allowed 
+    @apply rounded-lg bg-disable-gray px-3 sm:px-4 py-1 sm:py-3 font-semibold text-slate-900 text-xs sm:text-sm disabled:cursor-not-allowed 
   }
   
   .toggle-editor {
-    @apply rounded-lg border border-theme-blue text-sm font-semibold text-theme-blue px-4 py-3
+    @apply rounded-lg border border-theme-blue text-xs sm:text-sm font-semibold text-theme-blue px-3 sm:px-4 py-1 sm:py-3
   }
 
-  .input-field {
-    @apply rounded-md border border-theme-blue text-sm px-2 py-2
+  .block_input-field {
+    @apply rounded-md border border-theme-blue text-xs sm:text-sm px-1 sm:px-2 py-1 sm:py-2
   }
 
   .landing-icon {
