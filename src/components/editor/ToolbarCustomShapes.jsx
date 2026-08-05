@@ -1,7 +1,9 @@
+import { useState } from "react";
 import { useToolbarCustomShapes } from "../../hooks/useToolbarCustomShapes.js";
 import trashIcon from "../../svgs/trash.svg";
 
 function ToolbarCustomShapes() {
+  const [isCustomOpen, setIsCustomOpen] = useState(false);
   const {
     selectedShape,
     hasSavedShapes,
@@ -20,31 +22,50 @@ function ToolbarCustomShapes() {
 
   return (
     <div className="mx-3">
-      <h4 className="text-center text-sm sm:text-base font-bold text-theme-blue underline">Custom Shapes</h4>
-      <div className="flex sm:gap-2">
-        <select
-          id="custom-shape-select"
-          value={selectedTemplateId}
-          onChange={handleSelectShape}
-          className="min-w-0 flex-1 py-2 sm:py-3 text-xs sm:text-sm/8 text-slate-900 outline-none"
-          disabled={!hasSavedShapes}
-        >
-          <option value="">Select Shape</option>
-          {options.map((option) => (
-            <option key={option.id} value={option.id}>
-              {option.name}
-            </option>
-          ))}
-        </select>
-        <button
-          type="button"
-          className="inline-flex h-9 sm:h-11 w-4 mx-1 items-center justify-center text-slate-700 transition disabled:opacity-60 disabled:cursor-not-allowed"
-          onClick={handleDeleteShape}
-          disabled={!selectedTemplateId}
-          aria-label="Delete selected custom shape"
-        >
-          <img src={trashIcon} alt="Delete" className="h-5 w-5" />
-        </button>
+      <h4 className="text-center text-sm sm:text-base font-bold text-theme-blue underline">
+        Custom Shapes
+      </h4>
+      <p className="text-sm text-slate-500 sm:hidden">
+        Tap to expand custom shapes.
+      </p>
+      <button
+        type="button"
+        className="text-sm font-semibold text-theme-blue transition hover:text-hover-blue sm:hidden"
+        onClick={() => setIsCustomOpen((current) => !current)}
+        aria-expanded={isCustomOpen}
+        aria-controls="custom-shapes-controls"
+      >
+        {isCustomOpen ? "Hide custom shapes ▾" : "Show custom shapes ▸"}
+      </button>
+      <div
+        id="custom-shapes-controls"
+        className={`${isCustomOpen ? "block" : "hidden"} sm:block`}
+      >
+        <div className="flex sm:gap-2">
+          <select
+            id="custom-shape-select"
+            value={selectedTemplateId}
+            onChange={handleSelectShape}
+            className="min-w-0 flex-1 py-2 sm:py-3 text-xs sm:text-sm/8 text-slate-900 outline-none"
+            disabled={!hasSavedShapes}
+          >
+            <option value="">Select Shape</option>
+            {options.map((option) => (
+              <option key={option.id} value={option.id}>
+                {option.name}
+              </option>
+            ))}
+          </select>
+          <button
+            type="button"
+            className="inline-flex h-9 sm:h-11 w-4 mx-1 items-center justify-center text-slate-700 transition disabled:opacity-60 disabled:cursor-not-allowed"
+            onClick={handleDeleteShape}
+            disabled={!selectedTemplateId}
+            aria-label="Delete selected custom shape"
+          >
+            <img src={trashIcon} alt="Delete" className="h-5 w-5" />
+          </button>
+        </div>
       </div>
 
       <button

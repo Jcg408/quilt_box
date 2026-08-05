@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useEditorContext } from "../../contexts/EditorContext.jsx";
 import squareIcon from "../../svgs/shapes/square.svg";
 import rectangleIcon from "../../svgs/shapes/rectangle.svg";
@@ -13,6 +14,7 @@ import ToolbarCustomShapes from "./ToolbarCustomShapes.jsx";
 
 function Toolbar() {
   const { addShapeAndSelect } = useEditorContext();
+  const [isShapeListOpen, setIsShapeListOpen] = useState(false);
 
   const shapes = [
     { type: "line", label: "Line", icon: lineIcon },
@@ -40,7 +42,20 @@ function Toolbar() {
       <h3 className="mb-2 text-center text-sm sm:text-xl font-semibold text-theme-blue underline">
         Select Shape
       </h3>
-      <div className="flex flex-col sm:gap-2">
+      <p className="text-sm text-slate-500 sm:hidden">Tap to expand shapes.</p>
+      <button
+        type="button"
+        className="text-sm font-semibold text-theme-blue transition hover:text-hover-blue sm:hidden"
+        onClick={() => setIsShapeListOpen((current) => !current)}
+        aria-expanded={isShapeListOpen}
+        aria-controls="shape-list"
+      >
+        {isShapeListOpen ? "Hide shapes ▾" : "Show shapes ▸"}
+      </button>
+      <div
+        id="shape-list"
+        className={`${isShapeListOpen ? "flex" : "hidden"} flex-col sm:gap-2 sm:flex`}
+      >
         {shapes.map((shape) => (
           <button
             key={shape.type}
@@ -53,7 +68,9 @@ function Toolbar() {
               alt={shape.label}
               className="h-4 sm:h-7 w-4 sm:w-7 object-contain"
             />
-            <span className="text-sm sm:text-base font-medium">{shape.label}</span>
+            <span className="text-sm sm:text-base font-medium">
+              {shape.label}
+            </span>
           </button>
         ))}
       </div>
