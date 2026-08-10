@@ -119,6 +119,15 @@ function LandingPage() {
                         Block Design Editor
                       </Link>
                     </li>
+                    <li>
+                      <Link
+                        to="/quilt-board"
+                        className="font-medium cursor-default transition duration-200 ease-in-out hover:opacity-80"
+                        onClick={() => setIsMenuOpen(false)}
+                      >
+                        Quilt Design Editor
+                      </Link>
+                    </li>
                     <li className="md:hidden">
                       <LibrarySelect
                         navigate={navigate}
