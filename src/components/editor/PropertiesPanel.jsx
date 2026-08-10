@@ -68,7 +68,9 @@ function PropertiesPanel() {
     <div className="flex min-w-full max-w-full flex-col rounded-3xl bg-white p-5 border border-slate-200 md:min-w-[330px] md:max-w-[320px] md:border-l md:border-t-0 md:p-5">
       <div className="mb-4 space-y-4">
         <div className="flex justify-center">
-          <h3 className="text-center underline font-bold">Shape Editor</h3>
+          <h3 className="sm:mb-2 text-center text-sm sm:text-xl font-semibold text-theme-blue underline">
+            Shape Editor
+          </h3>
         </div>
         <div className="w-full rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-theme-blue">
           <p className="mb-2 text-sm font-semibold text-theme-blue">
@@ -78,7 +80,7 @@ function PropertiesPanel() {
             For customization tips and guides, visit{" "}
             <Link
               to="/library/how-to"
-              className="text-theme-blue font-semibold underline"
+              className="inline-block text-theme-blue font-semibold hover:text-hover-blue underline"
             >
               How To create a custom shape
             </Link>{" "}
