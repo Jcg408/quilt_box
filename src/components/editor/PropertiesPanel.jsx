@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { useColorManagement } from "../../hooks/useColorManagement.js";
 import { useShapeDimensions } from "../../hooks/useShapeDimensions.js";
 import { useImportImages } from "../../hooks/useImportImages.js";
@@ -65,10 +66,25 @@ function PropertiesPanel() {
   const effectiveActiveTab = selectedShape ? activeTab : "properties";
 
   return (
-    <div className="properties-panel">
-      <div className="properties-panel-header">
-        <div className="properties-title-row">
-          <h3>Shape Editor</h3>
+    <div className="flex min-w-full max-w-full flex-col rounded-3xl bg-white p-5 border border-slate-200 md:min-w-[330px] md:max-w-[320px] md:border-l md:border-t-0 md:p-5">
+      <div className="mb-4 space-y-4">
+        <div className="flex justify-center">
+          <h3 className="text-center underline font-bold">Shape Editor</h3>
+        </div>
+        <div className="w-full rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-theme-blue">
+          <p className="mb-2 text-base font-semibold text-theme-blue">
+            Create a custom shape using Shape Properties and Shape Actions.
+          </p>
+          <p className="text-slate-700">
+            For customization tips and guides, visit{" "}
+            <Link
+              to="/library/how-to"
+              className="text-theme-blue font-semibold underline"
+            >
+              How To create a custom shape
+            </Link>{" "}
+            in the How To section.
+          </p>
         </div>
         <PanelNavigation
           activeTab={effectiveActiveTab}
@@ -76,7 +92,7 @@ function PropertiesPanel() {
           disabled={!selectedShape}
         />
       </div>
-      <div className="panel-content">
+      <div className="flex-1 overflow-y-auto overflow-x-visible">
         {effectiveActiveTab === "properties" && (
           <ShapeProperties
             selectedShape={selectedShape}

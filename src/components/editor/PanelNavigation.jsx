@@ -1,8 +1,20 @@
 function PanelNavigation({ activeTab, onTabChange, disabled = false }) {
+  const getButtonClasses = (isActive) => {
+    if (disabled) {
+      return "flex-1 min-w-[120px] rounded-xl border px-3 py-2 text-center text-sm font-semibold transition bg-slate-100 text-slate-500 border-slate-200 opacity-70 cursor-not-allowed";
+    }
+
+    return `flex-1 min-w-[120px] rounded-xl border px-3 py-2 text-center text-sm font-semibold transition ${
+      isActive
+        ? "bg-theme-blue text-white border-theme-blue"
+        : "bg-slate-100 text-slate-700 border-slate-300 hover:bg-slate-200"
+    }`;
+  };
+
   return (
-    <div className="panel-navigation">
+    <div className="flex gap-3 mb-4 relative z-10">
       <button
-        className={`nav-button ${activeTab === "properties" ? "active" : ""}`}
+        className={getButtonClasses(activeTab === "properties")}
         onClick={() => !disabled && onTabChange("properties")}
         disabled={disabled}
         aria-disabled={disabled}
@@ -10,7 +22,7 @@ function PanelNavigation({ activeTab, onTabChange, disabled = false }) {
         Shape Properties
       </button>
       <button
-        className={`nav-button ${activeTab === "actions" ? "active" : ""}`}
+        className={getButtonClasses(activeTab === "actions")}
         onClick={() => !disabled && onTabChange("actions")}
         disabled={disabled}
         aria-disabled={disabled}
