@@ -7,7 +7,6 @@ import { useEditorContext } from "../../contexts/EditorContext.jsx";
 import PanelNavigation from "./PanelNavigation.jsx";
 import ShapeActions from "./ShapeActions.jsx";
 import ShapeProperties from "./ShapeProperties.jsx";
-import "../../styles/PropertiesPanel.css";
 
 function PropertiesPanel() {
   const [activeTab, setActiveTab] = useState("properties");
@@ -72,8 +71,8 @@ function PropertiesPanel() {
           <h3 className="text-center underline font-bold">Shape Editor</h3>
         </div>
         <div className="w-full rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-theme-blue">
-          <p className="mb-2 text-base font-semibold text-theme-blue">
-            Create a custom shape using Shape Properties and Shape Actions.
+          <p className="mb-2 text-sm font-semibold text-theme-blue">
+            Create a custom shape using Shape Properties & Shape Actions.
           </p>
           <p className="text-slate-700">
             For customization tips and guides, visit{" "}

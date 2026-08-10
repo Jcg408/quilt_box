@@ -6,22 +6,26 @@ function ShapeProperties(props) {
   const { selectedShape, selectedCount } = props;
   if (!selectedShape) {
     return (
-      <div className="empty-state">
+      <div className="py-10">
         {selectedCount > 1 ? (
-          <p className="multi-selection">
+          <p className="rounded-3xl border border-theme-blue bg-slate-100 p-5 text-center text-theme-blue font-semibold">
             {selectedCount} shapes selected
             <br />
-            <small>Switch to Shape Actions to manage your selection</small>
+            <small className="block mt-2 text-sm font-normal text-slate-600">
+              Switch to Shape Actions to manage your selection
+            </small>
           </p>
         ) : (
-          <p className="no-selection">Select a shape to edit its properties</p>
+          <p className="text-center text-slate-500 italic py-10">
+            Select a shape to edit its properties
+          </p>
         )}
       </div>
     );
   }
 
   return (
-    <div className="properties-content">
+    <div className="space-y-6">
       <FillProperties {...props} />
       <StrokeProperties {...props} />
       <SizeProperties {...props} />
