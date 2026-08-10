@@ -29,7 +29,7 @@
     @apply rounded-lg border border-theme-blue text-xs sm:text-sm font-semibold text-theme-blue px-3 sm:px-4 py-1 sm:py-3
   }
 
-  .block_input-field {
+  .block-input-field {
     @apply rounded-md border border-theme-blue text-xs sm:text-sm px-1 sm:px-2 py-1 sm:py-2
   }
 

@@ -6,6 +6,7 @@ import DesignsPage from "./components/landing/DesignsPage";
 import LibraryPage from "./components/landing/LibraryPage";
 import QuiltDesignsPage from "./components/landing/QuiltDesignsPage";
 import QuiltEditor from "./components/editor/QuiltEditor";
+import QuiltBoardEditor from "./components/editor/QuiltBoardEditor";
 import ResetPasswordPage from "./components/landing/ResetPasswordPage";
 
 function App() {
@@ -21,6 +22,8 @@ function App() {
           <Route path="/library/:section" element={<LibraryPage />} />
           <Route path="/editor" element={<QuiltEditor />} />
           <Route path="/editor/:designId" element={<QuiltEditor />} />
+          <Route path="/quilt-board" element={<QuiltBoardEditor />} />
+          <Route path="/quilt-board/:quiltId" element={<QuiltBoardEditor />} />
         </Routes>
       </AuthProvider>
     </BrowserRouter>

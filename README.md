@@ -9,6 +9,7 @@ QuiltBox is a prototype web application for generating quilting ideas and planni
 - Landing page prototype is complete.
 - A library section is available, including a Fabric Calculator for binding, backing, and piece-count estimates.
 - Current work is focused on enhancing the Quilt Board Editor and improving the library experience.
+- The Quilt Board Editor now includes a scrollable 48"×48" board, grid legend, zoom controls, and a block gallery dropdown in the header.
 - Next steps include improving canvas-based shape creation, path editing, board persistence, and user workflows.
 - See `IMPLEMENTATION_ROADMAP.md` for the current feature roadmap and priorities.
 

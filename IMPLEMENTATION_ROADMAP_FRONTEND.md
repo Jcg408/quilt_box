@@ -18,6 +18,7 @@ This document captures the client-side implementation status for the QuiltBox ed
 - ✅ SVG path editing with anchor point and segment control
 - ✅ Color customization with hex color pickers and color history
 - ✅ Grid system with half-inch and 1-inch display modes
+- ✅ Scrollable Quilt Board Editor with zoom controls and 48"×48" board support
 - ✅ Board center guide lines with toggle support
 - ✅ Undo functionality with history management
 - ✅ Save/load UI wired to Rails API
