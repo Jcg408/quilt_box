@@ -20,6 +20,7 @@ function CanvasHeader({
 }) {
   const navigate = useNavigate();
   const [isOpen, setIsOpen] = useState(false);
+  const [showQuickReference, setShowQuickReference] = useState(false);
   const widthInInches = canvasWidth / PIXELS_PER_INCH;
   const heightInInches = canvasHeight / PIXELS_PER_INCH;
   const disabled = isSaving || !hasShapes;
@@ -97,6 +98,17 @@ function CanvasHeader({
           {showCenterGuides ? "Center Guides: On" : "Center Guides: Off"}
         </button>
 
+        <button
+          type="button"
+          className="toggle-editor"
+          onClick={() => setShowQuickReference((current) => !current)}
+          aria-expanded={showQuickReference}
+          aria-controls="canvas-quick-reference"
+          title="Show keyboard and mouse shortcuts"
+        >
+          Quick References
+        </button>
+
         <div className="flex flex-wrap items-center gap-4">
           <div className="flex items-center gap-2">
             <label
@@ -138,6 +150,54 @@ function CanvasHeader({
             <span className="text-sm text-slate-600">in</span>
           </div>
         </div>
+        {showQuickReference && (
+          <div
+            id="canvas-quick-reference"
+            className="w-full rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-700 sm:text-sm"
+          >
+            <div className="font-semibold text-theme-blue mb-2">
+              Keyboard & mouse shortcuts
+            </div>
+            <ul className="grid gap-2 sm:grid-cols-2">
+              <li>
+                <strong>Click</strong> select shape
+              </li>
+              <li>
+                <strong>Double-click</strong> enter transform mode
+              </li>
+              <li>
+                <strong>Enter</strong> transform selected
+              </li>
+              <li>
+                <strong>Escape</strong> exit transform
+              </li>
+              <li>
+                <strong>Cmd/Ctrl+A</strong> select all
+              </li>
+              <li>
+                <strong>Cmd/Ctrl+C</strong> copy
+              </li>
+              <li>
+                <strong>Cmd/Ctrl+V</strong> paste
+              </li>
+              <li>
+                <strong>Cmd/Ctrl+Z</strong> undo
+              </li>
+              <li>
+                <strong>Delete/Backspace</strong> remove
+              </li>
+              <li>
+                <strong>Arrow keys</strong> nudge shape
+              </li>
+              <li>
+                <strong>Shift+Arrow</strong> move in larger steps
+              </li>
+              <li>
+                <strong>Shift/Cmd+Click</strong> multi-select
+              </li>
+            </ul>
+          </div>
+        )}
       </div>
     </div>
   );

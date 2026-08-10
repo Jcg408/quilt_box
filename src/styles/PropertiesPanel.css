@@ -179,36 +179,12 @@
   margin-bottom: 6px;
 }
 
-.quick-reference-section {
-  margin-top: 12px;
-  padding: 12px 14px;
-  border: 1px solid #e0e0e0;
-  border-radius: 10px;
-  background: #f8fbff;
-}
-
 .properties-title-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 12px;
-}
-
-.quick-ref-button {
-  padding: 8px 12px;
-  border: 1px solid #0c4d70;
-  border-radius: 999px;
-  background: white;
-  color: #0c4d70;
-  font-size: 0.85em;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.quick-ref-button:hover {
-  background: #e8f4f8;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
 }
 
 .label-with-hint {

@@ -10,7 +10,6 @@ import "../../styles/PropertiesPanel.css";
 
 function PropertiesPanel() {
   const [activeTab, setActiveTab] = useState("properties");
-  const [showQuickReference, setShowQuickReference] = useState(false);
   const {
     selectedShape,
     selectedCount,
@@ -70,61 +69,12 @@ function PropertiesPanel() {
       <div className="properties-panel-header">
         <div className="properties-title-row">
           <h3>Shape Editor</h3>
-          <button
-            type="button"
-            className="quick-ref-button"
-            onClick={() => setShowQuickReference((value) => !value)}
-          >
-            Quick References
-          </button>
         </div>
         <PanelNavigation
           activeTab={effectiveActiveTab}
           onTabChange={setActiveTab}
           disabled={!selectedShape}
         />
-        {showQuickReference && (
-          <div className="quick-reference-section">
-            <ul className="shortcuts-list">
-              <li>
-                <strong>Click</strong> select shape
-              </li>
-              <li>
-                <strong>Double-Click</strong> transform mode
-              </li>
-              <li>
-                <strong>Enter</strong> transform selected
-              </li>
-              <li>
-                <strong>Escape</strong> exit transform
-              </li>
-              <li>
-                <strong>Cmd/Ctrl+A</strong> select all
-              </li>
-              <li>
-                <strong>Cmd/Ctrl+C</strong> copy
-              </li>
-              <li>
-                <strong>Cmd/Ctrl+V</strong> paste
-              </li>
-              <li>
-                <strong>Cmd/Ctrl+Z</strong> undo
-              </li>
-              <li>
-                <strong>Delete/Backspace</strong> remove
-              </li>
-              <li>
-                <strong>Arrow Keys</strong> move shape
-              </li>
-              <li>
-                <strong>Shift+Arrow</strong> move 10px
-              </li>
-              <li>
-                <strong>Shift/Cmd+Click</strong> multi-select
-              </li>
-            </ul>
-          </div>
-        )}
       </div>
       <div className="panel-content">
         {effectiveActiveTab === "properties" && (
