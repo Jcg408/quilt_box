@@ -2,7 +2,7 @@
 
 ## Current Status
 
-**Last Updated:** July 31, 2026
+**Last Updated:** August 10, 2026
 
 This document captures the testing strategy, current coverage, and follow-up quality tasks for QuiltBox.
 
@@ -12,8 +12,8 @@ This document captures the testing strategy, current coverage, and follow-up qua
 - ✅ `src/test/historyManager.test.js` — undo/redo history management
 - ✅ `src/test/QuiltEditor.test.jsx` — grid state cycling and canvas validation workflows
 - ✅ `src/test/LandingPage.test.jsx` — landing page smoke tests
+- ✅ `src/test/FabricCalculatorSection.test.jsx` — fabric calculator UI and unit toggle coverage
 - ✅ `src/test/designsApi.test.js` — API client calls, including FormData and thumbnail upload behavior
-- ✅ `src/test/customShapesApi.test.js` — custom shape API client validation and request formatting
 - ✅ `railsAPI/spec/serializers/import_image_serializer_spec.rb` — validates serialized import image `image_url`
 - ✅ `railsAPI/spec/requests/api/v1/import_images_spec.rb` — authenticated import image upload and listing
 
@@ -23,8 +23,7 @@ This document captures the testing strategy, current coverage, and follow-up qua
    - Add tests for frontend save form validation and backend error rendering
    - Cover design save/update failure cases and UI error display
    - Add request/serializer tests for backend `DesignPayloadSerializer` and canvas shape schema validation
-   - Expand backend request coverage for custom shape persistence and duplicate-name validation
-   - Add coverage for Quilt Designs save/load and image upload flows, including the new `quilt_designs` API endpoints
+
 
 2. **Export Workflow Tests**
    - Add unit tests for client-side PNG/SVG export helpers when implemented
@@ -43,6 +42,7 @@ This document captures the testing strategy, current coverage, and follow-up qua
 - Ensure the frontend editor remains stable as save/load, export, and alignment features expand
 - Keep key UX flows covered: design save, edit, load, delete, and canvas interaction
 - Maintain a clean boundary between frontend unit tests and Rails request specs
+- Validate feature coverage for fabric calculator and landing page behavior in addition to core editor flows
 
 ### 🧪 Notes
 

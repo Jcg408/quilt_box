@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   createShape,
   updateShape,
@@ -24,11 +24,6 @@ import {
   scalePoints,
 } from "../utils/pathHelpers.js";
 import { snapShapeToGrid } from "../utils/gridHelpers.js";
-import {
-  fetchCustomShapes,
-  createCustomShape,
-  deleteCustomShape as deleteCustomShapeApi,
-} from "../api/customShapesApi.js";
 
 const getShapeFallbackBoundingBox = (shape) => {
   if (shape.width !== undefined && shape.height !== undefined) {
@@ -190,79 +185,12 @@ const bakeShapeGeometry = (shape, scaleX, scaleY) => {
   }
 };
 
-const mapBackendCustomShape = (shape) => ({
-  id: shape.id,
-  name: shape.name,
-  type: shape.shape_type,
-  metadata: shape.metadata || {},
-  ...shape.shape_data,
-});
-
-const createCustomShapeTemplate = (shape, name) => {
-  const template = {
-    id: Date.now(),
-    name,
-    type: shape.type,
-    fillType: shape.fillType,
-    fill: shape.fill,
-    fillImageUrl: shape.fillImageUrl,
-    fillPatternScale: shape.fillPatternScale,
-    fillPatternRepeat: shape.fillPatternRepeat,
-    fillPatternOffset: shape.fillPatternOffset,
-    stroke: shape.stroke,
-    strokeWidth: shape.strokeWidth,
-    rotation: shape.rotation,
-    aspectRatioLocked: shape.aspectRatioLocked ?? true,
-  };
-
-  if (shape.type === "line") {
-    template.points = shape.points;
-  } else if (shape.type === "path" || shape.type === "right-triangle") {
-    template.data = shape.data;
-  } else if (
-    shape.type === "circle" ||
-    shape.type === "triangle" ||
-    shape.type === "hexagon" ||
-    shape.type === "pentagon" ||
-    shape.type === "quarter-circle"
-  ) {
-    template.radius = shape.radius;
-    if (shape.sides !== undefined) template.sides = shape.sides;
-    if (shape.angle !== undefined) template.angle = shape.angle;
-  } else if (
-    shape.type === "rectangle" ||
-    shape.type === "square" ||
-    shape.type === "parallelogram"
-  ) {
-    template.width = shape.width;
-    template.height = shape.height;
-    if (shape.skewX !== undefined) template.skewX = shape.skewX;
-    if (shape.skewY !== undefined) template.skewY = shape.skewY;
-  }
-
-  return template;
-};
-
 export function useShapeOperations(clearSelection, options = {}) {
   const { snapToGrid = false } = options;
   const [shapes, setShapes] = useState([]);
   const [copiedShapes, setCopiedShapes] = useState([]);
-  const [customShapes, setCustomShapes] = useState([]);
   const [history, setHistory] = useState([[]]);
   const [historyStep, setHistoryStep] = useState(0);
-
-  useEffect(() => {
-    const loadCustomShapeTemplates = async () => {
-      try {
-        const backendShapes = await fetchCustomShapes();
-        setCustomShapes(backendShapes.map(mapBackendCustomShape));
-      } catch (error) {
-        console.error("Failed to load custom shapes:", error);
-      }
-    };
-
-    loadCustomShapeTemplates();
-  }, []);
 
   const maybeSnapShape = (shape) =>
     snapToGrid ? snapShapeToGrid(shape) : shape;
@@ -323,65 +251,6 @@ export function useShapeOperations(clearSelection, options = {}) {
     const shapesToCopy = copyShapes(shapes, selectedIds);
     if (shapesToCopy.length > 0) {
       setCopiedShapes(shapesToCopy);
-    }
-  };
-
-  const saveCustomShape = async (shape, name) => {
-    if (!shape || !name?.trim()) return null;
-    const template = createCustomShapeTemplate(shape, name.trim());
-
-    const payload = {
-      name: template.name,
-      shape_type: template.type,
-      shape_data: {
-        ...template,
-      },
-    };
-
-    delete payload.shape_data.id;
-    delete payload.shape_data.name;
-    delete payload.shape_data.type;
-
-    try {
-      const savedShape = await createCustomShape(payload);
-      const backendTemplate = mapBackendCustomShape(savedShape);
-
-      setCustomShapes((current) => [...current, backendTemplate]);
-      return backendTemplate.id;
-    } catch (error) {
-      console.error("Failed to save custom shape:", error);
-      throw error;
-    }
-  };
-
-  const addCustomShape = (templateId) => {
-    const template = customShapes.find((item) => item.id === templateId);
-    if (!template) return null;
-
-    const { name, metadata, ...shapeTemplate } = template;
-    const newShape = {
-      ...shapeTemplate,
-      id: Date.now(),
-      x: 150,
-      y: 150,
-      scaleX: 1,
-      scaleY: 1,
-      locked: false,
-    };
-
-    updateShapes([...shapes, maybeSnapShape(newShape)]);
-    return newShape.id;
-  };
-
-  const deleteCustomShape = async (templateId) => {
-    try {
-      await deleteCustomShapeApi(templateId);
-      setCustomShapes((current) =>
-        current.filter((item) => item.id !== templateId),
-      );
-    } catch (error) {
-      console.error("Failed to delete custom shape:", error);
-      throw error;
     }
   };
 
@@ -622,10 +491,6 @@ export function useShapeOperations(clearSelection, options = {}) {
     handleTransformEnd,
     handleGroupDragEnd,
     handleGroupTransformEnd,
-    customShapes,
-    saveCustomShape,
-    addCustomShape,
-    deleteCustomShape,
     setShapes,
     saveToHistory,
   };

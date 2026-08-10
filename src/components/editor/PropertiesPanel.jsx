@@ -16,10 +16,6 @@ function PropertiesPanel() {
     updateShapeById,
     fillDragMode,
     toggleFillDragMode,
-    customShapes,
-    saveCustomShape,
-    addCustomShape,
-    deleteCustomShape,
   } = useEditorContext();
 
   const onUpdateShape = updateShapeById;
@@ -65,7 +61,7 @@ function PropertiesPanel() {
   const effectiveActiveTab = selectedShape ? activeTab : "properties";
 
   return (
-    <div className="flex min-w-full max-w-full flex-col rounded-3xl bg-white p-5 border border-slate-200 md:min-w-[330px] md:max-w-[320px] md:border-l md:border-t-0 md:p-5">
+    <div className="flex min-w-full max-w-full flex-col rounded-3xl bg-white p-5 border border-slate-200 md:min-w-82.5 md:max-w-[320px] md:border-l md:border-t-0 md:p-5">
       <div className="mb-4 space-y-4">
         <div className="flex justify-center">
           <h3 className="sm:mb-2 text-center text-sm sm:text-xl font-semibold text-theme-blue underline">
@@ -74,7 +70,7 @@ function PropertiesPanel() {
         </div>
         <div className="w-full rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-theme-blue">
           <p className="mb-2 text-sm font-semibold text-theme-blue">
-            Create a custom shape using Shape Properties & Shape Actions.
+            Customize the selected shape using Shape Properties & Shape Actions.
           </p>
           <p className="text-slate-700">
             For customization tips and guides, visit{" "}
@@ -129,10 +125,6 @@ function PropertiesPanel() {
             onUpdateShape={onUpdateShape}
             fillDragMode={fillDragMode}
             onToggleFillDragMode={toggleFillDragMode}
-            customShapes={customShapes}
-            saveCustomShape={saveCustomShape}
-            addCustomShape={addCustomShape}
-            deleteCustomShape={deleteCustomShape}
           />
         )}
         {effectiveActiveTab === "actions" && <ShapeActions />}

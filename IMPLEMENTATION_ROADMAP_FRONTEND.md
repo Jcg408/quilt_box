@@ -9,10 +9,10 @@ This document captures the client-side implementation status for the QuiltBox ed
 ### 🎯 Current Frontend Capabilities
 
 - ✅ Full shape editor with 10 shape types
-- ✅ Backend-persisted custom shape templates for save / select / delete flows
 - ✅ Tailwind-based toolbar rendering, replacing legacy external toolbar CSS
 - ✅ Drag, resize, rotate, flip, and layer ordering
 - ✅ Fabric image fill support with scale, offset, and drag repositioning
+- ✅ Fabric calculator for binding, backing, and piece-count estimates
 - ✅ Multi-selection and group operations
 - ✅ Copy/paste with keyboard shortcuts
 - ✅ SVG path editing with anchor point and segment control
@@ -31,9 +31,6 @@ This document captures the client-side implementation status for the QuiltBox ed
 - Modular editor architecture: `QuiltEditor`, `EditorCanvas`, `EditorHeader`, `EditorSidebar`
 - Refactored editor logic into reusable hooks: `useQuiltEditor`, `useShapeOperations`, `useTransformManager`, `usePathEditing`, `useDesignManager`
 - Added editor state context for selection, transform refs, path edit mode, fill drag mode, and shared action handlers
-- Added `ToolbarCustomShapes` to host custom shape template save/select/delete actions in the toolbar instead of the properties panel
-- Persisted custom shapes to backend storage through a new `CustomShape` API, removing localStorage-only template persistence
-- Replaced old `window.prompt` save shape input flow with an inline Tailwind-driven modal dialog for frontend custom shape naming
 - Cleaned up canvas rendering by moving `ShapeRenderer` fill drag mode out of direct context consumption and into explicit props
 - Refactored landing, library, and auth pages to use Tailwind utility classes, while preserving dedicated editor stylesheet files for complex canvas layout needs
 - Fixed Konva transformer aspect ratio handling so unlocked shapes resize freely from side anchors across non-rectangular shapes
@@ -47,7 +44,7 @@ This document captures the client-side implementation status for the QuiltBox ed
 - Reconfigured the properties panel layout for more compact inline controls and reduced scrolling
 - Added recent color history with clear-history button and compact swatches
 - Updated color history to save only after picker interaction completes, preventing intermediate palette changes from polluting history
-- Improved save error messaging for custom shapes and designs to surface backend validation details
+- Improved save error messaging for designs to surface backend validation details
 - Shape actions panel with undo, copy, paste, delete, flip, and layer ordering
 - Fabric fill controls: swatch selection, scale, offset, and drag reposition mode
 - Added fabric swatch page navigation button to open the block design canvas directly

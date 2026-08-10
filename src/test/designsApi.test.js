@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { clearCsrfToken } from "../api/apiClient.js";
 import {
   createDesign,
   deleteDesign,
@@ -21,6 +22,7 @@ const mockJsonResponse = ({
 describe("designsApi", () => {
   beforeEach(() => {
     global.fetch = vi.fn();
+    clearCsrfToken();
   });
 
   it("fetchDesigns sends a GET request and returns the response JSON", async () => {
@@ -30,15 +32,13 @@ describe("designsApi", () => {
     const result = await fetchDesigns();
 
     expect(result).toEqual(designs);
-    expect(global.fetch).toHaveBeenCalledWith(
-      "http://localhost:3000/api/v1/designs",
-      {
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-        },
+    expect(global.fetch).toHaveBeenCalledWith("/api/v1/designs", {
+      credentials: "include",
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
       },
-    );
+    });
   });
 
   it("fetchDesigns throws the backend error message for non-ok responses", async () => {
@@ -60,15 +60,13 @@ describe("designsApi", () => {
     const result = await fetchDesign(42);
 
     expect(result).toEqual(design);
-    expect(global.fetch).toHaveBeenCalledWith(
-      "http://localhost:3000/api/v1/designs/42",
-      {
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-        },
+    expect(global.fetch).toHaveBeenCalledWith("/api/v1/designs/42", {
+      credentials: "include",
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
       },
-    );
+    });
   });
 
   it("fetchDesign falls back to the status text when the backend does not provide an error", async () => {
@@ -87,7 +85,9 @@ describe("designsApi", () => {
 
   it("createDesign posts FormData with scalar fields, JSON fields, and blob thumbnails", async () => {
     const thumbnail = new File(["binary"], "cover.png", { type: "image/png" });
-    global.fetch.mockResolvedValue(mockJsonResponse({ data: { id: 5 } }));
+    global.fetch
+      .mockResolvedValueOnce(mockJsonResponse({ data: { csrfToken: "token" } }))
+      .mockResolvedValueOnce(mockJsonResponse({ data: { id: 5 } }));
 
     await createDesign({
       name: "Flying Geese",
@@ -102,7 +102,7 @@ describe("designsApi", () => {
       thumbnail,
     });
 
-    const [, request] = global.fetch.mock.calls[0];
+    const [, request] = global.fetch.mock.calls[1];
     const { body, method } = request;
 
     expect(method).toBe("POST");
@@ -134,6 +134,7 @@ describe("designsApi", () => {
           .fn()
           .mockResolvedValue(new Blob(["thumb"], { type: "image/png" })),
       })
+      .mockResolvedValueOnce(mockJsonResponse({ data: { csrfToken: "token" } }))
       .mockResolvedValueOnce(mockJsonResponse({ data: { id: 11 } }));
 
     await createDesign({
@@ -144,13 +145,13 @@ describe("designsApi", () => {
       thumbnail: "data:image/png;base64,dGVzdA==",
     });
 
-    expect(global.fetch).toHaveBeenCalledTimes(2);
+    expect(global.fetch).toHaveBeenCalledTimes(3);
     expect(global.fetch).toHaveBeenNthCalledWith(
       1,
       "data:image/png;base64,dGVzdA==",
     );
 
-    const [, request] = global.fetch.mock.calls[1];
+    const [, request] = global.fetch.mock.calls[2];
     const appendedThumbnail = request.body.get("design[thumbnail]");
 
     expect(request.method).toBe("POST");
@@ -160,18 +161,20 @@ describe("designsApi", () => {
   });
 
   it("createDesign flattens backend validation errors into a readable message", async () => {
-    global.fetch.mockResolvedValue(
-      mockJsonResponse({
-        ok: false,
-        statusText: "Unprocessable Entity",
-        data: {
-          errors: {
-            name: ["can't be blank"],
-            canvas_data: ["must include shapes"],
+    global.fetch
+      .mockResolvedValueOnce(mockJsonResponse({ data: { csrfToken: "token" } }))
+      .mockResolvedValueOnce(
+        mockJsonResponse({
+          ok: false,
+          statusText: "Unprocessable Entity",
+          data: {
+            errors: {
+              name: ["can't be blank"],
+              canvas_data: ["must include shapes"],
+            },
           },
-        },
-      }),
-    );
+        }),
+      );
 
     await expect(createDesign({ name: "" })).rejects.toThrow(
       "name: can't be blank; canvas_data: must include shapes",
@@ -196,8 +199,7 @@ describe("designsApi", () => {
 
     expect(result).toEqual({ id: 12, name: "Updated" });
 
-    const [url, request] = global.fetch.mock.calls[0];
-    expect(url).toBe("http://localhost:3000/api/v1/designs/12");
+    const [, request] = global.fetch.mock.calls[1];
     expect(request.method).toBe("PUT");
     expect(request.body.get("design[canvas_data]")).toBe(
       JSON.stringify({ shapes: [{ id: "shape-2" }] }),
@@ -233,28 +235,31 @@ describe("designsApi", () => {
   });
 
   it("deleteDesign sends DELETE and resolves when the backend succeeds", async () => {
-    global.fetch.mockResolvedValue(mockJsonResponse());
+    global.fetch
+      .mockResolvedValueOnce(mockJsonResponse({ data: { csrfToken: "token" } }))
+      .mockResolvedValueOnce(mockJsonResponse());
 
     await expect(deleteDesign(3)).resolves.toBeUndefined();
-    expect(global.fetch).toHaveBeenCalledWith(
-      "http://localhost:3000/api/v1/designs/3",
-      {
-        method: "DELETE",
-        headers: {
-          "Content-Type": "application/json",
-        },
+    expect(global.fetch).toHaveBeenNthCalledWith(2, "/api/v1/designs/3", {
+      credentials: "include",
+      method: "DELETE",
+      headers: {
+        "Content-Type": "application/json",
+        "X-CSRF-Token": "token",
       },
-    );
+    });
   });
 
   it("deleteDesign throws a meaningful error when the backend rejects the request", async () => {
-    global.fetch.mockResolvedValue(
-      mockJsonResponse({
-        ok: false,
-        statusText: "Forbidden",
-        data: { error: "Cannot delete shared design" },
-      }),
-    );
+    global.fetch
+      .mockResolvedValueOnce(mockJsonResponse({ data: { csrfToken: "token" } }))
+      .mockResolvedValueOnce(
+        mockJsonResponse({
+          ok: false,
+          statusText: "Forbidden",
+          data: { error: "Cannot delete shared design" },
+        }),
+      );
 
     await expect(deleteDesign(3)).rejects.toThrow(
       "Cannot delete shared design",

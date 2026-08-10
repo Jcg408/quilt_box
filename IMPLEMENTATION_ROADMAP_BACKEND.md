@@ -13,7 +13,7 @@ This document captures the backend architecture, Rails API, persistence model, a
 - ✅ Active Storage support for `thumbnail` and `reference_images`
 - ✅ Authenticated user-scoped designs
 - ✅ RESTful `Api::V1::DesignsController` with index/show/create/update/destroy
-- ✅ Backend `CustomShape` persistence API for user custom templates
+- ✅ Backend persistence and API support for user design templates and thumbnails
 - ✅ `QuiltDesign` model and RESTful API with image attachment, construction metadata, quilting details, and user-scoped persistence
 - ✅ Multipart form save support for thumbnail and quilt image uploads
 - ✅ CORS enabled for Vite dev origins with credentials support
@@ -26,7 +26,7 @@ This document captures the backend architecture, Rails API, persistence model, a
 - `Design` model validation: `name` presence
 - `DesignsController` strong params and JSON parsing for `canvas_data`, `settings`, `metadata`
 - `DesignPayloadSerializer` validates canvas payloads and shape schema before saving
-- `CustomShape` persistence with uniqueness validation and user-scoped storage
+- `Design` persistence with JSON schema validation and user-scoped storage
 - `Design` serialization includes `thumbnail_url` and `reference_image_urls`
 - Backend error rescue for `ActiveRecord::RecordNotFound`, `RecordInvalid`, and `ParameterMissing`
 - User authentication and session handling for secure design access

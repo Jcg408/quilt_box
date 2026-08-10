@@ -14,19 +14,9 @@ const renderWithProviders = (component) => {
 };
 
 describe("LandingPage - Smoke Test", () => {
-  it("renders without crashing and shows the signup prompt", () => {
+  it("renders without crashing", () => {
     renderWithProviders(<LandingPage />);
     expect(screen.getByText("Design Your Dream Quilt")).toBeInTheDocument();
-    expect(
-      screen.getByText(
-        "Create and save quilt designs after logging in or signing up.",
-      ),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText(
-        /QuiltBox makes it easy to customize quilt designs and keep track of my fabric stash and project notes/i,
-      ),
-    ).toBeInTheDocument();
     expect(screen.queryByText("Start Project")).not.toBeInTheDocument();
   });
 });

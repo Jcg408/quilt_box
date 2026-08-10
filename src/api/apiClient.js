@@ -12,21 +12,15 @@ const parseJson = async (response) => {
     let message = data.error || response.statusText || "Request failed";
 
     if (data.errors && Object.keys(data.errors).length > 0) {
-      if (data.errors.name) {
-        message = Array.isArray(data.errors.name)
-          ? data.errors.name.join(" ")
-          : String(data.errors.name);
-      } else {
-        const formattedErrors = Object.entries(data.errors)
-          .map(([field, messages]) => {
-            if (Array.isArray(messages)) {
-              return `${field}: ${messages.join(", ")}`;
-            }
-            return `${field}: ${String(messages)}`;
-          })
-          .join("; ");
-        message = formattedErrors || message;
-      }
+      const formattedErrors = Object.entries(data.errors)
+        .map(([field, messages]) => {
+          if (Array.isArray(messages)) {
+            return `${field}: ${messages.join(", ")}`;
+          }
+          return `${field}: ${String(messages)}`;
+        })
+        .join("; ");
+      message = formattedErrors || message;
     } else if (
       data.details &&
       Array.isArray(data.details) &&

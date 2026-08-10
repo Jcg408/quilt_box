@@ -81,6 +81,15 @@ export const fetchDesign = async (id) => {
     return await fetchJson(`/designs/${id}`, { method: "GET" });
   } catch (error) {
     console.error(`Error fetching design ${id}:`, error);
+    if (!error.errors && !error.details) {
+      const wrappedError = new Error(
+        `Failed to fetch design: ${error.message}`,
+      );
+      wrappedError.errors = error.errors || null;
+      wrappedError.details = error.details || null;
+      wrappedError.status = error.status;
+      throw wrappedError;
+    }
     throw error;
   }
 };
