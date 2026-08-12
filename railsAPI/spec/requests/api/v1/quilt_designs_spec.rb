@@ -36,19 +36,26 @@ RSpec.describe 'Api::V1::QuiltDesigns', type: :request do
       post '/api/v1/quilt_designs', params: {
         quilt_design: {
           name: 'Blue Star',
-          status: 'In progress',
           construction: {
             top: 'machine pieced',
             filler: 'batting',
             bottom: 'solid'
           },
-          quilting: 'hand quilted',
+          canvas_data: {
+            board: { width: 60, height: 80 },
+            blocks: []
+          },
+          settings: {
+            grid_enabled: true,
+            snap_to_grid: false
+          },
+          board_dimensions: {
+            width: 60,
+            height: 80,
+            units: 'inches'
+          },
           designed_by: 'Jane',
-          created_by: 'Jane',
-          notes: 'Sample project'
-        }
-      }, headers: {
-        'X-CSRF-Token' => token
+          created_by: 'Jane
       }
 
       expect(response).to have_http_status(:created)
@@ -56,12 +63,13 @@ RSpec.describe 'Api::V1::QuiltDesigns', type: :request do
       expect(body['id']).to be_present
       expect(body['name']).to eq('Blue Star')
       expect(body['construction']).to include('top' => 'machine pieced', 'filler' => 'batting', 'bottom' => 'solid')
-      expect(body['quilting']).to eq('hand quilted')
+      expect(body['canvas_data']).to include('board' => { 'width' => 60, 'height' => 80 }, 'blocks' => [])
+      expect(body['settings']).to include('grid_enabled' => true, 'snap_to_grid' => false)
+      expect(body['board_dimensions']).to include('width' => 60, 'height' => 80, 'units' => 'inches')
       expect(QuiltDesign.count).to eq(1)
       expect(QuiltDesign.first.user).to eq(user)
     end
   end
-
   describe 'GET /api/v1/quilt_designs' do
     it 'returns a list of quilt designs for the authenticated user' do
       auth_user
@@ -69,15 +77,11 @@ RSpec.describe 'Api::V1::QuiltDesigns', type: :request do
       QuiltDesign.create!(
         user: user,
         name: 'Blue Star',
-        status: 'Complete',
-        construction: { top: 'applique', filler: 'cotton', bottom: 'solid' },
-        quilting: 'machine quilted'
+        construction: { top: 'applique', filler: 'cotton', bottom: 'solid' }
       )
 
       get '/api/v1/quilt_designs'
-      expect(response).to have_http_status(:ok)
-
-      body = JSON.parse(response.body)
+      exconstruction: { top: 'applique', filler: 'cotton', bottom: 'solid' }dy)
       expect(body).to be_an(Array)
       expect(body.length).to eq(1)
       expect(body.first['name']).to eq('Blue Star')

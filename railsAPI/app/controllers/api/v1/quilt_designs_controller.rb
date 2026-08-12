@@ -27,7 +27,12 @@ module Api
       end
 
       def update
-        if @quilt_design.update(quilt_design_params)
+        permitted = quilt_design_params
+        image = permitted.delete(:image)
+        @quilt_design.assign_attributes(permitted)
+        @quilt_design.image.attach(image) if image.present?
+
+        if @quilt_design.save
           render json: QuiltDesignSerializer.new(@quilt_design).as_json
         else
           render json: { errors: @quilt_design.errors.to_hash(true) }, status: :unprocessable_entity
@@ -48,18 +53,18 @@ module Api
       def quilt_design_params
         permitted = params.require(:quilt_design).permit(
           :name,
-          :status,
-          :quilting,
           :designed_by,
-          :created_by,
-          :notes,
-          :image,
-          :metadata,
-          :construction
+          :created_byruction,
+          :canvas_data,
+          :settings,
+          :board_dimensions
         )
 
         permitted[:metadata] = parse_json_field(permitted[:metadata])
         permitted[:construction] = parse_json_field(permitted[:construction])
+        permitted[:canvas_data] = parse_json_field(permitted[:canvas_data])
+        permitted[:settings] = parse_json_field(permitted[:settings])
+        permitted[:board_dimensions] = parse_json_field(permitted[:board_dimensions])
 
         permitted
       end

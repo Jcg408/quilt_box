@@ -5,13 +5,13 @@ class QuiltDesign < ApplicationRecord
   has_one_attached :image
 
   attribute :construction, :json, default: {}
+  attribute :canvas_data, :json, default: {}
+  attribute :settings, :json, default: {}
+  attribute :board_dimensions, :json, default: {}
   attribute :metadata, :json, default: {}
 
   validates :name, presence: true
-  validates :status, presence: true
-  validates :quilting, presence: true
-  validates :construction, presence: true
-  validate :image_attached
+  validate :construction_or_canvas_data_present
 
   def image_url
     return unless image.attached?
@@ -32,8 +32,10 @@ class QuiltDesign < ApplicationRecord
 
   private
 
-  def image_attached
-    errors.add(:image, "must be attached") unless image.attached?
+  def construction_or_canvas_data_present
+    return if construction.present? || canvas_data.present?
+
+    errors.add(:base, "must provide construction or canvas data")
   end
 
   def blob_url_options

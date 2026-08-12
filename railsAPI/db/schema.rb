@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_08_01_000000) do
+ActiveRecord::Schema[8.1].define(version: 2026_08_12_121000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -43,19 +43,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_01_000000) do
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
   end
 
-  create_table "custom_shapes", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
-    t.datetime "created_at", null: false
-    t.jsonb "metadata", default: {}, null: false
-    t.string "name", null: false
-    t.jsonb "shape_data", default: {}, null: false
-    t.string "shape_type", null: false
-    t.datetime "updated_at", null: false
-    t.uuid "user_id", null: false
-    t.index ["shape_type"], name: "index_custom_shapes_on_shape_type"
-    t.index ["user_id", "name"], name: "index_custom_shapes_on_user_id_and_name", unique: true
-    t.index ["user_id"], name: "index_custom_shapes_on_user_id"
-  end
-
   create_table "block_designs", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.jsonb "canvas_data", default: {}, null: false
     t.datetime "created_at", null: false
@@ -67,10 +54,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_01_000000) do
     t.jsonb "settings", default: {}, null: false
     t.uuid "template_id"
     t.datetime "updated_at", null: false
-    t.uuid "user_id"
+    t.uuid "user_id", null: false
     t.index ["project_id"], name: "index_block_designs_on_project_id"
     t.index ["template_id"], name: "index_block_designs_on_template_id"
     t.index ["user_id"], name: "index_block_designs_on_user_id"
+  end
+
+  create_table "custom_shapes", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.jsonb "metadata", default: {}, null: false
+    t.string "name", null: false
+    t.jsonb "shape_data", default: {}, null: false
+    t.string "shape_type", null: false
+    t.datetime "updated_at", null: false
+    t.uuid "user_id", null: false
+    t.index ["shape_type"], name: "index_custom_shapes_on_shape_type"
+    t.index ["user_id", "name"], name: "index_custom_shapes_on_user_id_and_name", unique: true
+    t.index ["user_id"], name: "index_custom_shapes_on_user_id"
   end
 
   create_table "import_images", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -90,9 +90,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_01_000000) do
     t.string "designed_by"
     t.jsonb "metadata", default: {}, null: false
     t.string "name", null: false
-    t.text "notes"
-    t.string "quilting", default: "hand quilted", null: false
-    t.string "status", default: "In progress", null: false
     t.datetime "updated_at", null: false
     t.uuid "user_id", null: false
     t.index ["user_id"], name: "index_quilt_designs_on_user_id"
