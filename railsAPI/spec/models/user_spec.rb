@@ -27,8 +27,8 @@ RSpec.describe User, type: :model do
   end
 
   describe 'associations' do
-    it 'has many designs with dependent destroy' do
-      association = described_class.reflect_on_association(:designs)
+    it 'has many block designs with dependent destroy' do
+      association = described_class.reflect_on_association(:block_designs)
 
       expect(association).not_to be_nil
       expect(association.macro).to eq(:has_many)

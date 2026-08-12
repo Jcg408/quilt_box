@@ -148,7 +148,10 @@ export function useLibraryPage() {
   );
 
   const navigateHome = useCallback(() => navigate("/"), [navigate]);
-  const navigateEditor = useCallback(() => navigate("/editor"), [navigate]);
+  const navigateEditor = useCallback(
+    () => navigate("/block-editor"),
+    [navigate],
+  );
 
   return {
     selectedSection,

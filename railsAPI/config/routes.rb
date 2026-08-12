@@ -14,11 +14,11 @@ Rails.application.routes.draw do
       resource :csrf_token, only: [ :show ], controller: "csrf_tokens"
       resources :password_resets, only: [ :create ]
 
-      resources :designs, only: %i[index show create update destroy] do
+      resources :block_designs, only: %i[index show create update destroy] do
         member do
-          get "export/png", to: "designs#export_png", as: "export_png"
-          get "export/svg", to: "designs#export_svg", as: "export_svg"
-          get "export/template", to: "designs#export_template", as: "export_template"
+          get "export/png", to: "block_designs#export_png", as: "export_png"
+          get "export/svg", to: "block_designs#export_svg", as: "export_svg"
+          get "export/template", to: "block_designs#export_template", as: "export_template"
         end
       end
 

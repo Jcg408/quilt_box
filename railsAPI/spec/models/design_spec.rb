@@ -1,16 +1,16 @@
 require 'rails_helper'
 require 'base64'
 
-RSpec.describe Design, type: :model do
+RSpec.describe BlockDesign, type: :model do
   describe 'validations' do
     it 'is valid with a name' do
-      design = Design.new(name: 'Sampler Quilt')
+      design = BlockDesign.new(name: 'Sampler Quilt')
 
       expect(design).to be_valid
     end
 
     it 'is invalid without a name' do
-      design = Design.new(name: nil)
+      design = BlockDesign.new(name: nil)
 
       expect(design).not_to be_valid
       expect(design.errors[:name]).to include("can't be blank")
@@ -26,13 +26,13 @@ RSpec.describe Design, type: :model do
     end
 
     it 'returns nil when no thumbnail is attached' do
-      design = Design.new(name: 'Sampler Quilt')
+      design = BlockDesign.new(name: 'Sampler Quilt')
 
       expect(design.thumbnail_url).to be_nil
     end
 
     it 'returns a representation URL when a thumbnail is attached' do
-      design = Design.create!(name: 'Sampler Quilt')
+      design = BlockDesign.create!(name: 'Sampler Quilt')
       png_data = Base64.decode64(
         'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR4nGMAAQAABQABDQottAAAAABJRU5ErkJggg=='
       )

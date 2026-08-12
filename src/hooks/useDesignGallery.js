@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
-import { deleteDesign, fetchDesigns } from "../api/designsApi.js";
+import {
+  deleteBlockDesign,
+  fetchBlockDesigns,
+} from "../api/blockDesignsApi.js";
 
 const createDownloadFilename = (name) => {
   const slug = (name || "quilt-design")
@@ -20,7 +23,7 @@ export function useDesignGallery() {
     setError(null);
 
     try {
-      const data = await fetchDesigns();
+      const data = await fetchBlockDesigns();
       setDesigns(data);
     } catch (fetchError) {
       setError(fetchError.message || "Failed to load designs.");
@@ -49,7 +52,7 @@ export function useDesignGallery() {
       setError(null);
 
       try {
-        await deleteDesign(designId);
+        await deleteBlockDesign(designId);
         setDesigns((current) =>
           current.filter((design) => design.id !== designId),
         );

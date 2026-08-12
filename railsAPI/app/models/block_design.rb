@@ -1,4 +1,4 @@
-class Design < ApplicationRecord
+class BlockDesign < ApplicationRecord
   belongs_to :user, optional: true
   belongs_to :project, optional: true
   belongs_to :template, optional: true

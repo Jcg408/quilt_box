@@ -1,6 +1,10 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import { createDesign, updateDesign, fetchDesign } from "../api/designsApi.js";
+import {
+  createBlockDesign,
+  updateBlockDesign,
+  fetchBlockDesign,
+} from "../api/blockDesignsApi.js";
 
 export function useDesignManager(stageRef, canvasState, shapes, shapeActions) {
   const { designId } = useParams();
@@ -121,8 +125,8 @@ export function useDesignManager(stageRef, canvasState, shapes, shapeActions) {
       });
 
       const savedDesign = currentDesignId
-        ? await updateDesign(currentDesignId, payload)
-        : await createDesign(payload);
+        ? await updateBlockDesign(currentDesignId, payload)
+        : await createBlockDesign(payload);
 
       setCurrentDesignId(savedDesign.id);
       setCurrentDesignName(savedDesign.name || name);
@@ -202,7 +206,7 @@ export function useDesignManager(stageRef, canvasState, shapes, shapeActions) {
       setLoadError(null);
 
       try {
-        const design = await fetchDesign(designId);
+        const design = await fetchBlockDesign(designId);
         const canvasData = parseJsonField(design.canvas_data);
         const settings = parseJsonField(design.settings);
 

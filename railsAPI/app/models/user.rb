@@ -1,7 +1,7 @@
 class User < ApplicationRecord
   has_secure_password
 
-  has_many :designs, dependent: :destroy
+  has_many :block_designs, dependent: :destroy
   has_many :import_images, dependent: :destroy
   has_many :custom_shapes, dependent: :destroy
   has_many :quilt_designs, dependent: :destroy

@@ -112,7 +112,7 @@ function LandingPage() {
                   <ul className="flex flex-col gap-3 text-sm sm:text-base text-theme-blue md:flex-row md:gap-8 md:items-center">
                     <li>
                       <Link
-                        to="/editor"
+                        to="/block-editor"
                         className="font-medium cursor-default transition duration-200 ease-in-out hover:opacity-80"
                         onClick={() => setIsMenuOpen(false)}
                       >
@@ -121,7 +121,7 @@ function LandingPage() {
                     </li>
                     <li>
                       <Link
-                        to="/quilt-board"
+                        to="/quilt-editor"
                         className="font-medium cursor-default transition duration-200 ease-in-out hover:opacity-80"
                         onClick={() => setIsMenuOpen(false)}
                       >
@@ -248,7 +248,7 @@ function LandingPage() {
               className="mt-6 rounded-2xl z-20 px-5 py-3 text-base font-bold bg-get-started text-white transition hover:bg-hover-blue md:text-lg"
               onClick={async () => {
                 await markEditorVisited();
-                navigate("/editor");
+                navigate("/block-editor");
               }}
               aria-label="Get started by creating a block design"
             >

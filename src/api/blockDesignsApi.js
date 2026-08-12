@@ -17,7 +17,7 @@ const dataUrlToFile = async (dataUrl, filename = "thumbnail.png") => {
 const appendField = (formData, fieldKey, value, asJson = false) => {
   if (value === undefined) return;
   formData.append(
-    `design[${fieldKey}]`,
+    `block_design[${fieldKey}]`,
     asJson ? JSON.stringify(value) : value,
   );
 };
@@ -41,14 +41,14 @@ const buildDesignFormData = async (design) => {
   if (design.thumbnail) {
     if (design.thumbnail instanceof Blob || design.thumbnail instanceof File) {
       formData.append(
-        "design[thumbnail]",
+        "block_design[thumbnail]",
         design.thumbnail,
         design.thumbnail.name || "thumbnail.png",
       );
     } else if (typeof design.thumbnail === "string") {
       const thumbnailFile = await dataUrlToFile(design.thumbnail);
       if (thumbnailFile) {
-        formData.append("design[thumbnail]", thumbnailFile);
+        formData.append("block_design[thumbnail]", thumbnailFile);
       }
     }
   }
@@ -61,11 +61,11 @@ const buildDesignFormData = async (design) => {
  * @returns {Promise<Array>} Array of design objects
  * @throws {Error} If the request fails
  */
-export const fetchDesigns = async () => {
+export const fetchBlockDesigns = async () => {
   try {
-    return await fetchJson("/designs", { method: "GET" });
+    return await fetchJson("/block_designs", { method: "GET" });
   } catch (error) {
-    console.error("Error fetching designs:", error);
+    console.error("Error fetching block designs:", error);
     throw error;
   }
 };
@@ -76,14 +76,14 @@ export const fetchDesigns = async () => {
  * @returns {Promise<Object>} Design object
  * @throws {Error} If the request fails
  */
-export const fetchDesign = async (id) => {
+export const fetchBlockDesign = async (id) => {
   try {
-    return await fetchJson(`/designs/${id}`, { method: "GET" });
+    return await fetchJson(`/block_designs/${id}`, { method: "GET" });
   } catch (error) {
-    console.error(`Error fetching design ${id}:`, error);
+    console.error(`Error fetching block design ${id}:`, error);
     if (!error.errors && !error.details) {
       const wrappedError = new Error(
-        `Failed to fetch design: ${error.message}`,
+        `Failed to fetch block design: ${error.message}`,
       );
       wrappedError.errors = error.errors || null;
       wrappedError.details = error.details || null;
@@ -106,16 +106,16 @@ export const fetchDesign = async (id) => {
  * @returns {Promise<Object>} Created design object
  * @throws {Error} If the request fails
  */
-export const createDesign = async (design) => {
+export const createBlockDesign = async (design) => {
   try {
     const formData = await buildDesignFormData(design);
 
-    return await fetchFormData("/designs", {
+    return await fetchFormData("/block_designs", {
       method: "POST",
       body: formData,
     });
   } catch (error) {
-    console.error("Error creating design:", error);
+    console.error("Error creating block design:", error);
     throw error;
   }
 };
@@ -133,16 +133,16 @@ export const createDesign = async (design) => {
  * @returns {Promise<Object>} Updated design object
  * @throws {Error} If the request fails
  */
-export const updateDesign = async (id, design) => {
+export const updateBlockDesign = async (id, design) => {
   try {
     const formData = await buildDesignFormData(design);
 
-    return await fetchFormData(`/designs/${id}`, {
+    return await fetchFormData(`/block_designs/${id}`, {
       method: "PUT",
       body: formData,
     });
   } catch (error) {
-    console.error(`Error updating design ${id}:`, error);
+    console.error(`Error updating block design ${id}:`, error);
     throw error;
   }
 };
@@ -153,11 +153,11 @@ export const updateDesign = async (id, design) => {
  * @returns {Promise<void>} Resolves when deletion succeeds
  * @throws {Error} If the request fails
  */
-export const deleteDesign = async (id) => {
+export const deleteBlockDesign = async (id) => {
   try {
-    await fetchJson(`/designs/${id}`, { method: "DELETE" });
+    await fetchJson(`/block_designs/${id}`, { method: "DELETE" });
   } catch (error) {
-    console.error(`Error deleting design ${id}:`, error);
+    console.error(`Error deleting block design ${id}:`, error);
     throw error;
   }
 };

@@ -20,10 +20,10 @@ function App() {
           <Route path="/quilt-designs" element={<QuiltDesignsPage />} />
           <Route path="/library" element={<LibraryPage />} />
           <Route path="/library/:section" element={<LibraryPage />} />
-          <Route path="/editor" element={<QuiltEditor />} />
-          <Route path="/editor/:designId" element={<QuiltEditor />} />
-          <Route path="/quilt-board" element={<QuiltBoardEditor />} />
-          <Route path="/quilt-board/:quiltId" element={<QuiltBoardEditor />} />
+          <Route path="/block-editor" element={<QuiltEditor />} />
+          <Route path="/block-editor/:designId" element={<QuiltEditor />} />
+          <Route path="/quilt-editor" element={<QuiltBoardEditor />} />
+          <Route path="/quilt-editor/:quiltId" element={<QuiltBoardEditor />} />
         </Routes>
       </AuthProvider>
     </BrowserRouter>

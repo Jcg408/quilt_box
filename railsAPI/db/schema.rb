@@ -56,7 +56,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_01_000000) do
     t.index ["user_id"], name: "index_custom_shapes_on_user_id"
   end
 
-  create_table "designs", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+  create_table "block_designs", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.jsonb "canvas_data", default: {}, null: false
     t.datetime "created_at", null: false
     t.text "description"
@@ -68,9 +68,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_01_000000) do
     t.uuid "template_id"
     t.datetime "updated_at", null: false
     t.uuid "user_id"
-    t.index ["project_id"], name: "index_designs_on_project_id"
-    t.index ["template_id"], name: "index_designs_on_template_id"
-    t.index ["user_id"], name: "index_designs_on_user_id"
+    t.index ["project_id"], name: "index_block_designs_on_project_id"
+    t.index ["template_id"], name: "index_block_designs_on_template_id"
+    t.index ["user_id"], name: "index_block_designs_on_user_id"
   end
 
   create_table "import_images", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|

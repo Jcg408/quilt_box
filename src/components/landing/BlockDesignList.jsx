@@ -11,7 +11,7 @@ function BlockDesignList() {
     useDesignGallery();
 
   const handleEditDesign = (designId) => {
-    navigate(`/editor/${designId}`);
+    navigate(`/block-editor/${designId}`);
   };
 
   return (
@@ -36,7 +36,7 @@ function BlockDesignList() {
           <button
             type="button"
             className="btn-nav-blue"
-            onClick={() => navigate("/editor")}
+            onClick={() => navigate("/block-editor")}
           >
             Block Design Canvas
           </button>
