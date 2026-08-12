@@ -3,7 +3,6 @@ class User < ApplicationRecord
 
   has_many :block_designs, dependent: :destroy
   has_many :import_images, dependent: :destroy
-  has_many :custom_shapes, dependent: :destroy
   has_many :quilt_designs, dependent: :destroy
 
   before_validation :downcase_email

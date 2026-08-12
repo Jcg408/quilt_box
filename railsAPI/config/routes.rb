@@ -22,7 +22,6 @@ Rails.application.routes.draw do
         end
       end
 
-      resources :custom_shapes, only: %i[index create destroy]
       resources :import_images, only: %i[index show create update destroy]
       resources :quilt_designs, only: %i[index show create update destroy]
     end
