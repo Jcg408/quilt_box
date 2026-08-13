@@ -36,7 +36,7 @@ function CanvasHeader({
         isOpen={isOpen}
         onToggleOpen={() => setIsOpen((current) => !current)}
         homeLink="/"
-        galleryLink="/designs"
+        galleryLink="/block-designs"
         galleryLabel="Block Design Gallery"
         additionalButtons={
           <button

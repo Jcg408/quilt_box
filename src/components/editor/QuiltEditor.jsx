@@ -256,7 +256,7 @@ function QuiltEditor() {
               try {
                 await saveDesign(values);
                 closeDesignForm();
-                navigate("/designs");
+                navigate("/block-designs");
               } catch {
                 // keep the modal open so the user can fix validation issues
               }

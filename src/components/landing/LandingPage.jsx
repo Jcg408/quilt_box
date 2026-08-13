@@ -150,7 +150,7 @@ function LandingPage() {
                       <ul className="invisible absolute left-0 top-full z-20 mt-2 min-w-48 rounded-2xl bg-white/95 border border-slate-200 p-3 text-sm text-theme-blue shadow-xl opacity-0 transition duration-200 ease-in-out group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
                         <li>
                           <Link
-                            to="/designs"
+                            to="/block-designs"
                             className="block rounded-xl px-3 py-2 text-sm font-medium transition hover:bg-slate-100"
                             onClick={() => setIsMenuOpen(false)}
                           >

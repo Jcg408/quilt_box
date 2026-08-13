@@ -2,7 +2,7 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext.jsx";
 import BlockDesignList from "./BlockDesignList";
 
-function DesignsPage() {
+function BlockDesignsPage() {
   const { user, loading } = useAuth();
   const navigate = useNavigate();
 
@@ -51,4 +51,4 @@ function DesignsPage() {
   );
 }
 
-export default DesignsPage;
+export default BlockDesignsPage;

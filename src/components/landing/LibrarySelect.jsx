@@ -3,7 +3,7 @@ import Select from "react-select";
 
 export default function LibrarySelect({ navigate, setIsMenuOpen }) {
   const options = [
-    { value: "/designs", label: "Block Design Gallery" },
+    { value: "/block-designs", label: "Block Design Gallery" },
     { value: "/quilt-designs", label: "Quilt Design Gallery" },
     { value: "/library/fabric-calculator", label: "Fabric Calculator" },
     { value: "/library/fabric-swatches", label: "Fabric Samples" },
@@ -42,7 +42,7 @@ export default function LibrarySelect({ navigate, setIsMenuOpen }) {
             border: "none",
             boxShadow: "1px",
             outline: "none",
-            backgroundColor: "fff"
+            backgroundColor: "fff",
           }),
           placeholder: (base) => ({
             ...base,

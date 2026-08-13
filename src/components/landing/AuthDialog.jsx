@@ -88,7 +88,7 @@ function AuthDialog({ isOpen, initialMode = "login", onClose }) {
       } else {
         await login(formState.email.trim(), formState.password);
         handleClose();
-        navigate("/designs");
+        navigate("/block-designs");
       }
     } catch (error) {
       setLoginError(error.message || "Failed to authenticate.");
