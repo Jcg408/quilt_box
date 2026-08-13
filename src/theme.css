@@ -9,9 +9,9 @@
   --color-hover-gold: #edc65c;
   --color-title-blue: #181e54; 
   --color-get-started: #0d7eddd9;
-  --color-disable-gray: #d9dadb
+  --color-disable-gray: #d9dadb;
+  --color-theme-gray: #ededed;
   }
-  /* Home Button */
 
   .btn-nav-blue {
     @apply rounded-lg bg-theme-blue px-3 sm:px-4 py-1 sm:py-3 font-bold text-white text-xs sm:text-sm hover:bg-hover-blue;
@@ -29,10 +29,41 @@
     @apply rounded-lg border border-theme-blue text-xs sm:text-sm font-semibold text-theme-blue px-3 sm:px-4 py-1 sm:py-3
   }
 
-  .block-input-field {
+  .block_input-field {
     @apply rounded-md border border-theme-blue text-xs sm:text-sm px-1 sm:px-2 py-1 sm:py-2
   }
 
   .landing-icon {
     @apply h-7 w-7 sm:h-10 sm:w-10 md:h-14 md:w-14
+  }
+  /* Grid legend */
+
+  .legend-item {
+    @apply gap-1 py-1 px-1 bg-[#f5f7f9] border-[#dbeef7] rounded-lg
+  }
+
+  .legend-label {
+    @apply inline-block text-xs sm:text-sm font-medium tracking-tight sm:tracking-normal text-theme-blue
+  }
+
+  .legend-value {
+    @apply inline-block sm:px-2 text-xs sm:text-sm text-[#334e6d]
+  }
+  
+  /* Properties Panel uses class to trigger an action*/
+
+  .properties-panel {
+    @apply flex min-w-full max-w-full flex-col rounded-3xl bg-white p-5 border border-slate-200 md:min-w-82.5 md:max-w-[320px] md:border-l md:border-t-0 md:p-5
+  }
+
+  .btn-fill-type {
+    @apply px-2 sm:px-3 py-1 sm:py-2 border border-theme-gray rounded-md bg-slate-200 text-theme-blue cursor-pointer font-semibold text-[0.9em] transition-all duration-200
+  }
+
+  .btn-fill-type:hover {
+     @apply bg-theme-light-blue border-theme-blue text-theme-blue;
+  }
+
+  .btn-fill-type.active {
+      @apply bg-theme-blue text-white border-theme-blue;
   }

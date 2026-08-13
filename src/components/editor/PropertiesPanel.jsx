@@ -7,6 +7,7 @@ import { useEditorContext } from "../../contexts/EditorContext.jsx";
 import PanelNavigation from "./PanelNavigation.jsx";
 import ShapeActions from "./ShapeActions.jsx";
 import ShapeProperties from "./ShapeProperties.jsx";
+import "../../styles/PropertiesPanel.css";
 
 function PropertiesPanel() {
   const [activeTab, setActiveTab] = useState("properties");
@@ -61,16 +62,16 @@ function PropertiesPanel() {
   const effectiveActiveTab = selectedShape ? activeTab : "properties";
 
   return (
-    <div className="flex min-w-full max-w-full flex-col rounded-3xl bg-white p-5 border border-slate-200 md:min-w-82.5 md:max-w-[320px] md:border-l md:border-t-0 md:p-5">
-      <div className="mb-4 space-y-4">
-        <div className="flex justify-center">
+    <div className="properties-panel">
+      <div className="properties-panel-header">
+        <div className="properties-title-row">
           <h3 className="sm:mb-2 text-center text-sm sm:text-xl font-semibold text-theme-blue underline">
             Shape Editor
           </h3>
         </div>
-        <div className="w-full rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-theme-blue">
+        <div className="flex-1 w-full rounded-2xl border border-slate-200 bg-slate-50 p-4 text-xs text-theme-blue mb-3">
           <p className="mb-2 text-sm font-semibold text-theme-blue">
-            Customize the selected shape using Shape Properties & Shape Actions.
+            Customize using Shape Properties & Shape Actions.
           </p>
           <p className="text-slate-700">
             For customization tips and guides, visit{" "}
@@ -78,9 +79,9 @@ function PropertiesPanel() {
               to="/library/how-to"
               className="inline-block text-theme-blue font-semibold hover:text-hover-blue underline"
             >
-              How To create a custom shape
+              How to create a custom shape
             </Link>{" "}
-            in the How To section.
+            in the 'How To...' section.
           </p>
         </div>
         <PanelNavigation

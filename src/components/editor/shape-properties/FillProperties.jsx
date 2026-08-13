@@ -24,12 +24,12 @@ export default function FillProperties({
 
   return (
     <>
-      <div className="property-group">
-        <label>Fill Type</label>
-        <div className="fill-type-options">
+      <div className="relative text-center visible mb-4 text-sm font-semibold">
+        <label >Choose Fill Type</label>
+        <div className="flex mt-1 gap-4 sm:gap-6 justify-center">
           <button
             type="button"
-            className={`fill-type-button ${!isImageFill ? "active" : ""}`}
+            className={`btn-fill-type ${!isImageFill ? "active" : ""}`}
             onClick={() =>
               onUpdateShape(selectedShape.id, {
                 fillType: "color",
@@ -41,7 +41,7 @@ export default function FillProperties({
           </button>
           <button
             type="button"
-            className={`fill-type-button ${isImageFill ? "active" : ""}`}
+            className={`btn-fill-type ${isImageFill ? "active" : ""}`}
             onClick={() =>
               onUpdateShape(selectedShape.id, {
                 fillType: "image",
@@ -58,8 +58,8 @@ export default function FillProperties({
       </div>
 
       {isImageFill ? (
-        <div className="property-group">
-          <label>Fabric Swatch</label>
+        <div className="relative visible mb-4">
+          <label className="text-sm sm:text-normal mb-2 font-semibold">Fabric Swatch</label>
           {swatchesLoading ? (
             <p className="text-sm text-slate-600">Loading swatches...</p>
           ) : swatchesError ? (
@@ -202,37 +202,37 @@ export default function FillProperties({
       )}
 
       {!isImageFill && colorHistory.length > 0 && (
-        <div className="property-group">
+        <div className="relative overflow-visible mb-5">
           <label>Recent Colors</label>
-          <div className="color-history">
-            <div className="color-history-row">
-              <span className="history-label">Fill:</span>
+          <div className="flex flex-col gap-1.5 mt-2 items">
+            <div className="flex align-center gap-1">
+              <span className="text-xs sm:text-sm text-theme-blue w-11.25">Fill:</span>
               {colorHistory.map((color) => (
                 <button
                   key={`fill-${color}`}
-                  className="history-color-swatch"
+                  className="w-3.75 h-3.75 border border-theme-gray rounded-sm cursor-pointer"
                   style={{ backgroundColor: color }}
                   onClick={() => applyHistoryColor(color, true)}
                   title={`Apply ${color} to fill`}
                 />
               ))}
             </div>
-            <div className="color-history-row">
-              <span className="history-label">Stroke:</span>
+            <div className="flex align-center gap-1">
+              <span className="text-xs sm:text-sm text-theme-blue w-11.25">Stroke:</span>
               {colorHistory.map((color) => (
                 <button
                   key={`stroke-${color}`}
-                  className="history-color-swatch"
+                  className="w-3.75 h-3.75 border border-theme-gray rounded-sm cursor-pointer"
                   style={{ backgroundColor: color }}
                   onClick={() => applyHistoryColor(color, false)}
                   title={`Apply ${color} to stroke`}
                 />
               ))}
             </div>
-            <div className="history-clear-row">
+            <div className="mt-1.5">
               <button
                 type="button"
-                className="clear-history-button"
+                className="flex py-1 px-2 rounded-sm text-xs font-semibold text-white bg-theme-blue hover:bg-theme-light-blue"
                 onClick={clearColorHistory}
               >
                 Clear recent colors
