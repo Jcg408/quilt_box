@@ -1,10 +1,12 @@
 import { useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQuiltBoardEditor } from "../../hooks/useQuiltBoardEditor.js";
+import { useQuiltBoardSave } from "../../hooks/useQuiltBoardSave.js";
 import { EditorProvider } from "../../contexts/EditorContext.jsx";
 import QuiltBoardCanvas from "./QuiltBoardCanvas.jsx";
 import QuiltBoardSidebar from "./QuiltBoardSidebar.jsx";
 import BoardHeaderControls from "./BoardHeaderControls.jsx";
+import CreateDesignForm from "./CreateDesignForm";
 import "../../styles/QuiltEditor.css";
 
 export default function QuiltBoardEditor() {
@@ -39,6 +41,20 @@ export default function QuiltBoardEditor() {
     toggleSnapToGrid,
     toggleCenterGuides,
   } = useQuiltBoardEditor(stageRef);
+
+  const {
+    formValues,
+    setFormValues,
+    isSaveFormOpen,
+    openSaveForm,
+    closeSaveForm,
+    isSaving: isSaveDesignSaving,
+    saveMessage,
+    validationErrors,
+    isSaveFormValid,
+    saveDesign,
+    hasPlacedBlocks,
+  } = useQuiltBoardSave(stageRef, board);
 
   const editorContextValue = useMemo(
     () => ({
@@ -97,6 +113,25 @@ export default function QuiltBoardEditor() {
               galleryLabel="Quilt Gallery"
               galleryItems={galleryItems}
               galleryButtonLabel="Blocks"
+              additionalButtons={
+                <button
+                  type="button"
+                  className={
+                    isSaveDesignSaving || !hasPlacedBlocks
+                      ? "btn-save-disabled"
+                      : "btn-nav-blue"
+                  }
+                  onClick={openSaveForm}
+                  disabled={isSaveDesignSaving || !hasPlacedBlocks}
+                  title={
+                    hasPlacedBlocks
+                      ? "Save current quilt design"
+                      : "Add at least one block before saving"
+                  }
+                >
+                  {isSaveDesignSaving ? "Saving…" : "Save Design"}
+                </button>
+              }
               gridMode={gridMode}
               snapToGrid={snapToGrid}
               showCenterGuides={showCenterGuides}
@@ -121,6 +156,29 @@ export default function QuiltBoardEditor() {
           <QuiltBoardCanvas stageRef={stageRef} zoomLevel={zoomLevel} />
           <QuiltBoardSidebar />
         </div>
+
+        {isSaveFormOpen && (
+          <CreateDesignForm
+            values={formValues}
+            onChange={setFormValues}
+            onSubmit={async (values) => {
+              try {
+                await saveDesign(values);
+                closeSaveForm();
+                navigate("/quilt-designs");
+              } catch {
+                // keep the modal open for errors
+              }
+            }}
+            onClose={closeSaveForm}
+            isSaving={isSaveDesignSaving}
+            isValid={isSaveFormValid}
+            validationErrors={validationErrors}
+            errorMessage={
+              saveMessage?.startsWith("Save failed") ? saveMessage : null
+            }
+          />
+        )}
       </div>
     </EditorProvider>
   );

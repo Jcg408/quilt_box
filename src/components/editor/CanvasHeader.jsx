@@ -65,6 +65,13 @@ function CanvasHeader({
         onWidthChange={onWidthChange}
         onHeightChange={onHeightChange}
       />
+      <button
+        type="button"
+        className="quick-ref-button"
+        onClick={() => setShowQuickReference((value) => !value)}
+      >
+        Quick References
+      </button>
 
       {showQuickReference && (
         <div

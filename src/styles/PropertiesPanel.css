@@ -1,4 +1,3 @@
-
 .quick-ref-button {
   padding: 8px 12px;
   border: 1px solid #0c4d70;
@@ -49,7 +48,7 @@
   color: white;
   border-color: #0c4d70;
 }
-/* -check other props */
+/* -check other components before removing - started tailwind replacement */
 .property-group {
   position: relative;
   overflow: visible;

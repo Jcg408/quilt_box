@@ -104,8 +104,33 @@ export function useQuiltDesignsPage() {
   }, []);
 
   const navigateHome = useCallback(() => navigate("/"), [navigate]);
+  const handleDownloadQuilt = useCallback((quilt) => {
+    if (!quilt) return;
+
+    const downloadUrl =
+      quilt?.image_url || quilt?.thumbnail?.url || quilt?.thumbnail_url;
+
+    if (!downloadUrl) {
+      setError("No image available for download.");
+      return;
+    }
+
+    const sanitizedName = (quilt.name || "quilt-design")
+      .toLowerCase()
+      .replace(/[^a-z0-9-_]+/g, "-")
+      .replace(/^-+|-+$/g, "");
+
+    const filename = `${sanitizedName || "quilt-design"}.png`;
+    const anchor = document.createElement("a");
+    anchor.href = downloadUrl;
+    anchor.download = filename;
+    document.body.appendChild(anchor);
+    anchor.click();
+    document.body.removeChild(anchor);
+  }, []);
+
   const navigateEditor = useCallback(
-    () => navigate("/block-editor"),
+    () => navigate("/quilt-editor"),
     [navigate],
   );
 
@@ -121,6 +146,7 @@ export function useQuiltDesignsPage() {
     handleCloseDialog,
     handleQuiltSubmit,
     handleDeleteQuilt,
+    handleDownloadQuilt,
     navigateHome,
     navigateEditor,
   };
