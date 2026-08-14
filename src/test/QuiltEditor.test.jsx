@@ -1,5 +1,5 @@
 /**
- * QuiltEditor Component Tests
+ * BlockEditor Component Tests
  *
  * Focus: Testing application logic and state management, NOT third-party libraries.
  *
@@ -18,7 +18,7 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { BrowserRouter } from "react-router-dom";
-import QuiltEditor from "../components/editor/QuiltEditor";
+import BlockEditor from "../components/editor/BlockEditor";
 
 // Helper to render with router
 const renderWithRouter = (component) => {
@@ -59,9 +59,9 @@ HTMLCanvasElement.prototype.getContext = vi.fn(() => ({
   clip: vi.fn(),
 }));
 
-describe("QuiltEditor - Grid State Management", () => {
+describe("BlockEditor - Grid State Management", () => {
   it("cycles through grid modes: full → dots → off → full", () => {
-    renderWithRouter(<QuiltEditor />);
+    renderWithRouter(<BlockEditor />);
     const gridButton = screen.getByText(/Grid:/);
 
     // Initial state
@@ -81,9 +81,9 @@ describe("QuiltEditor - Grid State Management", () => {
   });
 });
 
-describe("QuiltEditor - Canvas Size Logic", () => {
+describe("BlockEditor - Canvas Size Logic", () => {
   it("updates width when input changes", () => {
-    renderWithRouter(<QuiltEditor />);
+    renderWithRouter(<BlockEditor />);
     const widthInput = screen.getByLabelText("Block Width:");
 
     expect(widthInput.value).toBe("4");
@@ -93,7 +93,7 @@ describe("QuiltEditor - Canvas Size Logic", () => {
   });
 
   it("updates height when input changes", () => {
-    renderWithRouter(<QuiltEditor />);
+    renderWithRouter(<BlockEditor />);
     const heightInput = screen.getByLabelText("Block Height:");
 
     expect(heightInput.value).toBe("4");
@@ -103,7 +103,7 @@ describe("QuiltEditor - Canvas Size Logic", () => {
   });
 
   it("clamps width to minimum 2 inches", () => {
-    renderWithRouter(<QuiltEditor />);
+    renderWithRouter(<BlockEditor />);
     const widthInput = screen.getByLabelText("Block Width:");
 
     fireEvent.change(widthInput, { target: { value: "1" } });
@@ -111,7 +111,7 @@ describe("QuiltEditor - Canvas Size Logic", () => {
   });
 
   it("clamps width to maximum 24 inches", () => {
-    renderWithRouter(<QuiltEditor />);
+    renderWithRouter(<BlockEditor />);
     const widthInput = screen.getByLabelText("Block Width:");
 
     fireEvent.change(widthInput, { target: { value: "30" } });
@@ -119,7 +119,7 @@ describe("QuiltEditor - Canvas Size Logic", () => {
   });
 
   it("clamps height to minimum 2 inches", () => {
-    renderWithRouter(<QuiltEditor />);
+    renderWithRouter(<BlockEditor />);
     const heightInput = screen.getByLabelText("Block Height:");
 
     fireEvent.change(heightInput, { target: { value: "0.5" } });
@@ -127,7 +127,7 @@ describe("QuiltEditor - Canvas Size Logic", () => {
   });
 
   it("clamps height to maximum 24 inches", () => {
-    renderWithRouter(<QuiltEditor />);
+    renderWithRouter(<BlockEditor />);
     const heightInput = screen.getByLabelText("Block Height:");
 
     fireEvent.change(heightInput, { target: { value: "50" } });
@@ -135,9 +135,9 @@ describe("QuiltEditor - Canvas Size Logic", () => {
   });
 });
 
-describe("QuiltEditor - Integration", () => {
+describe("BlockEditor - Integration", () => {
   it("maintains state across multiple user interactions", () => {
-    renderWithRouter(<QuiltEditor />);
+    renderWithRouter(<BlockEditor />);
 
     // Change grid mode
     const gridButton = screen.getByText(/Grid:/);

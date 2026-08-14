@@ -5,11 +5,11 @@ import CreateDesignForm from "./CreateDesignForm";
 import EditorCanvas from "./EditorCanvas";
 import EditorSidebar from "./EditorSidebar";
 import Toolbar from "./Toolbar";
-import { useQuiltEditor } from "../../hooks/useQuiltEditor.js";
+import { useBlockEditor } from "../../hooks/useBlockEditor.js";
 import { EditorProvider } from "../../contexts/EditorContext.jsx";
-import "../../styles/QuiltEditor.css";
+import "../../styles/BlockEditor.css";
 
-function QuiltEditor() {
+function BlockEditor() {
   const stageRef = useRef(null);
   const [fillDragMode, setFillDragMode] = useState(false);
 
@@ -23,7 +23,7 @@ function QuiltEditor() {
     pathEditing,
     actions,
     design,
-  } = useQuiltEditor(stageRef, {
+  } = useBlockEditor(stageRef, {
     onSelectionCleared: () => setFillDragMode(false),
   });
 
@@ -290,4 +290,4 @@ function QuiltEditor() {
   );
 }
 
-export default QuiltEditor;
+export default BlockEditor;

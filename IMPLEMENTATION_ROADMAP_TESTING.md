@@ -10,7 +10,6 @@ This document captures the testing strategy, current coverage, and follow-up qua
 
 - ✅ `src/test/shapeHelpers.test.js` — core shape helper operations: copy, paste, flip, layer ordering, move
 - ✅ `src/test/historyManager.test.js` — undo/redo history management
-- ✅ `src/test/QuiltEditor.test.jsx` — grid state cycling and canvas validation workflows
 - ✅ `src/test/LandingPage.test.jsx` — landing page smoke tests
 - ✅ `src/test/FabricCalculatorSection.test.jsx` — fabric calculator UI and unit toggle coverage
 - ✅ `src/test/designsApi.test.js` — API client calls, including FormData and thumbnail upload behavior

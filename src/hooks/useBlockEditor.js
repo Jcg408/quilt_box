@@ -6,7 +6,7 @@ import { useShapeOperations } from "./useShapeOperations.js";
 import { useKeyboardShortcuts } from "./useKeyboardShortcuts.js";
 import { useTransformManager } from "./useTransformManager.js";
 
-export function useQuiltEditor(stageRef, selectionOptions = {}) {
+export function useBlockEditor(stageRef, selectionOptions = {}) {
   const canvasState = useCanvasState();
   const selection = useShapeSelection(selectionOptions);
   const shapeOperations = useShapeOperations(selection.clearSelection, {
