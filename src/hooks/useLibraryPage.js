@@ -1,11 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useImportImages } from "../hooks/useImportImages.js";
-import {
-  createQuiltDesign,
-  fetchQuiltDesigns,
-} from "../api/quiltDesignsApi.js";
-
 const sections = [
   {
     value: "fabric-calculator",
@@ -36,10 +31,6 @@ export function useLibraryPage() {
   const navigate = useNavigate();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingSwatch, setEditingSwatch] = useState(null);
-  const [quilts, setQuilts] = useState([]);
-  const [quiltsLoading, setQuiltsLoading] = useState(false);
-  const [quiltsError, setQuiltsError] = useState(null);
-  const [isQuiltDialogOpen, setIsQuiltDialogOpen] = useState(false);
 
   const selectedSection = useMemo(
     () => sections.find((item) => item.value === section) || sections[0],
@@ -62,25 +53,6 @@ export function useLibraryPage() {
     setIsDialogOpen(true);
   }, [clearError]);
 
-  const handleOpenQuiltDialog = useCallback(() => {
-    clearError();
-    setIsQuiltDialogOpen(true);
-  }, [clearError]);
-
-  const loadQuiltDesigns = useCallback(async () => {
-    setQuiltsLoading(true);
-    setQuiltsError(null);
-
-    try {
-      const data = await fetchQuiltDesigns();
-      setQuilts(data);
-    } catch (loadError) {
-      setQuiltsError(loadError.message || "Failed to load quilt designs.");
-    } finally {
-      setQuiltsLoading(false);
-    }
-  }, []);
-
   const handleEditSwatch = useCallback(
     (swatch) => {
       clearError();
@@ -96,10 +68,6 @@ export function useLibraryPage() {
     setIsDialogOpen(false);
   }, [clearError]);
 
-  const handleCloseQuiltDialog = useCallback(() => {
-    clearError();
-    setIsQuiltDialogOpen(false);
-  }, [clearError]);
 
   const handleDialogSubmit = useCallback(
     async (formData) => {
@@ -114,23 +82,6 @@ export function useLibraryPage() {
     },
     [createSwatch, editingSwatch, updateSwatch],
   );
-
-  const handleQuiltSubmit = useCallback(async (quiltData) => {
-    const saved = await createQuiltDesign({
-      ...quiltData,
-      designedBy: quiltData.designedBy,
-      createdBy: quiltData.createdBy,
-    });
-
-    setQuilts((current) => [saved, ...current]);
-    setIsQuiltDialogOpen(false);
-  }, []);
-
-  useEffect(() => {
-    if (selectedSection.value === "quilt-designs") {
-      loadQuiltDesigns();
-    }
-  }, [loadQuiltDesigns, selectedSection.value]);
 
   const handleDeleteSwatch = useCallback(
     async (swatchId) => {
@@ -160,17 +111,10 @@ export function useLibraryPage() {
     error,
     isDialogOpen,
     editingSwatch,
-    quilts,
-    quiltsLoading,
-    quiltsError,
-    isQuiltDialogOpen,
     handleOpenDialog,
-    handleOpenQuiltDialog,
     handleEditSwatch,
     handleCloseDialog,
-    handleCloseQuiltDialog,
     handleDialogSubmit,
-    handleQuiltSubmit,
     handleDeleteSwatch,
     navigateHome,
     navigateEditor,

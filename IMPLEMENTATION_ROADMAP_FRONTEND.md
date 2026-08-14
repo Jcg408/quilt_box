@@ -18,12 +18,10 @@ This document captures the client-side implementation status for the QuiltBox ed
 - ✅ SVG path editing with anchor point and segment control
 - ✅ Color customization with hex color pickers and color history
 - ✅ Grid system with half-inch and 1-inch display modes
-- ✅ Scrollable Quilt Board Editor with zoom controls and 48"×48" board support
 - ✅ Board center guide lines with toggle support
 - ✅ Undo functionality with history management
 - ✅ Save/load UI wired to Rails API
 - ✅ Design gallery browsing, edit, and delete flows
-- ✅ Quilt Designs library section with backend-persisted quilt project cards, construction metadata, quilting details, designer/maker fields, and image preview
 - ✅ Gallery and tooltip UI improvements: wider desktop cards capped at 4 columns and top-positioned icon tooltips
 - ✅ Responsive UI with desktop and mobile-friendly layouts
 

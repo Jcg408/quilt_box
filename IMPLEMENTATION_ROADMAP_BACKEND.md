@@ -14,7 +14,6 @@ This document captures the backend architecture, Rails API, persistence model, a
 - ✅ Authenticated user-scoped designs
 - ✅ RESTful `Api::V1::DesignsController` with index/show/create/update/destroy
 - ✅ Backend persistence and API support for user design templates and thumbnails
-- ✅ `QuiltDesign` model and RESTful API with image attachment, construction metadata, quilting details, and user-scoped persistence
 - ✅ Multipart form save support for thumbnail and quilt image uploads
 - ✅ CORS enabled for Vite dev origins with credentials support
 - ✅ Standardized API error handling in `Api::BaseController`

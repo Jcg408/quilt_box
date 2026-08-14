@@ -5,12 +5,12 @@ import {
 } from "../api/blockDesignsApi.js";
 
 const createDownloadFilename = (name) => {
-  const slug = (name || "quilt-design")
+  const slug = (name || "block-design")
     .toLowerCase()
     .replace(/[^a-z0-9-_]+/g, "-")
     .replace(/^-+|-+$/g, "");
 
-  return `${slug || "quilt-design"}.png`;
+  return `${slug || "block-design"}.png`;
 };
 
 export function useDesignGallery() {
