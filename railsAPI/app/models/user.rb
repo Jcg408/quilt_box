@@ -2,6 +2,7 @@ class User < ApplicationRecord
   has_secure_password
 
   has_many :block_designs, dependent: :destroy
+  has_many :quilt_designs, dependent: :destroy
   has_many :import_images, dependent: :destroy
 
   before_validation :downcase_email

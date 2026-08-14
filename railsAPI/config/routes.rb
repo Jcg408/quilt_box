@@ -22,6 +22,8 @@ Rails.application.routes.draw do
         end
       end
 
+      resources :quilt_designs, only: %i[index show create update destroy]
+
       resources :import_images, only: %i[index show create update destroy]
     end
   end

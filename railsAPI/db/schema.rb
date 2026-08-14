@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_07_18_210825) do
+ActiveRecord::Schema[8.1].define(version: 2026_08_02_000000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -68,6 +68,24 @@ ActiveRecord::Schema[8.1].define(version: 2026_07_18_210825) do
     t.datetime "updated_at", null: false
     t.uuid "user_id"
     t.index ["user_id"], name: "index_import_images_on_user_id"
+  end
+
+  create_table "quilt_designs", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "background_fill_type", default: "color", null: false
+    t.jsonb "background_fill_value", default: {}, null: false
+    t.string "binding_fill_type", default: "color", null: false
+    t.jsonb "binding_fill_value", default: {}, null: false
+    t.float "binding_width_inches", default: 0.0, null: false
+    t.float "cell_size_inches", default: 12.0, null: false
+    t.integer "columns", default: 10, null: false
+    t.datetime "created_at", null: false
+    t.jsonb "layout_matrix", default: {}, null: false
+    t.string "name", null: false
+    t.text "notes"
+    t.integer "rows", default: 10, null: false
+    t.datetime "updated_at", null: false
+    t.uuid "user_id", null: false
+    t.index ["user_id"], name: "index_quilt_designs_on_user_id"
   end
 
   create_table "solid_queue_blocked_executions", force: :cascade do |t|
@@ -207,6 +225,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_07_18_210825) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "quilt_designs", "users"
   add_foreign_key "solid_queue_blocked_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_claimed_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_failed_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
