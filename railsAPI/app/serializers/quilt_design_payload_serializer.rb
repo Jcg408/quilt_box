@@ -4,7 +4,7 @@ class QuiltDesignPayloadSerializer
   attr_accessor :layout_matrix
 
   validate :layout_matrix_is_hash
-  validate :layout_matrix_cells_are_valid
+  validate :layout_matrix_structure_is_valid
 
   def initialize(attributes = {})
     super(attributes)
@@ -41,12 +41,14 @@ class QuiltDesignPayloadSerializer
     errors.add(:layout_matrix, "must be a JSON object")
   end
 
-  def layout_matrix_cells_are_valid
+  def layout_matrix_structure_is_valid
     return unless layout_matrix.is_a?(Hash)
 
-    cells = layout_matrix["cells"] || layout_matrix[:cells]
-    return if cells.nil?
+    validate_cells(layout_matrix["cells"] || layout_matrix[:cells] || [])
+    validate_blocks(layout_matrix["blocks"] || layout_matrix[:blocks] || [])
+  end
 
+  def validate_cells(cells)
     unless cells.is_a?(Array)
       errors.add(:layout_matrix, "cells must be an array")
       return
@@ -66,5 +68,47 @@ class QuiltDesignPayloadSerializer
         end
       end
     end
+  end
+
+  def validate_blocks(blocks)
+    unless blocks.is_a?(Array)
+      errors.add(:layout_matrix, "blocks must be an array")
+      return
+    end
+
+    blocks.each_with_index do |block, index|
+      unless block.is_a?(Hash)
+        errors.add(:layout_matrix, "block #{index} must be an object")
+        next
+      end
+
+      validate_block_integer_field(block, index, "row")
+      validate_block_integer_field(block, index, "col")
+      validate_block_integer_field(block, index, "width")
+      validate_block_integer_field(block, index, "height")
+      validate_block_type_field(block, index)
+      validate_block_design_id(block, index)
+    end
+  end
+
+  def validate_block_integer_field(block, index, field)
+    value = block[field] || block[field.to_sym]
+    unless value.is_a?(Integer)
+      errors.add(:layout_matrix, "block #{index} must include integer #{field}")
+    end
+  end
+
+  def validate_block_type_field(block, index)
+    type = block["type"] || block[:type]
+    return if type == "block"
+
+    errors.add(:layout_matrix, "block #{index} must have type 'block'")
+  end
+
+  def validate_block_design_id(block, index)
+    value = block["block_design_id"] || block[:block_design_id]
+    return if value.present?
+
+    errors.add(:layout_matrix, "block #{index} must include block_design_id")
   end
 end

@@ -20,7 +20,12 @@ The QuiltBox implementation roadmap has been split into focused layer documents:
    - Add backend payload validation for serialized canvas shapes to ensure safe save data
 - Surface explicit backend validation messages for duplicate save or design validation failures
 
-2. **Fabric Fill UX** — Review in QA, not an active blocker
+2. **Quilt Editor Integration** — Wire the new Quilt editor to backend persistence
+   - Connect `src/components/quilt-editor` to the Rails `QuiltDesign` API
+   - Finalize the `layout_matrix` payload contract for cells and blocks
+   - Keep Tailwind styling and route path changes deferred until editor behavior is stable
+
+3. **Fabric Fill UX** — Review in QA, not an active blocker
    - Fabric fill with scale, offset, and drag repositioning is already functional
    - Monitor usability around the fabric pattern controls during user testing
    - Optimize imported fabric preview images in the API serializer using Active Storage variants, while keeping the original file available for download

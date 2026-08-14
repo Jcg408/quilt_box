@@ -79,7 +79,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_02_000000) do
     t.float "cell_size_inches", default: 12.0, null: false
     t.integer "columns", default: 10, null: false
     t.datetime "created_at", null: false
-    t.jsonb "layout_matrix", default: {}, null: false
+    t.jsonb "layout_matrix", default: {"cells" => [], "blocks" => []}, null: false
     t.string "name", null: false
     t.text "notes"
     t.integer "rows", default: 10, null: false

@@ -22,6 +22,7 @@ This document captures the testing strategy, current coverage, and follow-up qua
    - Add tests for frontend save form validation and backend error rendering
    - Cover design save/update failure cases and UI error display
    - Add request/serializer tests for backend `DesignPayloadSerializer` and canvas shape schema validation
+   - Add coverage for the new Quilt editor load/save flow and `layout_matrix` contract
 
 
 2. **Export Workflow Tests**

@@ -22,6 +22,7 @@ This document captures the client-side implementation status for the QuiltBox ed
 - ✅ Undo functionality with history management
 - ✅ Save/load UI wired to Rails API
 - ✅ Design gallery browsing, edit, and delete flows
+- ⚠️ New separate Quilt editor scaffold in `src/components/quilt-editor` with responsive inch-based board rendering and placeholder Tailwind-ready class names
 - ✅ Gallery and tooltip UI improvements: wider desktop cards capped at 4 columns and top-positioned icon tooltips
 - ✅ Responsive UI with desktop and mobile-friendly layouts
 
@@ -56,6 +57,7 @@ This document captures the client-side implementation status for the QuiltBox ed
 
 ### 🛠 Ready to Build
 - Error banner design for save failures and validation feedback (deferred until UX is decided)
+- Quilt editor backend wiring and `layout_matrix` contract stabilization for `QuiltDesign` persistence
 
 - Export to PNG/SVG
 - Auto-save and local working cache

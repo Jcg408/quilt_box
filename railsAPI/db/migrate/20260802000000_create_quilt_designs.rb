@@ -14,7 +14,7 @@ class CreateQuiltDesigns < ActiveRecord::Migration[8.1]
       t.jsonb :binding_fill_value, null: false, default: {}
       t.string :background_fill_type, null: false, default: "color"
       t.jsonb :background_fill_value, null: false, default: {}
-      t.jsonb :layout_matrix, null: false, default: {}
+      t.jsonb :layout_matrix, null: false, default: {cells: [], blocks: []}
 
       t.timestamps
     end

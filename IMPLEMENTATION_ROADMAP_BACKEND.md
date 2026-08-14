@@ -37,6 +37,7 @@ This document captures the backend architecture, Rails API, persistence model, a
 
 ### 🛠 Ready to Build
 
+- QuiltDesign API contract and serializer validation for the new Quilt editor payload
 - Export generation service and file streaming endpoints
 - Auto-save endpoint / draft persistence strategy
 - Improved backend logging and diagnostics for save failures

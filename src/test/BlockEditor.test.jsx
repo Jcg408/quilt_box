@@ -18,7 +18,7 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { BrowserRouter } from "react-router-dom";
-import BlockEditor from "../components/editor/BlockEditor";
+import BlockEditor from "../components/block-editor/BlockEditor";
 
 // Helper to render with router
 const renderWithRouter = (component) => {

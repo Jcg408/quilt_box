@@ -6,9 +6,9 @@ class QuiltDesign < ApplicationRecord
   validates :cell_size_inches, :binding_width_inches, numericality: { greater_than_or_equal_to: 0 }
 
   def block_design_ids
-    layout_matrix.values
-                 .select { |cell| cell["type"] == "block" }
-                 .map { |cell| cell["block_design_id"] }
-                 .uniq
+    Array(layout_matrix["blocks"] || layout_matrix[:blocks]).flat_map do |block|
+      next [] unless block.is_a?(Hash)
+      block["block_design_id"] || block[:block_design_id]
+    end.compact.uniq
   end
 end
