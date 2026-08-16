@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { fetchBlockDesigns } from "../api/blockDesignsApi.js";
 
 const DEFAULT_LAYOUT_MATRIX = {
   cells: [],
@@ -17,8 +18,36 @@ export function useQuiltEditor() {
   const [backgroundFillValue] = useState({ color: "#ffffff" });
   const [gridMode, setGridMode] = useState("full");
   const [showCenterGuides, setShowCenterGuides] = useState(false);
+  const [blockThumbnails, setBlockThumbnails] = useState({});
 
-  const blockThumbnails = {};
+  useEffect(() => {
+    const loadBlockThumbnails = async () => {
+      try {
+        const designs = await fetchBlockDesigns();
+
+        const thumbnails = designs.reduce((acc, design) => {
+          const id = design?.id ?? design?.block_design_id;
+          const url =
+            design?.thumbnail?.url ||
+            design?.thumbnail_url ||
+            design?.thumbnail_download_url ||
+            null;
+
+          if (id != null && url) {
+            acc[String(id)] = { url };
+          }
+
+          return acc;
+        }, {});
+
+        setBlockThumbnails(thumbnails);
+      } catch (error) {
+        console.error("Failed to load block thumbnails", error);
+      }
+    };
+
+    loadBlockThumbnails();
+  }, []);
 
   const onUpdateBoardDimension = (field, value) => {
     if (value == null || Number.isNaN(value)) return;
@@ -62,33 +91,49 @@ export function useQuiltEditor() {
   };
 
   const addBlockPlacement = (block) => {
-  setLayoutMatrix((current) => ({
-    ...current,
-    blocks: [...current.blocks, block],
-  }));
-};
+    setLayoutMatrix((current) => {
+      const blockDesignId = block.block_design_id;
+      const firstAvailableId = Object.keys(blockThumbnails)[0];
+      const normalizedBlock = {
+        ...block,
+        block_design_id:
+          blockDesignId && blockDesignId !== "sample-4x4"
+            ? blockDesignId
+            : firstAvailableId || blockDesignId,
+      };
 
-const fillCell = (row, col, fill = { type: "fill", fillType: "color", fill: "#f4f4f4" }) => {
-  setLayoutMatrix((current) => {
-    const cells = current.cells.map((r) => [...r]);
-    while (cells.length <= row) {
-      cells.push(Array(columns).fill(null));
-    }
+      return {
+        ...current,
+        blocks: [...current.blocks, normalizedBlock],
+      };
+    });
+  };
 
-    const rowCells = cells[row] ? [...cells[row]] : Array(columns).fill(null);
-    rowCells[col] = fill;
-    cells[row] = rowCells;
+  const fillCell = (
+    row,
+    col,
+    fill = { type: "fill", fillType: "color", fill: "#f4f4f4" },
+  ) => {
+    setLayoutMatrix((current) => {
+      const cells = current.cells.map((r) => [...r]);
+      while (cells.length <= row) {
+        cells.push(Array(columns).fill(null));
+      }
 
-    return {
-      ...current,
-      cells,
-    };
-  });
-};
+      const rowCells = cells[row] ? [...cells[row]] : Array(columns).fill(null);
+      rowCells[col] = fill;
+      cells[row] = rowCells;
 
-const clearBoard = () => {
-  setLayoutMatrix({ cells: [], blocks: [] });
-};
+      return {
+        ...current,
+        cells,
+      };
+    });
+  };
+
+  const clearBoard = () => {
+    setLayoutMatrix({ cells: [], blocks: [] });
+  };
 
   return {
     layoutMatrix,

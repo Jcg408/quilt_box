@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { useNavigate } from "react-router-dom";
 import QuiltBoard from "./QuiltBoard.jsx";
 import { useQuiltEditor } from "../../hooks/useQuiltEditor.js";
 
@@ -25,6 +26,8 @@ export default function QuiltEditor() {
     clearBoard,
   } = useQuiltEditor();
 
+  const navigate = useNavigate();
+
   const boardSizeLabel = useMemo(
     () => `${rows} × ${columns} cells • ${cellSizeInches}" each`,
     [rows, columns, cellSizeInches],
@@ -41,13 +44,21 @@ export default function QuiltEditor() {
             <button
               type="button"
               className="btn-nav-blue"
+              onClick={() => navigate("/")}
+            >
+              Home Page
+            </button>
+            <button
+              type="button"
+              className="btn-nav-blue"
               onClick={() =>
                 addBlockPlacement({
                   row: 0,
                   col: 0,
                   width: 4,
                   height: 4,
-                  block_design_id: "sample-4x4",
+                  block_design_id:
+                    Object.keys(blockThumbnails)[0] || "sample-4x4",
                 })
               }
             >
