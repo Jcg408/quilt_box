@@ -1,6 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
-import { Stage, Layer, Rect, Image as KonvaImage, Line } from "react-konva";
-import GridRenderer from "../block-editor/GridRenderer.jsx";
+import {
+  Stage,
+  Layer,
+  Rect,
+  Image as KonvaImage,
+  Line,
+  Circle,
+} from "react-konva";
 import { useQuiltScale } from "../../hooks/useQuiltScale.js";
 
 export default function QuiltBoard({
@@ -83,46 +89,107 @@ export default function QuiltBoard({
         ? bindingFillValue.color || "#000000"
         : "#000000";
 
+  const showCellGrid = gridMode !== "off";
+  const showCellDots = gridMode === "dots";
+
   return (
-    <div
-      className="quilt-board-container"
-      style={{ width: stageWidth, height: stageHeight }}
-    >
-      <Stage width={stageWidth} height={stageHeight} className="konva-stage">
-        <Layer>
-          <Rect
-            x={boardX}
-            y={boardY}
-            width={boardWidth}
-            height={boardHeight}
-            fill={renderedBackgroundFill}
-          />
+    <div className="quilt-board-container overflow-auto rounded-3xl border border-slate-200 bg-slate-50 p-3 shadow-sm">
+      <div style={{ minWidth: stageWidth, minHeight: stageHeight }}>
+        <Stage width={stageWidth} height={stageHeight} className="konva-stage">
+          <Layer>
+            <Rect
+              x={boardX}
+              y={boardY}
+              width={boardWidth}
+              height={boardHeight}
+              fill={renderedBackgroundFill}
+            />
 
-          <Rect
-            x={boardX}
-            y={boardY}
-            width={boardWidth}
-            height={boardHeight}
-            stroke={renderedBindingStroke}
-            strokeWidth={bindingPixelSize}
-          />
+            <Rect
+              x={boardX}
+              y={boardY}
+              width={boardWidth}
+              height={boardHeight}
+              stroke={renderedBindingStroke}
+              strokeWidth={Math.max(bindingPixelSize, 2)}
+            />
 
-          <GridRenderer
-            canvasWidth={stageWidth}
-            canvasHeight={stageHeight}
-            gridMode={gridMode}
-          />
+            {showCellGrid && (
+              <>
+                {Array.from({ length: columns + 1 }).map((_, colIndex) => (
+                  <Line
+                    key={`cell-v-${colIndex}`}
+                    points={[
+                      boardX + colIndex * renderedCellPixelSize,
+                      boardY,
+                      boardX + colIndex * renderedCellPixelSize,
+                      boardY + boardHeight,
+                    ]}
+                    stroke="#94a3b8"
+                    strokeWidth={
+                      colIndex === 0 || colIndex === columns ? 1.5 : 0.7
+                    }
+                  />
+                ))}
+                {Array.from({ length: rows + 1 }).map((_, rowIndex) => (
+                  <Line
+                    key={`cell-h-${rowIndex}`}
+                    points={[
+                      boardX,
+                      boardY + rowIndex * renderedCellPixelSize,
+                      boardX + boardWidth,
+                      boardY + rowIndex * renderedCellPixelSize,
+                    ]}
+                    stroke="#94a3b8"
+                    strokeWidth={
+                      rowIndex === 0 || rowIndex === rows ? 1.5 : 0.7
+                    }
+                  />
+                ))}
+              </>
+            )}
 
-          {cells.map((row, rowIndex) =>
-            row.map((cell, colIndex) => {
-              if (!cell) return null;
+            {showCellDots &&
+              Array.from({ length: rows + 1 }).flatMap((_, rowIndex) =>
+                Array.from({ length: columns + 1 }).map((__, colIndex) => (
+                  <Circle
+                    key={`cell-dot-${rowIndex}-${colIndex}`}
+                    x={boardX + colIndex * renderedCellPixelSize}
+                    y={boardY + rowIndex * renderedCellPixelSize}
+                    radius={2}
+                    fill="#94a3b8"
+                  />
+                )),
+              )}
 
-              const x = boardX + colIndex * renderedCellPixelSize;
-              const y = boardY + rowIndex * renderedCellPixelSize;
-              const key = `cell-${rowIndex}-${colIndex}`;
+            {cells.map((row, rowIndex) =>
+              row.map((cell, colIndex) => {
+                if (!cell) return null;
 
-              if (cell.fillType === "fabric" && cell.fillImageUrl) {
-                const image = imageCache[cell.fillImageUrl];
+                const x = boardX + colIndex * renderedCellPixelSize;
+                const y = boardY + rowIndex * renderedCellPixelSize;
+                const key = `cell-${rowIndex}-${colIndex}`;
+
+                if (cell.fillType === "fabric" && cell.fillImageUrl) {
+                  const image = imageCache[cell.fillImageUrl];
+                  return (
+                    <Rect
+                      key={key}
+                      x={x}
+                      y={y}
+                      width={renderedCellPixelSize}
+                      height={renderedCellPixelSize}
+                      fillPatternImage={image || undefined}
+                      fillPatternScale={{
+                        x: inchesToPixels / 100,
+                        y: inchesToPixels / 100,
+                      }}
+                      fill={image ? undefined : cell.fill || "#ffffff"}
+                      onClick={() => onCellClick?.(rowIndex, colIndex)}
+                    />
+                  );
+                }
+
                 return (
                   <Rect
                     key={key}
@@ -130,72 +197,70 @@ export default function QuiltBoard({
                     y={y}
                     width={renderedCellPixelSize}
                     height={renderedCellPixelSize}
-                    fillPatternImage={image || undefined}
-                    fillPatternScale={{
-                      x: inchesToPixels / 100,
-                      y: inchesToPixels / 100,
-                    }}
-                    fill={image ? undefined : cell.fill || "#ffffff"}
+                    fill={cell.fill || "transparent"}
+                    stroke="rgba(0,0,0,0.08)"
+                    strokeWidth={1}
                     onClick={() => onCellClick?.(rowIndex, colIndex)}
+                  />
+                );
+              }),
+            )}
+
+            {blocks.map((block, index) => {
+              const x = boardX + block.col * renderedCellPixelSize;
+              const y = boardY + block.row * renderedCellPixelSize;
+              const width = block.width * renderedCellPixelSize;
+              const height = block.height * renderedCellPixelSize;
+              const thumbnail = blockThumbnails[block.block_design_id];
+              const image = thumbnail?.url ? imageCache[thumbnail.url] : null;
+              const key = `block-${index}-${block.block_design_id}`;
+
+              if (!image) {
+                return (
+                  <Rect
+                    key={key}
+                    x={x}
+                    y={y}
+                    width={width}
+                    height={height}
+                    fill="rgba(15, 23, 42, 0.1)"
+                    stroke="#0c4d70"
+                    strokeWidth={2}
                   />
                 );
               }
 
               return (
-                <Rect
+                <KonvaImage
                   key={key}
                   x={x}
                   y={y}
-                  width={renderedCellPixelSize}
-                  height={renderedCellPixelSize}
-                  fill={cell.fill || "transparent"}
-                  stroke="rgba(0,0,0,0.08)"
-                  strokeWidth={1}
-                  onClick={() => onCellClick?.(rowIndex, colIndex)}
+                  width={width}
+                  height={height}
+                  image={image || undefined}
                 />
               );
-            }),
-          )}
+            })}
 
-          {blocks.map((block, index) => {
-            const x = boardX + block.col * renderedCellPixelSize;
-            const y = boardY + block.row * renderedCellPixelSize;
-            const width = block.width * renderedCellPixelSize;
-            const height = block.height * renderedCellPixelSize;
-            const thumbnail = blockThumbnails[block.block_design_id];
-            const image = thumbnail?.url ? imageCache[thumbnail.url] : null;
-            const key = `block-${index}-${block.block_design_id}`;
-
-            return (
-              <KonvaImage
-                key={key}
-                x={x}
-                y={y}
-                width={width}
-                height={height}
-                image={image || undefined}
-              />
-            );
-          })}
-
-          {showCenterGuides && (
-            <>
-              <Line
-                points={[stageWidth / 2, 0, stageWidth / 2, stageHeight]}
-                stroke="#00a802"
-                dash={[8, 6]}
-                strokeWidth={1}
-              />
-              <Line
-                points={[0, stageHeight / 2, stageWidth, stageHeight / 2]}
-                stroke="#00a802"
-                dash={[8, 6]}
-                strokeWidth={1}
-              />
-            </>
-          )}
-        </Layer>
-      </Stage>
+            {showCenterGuides && (
+              <>
+                <Line
+                  points={[stageWidth / 2, 0, stageWidth / 2, stageHeight]}
+                  stroke="#00a802"
+                  dash={[8, 6]}
+                  strokeWidth={1}
+                />
+                <Line
+                  points={[0, stageHeight / 2, stageWidth, stageHeight / 2]}
+                  stroke="#00a802"
+                  dash={[8, 6]}
+                  strokeWidth={1}
+                />
+              </>
+            )}
+          </Layer>
+        </Stage>
+      </div>
     </div>
   );
 }
