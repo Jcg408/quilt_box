@@ -1,3 +1,6 @@
+const MIN_INCHES_TO_PIXELS = 20;
+const MAX_INCHES_TO_PIXELS = 60;
+
 export function useQuiltScale({
   rows,
   columns,
@@ -14,7 +17,11 @@ export function useQuiltScale({
 
   const scaleX = targetScreenWidth / totalWidthInches;
   const scaleY = targetScreenHeight / totalHeightInches;
-  const inchesToPixels = Math.min(scaleX, scaleY);
+  const rawScale = Math.min(scaleX, scaleY);
+  const inchesToPixels = Math.max(
+    MIN_INCHES_TO_PIXELS,
+    Math.min(rawScale, MAX_INCHES_TO_PIXELS),
+  );
 
   const renderedCellPixelSize = cellSizeInches * inchesToPixels;
   const stageWidth = totalWidthInches * inchesToPixels;

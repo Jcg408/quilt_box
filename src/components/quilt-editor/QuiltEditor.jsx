@@ -28,21 +28,27 @@ export default function QuiltEditor() {
   );
 
   return (
-    <div className="quilt-editor-page">
-      <div className="quilt-editor-header">
-        <h1>Quilt Board Editor</h1>
-        <p className="quilt-editor-subtitle">
-          This editor renders the quilt layout using a real-world inch scale and
-          a responsive Konva stage.
-        </p>
+    <div className="quilt-editor-page min-h-screen bg-slate-50 p-4 sm:p-6">
+      <div className="quilt-editor-header mb-6 space-y-3">
+        <div className="flex flex-col gap-2">
+          <h1 className="text-2xl sm:text-3xl font-semibold text-theme-blue">
+            Quilt Board Editor
+          </h1>
+          <p className="max-w-2xl text-sm leading-6 text-slate-600">
+            This editor renders the quilt layout using a real-world inch scale
+            and a responsive Konva stage.
+          </p>
+        </div>
       </div>
 
-      <div className="quilt-editor-layout">
-        <aside className="quilt-editor-sidebar">
-          <section className="quilt-editor-section">
-            <h2>Board Settings</h2>
-            <div className="field-group">
-              <label>
+      <div className="quilt-editor-layout grid gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
+        <aside className="properties-panel space-y-6">
+          <section className="space-y-4">
+            <h2 className="text-sm font-semibold uppercase tracking-[0.16em] text-theme-blue">
+              Board Settings
+            </h2>
+            <div className="grid gap-4">
+              <label className="block text-sm font-medium text-slate-700">
                 Rows
                 <input
                   type="number"
@@ -54,9 +60,10 @@ export default function QuiltEditor() {
                       parseInt(event.target.value, 10),
                     )
                   }
+                  className="mt-2 block w-full rounded-2xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900 outline-none focus:border-theme-blue focus:ring-2 focus:ring-theme-blue/20"
                 />
               </label>
-              <label>
+              <label className="block text-sm font-medium text-slate-700">
                 Columns
                 <input
                   type="number"
@@ -68,9 +75,10 @@ export default function QuiltEditor() {
                       parseInt(event.target.value, 10),
                     )
                   }
+                  className="mt-2 block w-full rounded-2xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900 outline-none focus:border-theme-blue focus:ring-2 focus:ring-theme-blue/20"
                 />
               </label>
-              <label>
+              <label className="block text-sm font-medium text-slate-700">
                 Cell size (inches)
                 <input
                   type="number"
@@ -83,9 +91,10 @@ export default function QuiltEditor() {
                       parseFloat(event.target.value),
                     )
                   }
+                  className="mt-2 block w-full rounded-2xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900 outline-none focus:border-theme-blue focus:ring-2 focus:ring-theme-blue/20"
                 />
               </label>
-              <label>
+              <label className="block text-sm font-medium text-slate-700">
                 Binding width (inches)
                 <input
                   type="number"
@@ -98,48 +107,67 @@ export default function QuiltEditor() {
                       parseFloat(event.target.value),
                     )
                   }
+                  className="mt-2 block w-full rounded-2xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900 outline-none focus:border-theme-blue focus:ring-2 focus:ring-theme-blue/20"
                 />
               </label>
             </div>
           </section>
 
-          <section className="quilt-editor-section">
-            <h2>Board style</h2>
-            <div className="field-group">
-              <div>
-                <strong>Binding</strong>
-                <div>{bindingFillType}</div>
+          <section className="space-y-4">
+            <h2 className="text-sm font-semibold uppercase tracking-[0.16em] text-theme-blue">
+              Board Style
+            </h2>
+            <div className="space-y-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">
+              <div className="flex items-center justify-between gap-4">
+                <span className="font-medium text-slate-900">Binding</span>
+                <span>{bindingFillType}</span>
               </div>
-              <div>
-                <strong>Background</strong>
-                <div>{backgroundFillType}</div>
+              <div className="flex items-center justify-between gap-4">
+                <span className="font-medium text-slate-900">Background</span>
+                <span>{backgroundFillType}</span>
               </div>
-              <div>
-                <strong>Grid</strong>
-                <button type="button" onClick={onToggleGridMode}>
+              <div className="flex items-center justify-between gap-4">
+                <span className="font-medium text-slate-900">Grid</span>
+                <button
+                  type="button"
+                  onClick={onToggleGridMode}
+                  className="toggle-editor"
+                >
                   {gridMode}
                 </button>
               </div>
-              <div>
-                <strong>Center guides</strong>
-                <button type="button" onClick={onToggleShowCenterGuides}>
+              <div className="flex items-center justify-between gap-4">
+                <span className="font-medium text-slate-900">
+                  Center guides
+                </span>
+                <button
+                  type="button"
+                  onClick={onToggleShowCenterGuides}
+                  className="toggle-editor"
+                >
                   {showCenterGuides ? "On" : "Off"}
                 </button>
               </div>
             </div>
           </section>
 
-          <section className="quilt-editor-section">
-            <h2>Board info</h2>
-            <p>{boardSizeLabel}</p>
-            <p>
-              Layout data has {layoutMatrix.blocks.length} block placement(s).
-            </p>
-            <p>Tap or click a cell in the board to toggle a sample fill.</p>
+          <section className="space-y-3">
+            <h2 className="text-sm font-semibold uppercase tracking-[0.16em] text-theme-blue">
+              Board Info
+            </h2>
+            <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">
+              <p className="mb-2 text-slate-900">{boardSizeLabel}</p>
+              <p className="mb-2">
+                Layout data has {layoutMatrix.blocks.length} block placement(s).
+              </p>
+              <p className="text-slate-500">
+                Tap or click a cell in the board to toggle a sample fill.
+              </p>
+            </div>
           </section>
         </aside>
 
-        <main className="quilt-editor-main">
+        <main className="quilt-editor-main rounded-3xl border border-slate-200 bg-white p-4 shadow-sm">
           <QuiltBoard
             layoutMatrix={layoutMatrix}
             rows={rows}

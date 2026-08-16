@@ -7,9 +7,9 @@ const DEFAULT_LAYOUT_MATRIX = {
 
 export function useQuiltEditor() {
   const [layoutMatrix, setLayoutMatrix] = useState(DEFAULT_LAYOUT_MATRIX);
-  const [rows, setRows] = useState(10);
-  const [columns, setColumns] = useState(10);
-  const [cellSizeInches, setCellSizeInches] = useState(12.0);
+  const [rows, setRows] = useState(16);
+  const [columns, setColumns] = useState(16);
+  const [cellSizeInches, setCellSizeInches] = useState(4.0);
   const [bindingWidthInches, setBindingWidthInches] = useState(0.0);
   const [bindingFillType] = useState("color");
   const [bindingFillValue] = useState({ color: "#000000" });
