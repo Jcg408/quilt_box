@@ -61,6 +61,35 @@ export function useQuiltEditor() {
     });
   };
 
+  const addBlockPlacement = (block) => {
+  setLayoutMatrix((current) => ({
+    ...current,
+    blocks: [...current.blocks, block],
+  }));
+};
+
+const fillCell = (row, col, fill = { type: "fill", fillType: "color", fill: "#f4f4f4" }) => {
+  setLayoutMatrix((current) => {
+    const cells = current.cells.map((r) => [...r]);
+    while (cells.length <= row) {
+      cells.push(Array(columns).fill(null));
+    }
+
+    const rowCells = cells[row] ? [...cells[row]] : Array(columns).fill(null);
+    rowCells[col] = fill;
+    cells[row] = rowCells;
+
+    return {
+      ...current,
+      cells,
+    };
+  });
+};
+
+const clearBoard = () => {
+  setLayoutMatrix({ cells: [], blocks: [] });
+};
+
   return {
     layoutMatrix,
     rows,
@@ -78,5 +107,8 @@ export function useQuiltEditor() {
     onToggleGridMode,
     onToggleShowCenterGuides,
     onCellClick,
+    addBlockPlacement,
+    fillCell,
+    clearBoard,
   };
 }

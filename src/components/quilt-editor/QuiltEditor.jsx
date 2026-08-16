@@ -20,6 +20,9 @@ export default function QuiltEditor() {
     onToggleShowCenterGuides,
     onUpdateBoardDimension,
     onCellClick,
+    addBlockPlacement,
+    fillCell,
+    clearBoard,
   } = useQuiltEditor();
 
   const boardSizeLabel = useMemo(
@@ -30,14 +33,43 @@ export default function QuiltEditor() {
   return (
     <div className="quilt-editor-page min-h-screen bg-slate-50 p-4 sm:p-6">
       <div className="quilt-editor-header mb-6 space-y-3">
-        <div className="flex flex-col gap-2">
+        <div className="flex gap-2 justify-between mx-5">
           <h1 className="text-2xl sm:text-3xl font-semibold text-theme-blue">
             Quilt Board Editor
           </h1>
-          <p className="max-w-2xl text-sm leading-6 text-slate-600">
-            This editor renders the quilt layout using a real-world inch scale
-            and a responsive Konva stage.
-          </p>
+          <div className="flex flex-wrap items-center gap-3 mb-4">
+            <button
+              type="button"
+              className="btn-nav-blue"
+              onClick={() =>
+                addBlockPlacement({
+                  row: 0,
+                  col: 0,
+                  width: 4,
+                  height: 4,
+                  block_design_id: "sample-4x4",
+                })
+              }
+            >
+              Add 4×4 Block
+            </button>
+
+            <button
+              type="button"
+              className="btn-nav-blue"
+              onClick={() => fillCell(0, 0)}
+            >
+              Fill sample cell
+            </button>
+
+            <button
+              type="button"
+              className="toggle-editor"
+              onClick={clearBoard}
+            >
+              Clear board
+            </button>
+          </div>
         </div>
       </div>
 

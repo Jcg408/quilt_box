@@ -215,6 +215,21 @@ export default function QuiltBoard({
               const image = thumbnail?.url ? imageCache[thumbnail.url] : null;
               const key = `block-${index}-${block.block_design_id}`;
 
+              if (!image) {
+                return (
+                  <Rect
+                    key={key}
+                    x={x}
+                    y={y}
+                    width={width}
+                    height={height}
+                    fill="rgba(15, 23, 42, 0.1)"
+                    stroke="#0c4d70"
+                    strokeWidth={2}
+                  />
+                );
+              }
+
               return (
                 <KonvaImage
                   key={key}
