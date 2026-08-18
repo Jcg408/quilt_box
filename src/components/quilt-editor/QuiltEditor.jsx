@@ -248,7 +248,7 @@ export default function QuiltEditor() {
                     disabled={!selectedBlockId}
                     className="btn-nav-blue disabled:opacity-50"
                   >
-                    Place Block
+                    Set Block
                   </button>
                   <button
                     type="button"
