@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import QuiltBoard from "./QuiltBoard.jsx";
 import { useQuiltEditor } from "../../hooks/useQuiltEditor.js";
+import { getGridButtonText } from "../../utils/gridHelpers.js";
 
 export default function QuiltEditor() {
   const {
@@ -115,6 +116,54 @@ export default function QuiltEditor() {
             >
               Clear board
             </button>
+            <label className="block text-sm font-medium text-theme-blue">
+              Board Rows
+              <input
+                type="number"
+                min="1"
+                value={rows}
+                onChange={(event) =>
+                  onUpdateBoardDimension(
+                    "rows",
+                    parseInt(event.target.value, 10),
+                  )
+                }
+                className="my-2 mx-2 inline-block w-16 rounded-md border border-slate-300 bg-slate-50 px-3 py-3 text-sm text-slate-900 outline-none focus:border-theme-blue focus:ring-2 focus:ring-theme-blue/20"
+              />
+            </label>
+            <label className="block text-sm font-medium text-theme-blue">
+              Board Columns
+              <input
+                type="number"
+                min="1"
+                value={columns}
+                onChange={(event) =>
+                  onUpdateBoardDimension(
+                    "columns",
+                    parseInt(event.target.value, 10),
+                  )
+                }
+                className="my-2 mx-2 inline-block w-16 rounded-md border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900 outline-none focus:border-theme-blue focus:ring-2 focus:ring-theme-blue/20"
+              />
+            </label>
+            <div className="flex items-center justify-between gap-4">
+              <button
+                type="button"
+                onClick={onToggleGridMode}
+                className="toggle-editor"
+              >
+                {getGridButtonText(gridMode)}
+              </button>
+            </div>
+            <div className="flex items-center justify-between gap-4">
+              <button
+                type="button"
+                onClick={onToggleShowCenterGuides}
+                className="toggle-editor"
+              >
+                {showCenterGuides ? "Center Guides: On" : "Center Guides: Off"}
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -123,65 +172,11 @@ export default function QuiltEditor() {
         <aside className="properties-panel space-y-6">
           <section className="space-y-4">
             <h2 className="text-sm font-semibold uppercase tracking-[0.16em] text-theme-blue">
-              Board Settings
-            </h2>
-            <div className="grid gap-4">
-              <label className="block text-sm font-medium text-slate-700">
-                Rows
-                <input
-                  type="number"
-                  min="1"
-                  value={rows}
-                  onChange={(event) =>
-                    onUpdateBoardDimension(
-                      "rows",
-                      parseInt(event.target.value, 10),
-                    )
-                  }
-                  className="mt-2 block w-full rounded-2xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900 outline-none focus:border-theme-blue focus:ring-2 focus:ring-theme-blue/20"
-                />
-              </label>
-              <label className="block text-sm font-medium text-slate-700">
-                Columns
-                <input
-                  type="number"
-                  min="1"
-                  value={columns}
-                  onChange={(event) =>
-                    onUpdateBoardDimension(
-                      "columns",
-                      parseInt(event.target.value, 10),
-                    )
-                  }
-                  className="mt-2 block w-full rounded-2xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900 outline-none focus:border-theme-blue focus:ring-2 focus:ring-theme-blue/20"
-                />
-              </label>
-              <label className="block text-sm font-medium text-slate-700">
-                Binding width (inches)
-                <input
-                  type="number"
-                  min="0"
-                  step="0.5"
-                  value={bindingWidthInches}
-                  onChange={(event) =>
-                    onUpdateBoardDimension(
-                      "bindingWidthInches",
-                      parseFloat(event.target.value),
-                    )
-                  }
-                  className="mt-2 block w-full rounded-2xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900 outline-none focus:border-theme-blue focus:ring-2 focus:ring-theme-blue/20"
-                />
-              </label>
-            </div>
-          </section>
-
-          <section className="space-y-4">
-            <h2 className="text-sm font-semibold uppercase tracking-[0.16em] text-theme-blue">
-              Block Placement
+              Board Placement
             </h2>
             <div className="grid gap-4 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">
               <label className="block text-sm font-medium text-slate-700">
-                Saved block
+                Select Block
                 <select
                   value={selectedBlockId || ""}
                   onChange={(event) => setSelectedBlockId(event.target.value)}
@@ -200,7 +195,7 @@ export default function QuiltEditor() {
               </label>
               <div className="grid gap-4 sm:grid-cols-2">
                 <label className="block text-sm font-medium text-slate-700">
-                  Placement row
+                  Place at row:
                   <input
                     type="number"
                     min="1"
@@ -214,11 +209,11 @@ export default function QuiltEditor() {
                         ),
                       )
                     }
-                    className="mt-2 block w-full rounded-2xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-theme-blue focus:ring-2 focus:ring-theme-blue/20"
+                    className="mt-2 inline-block w-full rounded-2xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-theme-blue focus:ring-2 focus:ring-theme-blue/20"
                   />
                 </label>
                 <label className="block text-sm font-medium text-slate-700">
-                  Placement column
+                  Place at column:
                   <input
                     type="number"
                     min="1"
@@ -238,7 +233,7 @@ export default function QuiltEditor() {
               </div>
               <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-3">
                 <div className="text-xs uppercase tracking-[0.16em] text-slate-500">
-                  Selected block
+                  Block Actions
                 </div>
                 <div className="text-sm text-slate-900">
                   {selectedBlockPlacement ? (
@@ -296,43 +291,35 @@ export default function QuiltEditor() {
                   </div>
                 )}
               </div>
-            </div>
-          </section>
-
-          <section className="space-y-4">
-            <h2 className="text-sm font-semibold uppercase tracking-[0.16em] text-theme-blue">
-              Board Style
-            </h2>
-            <div className="space-y-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">
-              <div className="flex items-center justify-between gap-4">
-                <span className="font-medium text-slate-900">Binding</span>
-                <span>{bindingFillType}</span>
-              </div>
-              <div className="flex items-center justify-between gap-4">
-                <span className="font-medium text-slate-900">Background</span>
-                <span>{backgroundFillType}</span>
-              </div>
-              <div className="flex items-center justify-between gap-4">
-                <span className="font-medium text-slate-900">Grid</span>
-                <button
-                  type="button"
-                  onClick={onToggleGridMode}
-                  className="toggle-editor"
-                >
-                  {gridMode}
-                </button>
-              </div>
-              <div className="flex items-center justify-between gap-4">
-                <span className="font-medium text-slate-900">
-                  Center guides
-                </span>
-                <button
-                  type="button"
-                  onClick={onToggleShowCenterGuides}
-                  className="toggle-editor"
-                >
-                  {showCenterGuides ? "On" : "Off"}
-                </button>
+              <div className="grid gap-4">
+                <label className="block text-sm font-medium text-slate-700">
+                  Binding width (inches)
+                  <input
+                    type="number"
+                    min="0"
+                    step="0.5"
+                    value={bindingWidthInches}
+                    onChange={(event) =>
+                      onUpdateBoardDimension(
+                        "bindingWidthInches",
+                        parseFloat(event.target.value),
+                      )
+                    }
+                    className="mt-2 block w-full rounded-2xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900 outline-none focus:border-theme-blue focus:ring-2 focus:ring-theme-blue/20"
+                  />
+                </label>
+                <div className="flex items-center justify-between gap-4">
+                  <span className="font-medium text-slate-900">
+                    Binding Fill
+                  </span>
+                  <span>{bindingFillType}</span>
+                </div>
+                <div className="flex items-center justify-between gap-4">
+                  <span className="font-medium text-slate-900">
+                    Background Fill
+                  </span>
+                  <span>{backgroundFillType}</span>
+                </div>
               </div>
             </div>
           </section>
