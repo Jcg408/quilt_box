@@ -163,16 +163,16 @@ export default function QuiltEditor() {
       <div className="quilt-editor-layout grid gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
         <aside className="properties-panel space-y-6">
           <section className="space-y-4">
-            <h2 className="text-sm font-semibold uppercase tracking-[0.16em] text-theme-blue">
+            <h2 className="text-xs sm:text-sm font-semibold uppercase tracking-[0.16em] text-theme-blue">
               Board Placement
             </h2>
-            <div className="grid gap-4 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">
-              <label className="block text-sm font-medium text-slate-700">
+            <div className="grid gap-4 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-theme-blue">
+              <label className="block text-xs sm:text-sm font-medium text-theme-blue">
                 Select Block
                 <select
                   value={selectedBlockId || ""}
                   onChange={(event) => setSelectedBlockId(event.target.value)}
-                  className="mt-2 block w-full rounded-2xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-theme-blue focus:ring-2 focus:ring-theme-blue/20"
+                  className="mx-2 inline-block w-fit-content rounded-xl border border-slate-300 bg-white px-2 sm:px-3 py-1 sm:py-2 text-xs sm:text-sm text-slate-900 outline-none focus:border-theme-blue focus:ring-2 focus:ring-theme-blue/20"
                 >
                   <option value="">Select a block design</option>
                   {blockDesigns.map((design) => {
@@ -186,7 +186,7 @@ export default function QuiltEditor() {
                 </select>
               </label>
               <div className="grid gap-4 sm:grid-cols-2">
-                <label className="block text-sm font-medium text-slate-700">
+                <label className="block text-xs sm:text-sm font-medium text-theme-blue">
                   Place at row:
                   <input
                     type="number"
@@ -201,10 +201,10 @@ export default function QuiltEditor() {
                         ),
                       )
                     }
-                    className="mt-2 inline-block w-full rounded-2xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-theme-blue focus:ring-2 focus:ring-theme-blue/20"
+                    className="mx-2 inline-block w-fit-content rounded-xl border border-slate-300 bg-white px-2 sm:px-3 py-1 sm:py-2 text-xs sm:text-sm text-slate-900 outline-none focus:border-theme-blue focus:ring-2 focus:ring-theme-blue/20"
                   />
                 </label>
-                <label className="block text-sm font-medium text-slate-700">
+                <label className="block text-xs sm:text-sm font-medium text-theme-blue">
                   Place at column:
                   <input
                     type="number"
@@ -219,12 +219,12 @@ export default function QuiltEditor() {
                         ),
                       )
                     }
-                    className="mt-2 block w-full rounded-2xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-theme-blue focus:ring-2 focus:ring-theme-blue/20"
+                    className="mx-2 inline-block w-fit-content rounded-xl border border-slate-300 bg-white px-2 sm:px-3 py-1 sm:py-2 text-xs sm:text-sm text-slate-900 outline-none focus:border-theme-blue focus:ring-2 focus:ring-theme-blue/20"
                   />
                 </label>
               </div>
-              <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-3">
-                <div className="text-xs uppercase tracking-[0.16em] text-slate-500">
+              <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-3">
+                <div className="text-xs uppercase tracking-[0.14em] text-theme-blue">
                   Block Actions
                 </div>
                 <div className="text-sm text-slate-900">
@@ -242,7 +242,7 @@ export default function QuiltEditor() {
                     </>
                   )}
                 </div>
-                <div className="grid gap-2 sm:grid-cols-2">
+                <div className="grid-rows-1 gap-2 sm:grid-cols-2">
                   <button
                     type="button"
                     onClick={() =>
@@ -253,7 +253,7 @@ export default function QuiltEditor() {
                       })
                     }
                     disabled={!selectedBlockId}
-                    className="btn-nav-blue disabled:opacity-50"
+                    className="mx-1 btn-nav-blue disabled:opacity-50"
                   >
                     Set Block
                   </button>
@@ -263,7 +263,7 @@ export default function QuiltEditor() {
                       removeBlockPlacement(selectedBlockInstanceId)
                     }
                     disabled={!selectedBlockInstanceId}
-                    className="btn-nav-blue disabled:opacity-50"
+                    className="mx-1 btn-nav-blue disabled:opacity-50"
                   >
                     Remove
                   </button>
@@ -271,7 +271,7 @@ export default function QuiltEditor() {
                     type="button"
                     onClick={copyBlockPlacement}
                     disabled={!selectedBlockInstanceId}
-                    className="btn-nav-blue disabled:opacity-50"
+                    className="mx-1 btn-nav-blue disabled:opacity-50"
                   >
                     Copy
                   </button>
@@ -281,7 +281,7 @@ export default function QuiltEditor() {
                       pasteBlockPlacement(placementRow - 1, placementCol - 1)
                     }
                     disabled={!copiedBlockPlacement || !selectedBlockInstanceId}
-                    className="btn-nav-blue disabled:opacity-50"
+                    className="mx-1 btn-nav-blue disabled:opacity-50"
                   >
                     Paste
                   </button>
@@ -296,7 +296,7 @@ export default function QuiltEditor() {
                 )}
               </div>
               <div className="grid gap-4">
-                <label className="block text-sm font-medium text-slate-700">
+                <label className="block text-xs sm:text-sm font-medium text-theme-blue">
                   Binding width (inches)
                   <input
                     type="number"
@@ -309,17 +309,17 @@ export default function QuiltEditor() {
                         parseFloat(event.target.value),
                       )
                     }
-                    className="mt-2 block w-full rounded-2xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900 outline-none focus:border-theme-blue focus:ring-2 focus:ring-theme-blue/20"
+                    className="mx-2 inline-block w-fit-content rounded-xl border border-slate-300 bg-white px-2 sm:px-3 py-1 sm:py-2 text-xs sm:text-sm text-slate-900 outline-none focus:border-theme-blue focus:ring-2 focus:ring-theme-blue/20"
                   />
                 </label>
                 <div className="flex items-center justify-between gap-4">
-                  <span className="font-medium text-slate-900">
+                  <span className="text-xs sm:text-sm text-theme-blue">
                     Binding Fill
                   </span>
                   <span>{bindingFillType}</span>
                 </div>
                 <div className="flex items-center justify-between gap-4">
-                  <span className="font-medium text-slate-900">
+                  <span className="text-xs sm:text-sm text-theme-blue">
                     Background Fill
                   </span>
                   <span>{backgroundFillType}</span>
