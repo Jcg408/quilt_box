@@ -39,6 +39,7 @@ export default function QuiltEditor() {
   const [selectedBlockId, setSelectedBlockId] = useState(null);
   const [placementRow, setPlacementRow] = useState(1);
   const [placementCol, setPlacementCol] = useState(1);
+  const [isHeaderOpen, setIsHeaderOpen] = useState(false)
 
   useEffect(() => {
     if (!selectedBlockId && blockDesigns.length > 0) {
@@ -72,13 +73,19 @@ export default function QuiltEditor() {
   }, [blockDesigns, selectedBlockPlacement]);
 
   return (
-    <div className="quilt-editor-page min-h-screen bg-slate-50 p-4 sm:p-6">
-      <div className="quilt-editor-header mb-6 space-y-3">
-        <div className="flex gap-4 mx-5">
-          <h1 className="text-2xl sm:text-3xl font-semibold text-theme-blue">
+    <div className="min-h-screen bg-slate-50 px-4 sm:px-6">
+      <div className="items-center justify-between sm:gap-4 bg-white py-2">
+        <div className="flex flex-col mx-3 ">
+          <p className="text-md sm:text-xl font-semibold text-theme-blue">
             Quilt Board Editor
-          </h1>
-          <div className="flex flex-wrap items-center gap-3 mb-4">
+          </p>
+          <button
+          type="button"
+          className="my-3 text-sm font-semibold text-theme-blue transition hover:text-hover-blue sm:hidden"
+          onClick={() => setIsHeaderOpen(!isHeaderOpen)} >
+            {isHeaderOpen ? "Hide Board Controls ▾" : "Show Board Controls ▸"}
+          </button>
+          <div className={`${isHeaderOpen ? "flex" : "hidden"} relative flex-wrap items-center gap-3 sm:flex`}>
             <button
               type="button"
               className="btn-nav-blue"
@@ -101,7 +108,7 @@ export default function QuiltEditor() {
             >
               Clear board
             </button>
-            <label className="block text-sm font-medium text-theme-blue">
+            <label className="block text-xs sm:text-sm font-medium text-theme-blue">
               Board Rows
               <input
                 type="number"
@@ -113,10 +120,10 @@ export default function QuiltEditor() {
                     parseInt(event.target.value, 10),
                   )
                 }
-                className="my-2 mx-2 inline-block w-16 rounded-md border border-slate-300 bg-slate-50 px-3 py-3 text-sm text-slate-900 outline-none focus:border-theme-blue focus:ring-2 focus:ring-theme-blue/20"
+                className="mx-1 sm:my-2 sm:mx-2 inline-block w-12 sm:w-16 rounded-md border border-slate-300 bg-slate-50 px-1 py-1 sm:px-3 sm:py-3 text-xs sm:text-sm text-slate-900 outline-none focus:border-theme-blue focus:ring-2 focus:ring-theme-blue/20"
               />
             </label>
-            <label className="block text-sm font-medium text-theme-blue">
+            <label className="block  text-xs sm:text-sm font-medium text-theme-blue">
               Board Columns
               <input
                 type="number"
@@ -128,7 +135,7 @@ export default function QuiltEditor() {
                     parseInt(event.target.value, 10),
                   )
                 }
-                className="my-2 mx-2 inline-block w-16 rounded-md border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900 outline-none focus:border-theme-blue focus:ring-2 focus:ring-theme-blue/20"
+                className="inline-block mx-1 sm:my-2 sm:mx-2 px-1 py-1 sm:px-3 sm:py-3 w-12 sm:w-16 rounded-md border border-slate-300 bg-slate-50 text-xs sm:text-sm text-slate-900 outline-none focus:border-theme-blue focus:ring-2 focus:ring-theme-blue/20"
               />
             </label>
             <div className="flex items-center justify-between gap-4">
