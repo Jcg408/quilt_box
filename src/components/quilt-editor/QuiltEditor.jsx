@@ -1,7 +1,8 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import QuiltBoard from "./QuiltBoard.jsx";
 import { useQuiltEditor } from "../../hooks/useQuiltEditor.js";
+import { PIXELS_PER_INCH } from "../../utils/constants.js";
 
 export default function QuiltEditor() {
   const {
@@ -15,6 +16,7 @@ export default function QuiltEditor() {
     backgroundFillType,
     backgroundFillValue,
     blockThumbnails,
+    blockDesigns,
     gridMode,
     showCenterGuides,
     onToggleGridMode,
@@ -25,6 +27,73 @@ export default function QuiltEditor() {
     fillCell,
     clearBoard,
   } = useQuiltEditor();
+
+  const [selectedBlockId, setSelectedBlockId] = useState(null);
+  const [placementRow, setPlacementRow] = useState(1);
+  const [placementCol, setPlacementCol] = useState(1);
+  const [placementWidth, setPlacementWidth] = useState(4);
+  const [placementHeight, setPlacementHeight] = useState(4);
+
+  useEffect(() => {
+    if (!selectedBlockId && blockDesigns.length > 0) {
+      const firstId = blockDesigns[0]?.id ?? blockDesigns[0]?.block_design_id;
+      setSelectedBlockId(firstId || null);
+    }
+  }, [blockDesigns, selectedBlockId]);
+
+  const selectedBlock = useMemo(() => {
+    return blockDesigns.find((design) => {
+      const id = design?.id ?? design?.block_design_id;
+      return String(id) === String(selectedBlockId);
+    });
+  }, [blockDesigns, selectedBlockId]);
+
+  const parseJsonField = (value) => {
+    if (value == null) return null;
+    if (typeof value === "string") {
+      try {
+        return JSON.parse(value);
+      } catch {
+        return null;
+      }
+    }
+    return typeof value === "object" ? value : null;
+  };
+
+  const parsePositiveInteger = (value) => {
+    const number = Number(value);
+    if (!Number.isFinite(number)) return null;
+    return Math.max(1, Math.floor(number));
+  };
+
+  const toCellCount = (value) => {
+    const number = Number(value);
+    if (!Number.isFinite(number)) return null;
+    const positive = Math.max(1, Math.floor(number));
+    if (positive % PIXELS_PER_INCH === 0) {
+      return positive / PIXELS_PER_INCH;
+    }
+    return positive;
+  };
+
+  useEffect(() => {
+    if (!selectedBlock) return;
+
+    const settings = parseJsonField(selectedBlock.settings) || {};
+    const width =
+      toCellCount(selectedBlock.width) ||
+      toCellCount(settings.width) ||
+      toCellCount(settings.canvasWidth) ||
+      toCellCount(settings.canvas_width);
+    const height =
+      toCellCount(selectedBlock.height) ||
+      toCellCount(settings.height) ||
+      toCellCount(settings.canvasHeight) ||
+      toCellCount(settings.canvas_height);
+
+    if (width) setPlacementWidth(width);
+    if (height) setPlacementHeight(height);
+  }, [selectedBlock]);
 
   const navigate = useNavigate();
 
@@ -53,16 +122,16 @@ export default function QuiltEditor() {
               className="btn-nav-blue"
               onClick={() =>
                 addBlockPlacement({
-                  row: 0,
-                  col: 0,
-                  width: 4,
-                  height: 4,
-                  block_design_id:
-                    Object.keys(blockThumbnails)[0] || "sample-4x4",
+                  row: Math.max(1, placementRow) - 1,
+                  col: Math.max(1, placementCol) - 1,
+                  width: placementWidth,
+                  height: placementHeight,
+                  block_design_id: selectedBlockId,
                 })
               }
+              disabled={!selectedBlockId}
             >
-              Add 4×4 Block
+              Place Block
             </button>
 
             <button
@@ -153,6 +222,102 @@ export default function QuiltEditor() {
                   className="mt-2 block w-full rounded-2xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900 outline-none focus:border-theme-blue focus:ring-2 focus:ring-theme-blue/20"
                 />
               </label>
+            </div>
+          </section>
+
+          <section className="space-y-4">
+            <h2 className="text-sm font-semibold uppercase tracking-[0.16em] text-theme-blue">
+              Block Placement
+            </h2>
+            <div className="grid gap-4 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">
+              <label className="block text-sm font-medium text-slate-700">
+                Saved block
+                <select
+                  value={selectedBlockId || ""}
+                  onChange={(event) => setSelectedBlockId(event.target.value)}
+                  className="mt-2 block w-full rounded-2xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-theme-blue focus:ring-2 focus:ring-theme-blue/20"
+                >
+                  <option value="">Select a block design</option>
+                  {blockDesigns.map((design) => {
+                    const id = design?.id ?? design?.block_design_id;
+                    return (
+                      <option key={id} value={id}>
+                        {design.name || `Block ${id}`}
+                      </option>
+                    );
+                  })}
+                </select>
+              </label>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <label className="block text-sm font-medium text-slate-700">
+                  Placement row
+                  <input
+                    type="number"
+                    min="1"
+                    max={rows}
+                    value={placementRow}
+                    onChange={(event) =>
+                      setPlacementRow(
+                        Math.min(
+                          rows,
+                          Math.max(1, Number(event.target.value) || 1),
+                        ),
+                      )
+                    }
+                    className="mt-2 block w-full rounded-2xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-theme-blue focus:ring-2 focus:ring-theme-blue/20"
+                  />
+                </label>
+                <label className="block text-sm font-medium text-slate-700">
+                  Placement column
+                  <input
+                    type="number"
+                    min="1"
+                    max={columns}
+                    value={placementCol}
+                    onChange={(event) =>
+                      setPlacementCol(
+                        Math.min(
+                          columns,
+                          Math.max(1, Number(event.target.value) || 1),
+                        ),
+                      )
+                    }
+                    className="mt-2 block w-full rounded-2xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-theme-blue focus:ring-2 focus:ring-theme-blue/20"
+                  />
+                </label>
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <label className="block text-sm font-medium text-slate-700">
+                  Width (cells)
+                  <input
+                    type="number"
+                    min="1"
+                    max={columns}
+                    value={placementWidth}
+                    onChange={(event) =>
+                      setPlacementWidth(
+                        Math.max(1, Number(event.target.value) || 1),
+                      )
+                    }
+                    className="mt-2 block w-full rounded-2xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-theme-blue focus:ring-2 focus:ring-theme-blue/20"
+                  />
+                </label>
+                <label className="block text-sm font-medium text-slate-700">
+                  Height (cells)
+                  <input
+                    type="number"
+                    min="1"
+                    max={rows}
+                    value={placementHeight}
+                    onChange={(event) =>
+                      setPlacementHeight(
+                        Math.max(1, Number(event.target.value) || 1),
+                      )
+                    }
+                    className="mt-2 block w-full rounded-2xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-theme-blue focus:ring-2 focus:ring-theme-blue/20"
+                  />
+                </label>
+              </div>
             </div>
           </section>
 
