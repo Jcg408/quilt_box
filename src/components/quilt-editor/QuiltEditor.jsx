@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import QuiltBoard from "./QuiltBoard.jsx";
 import { useQuiltEditor } from "../../hooks/useQuiltEditor.js";
-import { PIXELS_PER_INCH } from "../../utils/constants.js";
 
 export default function QuiltEditor() {
   const {
@@ -31,8 +30,6 @@ export default function QuiltEditor() {
   const [selectedBlockId, setSelectedBlockId] = useState(null);
   const [placementRow, setPlacementRow] = useState(1);
   const [placementCol, setPlacementCol] = useState(1);
-  const [placementWidth, setPlacementWidth] = useState(4);
-  const [placementHeight, setPlacementHeight] = useState(4);
 
   useEffect(() => {
     if (!selectedBlockId && blockDesigns.length > 0) {
@@ -41,65 +38,11 @@ export default function QuiltEditor() {
     }
   }, [blockDesigns, selectedBlockId]);
 
-  const selectedBlock = useMemo(() => {
-    return blockDesigns.find((design) => {
-      const id = design?.id ?? design?.block_design_id;
-      return String(id) === String(selectedBlockId);
-    });
-  }, [blockDesigns, selectedBlockId]);
-
-  const parseJsonField = (value) => {
-    if (value == null) return null;
-    if (typeof value === "string") {
-      try {
-        return JSON.parse(value);
-      } catch {
-        return null;
-      }
-    }
-    return typeof value === "object" ? value : null;
-  };
-
-  const parsePositiveInteger = (value) => {
-    const number = Number(value);
-    if (!Number.isFinite(number)) return null;
-    return Math.max(1, Math.floor(number));
-  };
-
-  const toCellCount = (value) => {
-    const number = Number(value);
-    if (!Number.isFinite(number)) return null;
-    const positive = Math.max(1, Math.floor(number));
-    if (positive % PIXELS_PER_INCH === 0) {
-      return positive / PIXELS_PER_INCH;
-    }
-    return positive;
-  };
-
-  useEffect(() => {
-    if (!selectedBlock) return;
-
-    const settings = parseJsonField(selectedBlock.settings) || {};
-    const width =
-      toCellCount(selectedBlock.width) ||
-      toCellCount(settings.width) ||
-      toCellCount(settings.canvasWidth) ||
-      toCellCount(settings.canvas_width);
-    const height =
-      toCellCount(selectedBlock.height) ||
-      toCellCount(settings.height) ||
-      toCellCount(settings.canvasHeight) ||
-      toCellCount(settings.canvas_height);
-
-    if (width) setPlacementWidth(width);
-    if (height) setPlacementHeight(height);
-  }, [selectedBlock]);
-
   const navigate = useNavigate();
 
   const boardSizeLabel = useMemo(
-    () => `${rows} × ${columns} cells • ${cellSizeInches}" each`,
-    [rows, columns, cellSizeInches],
+    () => `${rows} × ${columns} cells`,
+    [rows, columns],
   );
 
   return (
@@ -124,8 +67,6 @@ export default function QuiltEditor() {
                 addBlockPlacement({
                   row: Math.max(1, placementRow) - 1,
                   col: Math.max(1, placementCol) - 1,
-                  width: placementWidth,
-                  height: placementHeight,
                   block_design_id: selectedBlockId,
                 })
               }
@@ -185,22 +126,6 @@ export default function QuiltEditor() {
                     onUpdateBoardDimension(
                       "columns",
                       parseInt(event.target.value, 10),
-                    )
-                  }
-                  className="mt-2 block w-full rounded-2xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900 outline-none focus:border-theme-blue focus:ring-2 focus:ring-theme-blue/20"
-                />
-              </label>
-              <label className="block text-sm font-medium text-slate-700">
-                Cell size (inches)
-                <input
-                  type="number"
-                  min="0.5"
-                  step="0.5"
-                  value={cellSizeInches}
-                  onChange={(event) =>
-                    onUpdateBoardDimension(
-                      "cellSizeInches",
-                      parseFloat(event.target.value),
                     )
                   }
                   className="mt-2 block w-full rounded-2xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900 outline-none focus:border-theme-blue focus:ring-2 focus:ring-theme-blue/20"
@@ -286,38 +211,6 @@ export default function QuiltEditor() {
                   />
                 </label>
               </div>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <label className="block text-sm font-medium text-slate-700">
-                  Width (cells)
-                  <input
-                    type="number"
-                    min="1"
-                    max={columns}
-                    value={placementWidth}
-                    onChange={(event) =>
-                      setPlacementWidth(
-                        Math.max(1, Number(event.target.value) || 1),
-                      )
-                    }
-                    className="mt-2 block w-full rounded-2xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-theme-blue focus:ring-2 focus:ring-theme-blue/20"
-                  />
-                </label>
-                <label className="block text-sm font-medium text-slate-700">
-                  Height (cells)
-                  <input
-                    type="number"
-                    min="1"
-                    max={rows}
-                    value={placementHeight}
-                    onChange={(event) =>
-                      setPlacementHeight(
-                        Math.max(1, Number(event.target.value) || 1),
-                      )
-                    }
-                    className="mt-2 block w-full rounded-2xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-theme-blue focus:ring-2 focus:ring-theme-blue/20"
-                  />
-                </label>
-              </div>
             </div>
           </section>
 
@@ -359,20 +252,6 @@ export default function QuiltEditor() {
             </div>
           </section>
 
-          <section className="space-y-3">
-            <h2 className="text-sm font-semibold uppercase tracking-[0.16em] text-theme-blue">
-              Board Info
-            </h2>
-            <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">
-              <p className="mb-2 text-slate-900">{boardSizeLabel}</p>
-              <p className="mb-2">
-                Layout data has {layoutMatrix.blocks.length} block placement(s).
-              </p>
-              <p className="text-slate-500">
-                Tap or click a cell in the board to toggle a sample fill.
-              </p>
-            </div>
-          </section>
         </aside>
 
         <main className="quilt-editor-main rounded-3xl border border-slate-200 bg-white p-4 shadow-sm">
