@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import {
   Stage,
   Layer,
@@ -22,7 +22,11 @@ export default function QuiltBoard({
   blockThumbnails = {},
   gridMode = "full",
   showCenterGuides = false,
+  selectedBlockInstanceId,
   onCellClick,
+  onBlockClick,
+  onBlockMove,
+  onBoardClick,
 }) {
   const { stageWidth, stageHeight, renderedCellPixelSize, inchesToPixels } =
     useQuiltScale({
@@ -103,6 +107,7 @@ export default function QuiltBoard({
               width={boardWidth}
               height={boardHeight}
               fill={renderedBackgroundFill}
+              onClick={() => onBoardClick?.()}
             />
 
             <Rect
@@ -112,6 +117,7 @@ export default function QuiltBoard({
               height={boardHeight}
               stroke={renderedBindingStroke}
               strokeWidth={Math.max(bindingPixelSize, 2)}
+              listening={false}
             />
 
             {showCellGrid && (
@@ -213,32 +219,85 @@ export default function QuiltBoard({
               const height = block.height * renderedCellPixelSize;
               const thumbnail = blockThumbnails[block.block_design_id];
               const image = thumbnail?.url ? imageCache[thumbnail.url] : null;
-              const key = `block-${index}-${block.block_design_id}`;
+              const key = `block-${index}-${block.block_design_id}-${block.instanceId}`;
+              const isSelected =
+                selectedBlockInstanceId != null &&
+                String(selectedBlockInstanceId) === String(block.instanceId);
 
-              if (!image) {
-                return (
-                  <Rect
-                    key={key}
-                    x={x}
-                    y={y}
-                    width={width}
-                    height={height}
-                    fill="rgba(15, 23, 42, 0.1)"
-                    stroke="#0c4d70"
-                    strokeWidth={2}
-                  />
-                );
-              }
-
-              return (
-                <KonvaImage
-                  key={key}
+              const selectedHighlight = isSelected ? (
+                <Rect
+                  key={`${key}-highlight`}
                   x={x}
                   y={y}
                   width={width}
                   height={height}
-                  image={image || undefined}
+                  stroke="black"
+                  strokeWidth={4}
+                  listening={false}
                 />
+              ) : null;
+
+              const dragBoundFunc = (pos) => {
+                const minX = boardX;
+                const maxX = boardX + boardWidth - width;
+                const minY = boardY;
+                const maxY = boardY + boardHeight - height;
+                return {
+                  x: Math.min(Math.max(pos.x, minX), maxX),
+                  y: Math.min(Math.max(pos.y, minY), maxY),
+                };
+              };
+
+              const handleDragEnd = (event) => {
+                const x = event.target.x();
+                const y = event.target.y();
+                const newCol = Math.round((x - boardX) / renderedCellPixelSize);
+                const newRow = Math.round((y - boardY) / renderedCellPixelSize);
+                onBlockMove?.(block.instanceId, newRow, newCol);
+              };
+
+              if (!image) {
+                return (
+                  <Fragment key={key}>
+                    <Rect
+                      x={x}
+                      y={y}
+                      width={width}
+                      height={height}
+                      fill="rgba(15, 23, 42, 0.1)"
+                      stroke="#0c4d70"
+                      strokeWidth={2}
+                      onClick={(event) => {
+                        event.cancelBubble = true;
+                        onBlockClick?.(block.instanceId);
+                      }}
+                      draggable
+                      dragBoundFunc={dragBoundFunc}
+                      onDragEnd={handleDragEnd}
+                    />
+                    {selectedHighlight}
+                  </Fragment>
+                );
+              }
+
+              return (
+                <Fragment key={key}>
+                  <KonvaImage
+                    x={x}
+                    y={y}
+                    width={width}
+                    height={height}
+                    image={image || undefined}
+                    onClick={(event) => {
+                      event.cancelBubble = true;
+                      onBlockClick?.(block.instanceId);
+                    }}
+                    draggable
+                    dragBoundFunc={dragBoundFunc}
+                    onDragEnd={handleDragEnd}
+                  />
+                  {selectedHighlight}
+                </Fragment>
               );
             })}
 

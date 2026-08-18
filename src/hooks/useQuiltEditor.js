@@ -21,6 +21,8 @@ export function useQuiltEditor() {
   const [showCenterGuides, setShowCenterGuides] = useState(false);
   const [blockThumbnails, setBlockThumbnails] = useState({});
   const [blockDesigns, setBlockDesigns] = useState([]);
+  const [selectedBlockInstanceId, setSelectedBlockInstanceId] = useState(null);
+  const [copiedBlockPlacement, setCopiedBlockPlacement] = useState(null);
 
   const parseJsonField = (value) => {
     if (value == null) return null;
@@ -56,6 +58,30 @@ export function useQuiltEditor() {
       return positive / PIXELS_PER_INCH;
     }
     return positive;
+  };
+
+  const generateInstanceId = () => {
+    if (
+      typeof crypto !== "undefined" &&
+      typeof crypto.randomUUID === "function"
+    ) {
+      try {
+        return crypto.randomUUID();
+      } catch {
+        // ignore and fall back to timestamp-based ID
+      }
+    }
+
+    return `block-${Date.now()}-${Math.floor(Math.random() * 1000000)}`;
+  };
+
+  const findBlockPlacement = (instanceId) => {
+    if (!instanceId) return null;
+    return (
+      layoutMatrix.blocks.find(
+        (placement) => String(placement.instanceId) === String(instanceId),
+      ) || null
+    );
   };
 
   const findBlockDesign = (blockDesignId) => {
@@ -124,6 +150,90 @@ export function useQuiltEditor() {
     };
   };
 
+  const selectBlockPlacement = (instanceId) => {
+    if (!instanceId) {
+      setSelectedBlockInstanceId(null);
+      return;
+    }
+
+    const placement = findBlockPlacement(instanceId);
+    if (!placement) return;
+
+    setSelectedBlockInstanceId(instanceId);
+  };
+
+  const copyBlockPlacement = () => {
+    const selectedPlacement = findBlockPlacement(selectedBlockInstanceId);
+    if (!selectedPlacement) return;
+
+    const copy = {
+      ...selectedPlacement,
+      instanceId: undefined,
+    };
+    setCopiedBlockPlacement(copy);
+  };
+
+  const pasteBlockPlacement = (row, col) => {
+    if (!copiedBlockPlacement) return;
+
+    setLayoutMatrix((current) => {
+      const placement = normalizeBlockPlacement({
+        ...copiedBlockPlacement,
+        row,
+        col,
+      });
+      const newBlock = {
+        ...copiedBlockPlacement,
+        ...placement,
+        instanceId: generateInstanceId(),
+      };
+
+      return {
+        ...current,
+        blocks: [...current.blocks, newBlock],
+      };
+    });
+  };
+
+  const moveBlockPlacement = (instanceId, row, col) => {
+    setLayoutMatrix((current) => {
+      const blocks = current.blocks.map((placement) => {
+        if (String(placement.instanceId) !== String(instanceId)) {
+          return placement;
+        }
+
+        const normalized = normalizeBlockPlacement({
+          ...placement,
+          row,
+          col,
+        });
+
+        return {
+          ...placement,
+          ...normalized,
+        };
+      });
+
+      return {
+        ...current,
+        blocks,
+      };
+    });
+  };
+
+  const removeBlockPlacement = (instanceId) => {
+    setLayoutMatrix((current) => ({
+      ...current,
+      blocks: current.blocks.filter(
+        (placement) => String(placement.instanceId) !== String(instanceId),
+      ),
+    }));
+
+    if (String(selectedBlockInstanceId) === String(instanceId)) {
+      setSelectedBlockInstanceId(null);
+    }
+  };
+
   useEffect(() => {
     const loadBlockThumbnails = async () => {
       try {
@@ -178,6 +288,8 @@ export function useQuiltEditor() {
   };
 
   const onCellClick = (row, col) => {
+    setSelectedBlockInstanceId(null);
+
     setLayoutMatrix((current) => {
       const cells = current.cells.slice();
       while (cells.length <= row) {
@@ -196,6 +308,10 @@ export function useQuiltEditor() {
     });
   };
 
+  const deselectBlockPlacement = () => {
+    setSelectedBlockInstanceId(null);
+  };
+
   const addBlockPlacement = (block) => {
     setLayoutMatrix((current) => {
       const blockDesignId =
@@ -208,6 +324,7 @@ export function useQuiltEditor() {
           blockDesignId && blockDesignId !== "sample-4x4"
             ? blockDesignId
             : firstAvailableId || blockDesignId,
+        instanceId: block.instanceId ?? generateInstanceId(),
       };
 
       return {
@@ -257,10 +374,18 @@ export function useQuiltEditor() {
     blockDesigns,
     gridMode,
     showCenterGuides,
+    selectedBlockInstanceId,
+    copiedBlockPlacement,
     onUpdateBoardDimension,
     onToggleGridMode,
     onToggleShowCenterGuides,
     onCellClick,
+    deselectBlockPlacement,
+    selectBlockPlacement,
+    copyBlockPlacement,
+    pasteBlockPlacement,
+    moveBlockPlacement,
+    removeBlockPlacement,
     addBlockPlacement,
     fillCell,
     clearBoard,

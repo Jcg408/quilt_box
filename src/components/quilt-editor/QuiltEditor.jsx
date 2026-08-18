@@ -18,10 +18,18 @@ export default function QuiltEditor() {
     blockDesigns,
     gridMode,
     showCenterGuides,
+    selectedBlockInstanceId,
+    copiedBlockPlacement,
     onToggleGridMode,
     onToggleShowCenterGuides,
     onUpdateBoardDimension,
     onCellClick,
+    deselectBlockPlacement,
+    selectBlockPlacement,
+    copyBlockPlacement,
+    pasteBlockPlacement,
+    moveBlockPlacement,
+    removeBlockPlacement,
     addBlockPlacement,
     fillCell,
     clearBoard,
@@ -45,10 +53,27 @@ export default function QuiltEditor() {
     [rows, columns],
   );
 
+  const selectedBlockPlacement = useMemo(() => {
+    if (!selectedBlockInstanceId) return null;
+    return layoutMatrix.blocks.find(
+      (placement) =>
+        String(placement.instanceId) === String(selectedBlockInstanceId),
+    );
+  }, [layoutMatrix.blocks, selectedBlockInstanceId]);
+
+  const selectedBlockName = useMemo(() => {
+    if (!selectedBlockPlacement?.block_design_id) return null;
+    const design = blockDesigns.find((designItem) => {
+      const id = designItem?.id ?? designItem?.block_design_id;
+      return String(id) === String(selectedBlockPlacement.block_design_id);
+    });
+    return design?.name || "Saved block";
+  }, [blockDesigns, selectedBlockPlacement]);
+
   return (
     <div className="quilt-editor-page min-h-screen bg-slate-50 p-4 sm:p-6">
       <div className="quilt-editor-header mb-6 space-y-3">
-        <div className="flex gap-2 justify-between mx-5">
+        <div className="flex gap-4 mx-5">
           <h1 className="text-2xl sm:text-3xl font-semibold text-theme-blue">
             Quilt Board Editor
           </h1>
@@ -58,7 +83,7 @@ export default function QuiltEditor() {
               className="btn-nav-blue"
               onClick={() => navigate("/")}
             >
-              Home Page
+              Home
             </button>
             <button
               type="button"
@@ -211,6 +236,66 @@ export default function QuiltEditor() {
                   />
                 </label>
               </div>
+              <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-3">
+                <div className="text-xs uppercase tracking-[0.16em] text-slate-500">
+                  Selected block
+                </div>
+                <div className="text-sm text-slate-900">
+                  {selectedBlockPlacement ? (
+                    <>
+                      <div className="font-semibold">{selectedBlockName}</div>
+                      <div>
+                        Row {selectedBlockPlacement.row + 1}, col{" "}
+                        {selectedBlockPlacement.col + 1}
+                      </div>
+                      <div>
+                        Size {selectedBlockPlacement.width} ×{" "}
+                        {selectedBlockPlacement.height}
+                      </div>
+                    </>
+                  ) : (
+                    "Click a block on the board to select it."
+                  )}
+                </div>
+                <div className="grid gap-2 sm:grid-cols-2">
+                  <button
+                    type="button"
+                    onClick={copyBlockPlacement}
+                    disabled={!selectedBlockInstanceId}
+                    className="btn-nav-blue disabled:opacity-50"
+                  >
+                    Copy
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      pasteBlockPlacement(placementRow - 1, placementCol - 1)
+                    }
+                    disabled={!copiedBlockPlacement || !selectedBlockInstanceId}
+                    className="btn-nav-blue disabled:opacity-50"
+                  >
+                    Paste
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      removeBlockPlacement(selectedBlockInstanceId)
+                    }
+                    disabled={!selectedBlockInstanceId}
+                    className="btn-nav-blue disabled:opacity-50"
+                  >
+                    Remove
+                  </button>
+                </div>
+                <div className="text-xs text-slate-500">
+                  Drag the selected block on the board to move it.
+                </div>
+                {copiedBlockPlacement && (
+                  <div className="text-xs text-slate-500">
+                    Copied block ready to paste at the current coordinates.
+                  </div>
+                )}
+              </div>
             </div>
           </section>
 
@@ -267,7 +352,11 @@ export default function QuiltEditor() {
             blockThumbnails={blockThumbnails}
             gridMode={gridMode}
             showCenterGuides={showCenterGuides}
+            selectedBlockInstanceId={selectedBlockInstanceId}
             onCellClick={onCellClick}
+            onBlockClick={selectBlockPlacement}
+            onBlockMove={moveBlockPlacement}
+            onBoardClick={deselectBlockPlacement}
           />
         </main>
       </div>
