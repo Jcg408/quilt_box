@@ -89,21 +89,6 @@ export default function QuiltEditor() {
             <button
               type="button"
               className="btn-nav-blue"
-              onClick={() =>
-                addBlockPlacement({
-                  row: Math.max(1, placementRow) - 1,
-                  col: Math.max(1, placementCol) - 1,
-                  block_design_id: selectedBlockId,
-                })
-              }
-              disabled={!selectedBlockId}
-            >
-              Place Block
-            </button>
-
-            <button
-              type="button"
-              className="btn-nav-blue"
               onClick={() => fillCell(0, 0)}
             >
               Fill sample cell
@@ -236,7 +221,7 @@ export default function QuiltEditor() {
                   Block Actions
                 </div>
                 <div className="text-sm text-slate-900">
-                  {selectedBlockPlacement ? (
+                  {selectedBlockPlacement && (
                     <>
                       <div className="font-semibold">{selectedBlockName}</div>
                       <div>
@@ -248,11 +233,33 @@ export default function QuiltEditor() {
                         {selectedBlockPlacement.height}
                       </div>
                     </>
-                  ) : (
-                    "Click a block on the board to select it."
                   )}
                 </div>
                 <div className="grid gap-2 sm:grid-cols-2">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      addBlockPlacement({
+                        row: Math.max(1, placementRow) - 1,
+                        col: Math.max(1, placementCol) - 1,
+                        block_design_id: selectedBlockId,
+                      })
+                    }
+                    disabled={!selectedBlockId}
+                    className="btn-nav-blue disabled:opacity-50"
+                  >
+                    Place Block
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      removeBlockPlacement(selectedBlockInstanceId)
+                    }
+                    disabled={!selectedBlockInstanceId}
+                    className="btn-nav-blue disabled:opacity-50"
+                  >
+                    Remove
+                  </button>
                   <button
                     type="button"
                     onClick={copyBlockPlacement}
@@ -270,16 +277,6 @@ export default function QuiltEditor() {
                     className="btn-nav-blue disabled:opacity-50"
                   >
                     Paste
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      removeBlockPlacement(selectedBlockInstanceId)
-                    }
-                    disabled={!selectedBlockInstanceId}
-                    className="btn-nav-blue disabled:opacity-50"
-                  >
-                    Remove
                   </button>
                 </div>
                 <div className="text-xs text-slate-500">
