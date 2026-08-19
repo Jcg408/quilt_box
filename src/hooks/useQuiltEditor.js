@@ -176,16 +176,26 @@ export function useQuiltEditor() {
   const pasteBlockPlacement = (row, col) => {
     if (!copiedBlockPlacement) return;
 
+    const targetRow =
+      row !== undefined && row !== null
+        ? row
+        : Math.min(rows - 1, (copiedBlockPlacement.row ?? 0) + 1);
+    const targetCol =
+      col !== undefined && col !== null
+        ? col
+        : Math.min(columns - 1, (copiedBlockPlacement.col ?? 0) + 1);
+
+    const instanceId = generateInstanceId();
     setLayoutMatrix((current) => {
       const placement = normalizeBlockPlacement({
         ...copiedBlockPlacement,
-        row,
-        col,
+        row: targetRow,
+        col: targetCol,
       });
       const newBlock = {
         ...copiedBlockPlacement,
         ...placement,
-        instanceId: generateInstanceId(),
+        instanceId,
       };
 
       return {
@@ -193,6 +203,8 @@ export function useQuiltEditor() {
         blocks: [...current.blocks, newBlock],
       };
     });
+
+    setSelectedBlockInstanceId(instanceId);
   };
 
   const moveBlockPlacement = (instanceId, row, col) => {
@@ -313,6 +325,7 @@ export function useQuiltEditor() {
   };
 
   const addBlockPlacement = (block) => {
+    const instanceId = block.instanceId ?? generateInstanceId();
     setLayoutMatrix((current) => {
       const blockDesignId =
         block.block_design_id ?? block.id ?? block.design_id;
@@ -324,7 +337,7 @@ export function useQuiltEditor() {
           blockDesignId && blockDesignId !== "sample-4x4"
             ? blockDesignId
             : firstAvailableId || blockDesignId,
-        instanceId: block.instanceId ?? generateInstanceId(),
+        instanceId,
       };
 
       return {
@@ -332,6 +345,8 @@ export function useQuiltEditor() {
         blocks: [...current.blocks, normalizedBlock],
       };
     });
+
+    setSelectedBlockInstanceId(instanceId);
   };
 
   const fillCell = (

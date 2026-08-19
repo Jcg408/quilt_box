@@ -3,6 +3,7 @@ import {
   Stage,
   Layer,
   Rect,
+  Group,
   Image as KonvaImage,
   Line,
   Circle,
@@ -224,19 +225,6 @@ export default function QuiltBoard({
                 selectedBlockInstanceId != null &&
                 String(selectedBlockInstanceId) === String(block.instanceId);
 
-              const selectedHighlight = isSelected ? (
-                <Rect
-                  key={`${key}-highlight`}
-                  x={x}
-                  y={y}
-                  width={width}
-                  height={height}
-                  stroke="black"
-                  strokeWidth={4}
-                  listening={false}
-                />
-              ) : null;
-
               const dragBoundFunc = (pos) => {
                 const minX = boardX;
                 const maxX = boardX + boardWidth - width;
@@ -256,48 +244,52 @@ export default function QuiltBoard({
                 onBlockMove?.(block.instanceId, newRow, newCol);
               };
 
-              if (!image) {
-                return (
-                  <Fragment key={key}>
+              return (
+                <Group
+                  key={key}
+                  x={x}
+                  y={y}
+                  draggable
+                  dragBoundFunc={dragBoundFunc}
+                  onClick={(event) => {
+                    event.cancelBubble = true;
+                    onBlockClick?.(block.instanceId);
+                  }}
+                  onDragStart={() => onBlockClick?.(block.instanceId)}
+                  onDragEnd={handleDragEnd}
+                >
+                  {!image ? (
                     <Rect
-                      x={x}
-                      y={y}
+                      x={0}
+                      y={0}
                       width={width}
                       height={height}
                       fill="rgba(15, 23, 42, 0.1)"
                       stroke="#0c4d70"
                       strokeWidth={2}
-                      onClick={(event) => {
-                        event.cancelBubble = true;
-                        onBlockClick?.(block.instanceId);
-                      }}
-                      draggable
-                      dragBoundFunc={dragBoundFunc}
-                      onDragEnd={handleDragEnd}
                     />
-                    {selectedHighlight}
-                  </Fragment>
-                );
-              }
-
-              return (
-                <Fragment key={key}>
-                  <KonvaImage
-                    x={x}
-                    y={y}
-                    width={width}
-                    height={height}
-                    image={image || undefined}
-                    onClick={(event) => {
-                      event.cancelBubble = true;
-                      onBlockClick?.(block.instanceId);
-                    }}
-                    draggable
-                    dragBoundFunc={dragBoundFunc}
-                    onDragEnd={handleDragEnd}
-                  />
-                  {selectedHighlight}
-                </Fragment>
+                  ) : (
+                    <KonvaImage
+                      x={0}
+                      y={0}
+                      width={width}
+                      height={height}
+                      image={image || undefined}
+                    />
+                  )}
+                  {isSelected && (
+                    <Rect
+                      x={0}
+                      y={0}
+                      width={width}
+                      height={height}
+                      stroke="black"
+                      strokeWidth={4}
+                      dash={[8, 6]}
+                      listening={false}
+                    />
+                  )}
+                </Group>
               );
             })}
 

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import QuiltBoard from "./QuiltBoard.jsx";
+import { useKeyboardShortcuts } from "../../hooks/useKeyboardShortcuts.js";
 import { useQuiltEditor } from "../../hooks/useQuiltEditor.js";
 import { getGridButtonText } from "../../utils/gridHelpers.js";
 
@@ -39,7 +40,7 @@ export default function QuiltEditor() {
   const [selectedBlockId, setSelectedBlockId] = useState(null);
   const [placementRow, setPlacementRow] = useState(1);
   const [placementCol, setPlacementCol] = useState(1);
-  const [isHeaderOpen, setIsHeaderOpen] = useState(false)
+  const [isHeaderOpen, setIsHeaderOpen] = useState(false);
 
   useEffect(() => {
     if (!selectedBlockId && blockDesigns.length > 0) {
@@ -72,6 +73,40 @@ export default function QuiltEditor() {
     return design?.name || "Saved block";
   }, [blockDesigns, selectedBlockPlacement]);
 
+  const selectedBlockIds = selectedBlockInstanceId
+    ? [selectedBlockInstanceId]
+    : [];
+
+  const pasteSelectedBlockPlacement = () => {
+    if (!copiedBlockPlacement) return;
+
+    const baseRow =
+      selectedBlockPlacement?.row ?? copiedBlockPlacement.row ?? 0;
+    const baseCol =
+      selectedBlockPlacement?.col ?? copiedBlockPlacement.col ?? 0;
+
+    const row = Math.min(rows - 1, baseRow + 1);
+    const col = Math.min(columns - 1, baseCol + 1);
+
+    pasteBlockPlacement(row, col);
+  };
+
+  useKeyboardShortcuts({
+    selectedIds: selectedBlockIds,
+    copiedShapes: copiedBlockPlacement ? [copiedBlockPlacement] : [],
+    onDelete: () => {
+      if (selectedBlockInstanceId) {
+        removeBlockPlacement(selectedBlockInstanceId);
+      }
+    },
+    onCopy: copyBlockPlacement,
+    onPaste: pasteSelectedBlockPlacement,
+    onSelectAll: () => {},
+    onEscape: deselectBlockPlacement,
+    onEnter: () => {},
+    onMove: () => {},
+  });
+
   return (
     <div className="min-h-screen bg-slate-50 px-4 sm:px-6">
       <div className="items-center justify-between sm:gap-4 bg-white py-2">
@@ -80,12 +115,15 @@ export default function QuiltEditor() {
             Quilt Board Editor
           </p>
           <button
-          type="button"
-          className="my-3 text-sm font-semibold text-theme-blue transition hover:text-hover-blue sm:hidden"
-          onClick={() => setIsHeaderOpen(!isHeaderOpen)} >
+            type="button"
+            className="my-3 text-sm font-semibold text-theme-blue transition hover:text-hover-blue sm:hidden"
+            onClick={() => setIsHeaderOpen(!isHeaderOpen)}
+          >
             {isHeaderOpen ? "Hide Board Controls ▾" : "Show Board Controls ▸"}
           </button>
-          <div className={`${isHeaderOpen ? "flex" : "hidden"} relative flex-wrap items-center gap-3 sm:flex`}>
+          <div
+            className={`${isHeaderOpen ? "flex" : "hidden"} relative flex-wrap items-center gap-3 sm:flex`}
+          >
             <button
               type="button"
               className="btn-nav-blue"
@@ -280,7 +318,7 @@ export default function QuiltEditor() {
                     onClick={() =>
                       pasteBlockPlacement(placementRow - 1, placementCol - 1)
                     }
-                    disabled={!copiedBlockPlacement || !selectedBlockInstanceId}
+                    disabled={!copiedBlockPlacement}
                     className="btn-board-action disabled:opacity-50"
                   >
                     Paste
@@ -309,7 +347,7 @@ export default function QuiltEditor() {
                         parseFloat(event.target.value),
                       )
                     }
-                    className="board-control-placement" 
+                    className="board-control-placement"
                   />
                 </label>
                 <div className="flex items-center justify-between gap-4">
