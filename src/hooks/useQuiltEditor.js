@@ -49,6 +49,9 @@ export function useQuiltEditor() {
   };
 
   const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+  const ZOOM_STEP_INCHES = 0.25;
+  const MIN_CELL_SIZE_INCHES = 0.5;
+  const MAX_CELL_SIZE_INCHES = 12;
 
   const toCellCount = (value) => {
     const number = Number(value);
@@ -282,9 +285,22 @@ export function useQuiltEditor() {
 
     if (field === "rows") setRows(Math.max(1, Math.floor(value)));
     if (field === "columns") setColumns(Math.max(1, Math.floor(value)));
-    if (field === "cellSizeInches") setCellSizeInches(Math.max(0.5, value));
+    if (field === "cellSizeInches")
+      setCellSizeInches(clamp(value, MIN_CELL_SIZE_INCHES, MAX_CELL_SIZE_INCHES));
     if (field === "bindingWidthInches")
       setBindingWidthInches(Math.max(0, value));
+  };
+
+  const onZoomIn = () => {
+    setCellSizeInches((current) =>
+      clamp(current + ZOOM_STEP_INCHES, MIN_CELL_SIZE_INCHES, MAX_CELL_SIZE_INCHES),
+    );
+  };
+
+  const onZoomOut = () => {
+    setCellSizeInches((current) =>
+      clamp(current - ZOOM_STEP_INCHES, MIN_CELL_SIZE_INCHES, MAX_CELL_SIZE_INCHES),
+    );
   };
 
   const onToggleGridMode = () => {
@@ -404,5 +420,7 @@ export function useQuiltEditor() {
     addBlockPlacement,
     fillCell,
     clearBoard,
+    onZoomIn,
+    onZoomOut,
   };
 }
