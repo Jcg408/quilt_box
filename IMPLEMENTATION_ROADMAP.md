@@ -2,7 +2,7 @@
 
 ## Current Status
 
-**Last Updated:** July 31, 2026
+**Last Updated:** August 18, 2026
 
 The QuiltBox implementation roadmap has been split into focused layer documents:
 
@@ -24,6 +24,7 @@ The QuiltBox implementation roadmap has been split into focused layer documents:
    - Connect `src/components/quilt-editor` to the Rails `QuiltDesign` API
    - Finalize the `layout_matrix` payload contract for cells and blocks
    - Keep Tailwind styling and route path changes deferred until editor behavior is stable
+   - Completed front-end block selection, drag move, copy/paste, and deselect behavior today
 
 3. **Fabric Fill UX** — Review in QA, not an active blocker
    - Fabric fill with scale, offset, and drag repositioning is already functional

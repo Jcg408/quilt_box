@@ -53,7 +53,7 @@
   /* Properties Panel uses class to trigger an action*/
 
   .properties-panel {
-    @apply flex min-w-full max-w-full flex-col rounded-3xl bg-white p-5 border border-slate-200 md:min-w-82.5 md:max-w-[320px] md:border-l md:border-t-0 md:p-5
+    @apply flex min-w-full max-w-full flex-col rounded-xl bg-white p-5 border border-slate-200 md:min-w-82.5 md:max-w-[320px] md:border-l md:border-t-0 md:p-5
   }
 
   .btn-fill-type {
@@ -61,9 +61,26 @@
   }
 
   .btn-fill-type:hover {
-     @apply bg-theme-light-blue border-theme-blue text-theme-blue;
+    @apply bg-theme-light-blue border-theme-blue text-theme-blue;
   }
 
   .btn-fill-type.active {
-      @apply bg-theme-blue text-white border-theme-blue;
+    @apply bg-theme-blue text-white border-theme-blue;
+  }
+
+  .btn-quick-reference {
+    @apply px-2 sm:px-3 py-1 sm:py-2 border border-theme-blue rounded-lg bg-white text-theme-blue text-xs sm:text-sm font-semibold cursor-pointer transition-all duration-200
+  }
+  /* Quilt Editor */
+
+  .board-control-row-column {
+    @apply inline-block mx-1 sm:my-2 sm:mx-2 px-1 py-1 sm:px-3 sm:py-3 w-12 sm:w-16 rounded-md border border-slate-300 bg-slate-50 text-xs sm:text-sm text-slate-900 outline-none focus:border-theme-blue focus:ring-2 focus:ring-theme-blue/20
+  }
+
+  .board-control-placement {
+    @apply inline-block mx-1 px-1 py-1 sm:my-2 sm:mx-2 sm:px-3 sm:py-3 w-fit rounded-md border border-slate-300 bg-white text-xs sm:text-sm text-slate-900 outline-none focus:border-theme-blue focus:ring-2 focus:ring-theme-blue/20
+  }
+
+  .btn-board-action {
+     @apply rounded-lg bg-theme-blue mx-1 px-3 sm:px-4 py-1 sm:py-3 font-bold text-white text-xs sm:text-sm hover:bg-hover-blue;
   }
