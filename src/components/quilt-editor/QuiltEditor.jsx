@@ -120,10 +120,10 @@ export default function QuiltEditor() {
                     parseInt(event.target.value, 10),
                   )
                 }
-                className="mx-1 sm:my-2 sm:mx-2 inline-block w-12 sm:w-16 rounded-md border border-slate-300 bg-slate-50 px-1 py-1 sm:px-3 sm:py-3 text-xs sm:text-sm text-slate-900 outline-none focus:border-theme-blue focus:ring-2 focus:ring-theme-blue/20"
+                className="board-control-row-column"
               />
             </label>
-            <label className="block  text-xs sm:text-sm font-medium text-theme-blue">
+            <label className="block text-xs sm:text-sm font-medium text-theme-blue">
               Board Columns
               <input
                 type="number"
@@ -135,7 +135,7 @@ export default function QuiltEditor() {
                     parseInt(event.target.value, 10),
                   )
                 }
-                className="inline-block mx-1 sm:my-2 sm:mx-2 px-1 py-1 sm:px-3 sm:py-3 w-12 sm:w-16 rounded-md border border-slate-300 bg-slate-50 text-xs sm:text-sm text-slate-900 outline-none focus:border-theme-blue focus:ring-2 focus:ring-theme-blue/20"
+                className="board-control-row-column"
               />
             </label>
             <div className="flex items-center justify-between gap-4">
@@ -172,7 +172,7 @@ export default function QuiltEditor() {
                 <select
                   value={selectedBlockId || ""}
                   onChange={(event) => setSelectedBlockId(event.target.value)}
-                  className="mx-2 inline-block w-fit-content rounded-xl border border-slate-300 bg-white px-2 sm:px-3 py-1 sm:py-2 text-xs sm:text-sm text-slate-900 outline-none focus:border-theme-blue focus:ring-2 focus:ring-theme-blue/20"
+                  className="board-control-placement"
                 >
                   <option value="">Select a block design</option>
                   {blockDesigns.map((design) => {
@@ -201,7 +201,7 @@ export default function QuiltEditor() {
                         ),
                       )
                     }
-                    className="mx-2 inline-block w-fit-content rounded-xl border border-slate-300 bg-white px-2 sm:px-3 py-1 sm:py-2 text-xs sm:text-sm text-slate-900 outline-none focus:border-theme-blue focus:ring-2 focus:ring-theme-blue/20"
+                    className="board-control-placement"
                   />
                 </label>
                 <label className="block text-xs sm:text-sm font-medium text-theme-blue">
@@ -219,7 +219,7 @@ export default function QuiltEditor() {
                         ),
                       )
                     }
-                    className="mx-2 inline-block w-fit-content rounded-xl border border-slate-300 bg-white px-2 sm:px-3 py-1 sm:py-2 text-xs sm:text-sm text-slate-900 outline-none focus:border-theme-blue focus:ring-2 focus:ring-theme-blue/20"
+                    className="board-control-placement"
                   />
                 </label>
               </div>
@@ -242,7 +242,7 @@ export default function QuiltEditor() {
                     </>
                   )}
                 </div>
-                <div className="grid-rows-1 gap-2 sm:grid-cols-2">
+                <div className="grid-flow-row md:grid grid-cols-2 gap-2">
                   <button
                     type="button"
                     onClick={() =>
@@ -253,7 +253,7 @@ export default function QuiltEditor() {
                       })
                     }
                     disabled={!selectedBlockId}
-                    className="mx-1 btn-nav-blue disabled:opacity-50"
+                    className="btn-board-action disabled:opacity-50"
                   >
                     Set Block
                   </button>
@@ -263,7 +263,7 @@ export default function QuiltEditor() {
                       removeBlockPlacement(selectedBlockInstanceId)
                     }
                     disabled={!selectedBlockInstanceId}
-                    className="mx-1 btn-nav-blue disabled:opacity-50"
+                    className="btn-board-action disabled:opacity-50"
                   >
                     Remove
                   </button>
@@ -271,7 +271,7 @@ export default function QuiltEditor() {
                     type="button"
                     onClick={copyBlockPlacement}
                     disabled={!selectedBlockInstanceId}
-                    className="mx-1 btn-nav-blue disabled:opacity-50"
+                    className="btn-board-action disabled:opacity-50"
                   >
                     Copy
                   </button>
@@ -281,7 +281,7 @@ export default function QuiltEditor() {
                       pasteBlockPlacement(placementRow - 1, placementCol - 1)
                     }
                     disabled={!copiedBlockPlacement || !selectedBlockInstanceId}
-                    className="mx-1 btn-nav-blue disabled:opacity-50"
+                    className="btn-board-action disabled:opacity-50"
                   >
                     Paste
                   </button>
@@ -309,7 +309,7 @@ export default function QuiltEditor() {
                         parseFloat(event.target.value),
                       )
                     }
-                    className="mx-2 inline-block w-fit-content rounded-xl border border-slate-300 bg-white px-2 sm:px-3 py-1 sm:py-2 text-xs sm:text-sm text-slate-900 outline-none focus:border-theme-blue focus:ring-2 focus:ring-theme-blue/20"
+                    className="board-control-placement" 
                   />
                 </label>
                 <div className="flex items-center justify-between gap-4">
@@ -329,7 +329,7 @@ export default function QuiltEditor() {
           </section>
         </aside>
 
-        <main className="quilt-editor-main rounded-3xl border border-slate-200 bg-white p-4 shadow-sm">
+        <main className="rounded-lg sm:rounded-3xl border border-slate-200 bg-white p-4 shadow-sm">
           <QuiltBoard
             layoutMatrix={layoutMatrix}
             rows={rows}
