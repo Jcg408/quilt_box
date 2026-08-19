@@ -116,7 +116,7 @@ export default function QuiltEditor() {
           </p>
           <button
             type="button"
-            className="my-3 text-sm font-semibold text-theme-blue transition hover:text-hover-blue sm:hidden"
+            className="my-3 text-md font-semibold text-theme-blue transition hover:text-hover-blue sm:hidden"
             onClick={() => setIsHeaderOpen(!isHeaderOpen)}
           >
             {isHeaderOpen ? "Hide Board Controls ▾" : "Show Board Controls ▸"}
@@ -198,13 +198,13 @@ export default function QuiltEditor() {
         </div>
       </div>
 
-      <div className="quilt-editor-layout grid gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
-        <aside className="properties-panel space-y-6">
+      <div className="grid gap-4 sm:grid-cols-[320px_minmax(0,1fr)]">
+        <aside className="properties-panel space-y-6 mt-1">
           <section className="space-y-4">
             <h2 className="text-xs sm:text-sm font-semibold uppercase tracking-[0.16em] text-theme-blue">
               Board Placement
             </h2>
-            <div className="grid gap-4 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-theme-blue">
+            <div className="grid gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-theme-blue">
               <label className="block text-xs sm:text-sm font-medium text-theme-blue">
                 Select Block
                 <select
@@ -367,7 +367,7 @@ export default function QuiltEditor() {
           </section>
         </aside>
 
-        <main className="rounded-lg sm:rounded-3xl border border-slate-200 bg-white p-4 shadow-sm">
+        <main className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
           <QuiltBoard
             layoutMatrix={layoutMatrix}
             rows={rows}

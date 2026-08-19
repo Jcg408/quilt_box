@@ -67,7 +67,7 @@ function CanvasHeader({
       />
       <button
         type="button"
-        className="quick-ref-button"
+        className="btn-quick-reference"
         onClick={() => setShowQuickReference((value) => !value)}
       >
         Quick References
