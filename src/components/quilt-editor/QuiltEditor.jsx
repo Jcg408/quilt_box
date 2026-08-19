@@ -24,6 +24,8 @@ export default function QuiltEditor() {
     copiedBlockPlacement,
     onToggleGridMode,
     onToggleShowCenterGuides,
+    onZoomIn,
+    onZoomOut,
     onUpdateBoardDimension,
     onCellClick,
     deselectBlockPlacement,
@@ -176,6 +178,22 @@ export default function QuiltEditor() {
                 className="board-control-row-column"
               />
             </label>
+            <div className="flex items-center justify-between gap-2">
+              <button
+                type="button"
+                onClick={onZoomOut}
+                className="toggle-editor"
+              >
+                Zoom -
+              </button>
+              <button
+                type="button"
+                onClick={onZoomIn}
+                className="toggle-editor"
+              >
+               Zoom +
+              </button>
+            </div>
             <div className="flex items-center justify-between gap-4">
               <button
                 type="button"
