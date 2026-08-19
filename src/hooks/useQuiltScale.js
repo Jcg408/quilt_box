@@ -12,8 +12,8 @@ export function useQuiltScale({
   const totalWidthInches = quiltWidthInches + bindingWidthInches * 2;
   const totalHeightInches = quiltHeightInches + bindingWidthInches * 2;
 
-  const targetScreenWidth = Math.max(window.innerWidth * 0.7, 400);
-  const targetScreenHeight = Math.max(window.innerHeight * 0.7, 400);
+  const targetScreenWidth = Math.max(window.innerWidth * 0.95, 320);
+  const targetScreenHeight = Math.max(window.innerHeight * 0.95, 320);
 
   const scaleX = targetScreenWidth / totalWidthInches;
   const scaleY = targetScreenHeight / totalHeightInches;

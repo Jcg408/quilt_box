@@ -97,8 +97,8 @@ export default function QuiltBoard({
   const showCellDots = gridMode === "dots";
 
   return (
-    <div className="quilt-board-container overflow-auto rounded-3xl border border-slate-200 bg-slate-50 p-3 shadow-sm">
-      <div style={{ minWidth: stageWidth, minHeight: stageHeight }}>
+    <div className="overflow-auto rounded-3xl border border-slate-200 bg-slate-50 p-3 shadow-sm">
+      <div style={{ width: stageWidth, minHeight: stageHeight }}>
         <Stage width={stageWidth} height={stageHeight} className="konva-stage">
           <Layer>
             <Rect

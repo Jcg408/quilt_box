@@ -329,7 +329,7 @@ export default function QuiltEditor() {
           </section>
         </aside>
 
-        <main className="quilt-editor-main rounded-3xl border border-slate-200 bg-white p-4 shadow-sm">
+        <main className="rounded-lg sm:rounded-3xl border border-slate-200 bg-white p-4 shadow-sm">
           <QuiltBoard
             layoutMatrix={layoutMatrix}
             rows={rows}
