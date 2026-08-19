@@ -70,5 +70,13 @@
   /* Quilt Editor */
 
   .board-control-row-column {
-    @apply "inline-block mx-1 sm:my-2 sm:mx-2 px-1 py-1 sm:px-3 sm:py-3 w-12 sm:w-16 rounded-md border border-slate-300 bg-slate-50 text-xs sm:text-sm text-slate-900 outline-none focus:border-theme-blue focus:ring-2 focus:ring-theme-blue/20"
+    @apply inline-block mx-1 sm:my-2 sm:mx-2 px-1 py-1 sm:px-3 sm:py-3 w-12 sm:w-16 rounded-md border border-slate-300 bg-slate-50 text-xs sm:text-sm text-slate-900 outline-none focus:border-theme-blue focus:ring-2 focus:ring-theme-blue/20
+  }
+
+  .board-control-placement {
+    @apply inline-block mx-1 px-1 py-1 sm:my-2 sm:mx-2 sm:px-3 sm:py-3 w-fit rounded-md border border-slate-300 bg-white text-xs sm:text-sm text-slate-900 outline-none focus:border-theme-blue focus:ring-2 focus:ring-theme-blue/20
+  }
+
+  .btn-board-action {
+     @apply rounded-lg bg-theme-blue mx-1 px-3 sm:px-4 py-1 sm:py-3 font-bold text-white text-xs sm:text-sm hover:bg-hover-blue;
   }
