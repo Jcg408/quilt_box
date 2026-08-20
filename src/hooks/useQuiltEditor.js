@@ -1,6 +1,15 @@
 import { useEffect, useState } from "react";
 import { fetchBlockDesigns } from "../api/blockDesignsApi.js";
-import { PIXELS_PER_INCH } from "../utils/constants.js";
+import {
+  parseJsonField,
+  parseNonNegativeInteger,
+  clamp,
+  generateInstanceId,
+  findBlockPlacement,
+  findBlockDesign,
+  getBlockSize,
+  normalizeBlockPlacement,
+} from "../utils/quiltEditorUtils.js";
 
 const DEFAULT_LAYOUT_MATRIX = {
   cells: [],
@@ -24,134 +33,9 @@ export function useQuiltEditor() {
   const [selectedBlockInstanceId, setSelectedBlockInstanceId] = useState(null);
   const [copiedBlockPlacement, setCopiedBlockPlacement] = useState(null);
 
-  const parseJsonField = (value) => {
-    if (value == null) return null;
-    if (typeof value === "string") {
-      try {
-        return JSON.parse(value);
-      } catch {
-        return null;
-      }
-    }
-    return typeof value === "object" ? value : null;
-  };
-
-  const parsePositiveInteger = (value) => {
-    const number = Number(value);
-    if (!Number.isFinite(number)) return null;
-    return Math.max(1, Math.floor(number));
-  };
-
-  const parseNonNegativeInteger = (value) => {
-    const number = Number(value);
-    if (!Number.isFinite(number)) return null;
-    return Math.max(0, Math.floor(number));
-  };
-
-  const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
   const ZOOM_STEP_INCHES = 0.25;
   const MIN_CELL_SIZE_INCHES = 0.5;
   const MAX_CELL_SIZE_INCHES = 12;
-
-  const toCellCount = (value) => {
-    const number = Number(value);
-    if (!Number.isFinite(number)) return null;
-    const positive = Math.max(1, Math.floor(number));
-    if (positive % PIXELS_PER_INCH === 0) {
-      return positive / PIXELS_PER_INCH;
-    }
-    return positive;
-  };
-
-  const generateInstanceId = () => {
-    if (
-      typeof crypto !== "undefined" &&
-      typeof crypto.randomUUID === "function"
-    ) {
-      try {
-        return crypto.randomUUID();
-      } catch {
-        // ignore and fall back to timestamp-based ID
-      }
-    }
-
-    return `block-${Date.now()}-${Math.floor(Math.random() * 1000000)}`;
-  };
-
-  const findBlockPlacement = (instanceId) => {
-    if (!instanceId) return null;
-    return (
-      layoutMatrix.blocks.find(
-        (placement) => String(placement.instanceId) === String(instanceId),
-      ) || null
-    );
-  };
-
-  const findBlockDesign = (blockDesignId) => {
-    if (!blockDesignId) return null;
-    return (
-      blockDesigns.find((design) => {
-        const id = design?.id ?? design?.block_design_id;
-        return String(id) === String(blockDesignId);
-      }) || null
-    );
-  };
-
-  const getBlockSize = (block) => {
-    const blockSettings = parseJsonField(block.settings) || {};
-    let width =
-      toCellCount(block.width) ||
-      toCellCount(blockSettings.width) ||
-      toCellCount(blockSettings.canvasWidth) ||
-      toCellCount(blockSettings.canvas_width);
-    let height =
-      toCellCount(block.height) ||
-      toCellCount(blockSettings.height) ||
-      toCellCount(blockSettings.canvasHeight) ||
-      toCellCount(blockSettings.canvas_height);
-
-    if ((!width || !height) && block.block_design_id) {
-      const savedDesign = findBlockDesign(block.block_design_id);
-      if (savedDesign) {
-        const savedSettings = parseJsonField(savedDesign.settings) || {};
-        width =
-          width ||
-          toCellCount(savedDesign.width) ||
-          toCellCount(savedSettings.width) ||
-          toCellCount(savedSettings.canvasWidth) ||
-          toCellCount(savedSettings.canvas_width);
-        height =
-          height ||
-          toCellCount(savedDesign.height) ||
-          toCellCount(savedSettings.height) ||
-          toCellCount(savedSettings.canvasHeight) ||
-          toCellCount(savedSettings.canvas_height);
-      }
-    }
-
-    return {
-      width: width || 4,
-      height: height || 4,
-    };
-  };
-
-  const normalizeBlockPlacement = (block) => {
-    const row = parseNonNegativeInteger(block.row) ?? 0;
-    const col = parseNonNegativeInteger(block.col) ?? 0;
-    const { width, height } = getBlockSize(block);
-
-    const normalizedRow = clamp(row, 0, rows - 1);
-    const normalizedCol = clamp(col, 0, columns - 1);
-    const normalizedWidth = clamp(width, 1, columns - normalizedCol);
-    const normalizedHeight = clamp(height, 1, rows - normalizedRow);
-
-    return {
-      row: normalizedRow,
-      col: normalizedCol,
-      width: normalizedWidth,
-      height: normalizedHeight,
-    };
-  };
 
   const selectBlockPlacement = (instanceId) => {
     if (!instanceId) {
@@ -159,14 +43,17 @@ export function useQuiltEditor() {
       return;
     }
 
-    const placement = findBlockPlacement(instanceId);
+    const placement = findBlockPlacement(layoutMatrix, instanceId);
     if (!placement) return;
 
     setSelectedBlockInstanceId(instanceId);
   };
 
   const copyBlockPlacement = () => {
-    const selectedPlacement = findBlockPlacement(selectedBlockInstanceId);
+    const selectedPlacement = findBlockPlacement(
+      layoutMatrix,
+      selectedBlockInstanceId,
+    );
     if (!selectedPlacement) return;
 
     const copy = {
@@ -190,11 +77,16 @@ export function useQuiltEditor() {
 
     const instanceId = generateInstanceId();
     setLayoutMatrix((current) => {
-      const placement = normalizeBlockPlacement({
-        ...copiedBlockPlacement,
-        row: targetRow,
-        col: targetCol,
-      });
+      const placement = normalizeBlockPlacement(
+        {
+          ...copiedBlockPlacement,
+          row: targetRow,
+          col: targetCol,
+        },
+        rows,
+        columns,
+        blockDesigns,
+      );
       const newBlock = {
         ...copiedBlockPlacement,
         ...placement,
@@ -217,11 +109,16 @@ export function useQuiltEditor() {
           return placement;
         }
 
-        const normalized = normalizeBlockPlacement({
-          ...placement,
-          row,
-          col,
-        });
+        const normalized = normalizeBlockPlacement(
+          {
+            ...placement,
+            row,
+            col,
+          },
+          rows,
+          columns,
+          blockDesigns,
+        );
 
         return {
           ...placement,
@@ -286,20 +183,30 @@ export function useQuiltEditor() {
     if (field === "rows") setRows(Math.max(1, Math.floor(value)));
     if (field === "columns") setColumns(Math.max(1, Math.floor(value)));
     if (field === "cellSizeInches")
-      setCellSizeInches(clamp(value, MIN_CELL_SIZE_INCHES, MAX_CELL_SIZE_INCHES));
+      setCellSizeInches(
+        clamp(value, MIN_CELL_SIZE_INCHES, MAX_CELL_SIZE_INCHES),
+      );
     if (field === "bindingWidthInches")
       setBindingWidthInches(Math.max(0, value));
   };
 
   const onZoomIn = () => {
     setCellSizeInches((current) =>
-      clamp(current + ZOOM_STEP_INCHES, MIN_CELL_SIZE_INCHES, MAX_CELL_SIZE_INCHES),
+      clamp(
+        current + ZOOM_STEP_INCHES,
+        MIN_CELL_SIZE_INCHES,
+        MAX_CELL_SIZE_INCHES,
+      ),
     );
   };
 
   const onZoomOut = () => {
     setCellSizeInches((current) =>
-      clamp(current - ZOOM_STEP_INCHES, MIN_CELL_SIZE_INCHES, MAX_CELL_SIZE_INCHES),
+      clamp(
+        current - ZOOM_STEP_INCHES,
+        MIN_CELL_SIZE_INCHES,
+        MAX_CELL_SIZE_INCHES,
+      ),
     );
   };
 
@@ -316,7 +223,7 @@ export function useQuiltEditor() {
   };
 
   const onCellClick = (row, col) => {
-    setSelectedBlockInstanceId(null);
+    deselectBlockPlacement();
 
     setLayoutMatrix((current) => {
       const cells = current.cells.slice();
@@ -338,6 +245,7 @@ export function useQuiltEditor() {
 
   const deselectBlockPlacement = () => {
     setSelectedBlockInstanceId(null);
+    setCopiedBlockPlacement(null);
   };
 
   const addBlockPlacement = (block) => {
@@ -346,7 +254,12 @@ export function useQuiltEditor() {
       const blockDesignId =
         block.block_design_id ?? block.id ?? block.design_id;
       const firstAvailableId = Object.keys(blockThumbnails)[0];
-      const placement = normalizeBlockPlacement(block);
+      const placement = normalizeBlockPlacement(
+        block,
+        rows,
+        columns,
+        blockDesigns,
+      );
       const normalizedBlock = {
         ...placement,
         block_design_id:

@@ -1,7 +1,6 @@
 Fabricator(:user) do
-  last_name       "MyString"
-  string          "MyString"
-  first_name      "MyString"
-  email           "MyString"
-  password_digest "MyString"
+  last_name "Last"
+  first_name "First"
+  email "First@last.com"
+  password "Hello12345"
 end

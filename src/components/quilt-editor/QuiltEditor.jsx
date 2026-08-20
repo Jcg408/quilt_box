@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import QuiltBoard from "./QuiltBoard.jsx";
+import QuiltEditorHeader from "./QuiltEditorHeader.jsx";
+import QuiltPropertiesPanel from "./QuiltPropertiesPanel.jsx";
 import { useKeyboardShortcuts } from "../../hooks/useKeyboardShortcuts.js";
 import { useQuiltEditor } from "../../hooks/useQuiltEditor.js";
-import { getGridButtonText } from "../../utils/gridHelpers.js";
 
 export default function QuiltEditor() {
   const {
@@ -42,7 +43,6 @@ export default function QuiltEditor() {
   const [selectedBlockId, setSelectedBlockId] = useState(null);
   const [placementRow, setPlacementRow] = useState(1);
   const [placementCol, setPlacementCol] = useState(1);
-  const [isHeaderOpen, setIsHeaderOpen] = useState(false);
 
   useEffect(() => {
     if (!selectedBlockId && blockDesigns.length > 0) {
@@ -52,11 +52,6 @@ export default function QuiltEditor() {
   }, [blockDesigns, selectedBlockId]);
 
   const navigate = useNavigate();
-
-  const boardSizeLabel = useMemo(
-    () => `${rows} × ${columns} cells`,
-    [rows, columns],
-  );
 
   const selectedBlockPlacement = useMemo(() => {
     if (!selectedBlockInstanceId) return null;
@@ -79,7 +74,7 @@ export default function QuiltEditor() {
     ? [selectedBlockInstanceId]
     : [];
 
-  const pasteSelectedBlockPlacement = () => {
+  const pasteCopiedBlockPlacement = (row, col) => {
     if (!copiedBlockPlacement) return;
 
     const baseRow =
@@ -87,10 +82,14 @@ export default function QuiltEditor() {
     const baseCol =
       selectedBlockPlacement?.col ?? copiedBlockPlacement.col ?? 0;
 
-    const row = Math.min(rows - 1, baseRow + 1);
-    const col = Math.min(columns - 1, baseCol + 1);
+    const targetRow =
+      row !== undefined && row !== null ? row : Math.min(rows - 1, baseRow + 1);
+    const targetCol =
+      col !== undefined && col !== null
+        ? col
+        : Math.min(columns - 1, baseCol + 1);
 
-    pasteBlockPlacement(row, col);
+    pasteBlockPlacement(targetRow, targetCol);
   };
 
   useKeyboardShortcuts({
@@ -102,7 +101,7 @@ export default function QuiltEditor() {
       }
     },
     onCopy: copyBlockPlacement,
-    onPaste: pasteSelectedBlockPlacement,
+    onPaste: pasteCopiedBlockPlacement,
     onSelectAll: () => {},
     onEscape: deselectBlockPlacement,
     onEnter: () => {},
@@ -111,278 +110,58 @@ export default function QuiltEditor() {
 
   return (
     <div className="min-h-screen bg-slate-50 px-4 sm:px-6">
-      <div className="items-center justify-between sm:gap-4 bg-white py-2">
-        <div className="flex flex-col mx-3 ">
-          <p className="text-md sm:text-xl font-semibold text-theme-blue">
-            Quilt Board Editor
-          </p>
-          <button
-            type="button"
-            className="my-3 text-md font-semibold text-theme-blue transition hover:text-hover-blue sm:hidden"
-            onClick={() => setIsHeaderOpen(!isHeaderOpen)}
-          >
-            {isHeaderOpen ? "Hide Board Controls ▾" : "Show Board Controls ▸"}
-          </button>
-          <div
-            className={`${isHeaderOpen ? "flex" : "hidden"} relative flex-wrap items-center gap-3 sm:flex`}
-          >
-            <button
-              type="button"
-              className="btn-nav-blue"
-              onClick={() => navigate("/")}
-            >
-              Home
-            </button>
-            <button
-              type="button"
-              className="btn-nav-blue"
-              onClick={() => fillCell(0, 0)}
-            >
-              Fill sample cell
-            </button>
-
-            <button
-              type="button"
-              className="toggle-editor"
-              onClick={clearBoard}
-            >
-              Clear board
-            </button>
-            <label className="block text-xs sm:text-sm font-medium text-theme-blue">
-              Board Rows
-              <input
-                type="number"
-                min="1"
-                value={rows}
-                onChange={(event) =>
-                  onUpdateBoardDimension(
-                    "rows",
-                    parseInt(event.target.value, 10),
-                  )
-                }
-                className="board-control-row-column"
-              />
-            </label>
-            <label className="block text-xs sm:text-sm font-medium text-theme-blue">
-              Board Columns
-              <input
-                type="number"
-                min="1"
-                value={columns}
-                onChange={(event) =>
-                  onUpdateBoardDimension(
-                    "columns",
-                    parseInt(event.target.value, 10),
-                  )
-                }
-                className="board-control-row-column"
-              />
-            </label>
-            <div className="flex items-center justify-between gap-2">
-              <button
-                type="button"
-                onClick={onZoomOut}
-                className="toggle-editor"
-              >
-                Zoom -
-              </button>
-              <button
-                type="button"
-                onClick={onZoomIn}
-                className="toggle-editor"
-              >
-               Zoom +
-              </button>
-            </div>
-            <div className="flex items-center justify-between gap-4">
-              <button
-                type="button"
-                onClick={onToggleGridMode}
-                className="toggle-editor"
-              >
-                {getGridButtonText(gridMode)}
-              </button>
-            </div>
-            <div className="flex items-center justify-between gap-4">
-              <button
-                type="button"
-                onClick={onToggleShowCenterGuides}
-                className="toggle-editor"
-              >
-                {showCenterGuides ? "Center Guides: On" : "Center Guides: Off"}
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
+      <QuiltEditorHeader
+        rows={rows}
+        columns={columns}
+        gridMode={gridMode}
+        showCenterGuides={showCenterGuides}
+        onToggleGridMode={onToggleGridMode}
+        onToggleShowCenterGuides={onToggleShowCenterGuides}
+        onZoomIn={onZoomIn}
+        onZoomOut={onZoomOut}
+        onUpdateBoardDimension={onUpdateBoardDimension}
+        onFillSampleCell={() => fillCell(0, 0)}
+        onClearBoard={clearBoard}
+        onNavigateHome={() => navigate("/")}
+      />
 
       <div className="grid gap-4 sm:grid-cols-[320px_minmax(0,1fr)]">
         <aside className="properties-panel space-y-6 mt-1">
-          <section className="space-y-4">
-            <h2 className="text-xs sm:text-sm font-semibold uppercase tracking-[0.16em] text-theme-blue">
-              Board Placement
-            </h2>
-            <div className="grid gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-theme-blue">
-              <label className="block text-xs sm:text-sm font-medium text-theme-blue">
-                Select Block
-                <select
-                  value={selectedBlockId || ""}
-                  onChange={(event) => setSelectedBlockId(event.target.value)}
-                  className="board-control-placement"
-                >
-                  <option value="">Select a block design</option>
-                  {blockDesigns.map((design) => {
-                    const id = design?.id ?? design?.block_design_id;
-                    return (
-                      <option key={id} value={id}>
-                        {design.name || `Block ${id}`}
-                      </option>
-                    );
-                  })}
-                </select>
-              </label>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <label className="block text-xs sm:text-sm font-medium text-theme-blue">
-                  Place at row:
-                  <input
-                    type="number"
-                    min="1"
-                    max={rows}
-                    value={placementRow}
-                    onChange={(event) =>
-                      setPlacementRow(
-                        Math.min(
-                          rows,
-                          Math.max(1, Number(event.target.value) || 1),
-                        ),
-                      )
-                    }
-                    className="board-control-placement"
-                  />
-                </label>
-                <label className="block text-xs sm:text-sm font-medium text-theme-blue">
-                  Place at column:
-                  <input
-                    type="number"
-                    min="1"
-                    max={columns}
-                    value={placementCol}
-                    onChange={(event) =>
-                      setPlacementCol(
-                        Math.min(
-                          columns,
-                          Math.max(1, Number(event.target.value) || 1),
-                        ),
-                      )
-                    }
-                    className="board-control-placement"
-                  />
-                </label>
-              </div>
-              <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-3">
-                <div className="text-xs uppercase tracking-[0.14em] text-theme-blue">
-                  Block Actions
-                </div>
-                <div className="text-sm text-slate-900">
-                  {selectedBlockPlacement && (
-                    <>
-                      <div className="font-semibold">{selectedBlockName}</div>
-                      <div>
-                        Row {selectedBlockPlacement.row + 1}, col{" "}
-                        {selectedBlockPlacement.col + 1}
-                      </div>
-                      <div>
-                        Size {selectedBlockPlacement.width} ×{" "}
-                        {selectedBlockPlacement.height}
-                      </div>
-                    </>
-                  )}
-                </div>
-                <div className="grid-flow-row md:grid grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      addBlockPlacement({
-                        row: Math.max(1, placementRow) - 1,
-                        col: Math.max(1, placementCol) - 1,
-                        block_design_id: selectedBlockId,
-                      })
-                    }
-                    disabled={!selectedBlockId}
-                    className="btn-board-action disabled:opacity-50"
-                  >
-                    Set Block
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      removeBlockPlacement(selectedBlockInstanceId)
-                    }
-                    disabled={!selectedBlockInstanceId}
-                    className="btn-board-action disabled:opacity-50"
-                  >
-                    Remove
-                  </button>
-                  <button
-                    type="button"
-                    onClick={copyBlockPlacement}
-                    disabled={!selectedBlockInstanceId}
-                    className="btn-board-action disabled:opacity-50"
-                  >
-                    Copy
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      pasteBlockPlacement(placementRow - 1, placementCol - 1)
-                    }
-                    disabled={!copiedBlockPlacement}
-                    className="btn-board-action disabled:opacity-50"
-                  >
-                    Paste
-                  </button>
-                </div>
-                <div className="text-xs text-slate-500">
-                  Drag the selected block on the board to move it.
-                </div>
-                {copiedBlockPlacement && (
-                  <div className="text-xs text-slate-500">
-                    Copied block ready to paste at the current coordinates.
-                  </div>
-                )}
-              </div>
-              <div className="grid gap-4">
-                <label className="block text-xs sm:text-sm font-medium text-theme-blue">
-                  Binding width (inches)
-                  <input
-                    type="number"
-                    min="0"
-                    step="0.5"
-                    value={bindingWidthInches}
-                    onChange={(event) =>
-                      onUpdateBoardDimension(
-                        "bindingWidthInches",
-                        parseFloat(event.target.value),
-                      )
-                    }
-                    className="board-control-placement"
-                  />
-                </label>
-                <div className="flex items-center justify-between gap-4">
-                  <span className="text-xs sm:text-sm text-theme-blue">
-                    Binding Fill
-                  </span>
-                  <span>{bindingFillType}</span>
-                </div>
-                <div className="flex items-center justify-between gap-4">
-                  <span className="text-xs sm:text-sm text-theme-blue">
-                    Background Fill
-                  </span>
-                  <span>{backgroundFillType}</span>
-                </div>
-              </div>
-            </div>
-          </section>
+          <QuiltPropertiesPanel
+            rows={rows}
+            columns={columns}
+            bindingWidthInches={bindingWidthInches}
+            bindingFillType={bindingFillType}
+            bindingFillValue={bindingFillValue}
+            backgroundFillType={backgroundFillType}
+            backgroundFillValue={backgroundFillValue}
+            blockDesigns={blockDesigns}
+            selectedBlockInstanceId={selectedBlockInstanceId}
+            selectedBlockId={selectedBlockId}
+            selectedBlockName={selectedBlockName}
+            copiedBlockPlacement={copiedBlockPlacement}
+            placementRow={placementRow}
+            placementCol={placementCol}
+            onSelectBlock={setSelectedBlockId}
+            onPlacementRowChange={setPlacementRow}
+            onPlacementColChange={setPlacementCol}
+            onAddBlockPlacement={() =>
+              addBlockPlacement({
+                row: Math.max(1, placementRow) - 1,
+                col: Math.max(1, placementCol) - 1,
+                block_design_id: selectedBlockId,
+              })
+            }
+            onRemoveBlockPlacement={() =>
+              removeBlockPlacement(selectedBlockInstanceId)
+            }
+            onCopyBlockPlacement={copyBlockPlacement}
+            onPasteBlockPlacement={() =>
+              pasteCopiedBlockPlacement(placementRow - 1, placementCol - 1)
+            }
+            selectedBlockPlacement={selectedBlockPlacement}
+            onUpdateBoardDimension={onUpdateBoardDimension}
+          />
         </aside>
 
         <main className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
