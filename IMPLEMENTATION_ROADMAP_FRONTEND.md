@@ -23,6 +23,7 @@ This document captures the client-side implementation status for the QuiltBox ed
 - ✅ Save/load UI wired to Rails API
 - ✅ Design gallery browsing, edit, and delete flows
 - ✅ New separate Quilt editor scaffold in `src/components/quilt-editor` with responsive inch-based board rendering, saved-block placement, and active multi-block editing controls
+- ✅ Refactored `QuiltBoard.jsx` into modular render-only board components plus `useBoardImageCache` for consistent preload behavior
 - ✅ Block selection, deselection, and drag-to-move support for existing saved blocks
 - ✅ Copy/paste and remove controls for block placements, with paste enabled only when a block is selected
 - ✅ Gallery and tooltip UI improvements: wider desktop cards capped at 4 columns and top-positioned icon tooltips

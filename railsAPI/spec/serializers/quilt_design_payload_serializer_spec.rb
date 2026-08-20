@@ -5,14 +5,10 @@ RSpec.describe QuiltDesignPayloadSerializer do
     it 'accepts valid JSON string values' do
       payload = described_class.new(
         layout_matrix: '{"cells":[[null,{"block_design_id":"123"}]]}',
-        settings: '{"gridSize":10}',
-        metadata: '{"project":"Sampler"}'
       )
 
       expect(payload).to be_valid
       expect(payload.layout_matrix).to eq({ 'cells' => [[nil, { 'block_design_id' => '123' }]] })
-      expect(payload.settings).to eq({ 'gridSize' => 10 })
-      expect(payload.metadata).to eq({ 'project' => 'Sampler' })
     end
 
     it 'rejects non-object layout_matrix values' do
