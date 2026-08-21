@@ -7,7 +7,8 @@ export default function QuiltBoardBackground({
   boardHeight,
   renderedBackgroundFill,
   renderedBackgroundPatternImage,
-  renderedBindingStroke,
+  renderedBindingFill,
+  renderedBindingPatternImage,
   bindingPixelSize,
   renderedCellPixelSize,
   inchesToPixels,
@@ -58,12 +59,82 @@ export default function QuiltBoardBackground({
       />
 
       <Rect
-        x={boardX}
-        y={boardY}
-        width={boardWidth}
+        x={0}
+        y={0}
+        width={boardWidth + bindingPixelSize * 2}
+        height={bindingPixelSize}
+        fill={
+          renderedBindingPatternImage ? undefined : renderedBindingFill
+        }
+        fillPatternImage={renderedBindingPatternImage}
+        fillPatternRepeat={
+          renderedBindingPatternImage ? "repeat" : undefined
+        }
+        fillPatternScale={
+          renderedBindingPatternImage
+            ? { x: inchesToPixels / 100, y: inchesToPixels / 100 }
+            : undefined
+        }
+        listening={false}
+      />
+
+      <Rect
+        x={0}
+        y={bindingPixelSize}
+        width={bindingPixelSize}
         height={boardHeight}
-        stroke={renderedBindingStroke}
-        strokeWidth={Math.max(bindingPixelSize, 2)}
+        fill={
+          renderedBindingPatternImage ? undefined : renderedBindingFill
+        }
+        fillPatternImage={renderedBindingPatternImage}
+        fillPatternRepeat={
+          renderedBindingPatternImage ? "repeat" : undefined
+        }
+        fillPatternScale={
+          renderedBindingPatternImage
+            ? { x: inchesToPixels / 100, y: inchesToPixels / 100 }
+            : undefined
+        }
+        listening={false}
+      />
+
+      <Rect
+        x={boardX + boardWidth}
+        y={bindingPixelSize}
+        width={bindingPixelSize}
+        height={boardHeight}
+        fill={
+          renderedBindingPatternImage ? undefined : renderedBindingFill
+        }
+        fillPatternImage={renderedBindingPatternImage}
+        fillPatternRepeat={
+          renderedBindingPatternImage ? "repeat" : undefined
+        }
+        fillPatternScale={
+          renderedBindingPatternImage
+            ? { x: inchesToPixels / 100, y: inchesToPixels / 100 }
+            : undefined
+        }
+        listening={false}
+      />
+
+      <Rect
+        x={0}
+        y={boardY + boardHeight}
+        width={boardWidth + bindingPixelSize * 2}
+        height={bindingPixelSize}
+        fill={
+          renderedBindingPatternImage ? undefined : renderedBindingFill
+        }
+        fillPatternImage={renderedBindingPatternImage}
+        fillPatternRepeat={
+          renderedBindingPatternImage ? "repeat" : undefined
+        }
+        fillPatternScale={
+          renderedBindingPatternImage
+            ? { x: inchesToPixels / 100, y: inchesToPixels / 100 }
+            : undefined
+        }
         listening={false}
       />
     </>
