@@ -16,11 +16,14 @@ export default function QuiltEditorHeader({
   const [isHeaderOpen, setIsHeaderOpen] = useState(false);
 
   return (
-    <div className="items-center justify-between sm:gap-4 bg-white py-2">
-      <div className="flex flex-col mx-3 ">
-        <p className="text-md sm:text-xl font-semibold text-theme-blue">
-          Quilt Board Editor
-        </p>
+    <div className="items-center justify-between sm:gap-4 bg-white py-2 ">
+      <div className="sticky top-0 z-100 flex items-center justify-between bg-white p-4 px-8 shadow-md rounded-b-lg">
+
+        <div className="flex flex-col ">
+          <p className="text-md sm:text-2xl font-semibold text-theme-blue mx-1">
+            Quilt Board Editor
+          </p>
+        </div>
         <button
           type="button"
           className="my-3 text-md font-semibold text-theme-blue transition hover:text-hover-blue sm:hidden"

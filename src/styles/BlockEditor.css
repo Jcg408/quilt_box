@@ -17,12 +17,6 @@
   z-index: 100;
 }
 
-.editor-topbar h1 {
-  color: #0c4d70;
-  font-size: 1.8rem;
-  margin: 0;
-}
-
 
 .undo-button {
   padding: 0.6rem 1rem;
