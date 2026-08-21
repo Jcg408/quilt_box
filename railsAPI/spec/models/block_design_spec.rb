@@ -2,9 +2,10 @@ require 'rails_helper'
 require 'base64'
 
 RSpec.describe BlockDesign, type: :model do
+  let(:user) {Fabricate(:user)}
   describe 'validations' do
-    it 'is valid with a name' do
-      design = BlockDesign.new(name: 'Sampler Quilt')
+    it 'is valid with a name and user' do
+      design = BlockDesign.new(name: 'Sampler Quilt', user: user)
 
       expect(design).to be_valid
     end
@@ -26,13 +27,13 @@ RSpec.describe BlockDesign, type: :model do
     end
 
     it 'returns nil when no thumbnail is attached' do
-      design = BlockDesign.new(name: 'Sampler Quilt')
+      design = BlockDesign.new(name: 'Sampler Quilt', user: user)
 
       expect(design.thumbnail_url).to be_nil
     end
 
     it 'returns a representation URL when a thumbnail is attached' do
-      design = BlockDesign.create!(name: 'Sampler Quilt')
+      design = BlockDesign.create!(name: 'Sampler Quilt', user: user)
       png_data = Base64.decode64(
         'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR4nGMAAQAABQABDQottAAAAABJRU5ErkJggg=='
       )

@@ -1,6 +1,19 @@
 import { useEffect, useState } from "react";
 import { fetchBlockDesigns } from "../api/blockDesignsApi.js";
-import { PIXELS_PER_INCH } from "../utils/constants.js";
+import {
+  createQuiltDesign,
+  updateQuiltDesign,
+} from "../api/quiltDesignsApi.js";
+import {
+  parseJsonField,
+  parseNonNegativeInteger,
+  clamp,
+  generateInstanceId,
+  findBlockPlacement,
+  findBlockDesign,
+  getBlockSize,
+  normalizeBlockPlacement,
+} from "../utils/quiltEditorUtils.js";
 
 const DEFAULT_LAYOUT_MATRIX = {
   cells: [],
@@ -13,145 +26,59 @@ export function useQuiltEditor() {
   const [columns, setColumns] = useState(16);
   const [cellSizeInches, setCellSizeInches] = useState(4.0);
   const [bindingWidthInches, setBindingWidthInches] = useState(0.0);
-  const [bindingFillType] = useState("color");
-  const [bindingFillValue] = useState({ color: "#000000" });
-  const [backgroundFillType] = useState("color");
-  const [backgroundFillValue] = useState({ color: "#ffffff" });
+  const [bindingFillType, setBindingFillType] = useState("color");
+  const [bindingFillValue, setBindingFillValue] = useState({
+    color: "#000000",
+  });
+  const [backgroundFillType, setBackgroundFillType] = useState("color");
+  const [backgroundFillValue, setBackgroundFillValue] = useState({
+    color: "#ffffff",
+  });
+  const [cellFillType, setCellFillType] = useState("color");
+  const [cellFillValue, setCellFillValue] = useState({
+    color: "#f4f4f4",
+  });
   const [gridMode, setGridMode] = useState("full");
   const [showCenterGuides, setShowCenterGuides] = useState(false);
   const [blockThumbnails, setBlockThumbnails] = useState({});
   const [blockDesigns, setBlockDesigns] = useState([]);
   const [selectedBlockInstanceId, setSelectedBlockInstanceId] = useState(null);
   const [copiedBlockPlacement, setCopiedBlockPlacement] = useState(null);
+  const [selectedCell, setSelectedCell] = useState(null);
+  const [currentQuiltId, setCurrentQuiltId] = useState(null);
+  const [currentQuiltName, setCurrentQuiltName] = useState(
+    "Untitled Quilt Design",
+  );
+  const [currentQuiltNotes, setCurrentQuiltNotes] = useState("");
+  const [designFormValues, setDesignFormValues] = useState({
+    name: "",
+    notes: "",
+  });
+  const [isDesignFormOpen, setIsDesignFormOpen] = useState(false);
+  const [isSavingDesign, setIsSavingDesign] = useState(false);
+  const [designSaveMessage, setDesignSaveMessage] = useState(null);
+  const [designSubmitErrors, setDesignSubmitErrors] = useState({});
 
-  const parseJsonField = (value) => {
-    if (value == null) return null;
-    if (typeof value === "string") {
-      try {
-        return JSON.parse(value);
-      } catch {
-        return null;
-      }
-    }
-    return typeof value === "object" ? value : null;
-  };
+  const DEFAULT_BLOCK_DESIGNS = [
+    {
+      id: "sample-4x4",
+      name: "Sample 4x4 Block",
+      width: 4,
+      height: 4,
+      settings: JSON.stringify({}),
+    },
+    {
+      id: "sample-2x2",
+      name: "Sample 2x2 Block",
+      width: 2,
+      height: 2,
+      settings: JSON.stringify({}),
+    },
+  ];
 
-  const parsePositiveInteger = (value) => {
-    const number = Number(value);
-    if (!Number.isFinite(number)) return null;
-    return Math.max(1, Math.floor(number));
-  };
-
-  const parseNonNegativeInteger = (value) => {
-    const number = Number(value);
-    if (!Number.isFinite(number)) return null;
-    return Math.max(0, Math.floor(number));
-  };
-
-  const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
   const ZOOM_STEP_INCHES = 0.25;
   const MIN_CELL_SIZE_INCHES = 0.5;
   const MAX_CELL_SIZE_INCHES = 12;
-
-  const toCellCount = (value) => {
-    const number = Number(value);
-    if (!Number.isFinite(number)) return null;
-    const positive = Math.max(1, Math.floor(number));
-    if (positive % PIXELS_PER_INCH === 0) {
-      return positive / PIXELS_PER_INCH;
-    }
-    return positive;
-  };
-
-  const generateInstanceId = () => {
-    if (
-      typeof crypto !== "undefined" &&
-      typeof crypto.randomUUID === "function"
-    ) {
-      try {
-        return crypto.randomUUID();
-      } catch {
-        // ignore and fall back to timestamp-based ID
-      }
-    }
-
-    return `block-${Date.now()}-${Math.floor(Math.random() * 1000000)}`;
-  };
-
-  const findBlockPlacement = (instanceId) => {
-    if (!instanceId) return null;
-    return (
-      layoutMatrix.blocks.find(
-        (placement) => String(placement.instanceId) === String(instanceId),
-      ) || null
-    );
-  };
-
-  const findBlockDesign = (blockDesignId) => {
-    if (!blockDesignId) return null;
-    return (
-      blockDesigns.find((design) => {
-        const id = design?.id ?? design?.block_design_id;
-        return String(id) === String(blockDesignId);
-      }) || null
-    );
-  };
-
-  const getBlockSize = (block) => {
-    const blockSettings = parseJsonField(block.settings) || {};
-    let width =
-      toCellCount(block.width) ||
-      toCellCount(blockSettings.width) ||
-      toCellCount(blockSettings.canvasWidth) ||
-      toCellCount(blockSettings.canvas_width);
-    let height =
-      toCellCount(block.height) ||
-      toCellCount(blockSettings.height) ||
-      toCellCount(blockSettings.canvasHeight) ||
-      toCellCount(blockSettings.canvas_height);
-
-    if ((!width || !height) && block.block_design_id) {
-      const savedDesign = findBlockDesign(block.block_design_id);
-      if (savedDesign) {
-        const savedSettings = parseJsonField(savedDesign.settings) || {};
-        width =
-          width ||
-          toCellCount(savedDesign.width) ||
-          toCellCount(savedSettings.width) ||
-          toCellCount(savedSettings.canvasWidth) ||
-          toCellCount(savedSettings.canvas_width);
-        height =
-          height ||
-          toCellCount(savedDesign.height) ||
-          toCellCount(savedSettings.height) ||
-          toCellCount(savedSettings.canvasHeight) ||
-          toCellCount(savedSettings.canvas_height);
-      }
-    }
-
-    return {
-      width: width || 4,
-      height: height || 4,
-    };
-  };
-
-  const normalizeBlockPlacement = (block) => {
-    const row = parseNonNegativeInteger(block.row) ?? 0;
-    const col = parseNonNegativeInteger(block.col) ?? 0;
-    const { width, height } = getBlockSize(block);
-
-    const normalizedRow = clamp(row, 0, rows - 1);
-    const normalizedCol = clamp(col, 0, columns - 1);
-    const normalizedWidth = clamp(width, 1, columns - normalizedCol);
-    const normalizedHeight = clamp(height, 1, rows - normalizedRow);
-
-    return {
-      row: normalizedRow,
-      col: normalizedCol,
-      width: normalizedWidth,
-      height: normalizedHeight,
-    };
-  };
 
   const selectBlockPlacement = (instanceId) => {
     if (!instanceId) {
@@ -159,14 +86,17 @@ export function useQuiltEditor() {
       return;
     }
 
-    const placement = findBlockPlacement(instanceId);
+    const placement = findBlockPlacement(layoutMatrix, instanceId);
     if (!placement) return;
 
     setSelectedBlockInstanceId(instanceId);
   };
 
   const copyBlockPlacement = () => {
-    const selectedPlacement = findBlockPlacement(selectedBlockInstanceId);
+    const selectedPlacement = findBlockPlacement(
+      layoutMatrix,
+      selectedBlockInstanceId,
+    );
     if (!selectedPlacement) return;
 
     const copy = {
@@ -190,11 +120,16 @@ export function useQuiltEditor() {
 
     const instanceId = generateInstanceId();
     setLayoutMatrix((current) => {
-      const placement = normalizeBlockPlacement({
-        ...copiedBlockPlacement,
-        row: targetRow,
-        col: targetCol,
-      });
+      const placement = normalizeBlockPlacement(
+        {
+          ...copiedBlockPlacement,
+          row: targetRow,
+          col: targetCol,
+        },
+        rows,
+        columns,
+        blockDesigns,
+      );
       const newBlock = {
         ...copiedBlockPlacement,
         ...placement,
@@ -217,11 +152,16 @@ export function useQuiltEditor() {
           return placement;
         }
 
-        const normalized = normalizeBlockPlacement({
-          ...placement,
-          row,
-          col,
-        });
+        const normalized = normalizeBlockPlacement(
+          {
+            ...placement,
+            row,
+            col,
+          },
+          rows,
+          columns,
+          blockDesigns,
+        );
 
         return {
           ...placement,
@@ -274,6 +214,8 @@ export function useQuiltEditor() {
         setBlockThumbnails(thumbnails);
       } catch (error) {
         console.error("Failed to load block thumbnails", error);
+        setBlockDesigns(DEFAULT_BLOCK_DESIGNS);
+        setBlockThumbnails({});
       }
     };
 
@@ -286,20 +228,186 @@ export function useQuiltEditor() {
     if (field === "rows") setRows(Math.max(1, Math.floor(value)));
     if (field === "columns") setColumns(Math.max(1, Math.floor(value)));
     if (field === "cellSizeInches")
-      setCellSizeInches(clamp(value, MIN_CELL_SIZE_INCHES, MAX_CELL_SIZE_INCHES));
+      setCellSizeInches(
+        clamp(value, MIN_CELL_SIZE_INCHES, MAX_CELL_SIZE_INCHES),
+      );
     if (field === "bindingWidthInches")
       setBindingWidthInches(Math.max(0, value));
   };
 
+  const onUpdateBoardAppearance = (field, value) => {
+    if (field === "bindingFillType") {
+      setBindingFillType(value);
+      if (value === "color") {
+        setBindingFillValue((current) => ({
+          color: current.color || "#000000",
+        }));
+      }
+    }
+
+    if (field === "bindingFillValue") {
+      setBindingFillValue(value);
+    }
+
+    if (field === "backgroundFillType") {
+      setBackgroundFillType(value);
+      if (value === "color") {
+        setBackgroundFillValue((current) => ({
+          color: current.color || "#ffffff",
+        }));
+      }
+    }
+
+    if (field === "backgroundFillValue") {
+      setBackgroundFillValue(value);
+    }
+
+    if (field === "cellFillType") {
+      setCellFillType(value);
+      if (value === "color") {
+        setCellFillValue((current) => ({
+          color: current.color || "#f4f4f4",
+        }));
+      }
+    }
+
+    if (field === "cellFillValue") {
+      setCellFillValue(value);
+    }
+  };
+
+  const validateDesignValues = (values) => {
+    const errors = {};
+    const name = values.name?.trim() || "";
+    const notes = values.notes || "";
+
+    if (!name) {
+      errors.name = "Design name is required.";
+    } else if (name.length < 3) {
+      errors.name = "Name must be at least 3 characters.";
+    } else if (name.length > 60) {
+      errors.name = "Name cannot exceed 60 characters.";
+    }
+
+    if (notes.length > 255) {
+      errors.notes = "Notes cannot exceed 255 characters.";
+    }
+
+    return errors;
+  };
+
+  const buildQuiltPayload = ({ name, notes }) => ({
+    name,
+    notes,
+    rows,
+    columns,
+    cell_size_inches: cellSizeInches,
+    binding_width_inches: bindingWidthInches,
+    binding_fill_type: bindingFillType,
+    binding_fill_value: bindingFillValue,
+    background_fill_type: backgroundFillType,
+    background_fill_value: backgroundFillValue,
+    layout_matrix: layoutMatrix,
+  });
+
+  const saveQuiltDesign = async (formValues) => {
+    const errors = validateDesignValues(formValues);
+
+    if (Object.keys(errors).length > 0) {
+      setDesignSubmitErrors(errors);
+      const message = errors.name || errors.notes;
+      setDesignSaveMessage(`Save failed: ${message}`);
+      throw new Error(message);
+    }
+
+    setDesignSubmitErrors({});
+    setIsSavingDesign(true);
+    setDesignSaveMessage(null);
+
+    try {
+      const payload = buildQuiltPayload({
+        name: formValues.name.trim(),
+        notes: formValues.notes,
+      });
+
+      const savedDesign = currentQuiltId
+        ? await updateQuiltDesign(currentQuiltId, payload)
+        : await createQuiltDesign(payload);
+
+      setCurrentQuiltId(savedDesign.id);
+      setCurrentQuiltName(savedDesign.name || formValues.name.trim());
+      setCurrentQuiltNotes(savedDesign.notes || formValues.notes || "");
+      setDesignSaveMessage(null);
+      return savedDesign;
+    } catch (error) {
+      const errorMessage =
+        error.errors?.name ||
+        (error.errors && typeof error.errors === "object"
+          ? Object.values(error.errors).flat().join(" ")
+          : error.message) ||
+        "Unable to save right now. Please try again.";
+      setDesignSaveMessage(`Save failed: ${errorMessage}`);
+      if (error.errors && typeof error.errors === "object") {
+        setDesignSubmitErrors(error.errors);
+      } else {
+        setDesignSubmitErrors({ base: errorMessage });
+      }
+      throw error;
+    } finally {
+      setIsSavingDesign(false);
+    }
+  };
+
+  const openDesignForm = () => {
+    setDesignFormValues({
+      name:
+        currentQuiltName && currentQuiltName !== "Untitled Quilt Design"
+          ? currentQuiltName
+          : "",
+      notes: currentQuiltNotes || "",
+    });
+    setDesignSaveMessage(null);
+    setDesignSubmitErrors({});
+    setIsDesignFormOpen(true);
+  };
+
+  const closeDesignForm = () => {
+    setIsDesignFormOpen(false);
+  };
+
+  const clientValidationErrors = validateDesignValues(designFormValues);
+  const designValidationErrors = {
+    ...clientValidationErrors,
+    ...designSubmitErrors,
+  };
+  const isDesignFormValid = Object.keys(clientValidationErrors).length === 0;
+
+  const handleDesignFormValuesChange = (nextValues) => {
+    setDesignFormValues(nextValues);
+    if (Object.keys(designSubmitErrors).length > 0) {
+      setDesignSubmitErrors({});
+    }
+  };
+
+  const saveMessage = designSaveMessage;
+
   const onZoomIn = () => {
     setCellSizeInches((current) =>
-      clamp(current + ZOOM_STEP_INCHES, MIN_CELL_SIZE_INCHES, MAX_CELL_SIZE_INCHES),
+      clamp(
+        current + ZOOM_STEP_INCHES,
+        MIN_CELL_SIZE_INCHES,
+        MAX_CELL_SIZE_INCHES,
+      ),
     );
   };
 
   const onZoomOut = () => {
     setCellSizeInches((current) =>
-      clamp(current - ZOOM_STEP_INCHES, MIN_CELL_SIZE_INCHES, MAX_CELL_SIZE_INCHES),
+      clamp(
+        current - ZOOM_STEP_INCHES,
+        MIN_CELL_SIZE_INCHES,
+        MAX_CELL_SIZE_INCHES,
+      ),
     );
   };
 
@@ -315,8 +423,19 @@ export function useQuiltEditor() {
     setShowCenterGuides((current) => !current);
   };
 
+  const isCellCoveredByBlock = (row, col, blocks) => {
+    return blocks.some((block) => {
+      const startRow = block.row;
+      const startCol = block.col;
+      const endRow = startRow + block.height;
+      const endCol = startCol + block.width;
+      return row >= startRow && row < endRow && col >= startCol && col < endCol;
+    });
+  };
+
   const onCellClick = (row, col) => {
-    setSelectedBlockInstanceId(null);
+    deselectBlockPlacement();
+    setSelectedCell({ row, col });
 
     setLayoutMatrix((current) => {
       const cells = current.cells.slice();
@@ -324,9 +443,17 @@ export function useQuiltEditor() {
         cells.push(Array(columns).fill(null));
       }
       const rowCells = cells[row] ? [...cells[row]] : Array(columns).fill(null);
-      rowCells[col] = rowCells[col]
-        ? null
-        : { type: "fill", fillType: "color", fill: "#f4f4f4" };
+
+      if (isCellCoveredByBlock(row, col, current.blocks)) {
+        return current;
+      }
+
+      rowCells[col] = {
+        type: "fill",
+        fillType: cellFillType,
+        fill: cellFillType === "color" ? cellFillValue.color : undefined,
+        fillImageUrl: cellFillType === "fabric" ? cellFillValue.url : undefined,
+      };
       cells[row] = rowCells;
 
       return {
@@ -336,8 +463,47 @@ export function useQuiltEditor() {
     });
   };
 
+  const setCellFillAt = (row, col, fillType, value) => {
+    setLayoutMatrix((current) => {
+      const cells = current.cells.slice();
+      while (cells.length <= row) {
+        cells.push(Array(columns).fill(null));
+      }
+      const rowCells = cells[row] ? [...cells[row]] : Array(columns).fill(null);
+
+      rowCells[col] = {
+        type: "fill",
+        fillType,
+        fill: fillType === "color" ? value.color : undefined,
+        fillImageUrl: fillType === "fabric" ? value.url : undefined,
+      };
+      cells[row] = rowCells;
+
+      return {
+        ...current,
+        cells,
+      };
+    });
+  };
+
+  const applyRecentColor = (color, target) => {
+    if (target === "background") {
+      setBackgroundFillType("color");
+      setBackgroundFillValue({ color });
+      return;
+    }
+
+    setCellFillType("color");
+    setCellFillValue({ color });
+
+    if (selectedCell) {
+      setCellFillAt(selectedCell.row, selectedCell.col, "color", { color });
+    }
+  };
+
   const deselectBlockPlacement = () => {
     setSelectedBlockInstanceId(null);
+    setCopiedBlockPlacement(null);
   };
 
   const addBlockPlacement = (block) => {
@@ -346,7 +512,12 @@ export function useQuiltEditor() {
       const blockDesignId =
         block.block_design_id ?? block.id ?? block.design_id;
       const firstAvailableId = Object.keys(blockThumbnails)[0];
-      const placement = normalizeBlockPlacement(block);
+      const placement = normalizeBlockPlacement(
+        block,
+        rows,
+        columns,
+        blockDesigns,
+      );
       const normalizedBlock = {
         ...placement,
         block_design_id:
@@ -354,6 +525,7 @@ export function useQuiltEditor() {
             ? blockDesignId
             : firstAvailableId || blockDesignId,
         instanceId,
+        type: "block",
       };
 
       return {
@@ -389,6 +561,8 @@ export function useQuiltEditor() {
 
   const clearBoard = () => {
     setLayoutMatrix({ cells: [], blocks: [] });
+    setBackgroundFillType("color");
+    setBackgroundFillValue({ color: "#ffffff" });
   };
 
   return {
@@ -407,10 +581,28 @@ export function useQuiltEditor() {
     showCenterGuides,
     selectedBlockInstanceId,
     copiedBlockPlacement,
+    selectedCell,
+    cellFillType,
+    cellFillValue,
+    currentQuiltId,
+    currentQuiltName,
+    currentQuiltNotes,
+    designFormValues,
+    setDesignFormValues,
+    isDesignFormOpen,
+    openDesignForm,
+    closeDesignForm,
+    isDesignFormValid,
+    validationErrors: designValidationErrors,
+    isSavingDesign,
+    saveMessage: designSaveMessage,
+    saveQuiltDesign,
     onUpdateBoardDimension,
+    onUpdateBoardAppearance,
     onToggleGridMode,
     onToggleShowCenterGuides,
     onCellClick,
+    applyRecentColor,
     deselectBlockPlacement,
     selectBlockPlacement,
     copyBlockPlacement,
