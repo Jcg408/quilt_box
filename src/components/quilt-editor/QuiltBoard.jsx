@@ -58,6 +58,10 @@ export default function QuiltBoard({
       urls.add(backgroundFillValue.url);
     }
 
+    if (bindingFillType === "fabric" && bindingFillValue?.url) {
+      urls.add(bindingFillValue.url);
+    }
+
     blocks.forEach((block) => {
       const thumbnail = blockThumbnails[block.block_design_id];
       if (thumbnail?.url) {
@@ -66,7 +70,15 @@ export default function QuiltBoard({
     });
 
     return Array.from(urls);
-  }, [cells, blocks, blockThumbnails, backgroundFillType, backgroundFillValue]);
+  }, [
+    cells,
+    blocks,
+    blockThumbnails,
+    backgroundFillType,
+    backgroundFillValue,
+    bindingFillType,
+    bindingFillValue,
+  ]);
 
   const imageCache = useBoardImageCache(imageUrls);
 
@@ -83,12 +95,15 @@ export default function QuiltBoard({
       ? imageCache[renderedBackgroundPatternUrl]
       : undefined;
 
-  const renderedBindingStroke =
-    bindingFillType === "color"
-      ? bindingFillValue.color || "#000000"
-      : bindingFillType === "fabric"
-        ? bindingFillValue.color || "#000000"
-        : "#000000";
+  const renderedBindingFill = bindingFillValue.color || "#000000";
+
+  const renderedBindingPatternUrl =
+    bindingFillType === "fabric" ? bindingFillValue?.url : undefined;
+
+  const renderedBindingPatternImage =
+    renderedBindingPatternUrl && imageCache
+      ? imageCache[renderedBindingPatternUrl]
+      : undefined;
 
   return (
     <div className="overflow-auto rounded-xl border border-slate-200 bg-slate-50 p-3 shadow-sm">
@@ -102,7 +117,8 @@ export default function QuiltBoard({
               boardHeight={boardHeight}
               renderedBackgroundFill={renderedBackgroundFill}
               renderedBackgroundPatternImage={renderedBackgroundPatternImage}
-              renderedBindingStroke={renderedBindingStroke}
+              renderedBindingFill={renderedBindingFill}
+              renderedBindingPatternImage={renderedBindingPatternImage}
               bindingPixelSize={bindingPixelSize}
               renderedCellPixelSize={renderedCellPixelSize}
               inchesToPixels={inchesToPixels}
