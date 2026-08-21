@@ -1,6 +1,10 @@
 import { useEffect, useState } from "react";
 import { fetchBlockDesigns } from "../api/blockDesignsApi.js";
 import {
+  createQuiltDesign,
+  updateQuiltDesign,
+} from "../api/quiltDesignsApi.js";
+import {
   parseJsonField,
   parseNonNegativeInteger,
   clamp,
@@ -41,6 +45,19 @@ export function useQuiltEditor() {
   const [selectedBlockInstanceId, setSelectedBlockInstanceId] = useState(null);
   const [copiedBlockPlacement, setCopiedBlockPlacement] = useState(null);
   const [selectedCell, setSelectedCell] = useState(null);
+  const [currentQuiltId, setCurrentQuiltId] = useState(null);
+  const [currentQuiltName, setCurrentQuiltName] = useState(
+    "Untitled Quilt Design",
+  );
+  const [currentQuiltNotes, setCurrentQuiltNotes] = useState("");
+  const [designFormValues, setDesignFormValues] = useState({
+    name: "",
+    notes: "",
+  });
+  const [isDesignFormOpen, setIsDesignFormOpen] = useState(false);
+  const [isSavingDesign, setIsSavingDesign] = useState(false);
+  const [designSaveMessage, setDesignSaveMessage] = useState(null);
+  const [designSubmitErrors, setDesignSubmitErrors] = useState({});
 
   const DEFAULT_BLOCK_DESIGNS = [
     {
@@ -259,6 +276,121 @@ export function useQuiltEditor() {
     }
   };
 
+  const validateDesignValues = (values) => {
+    const errors = {};
+    const name = values.name?.trim() || "";
+    const notes = values.notes || "";
+
+    if (!name) {
+      errors.name = "Design name is required.";
+    } else if (name.length < 3) {
+      errors.name = "Name must be at least 3 characters.";
+    } else if (name.length > 60) {
+      errors.name = "Name cannot exceed 60 characters.";
+    }
+
+    if (notes.length > 255) {
+      errors.notes = "Notes cannot exceed 255 characters.";
+    }
+
+    return errors;
+  };
+
+  const buildQuiltPayload = ({ name, notes }) => ({
+    name,
+    notes,
+    rows,
+    columns,
+    cell_size_inches: cellSizeInches,
+    binding_width_inches: bindingWidthInches,
+    binding_fill_type: bindingFillType,
+    binding_fill_value: bindingFillValue,
+    background_fill_type: backgroundFillType,
+    background_fill_value: backgroundFillValue,
+    layout_matrix: layoutMatrix,
+  });
+
+  const saveQuiltDesign = async (formValues) => {
+    const errors = validateDesignValues(formValues);
+
+    if (Object.keys(errors).length > 0) {
+      setDesignSubmitErrors(errors);
+      const message = errors.name || errors.notes;
+      setDesignSaveMessage(`Save failed: ${message}`);
+      throw new Error(message);
+    }
+
+    setDesignSubmitErrors({});
+    setIsSavingDesign(true);
+    setDesignSaveMessage(null);
+
+    try {
+      const payload = buildQuiltPayload({
+        name: formValues.name.trim(),
+        notes: formValues.notes,
+      });
+
+      const savedDesign = currentQuiltId
+        ? await updateQuiltDesign(currentQuiltId, payload)
+        : await createQuiltDesign(payload);
+
+      setCurrentQuiltId(savedDesign.id);
+      setCurrentQuiltName(savedDesign.name || formValues.name.trim());
+      setCurrentQuiltNotes(savedDesign.notes || formValues.notes || "");
+      setDesignSaveMessage(null);
+      return savedDesign;
+    } catch (error) {
+      const errorMessage =
+        error.errors?.name ||
+        (error.errors && typeof error.errors === "object"
+          ? Object.values(error.errors).flat().join(" ")
+          : error.message) ||
+        "Unable to save right now. Please try again.";
+      setDesignSaveMessage(`Save failed: ${errorMessage}`);
+      if (error.errors && typeof error.errors === "object") {
+        setDesignSubmitErrors(error.errors);
+      } else {
+        setDesignSubmitErrors({ base: errorMessage });
+      }
+      throw error;
+    } finally {
+      setIsSavingDesign(false);
+    }
+  };
+
+  const openDesignForm = () => {
+    setDesignFormValues({
+      name:
+        currentQuiltName && currentQuiltName !== "Untitled Quilt Design"
+          ? currentQuiltName
+          : "",
+      notes: currentQuiltNotes || "",
+    });
+    setDesignSaveMessage(null);
+    setDesignSubmitErrors({});
+    setIsDesignFormOpen(true);
+  };
+
+  const closeDesignForm = () => {
+    setIsDesignFormOpen(false);
+  };
+
+  const clientValidationErrors = validateDesignValues(designFormValues);
+  const designValidationErrors = {
+    ...clientValidationErrors,
+    ...designSubmitErrors,
+  };
+  const isDesignFormValid = Object.keys(clientValidationErrors).length === 0;
+
+  const handleDesignFormValuesChange = (nextValues) => {
+    setDesignFormValues(nextValues);
+    if (Object.keys(designSubmitErrors).length > 0) {
+      setDesignSubmitErrors({});
+    }
+  };
+
+  const saveMessage = designSaveMessage;
+
   const onZoomIn = () => {
     setCellSizeInches((current) =>
       clamp(
@@ -393,6 +525,7 @@ export function useQuiltEditor() {
             ? blockDesignId
             : firstAvailableId || blockDesignId,
         instanceId,
+        type: "block",
       };
 
       return {
@@ -451,6 +584,19 @@ export function useQuiltEditor() {
     selectedCell,
     cellFillType,
     cellFillValue,
+    currentQuiltId,
+    currentQuiltName,
+    currentQuiltNotes,
+    designFormValues,
+    setDesignFormValues,
+    isDesignFormOpen,
+    openDesignForm,
+    closeDesignForm,
+    isDesignFormValid,
+    validationErrors: designValidationErrors,
+    isSavingDesign,
+    saveMessage: designSaveMessage,
+    saveQuiltDesign,
     onUpdateBoardDimension,
     onUpdateBoardAppearance,
     onToggleGridMode,

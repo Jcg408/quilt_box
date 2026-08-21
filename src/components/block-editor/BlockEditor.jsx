@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import EditorHeader from "./EditorHeader";
-import CreateDesignForm from "./CreateDesignForm";
+import BlockDesignForm from "./BlockDesignForm";
 import EditorCanvas from "./EditorCanvas";
 import EditorSidebar from "./EditorSidebar";
 import Toolbar from "./Toolbar";
@@ -249,7 +249,7 @@ function BlockEditor() {
         )}
 
         {isDesignFormOpen && (
-          <CreateDesignForm
+          <BlockDesignForm
             values={designFormValues}
             onChange={setDesignFormValues}
             onSubmit={async (values) => {
