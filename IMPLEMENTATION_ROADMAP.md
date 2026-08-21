@@ -25,7 +25,8 @@ The QuiltBox implementation roadmap has been split into focused layer documents:
    - Finalize the `layout_matrix` payload contract for cells and blocks
    - Keep Tailwind styling and route path changes deferred until editor behavior is stable
    - Refactor `src/components/quilt-editor/QuiltBoard.jsx` into render-only board subcomponents and centralize image caching in `useBoardImageCache`
-   - Completed front-end block selection, drag move, copy/paste, and deselect behavior today
+  - Added explicit recent-color target handling for Cell vs Background fill in the quilt editor
+  - Preserved background fabric state when switching between background color and fabric fill modes
 
 3. **Fabric Fill UX** — Review in QA, not an active blocker
    - Fabric fill with scale, offset, and drag repositioning is already functional

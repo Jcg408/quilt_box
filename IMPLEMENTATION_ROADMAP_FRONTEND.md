@@ -46,6 +46,9 @@ This document captures the client-side implementation status for the QuiltBox ed
 - Shape properties panel with fill type, color, stroke, and fabric controls
 - Reconfigured the properties panel layout for more compact inline controls and reduced scrolling
 - Added recent color history with clear-history button and compact swatches
+- Added explicit recent-color target selection for Cell vs Background fill in the quilt editor
+- Updated recent colors so they apply directly to the selected board cell or the board background as chosen
+- Preserved background fabric state when switching between color and fabric fill modes
 - Updated color history to save only after picker interaction completes, preventing intermediate palette changes from polluting history
 - Improved save error messaging for designs to surface backend validation details
 - Shape actions panel with undo, copy, paste, delete, flip, and layer ordering

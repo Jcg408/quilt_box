@@ -17,17 +17,21 @@ export default function QuiltEditor() {
     bindingFillValue,
     backgroundFillType,
     backgroundFillValue,
+    cellFillType,
+    cellFillValue,
     blockThumbnails,
     blockDesigns,
     gridMode,
     showCenterGuides,
     selectedBlockInstanceId,
     copiedBlockPlacement,
+    applyRecentColor,
     onToggleGridMode,
     onToggleShowCenterGuides,
     onZoomIn,
     onZoomOut,
     onUpdateBoardDimension,
+    onUpdateBoardAppearance,
     onCellClick,
     deselectBlockPlacement,
     selectBlockPlacement,
@@ -120,7 +124,6 @@ export default function QuiltEditor() {
         onZoomIn={onZoomIn}
         onZoomOut={onZoomOut}
         onUpdateBoardDimension={onUpdateBoardDimension}
-        onFillSampleCell={() => fillCell(0, 0)}
         onClearBoard={clearBoard}
         onNavigateHome={() => navigate("/")}
       />
@@ -135,6 +138,8 @@ export default function QuiltEditor() {
             bindingFillValue={bindingFillValue}
             backgroundFillType={backgroundFillType}
             backgroundFillValue={backgroundFillValue}
+            cellFillType={cellFillType}
+            cellFillValue={cellFillValue}
             blockDesigns={blockDesigns}
             selectedBlockInstanceId={selectedBlockInstanceId}
             selectedBlockId={selectedBlockId}
@@ -161,6 +166,8 @@ export default function QuiltEditor() {
             }
             selectedBlockPlacement={selectedBlockPlacement}
             onUpdateBoardDimension={onUpdateBoardDimension}
+            onUpdateBoardAppearance={onUpdateBoardAppearance}
+            onApplyRecentColor={applyRecentColor}
           />
         </aside>
 
@@ -182,7 +189,7 @@ export default function QuiltEditor() {
             onCellClick={onCellClick}
             onBlockClick={selectBlockPlacement}
             onBlockMove={moveBlockPlacement}
-            onBoardClick={deselectBlockPlacement}
+            onBoardClick={onCellClick}
           />
         </main>
       </div>
