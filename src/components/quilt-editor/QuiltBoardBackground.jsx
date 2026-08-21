@@ -6,10 +6,35 @@ export default function QuiltBoardBackground({
   boardWidth,
   boardHeight,
   renderedBackgroundFill,
+  renderedBackgroundPatternImage,
   renderedBindingStroke,
   bindingPixelSize,
+  renderedCellPixelSize,
+  inchesToPixels,
   onBoardClick,
 }) {
+  const handleBoardClick = (event) => {
+    const stage = event.target.getStage();
+    if (!stage) return;
+    const pointer = stage.getPointerPosition();
+    if (!pointer) return;
+
+    const localX = pointer.x - boardX;
+    const localY = pointer.y - boardY;
+    if (
+      localX < 0 ||
+      localY < 0 ||
+      localX >= boardWidth ||
+      localY >= boardHeight
+    ) {
+      return;
+    }
+
+    const row = Math.floor(localY / renderedCellPixelSize);
+    const col = Math.floor(localX / renderedCellPixelSize);
+    onBoardClick?.(row, col);
+  };
+
   return (
     <>
       <Rect
@@ -17,8 +42,19 @@ export default function QuiltBoardBackground({
         y={boardY}
         width={boardWidth}
         height={boardHeight}
-        fill={renderedBackgroundFill}
-        onClick={() => onBoardClick?.()}
+        fill={
+          renderedBackgroundPatternImage ? undefined : renderedBackgroundFill
+        }
+        fillPatternImage={renderedBackgroundPatternImage}
+        fillPatternRepeat={
+          renderedBackgroundPatternImage ? "repeat" : undefined
+        }
+        fillPatternScale={
+          renderedBackgroundPatternImage
+            ? { x: inchesToPixels / 100, y: inchesToPixels / 100 }
+            : undefined
+        }
+        onClick={handleBoardClick}
       />
 
       <Rect

@@ -34,6 +34,8 @@ export default function QuiltBoardCells({
                   y: inchesToPixels / 100,
                 }}
                 fill={image ? undefined : cell.fill || "#ffffff"}
+                stroke={cell.stroke || "rgba(0,0,0,0.08)"}
+                strokeWidth={1}
                 onClick={() => onCellClick?.(rowIndex, colIndex)}
               />
             );
@@ -47,8 +49,6 @@ export default function QuiltBoardCells({
               width={renderedCellPixelSize}
               height={renderedCellPixelSize}
               fill={cell.fill || "transparent"}
-              stroke="rgba(0,0,0,0.08)"
-              strokeWidth={1}
               onClick={() => onCellClick?.(rowIndex, colIndex)}
             />
           );

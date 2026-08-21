@@ -10,7 +10,6 @@ export default function QuiltEditorHeader({
   onZoomIn,
   onZoomOut,
   onUpdateBoardDimension,
-  onFillSampleCell,
   onClearBoard,
   onNavigateHome,
 }) {
@@ -38,13 +37,6 @@ export default function QuiltEditorHeader({
             onClick={onNavigateHome}
           >
             Home
-          </button>
-          <button
-            type="button"
-            className="btn-nav-blue"
-            onClick={onFillSampleCell}
-          >
-            Fill sample cell
           </button>
           <button
             type="button"

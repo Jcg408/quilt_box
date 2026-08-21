@@ -22,16 +22,42 @@ export function useQuiltEditor() {
   const [columns, setColumns] = useState(16);
   const [cellSizeInches, setCellSizeInches] = useState(4.0);
   const [bindingWidthInches, setBindingWidthInches] = useState(0.0);
-  const [bindingFillType] = useState("color");
-  const [bindingFillValue] = useState({ color: "#000000" });
-  const [backgroundFillType] = useState("color");
-  const [backgroundFillValue] = useState({ color: "#ffffff" });
+  const [bindingFillType, setBindingFillType] = useState("color");
+  const [bindingFillValue, setBindingFillValue] = useState({
+    color: "#000000",
+  });
+  const [backgroundFillType, setBackgroundFillType] = useState("color");
+  const [backgroundFillValue, setBackgroundFillValue] = useState({
+    color: "#ffffff",
+  });
+  const [cellFillType, setCellFillType] = useState("color");
+  const [cellFillValue, setCellFillValue] = useState({
+    color: "#f4f4f4",
+  });
   const [gridMode, setGridMode] = useState("full");
   const [showCenterGuides, setShowCenterGuides] = useState(false);
   const [blockThumbnails, setBlockThumbnails] = useState({});
   const [blockDesigns, setBlockDesigns] = useState([]);
   const [selectedBlockInstanceId, setSelectedBlockInstanceId] = useState(null);
   const [copiedBlockPlacement, setCopiedBlockPlacement] = useState(null);
+  const [selectedCell, setSelectedCell] = useState(null);
+
+  const DEFAULT_BLOCK_DESIGNS = [
+    {
+      id: "sample-4x4",
+      name: "Sample 4x4 Block",
+      width: 4,
+      height: 4,
+      settings: JSON.stringify({}),
+    },
+    {
+      id: "sample-2x2",
+      name: "Sample 2x2 Block",
+      width: 2,
+      height: 2,
+      settings: JSON.stringify({}),
+    },
+  ];
 
   const ZOOM_STEP_INCHES = 0.25;
   const MIN_CELL_SIZE_INCHES = 0.5;
@@ -171,6 +197,8 @@ export function useQuiltEditor() {
         setBlockThumbnails(thumbnails);
       } catch (error) {
         console.error("Failed to load block thumbnails", error);
+        setBlockDesigns(DEFAULT_BLOCK_DESIGNS);
+        setBlockThumbnails({});
       }
     };
 
@@ -188,6 +216,47 @@ export function useQuiltEditor() {
       );
     if (field === "bindingWidthInches")
       setBindingWidthInches(Math.max(0, value));
+  };
+
+  const onUpdateBoardAppearance = (field, value) => {
+    if (field === "bindingFillType") {
+      setBindingFillType(value);
+      if (value === "color") {
+        setBindingFillValue((current) => ({
+          color: current.color || "#000000",
+        }));
+      }
+    }
+
+    if (field === "bindingFillValue") {
+      setBindingFillValue(value);
+    }
+
+    if (field === "backgroundFillType") {
+      setBackgroundFillType(value);
+      if (value === "color") {
+        setBackgroundFillValue((current) => ({
+          color: current.color || "#ffffff",
+        }));
+      }
+    }
+
+    if (field === "backgroundFillValue") {
+      setBackgroundFillValue(value);
+    }
+
+    if (field === "cellFillType") {
+      setCellFillType(value);
+      if (value === "color") {
+        setCellFillValue((current) => ({
+          color: current.color || "#f4f4f4",
+        }));
+      }
+    }
+
+    if (field === "cellFillValue") {
+      setCellFillValue(value);
+    }
   };
 
   const onZoomIn = () => {
@@ -222,8 +291,19 @@ export function useQuiltEditor() {
     setShowCenterGuides((current) => !current);
   };
 
+  const isCellCoveredByBlock = (row, col, blocks) => {
+    return blocks.some((block) => {
+      const startRow = block.row;
+      const startCol = block.col;
+      const endRow = startRow + block.height;
+      const endCol = startCol + block.width;
+      return row >= startRow && row < endRow && col >= startCol && col < endCol;
+    });
+  };
+
   const onCellClick = (row, col) => {
     deselectBlockPlacement();
+    setSelectedCell({ row, col });
 
     setLayoutMatrix((current) => {
       const cells = current.cells.slice();
@@ -231,9 +311,17 @@ export function useQuiltEditor() {
         cells.push(Array(columns).fill(null));
       }
       const rowCells = cells[row] ? [...cells[row]] : Array(columns).fill(null);
-      rowCells[col] = rowCells[col]
-        ? null
-        : { type: "fill", fillType: "color", fill: "#f4f4f4" };
+
+      if (isCellCoveredByBlock(row, col, current.blocks)) {
+        return current;
+      }
+
+      rowCells[col] = {
+        type: "fill",
+        fillType: cellFillType,
+        fill: cellFillType === "color" ? cellFillValue.color : undefined,
+        fillImageUrl: cellFillType === "fabric" ? cellFillValue.url : undefined,
+      };
       cells[row] = rowCells;
 
       return {
@@ -241,6 +329,44 @@ export function useQuiltEditor() {
         cells,
       };
     });
+  };
+
+  const setCellFillAt = (row, col, fillType, value) => {
+    setLayoutMatrix((current) => {
+      const cells = current.cells.slice();
+      while (cells.length <= row) {
+        cells.push(Array(columns).fill(null));
+      }
+      const rowCells = cells[row] ? [...cells[row]] : Array(columns).fill(null);
+
+      rowCells[col] = {
+        type: "fill",
+        fillType,
+        fill: fillType === "color" ? value.color : undefined,
+        fillImageUrl: fillType === "fabric" ? value.url : undefined,
+      };
+      cells[row] = rowCells;
+
+      return {
+        ...current,
+        cells,
+      };
+    });
+  };
+
+  const applyRecentColor = (color, target) => {
+    if (target === "background") {
+      setBackgroundFillType("color");
+      setBackgroundFillValue({ color });
+      return;
+    }
+
+    setCellFillType("color");
+    setCellFillValue({ color });
+
+    if (selectedCell) {
+      setCellFillAt(selectedCell.row, selectedCell.col, "color", { color });
+    }
   };
 
   const deselectBlockPlacement = () => {
@@ -302,6 +428,8 @@ export function useQuiltEditor() {
 
   const clearBoard = () => {
     setLayoutMatrix({ cells: [], blocks: [] });
+    setBackgroundFillType("color");
+    setBackgroundFillValue({ color: "#ffffff" });
   };
 
   return {
@@ -320,10 +448,15 @@ export function useQuiltEditor() {
     showCenterGuides,
     selectedBlockInstanceId,
     copiedBlockPlacement,
+    selectedCell,
+    cellFillType,
+    cellFillValue,
     onUpdateBoardDimension,
+    onUpdateBoardAppearance,
     onToggleGridMode,
     onToggleShowCenterGuides,
     onCellClick,
+    applyRecentColor,
     deselectBlockPlacement,
     selectBlockPlacement,
     copyBlockPlacement,

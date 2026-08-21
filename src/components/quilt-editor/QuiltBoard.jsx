@@ -54,6 +54,10 @@ export default function QuiltBoard({
       });
     });
 
+    if (backgroundFillType === "fabric" && backgroundFillValue?.url) {
+      urls.add(backgroundFillValue.url);
+    }
+
     blocks.forEach((block) => {
       const thumbnail = blockThumbnails[block.block_design_id];
       if (thumbnail?.url) {
@@ -62,16 +66,22 @@ export default function QuiltBoard({
     });
 
     return Array.from(urls);
-  }, [cells, blocks, blockThumbnails]);
+  }, [cells, blocks, blockThumbnails, backgroundFillType, backgroundFillValue]);
 
   const imageCache = useBoardImageCache(imageUrls);
 
   const renderedBackgroundFill =
     backgroundFillType === "color"
       ? backgroundFillValue.color || "#ffffff"
-      : backgroundFillType === "fabric"
-        ? backgroundFillValue.color || "#ffffff"
-        : "#ffffff";
+      : "#ffffff";
+
+  const renderedBackgroundPatternUrl =
+    backgroundFillType === "fabric" ? backgroundFillValue?.url : undefined;
+
+  const renderedBackgroundPatternImage =
+    renderedBackgroundPatternUrl && imageCache
+      ? imageCache[renderedBackgroundPatternUrl]
+      : undefined;
 
   const renderedBindingStroke =
     bindingFillType === "color"
@@ -91,8 +101,11 @@ export default function QuiltBoard({
               boardWidth={boardWidth}
               boardHeight={boardHeight}
               renderedBackgroundFill={renderedBackgroundFill}
+              renderedBackgroundPatternImage={renderedBackgroundPatternImage}
               renderedBindingStroke={renderedBindingStroke}
               bindingPixelSize={bindingPixelSize}
+              renderedCellPixelSize={renderedCellPixelSize}
+              inchesToPixels={inchesToPixels}
               onBoardClick={onBoardClick}
             />
 

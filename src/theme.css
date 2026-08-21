@@ -57,11 +57,11 @@
   }
 
   .btn-fill-type {
-    @apply px-2 sm:px-3 py-1 sm:py-2 border border-theme-gray rounded-md bg-slate-200 text-theme-blue cursor-pointer font-semibold text-[0.9em] transition-all duration-200
+    @apply px-2 sm:px-3 py-1 sm:py-2 border border-theme-gray rounded-md bg-slate-100 text-theme-blue cursor-pointer font-semibold text-[0.9em] transition-all duration-200
   }
 
   .btn-fill-type:hover {
-    @apply bg-theme-light-blue border-theme-blue text-theme-blue;
+    @apply bg-slate-200 border-theme-blue text-theme-blue;
   }
 
   .btn-fill-type.active {

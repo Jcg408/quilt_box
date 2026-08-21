@@ -1,4 +1,6 @@
 import { useMemo } from "react";
+import { useImportImages } from "../../hooks/useImportImages.js";
+import BoardFillProperties from "./BoardFillProperties.jsx";
 
 export default function QuiltPropertiesPanel({
   rows,
@@ -8,7 +10,10 @@ export default function QuiltPropertiesPanel({
   bindingFillValue,
   backgroundFillType,
   backgroundFillValue,
+  cellFillType,
+  cellFillValue,
   blockDesigns,
+  onApplyRecentColor,
   selectedBlockId,
   selectedBlockInstanceId,
   selectedBlockPlacement,
@@ -24,6 +29,7 @@ export default function QuiltPropertiesPanel({
   onCopyBlockPlacement,
   onPasteBlockPlacement,
   onUpdateBoardDimension,
+  onUpdateBoardAppearance,
 }) {
   const blockOptions = useMemo(
     () =>
@@ -39,6 +45,11 @@ export default function QuiltPropertiesPanel({
 
   const canPlaceBlock = Boolean(selectedBlockId);
   const hasSelectedBlockInstance = Boolean(selectedBlockInstanceId);
+  const {
+    swatches,
+    loading: swatchesLoading,
+    error: swatchesError,
+  } = useImportImages(true);
 
   return (
     <section className="space-y-4">
@@ -160,6 +171,12 @@ export default function QuiltPropertiesPanel({
             </div>
           )}
         </div>
+      </div>
+
+      <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-4 text-sm text-theme-blue">
+        <div className="text-xs sm:text-sm font-semibold uppercase tracking-[0.16em]">
+          Select Binding
+        </div>
         <div className="grid gap-4">
           <label className="block text-xs sm:text-sm font-medium text-theme-blue">
             Binding width (inches)
@@ -177,20 +194,65 @@ export default function QuiltPropertiesPanel({
               className="board-control-placement"
             />
           </label>
-          <div className="flex items-center justify-between gap-4">
-            <span className="text-xs sm:text-sm text-theme-blue">
-              Binding Fill
-            </span>
-            <span>{bindingFillType}</span>
-          </div>
-          <div className="flex items-center justify-between gap-4">
-            <span className="text-xs sm:text-sm text-theme-blue">
-              Background Fill
-            </span>
-            <span>{backgroundFillType}</span>
-          </div>
+          <label className="block text-xs sm:text-sm font-medium text-theme-blue">
+            Binding type
+            <select
+              value={bindingFillType}
+              onChange={(event) =>
+                onUpdateBoardAppearance("bindingFillType", event.target.value)
+              }
+              className="board-control-placement"
+            >
+              <option value="color">Color</option>
+              <option value="fabric">Fabric</option>
+            </select>
+          </label>
+          {bindingFillType === "color" ? (
+            <label className="block text-xs sm:text-sm font-medium text-theme-blue">
+              Binding color
+              <input
+                type="color"
+                value={bindingFillValue?.color || "#000000"}
+                onChange={(event) =>
+                  onUpdateBoardAppearance("bindingFillValue", {
+                    color: event.target.value,
+                  })
+                }
+                className="w-full h-10 rounded-md border border-slate-200"
+              />
+            </label>
+          ) : (
+            <label className="block text-xs sm:text-sm font-medium text-theme-blue">
+              Binding fabric
+              <select
+                value={bindingFillValue?.url || ""}
+                onChange={(event) =>
+                  onUpdateBoardAppearance("bindingFillValue", {
+                    url: event.target.value,
+                  })
+                }
+                className="board-control-placement"
+              >
+                <option value="">Choose binding swatch</option>
+                {swatches?.map((swatch) => (
+                  <option key={swatch.id} value={swatch.image_url}>
+                    {swatch.name || `Fabric ${swatch.id}`}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
         </div>
       </div>
+
+      <BoardFillProperties
+        backgroundFillType={backgroundFillType}
+        backgroundFillValue={backgroundFillValue}
+        cellFillType={cellFillType}
+        cellFillValue={cellFillValue}
+        onUpdateBoardAppearance={onUpdateBoardAppearance}
+        onApplyRecentColor={onApplyRecentColor}
+      />
     </section>
   );
 }
