@@ -12,13 +12,13 @@ export default function QuiltEditorHeader({
   onUpdateBoardDimension,
   onClearBoard,
   onNavigateHome,
+  onOpenSaveForm,
 }) {
   const [isHeaderOpen, setIsHeaderOpen] = useState(false);
 
   return (
     <div className="items-center justify-between sm:gap-4 bg-white py-2 ">
       <div className="sticky top-0 z-100 flex items-center justify-between bg-white p-4 px-8 shadow-md rounded-b-lg">
-
         <div className="flex flex-col ">
           <p className="text-md sm:text-2xl font-semibold text-theme-blue mx-1">
             Quilt Board Editor
@@ -40,6 +40,16 @@ export default function QuiltEditorHeader({
             onClick={onNavigateHome}
           >
             Home
+          </button>
+          <button type="button" className="btn-nav-blue" onClick={() => {}}>
+            Quilt Design Gallery
+          </button>
+          <button
+            type="button"
+            className="btn-nav-blue"
+            onClick={onOpenSaveForm}
+          >
+            Save Quilt Design
           </button>
           <button
             type="button"

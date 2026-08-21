@@ -2,7 +2,7 @@
 
 ## Current Status
 
-**Last Updated:** August 1, 2026
+**Last Updated:** August 21, 2026
 
 This document captures the client-side implementation status for the QuiltBox editor, UI, and frontend integration with the Rails API.
 
@@ -50,6 +50,7 @@ This document captures the client-side implementation status for the QuiltBox ed
 - Updated recent colors so they apply directly to the selected board cell or the board background as chosen
 - Preserved background fabric state when switching between color and fabric fill modes
 - Updated color history to save only after picker interaction completes, preventing intermediate palette changes from polluting history
+- Added dedicated Quilt design save flow with a separate Quilt save form, Quilt API client, and Rails-compatible `layout_matrix` payload
 - Improved save error messaging for designs to surface backend validation details
 - Shape actions panel with undo, copy, paste, delete, flip, and layer ordering
 - Fabric fill controls: swatch selection, scale, offset, and drag reposition mode
@@ -63,7 +64,7 @@ This document captures the client-side implementation status for the QuiltBox ed
 
 ### 🛠 Ready to Build
 - Error banner design for save failures and validation feedback (deferred until UX is decided)
-- Quilt editor backend wiring and `layout_matrix` contract stabilization for `QuiltDesign` persistence
+- Verify Quilt editor save/load roundtrip and backend `layout_matrix` persistence contract
 - Merge quilt board behavior with backend persistence and save/load flow
 
 - Export to PNG/SVG

@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import QuiltBoard from "./QuiltBoard.jsx";
 import QuiltEditorHeader from "./QuiltEditorHeader.jsx";
 import QuiltPropertiesPanel from "./QuiltPropertiesPanel.jsx";
+import QuiltDesignForm from "./QuiltDesignForm.jsx";
 import { useKeyboardShortcuts } from "../../hooks/useKeyboardShortcuts.js";
 import { useQuiltEditor } from "../../hooks/useQuiltEditor.js";
 
@@ -25,6 +26,19 @@ export default function QuiltEditor() {
     showCenterGuides,
     selectedBlockInstanceId,
     copiedBlockPlacement,
+    currentQuiltId,
+    currentQuiltName,
+    currentQuiltNotes,
+    designFormValues,
+    setDesignFormValues,
+    isDesignFormOpen,
+    openDesignForm,
+    closeDesignForm,
+    isDesignFormValid,
+    validationErrors,
+    isSavingDesign,
+    saveMessage,
+    saveQuiltDesign,
     applyRecentColor,
     onToggleGridMode,
     onToggleShowCenterGuides,
@@ -126,6 +140,7 @@ export default function QuiltEditor() {
         onUpdateBoardDimension={onUpdateBoardDimension}
         onClearBoard={clearBoard}
         onNavigateHome={() => navigate("/")}
+        onOpenSaveForm={openDesignForm}
       />
 
       <div className="grid gap-4 sm:grid-cols-[320px_minmax(0,1fr)]">
@@ -193,6 +208,27 @@ export default function QuiltEditor() {
           />
         </main>
       </div>
+      {isDesignFormOpen && (
+        <QuiltDesignForm
+          values={designFormValues}
+          onChange={setDesignFormValues}
+          onSubmit={async (values) => {
+            try {
+              await saveQuiltDesign(values);
+              closeDesignForm();
+            } catch {
+              // keep modal open to let the user fix validation issues
+            }
+          }}
+          onClose={closeDesignForm}
+          isSaving={isSavingDesign}
+          isValid={isDesignFormValid}
+          validationErrors={validationErrors}
+          errorMessage={
+            saveMessage?.startsWith("Save failed") ? saveMessage : null
+          }
+        />
+      )}
     </div>
   );
 }
