@@ -4,7 +4,10 @@ import "./App.css";
 import { AuthProvider } from "./contexts/AuthContext.jsx";
 import LandingPage from "./components/landing/LandingPage";
 import BlockDesignsPage from "./components/landing/BlockDesignsPage";
-import LibraryPage from "./components/landing/LibraryPage";
+import FabricCalculator from "./components/landing/library/FabricCalculator.jsx";
+import FabricSwatches from "./components/landing/library/FabricSwatches.jsx";
+import ReferenceMaterials from "./components/landing/library/ReferenceMaterials.jsx";
+import HowTo from "./components/landing/library/HowTo.jsx";
 import ResetPasswordPage from "./components/landing/ResetPasswordPage";
 import BlockEditor from "./components/block-editor/BlockEditor";
 import QuiltEditor from "./components/quilt-editor/QuiltEditor";
@@ -18,8 +21,16 @@ function App() {
           <Route path="/" element={<LandingPage />} />
           <Route path="/reset-password" element={<ResetPasswordPage />} />
           <Route path="/block-designs" element={<BlockDesignsPage />} />
-          <Route path="/library" element={<LibraryPage />} />
-          <Route path="/library/:section" element={<LibraryPage />} />
+          <Route
+            path="/library/fabric-calculator"
+            element={<FabricCalculator />}
+          />
+          <Route path="/library/fabric-swatches" element={<FabricSwatches />} />
+          <Route
+            path="/library/reference-materials"
+            element={<ReferenceMaterials />}
+          />
+          <Route path="/library/how-to" element={<HowTo />} />
           <Route path="/block-editor" element={<BlockEditor />} />
           <Route path="/block-editor/:designId" element={<BlockEditor />} />
           <Route path="/quilt-editor" element={<QuiltEditor />} />
