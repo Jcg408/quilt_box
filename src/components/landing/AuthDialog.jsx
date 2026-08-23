@@ -23,6 +23,7 @@ function AuthDialog({ isOpen, initialMode = "login", onClose }) {
   const [showPasswordConfirmation, setShowPasswordConfirmation] =
     useState(false);
   const [showConfirmMatch, setShowConfirmMatch] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const navigate = useNavigate();
   const { login, signup } = useAuth();
 
@@ -74,6 +75,7 @@ function AuthDialog({ isOpen, initialMode = "login", onClose }) {
   const handleAuthSubmit = async (event) => {
     event.preventDefault();
     setLoginError(null);
+    setIsSubmitting(true);
 
     try {
       if (authMode === "signup") {
@@ -91,14 +93,15 @@ function AuthDialog({ isOpen, initialMode = "login", onClose }) {
       }
     } catch (error) {
       setLoginError(error.message || "Failed to authenticate.");
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
   const handleAuthKeyDown = async (event) => {
-    if (event.key === "Enter") {
+    if (event.key !== "Enter") return 
       event.preventDefault();
       await handleAuthSubmit(event);
-    }
   };
 
   return (
@@ -272,9 +275,22 @@ function AuthDialog({ isOpen, initialMode = "login", onClose }) {
           <div className="flex flex-wrap justify-end gap-3 pt-2">
             <button
               type="submit"
-              className="rounded-2xl bg-theme-blue px-5 py-3 text-sm font-semibold text-white transition hover:bg-hover-blue"
+              disabled={isSubmitting}
+              className="rounded-2xl bg-theme-blue px-5 py-3 text-sm font-semibold text-white transition hover:bg-hover-blue disabled:cursor-not-allowed disabled:opacity-70"
             >
-              {authMode === "signup" ? "Create Account" : "Sign In"}
+              {isSubmitting ? (
+                <span className="inline-flex items-center gap-2">
+                  <span
+                    className="h-5 w-5 animate-spin rounded-full border-2 border-white border-t-transparent"
+                    aria-hidden="true"
+                  />
+                  Signing in...
+                </span>
+              ) : authMode === "signup" ? (
+                "Create Account"
+              ) : (
+                "Sign In"
+              )}
             </button>
             <button
               type="button"
