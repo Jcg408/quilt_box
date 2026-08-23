@@ -101,3 +101,12 @@ export const updateQuiltDesign = async (id, design) => {
     throw error;
   }
 };
+
+export const deleteQuiltDesign = async (id) => {
+  try {
+    await fetchJson(`/quilt_designs/${id}`, { method: "DELETE" });
+  } catch (error) {
+    console.error(`Error deleting quilt design ${id}:`, error);
+    throw error;
+  }
+};
