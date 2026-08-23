@@ -26,7 +26,7 @@ export function useDesignGallery() {
       const data = await fetchBlockDesigns();
       setDesigns(data);
     } catch (fetchError) {
-      setError(fetchError.message || "Failed to load designs.");
+      setError(fetchError.message || "Failed to load block designs.");
     } finally {
       setLoading(false);
     }

@@ -4,7 +4,7 @@ import { useImportImages } from "../../../hooks/useImportImages.js";
 import FabricSwatchCard from "../FabricSwatchCard.jsx";
 import FabricSwatchUploadDialog from "../FabricSwatchUploadDialog.jsx";
 
-function FabricSwatches() {
+function FabricSwatchesPage() {
   const navigate = useNavigate();
   const {
     swatches,
@@ -160,4 +160,4 @@ function FabricSwatches() {
   );
 }
 
-export default FabricSwatches;
+export default FabricSwatchesPage;

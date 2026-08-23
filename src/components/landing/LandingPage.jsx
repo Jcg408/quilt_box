@@ -157,7 +157,15 @@ function LandingPage() {
                             Block Design Gallery
                           </Link>
                         </li>
-                        <li></li>
+                        <li>
+                          <Link
+                            to="/quilt-designs"
+                            className="block rounded-xl px-3 py-2 text-sm font-medium transition hover:bg-slate-100"
+                            onClick={() => setIsMenuOpen(false)}
+                          >
+                            Quilt Design Gallery
+                          </Link>
+                        </li>
                         <li>
                           <Link
                             to="/library/fabric-calculator"
@@ -249,11 +257,11 @@ function LandingPage() {
           </div>
         )}
 
-        <div className="self-start sm:mt-8 md:mt-10 w-full max-w-xl px-4 sm:px-8 md:px-10 text-left italic font-semibold text-title-blue">
+        <div className="self-start sm:mt-8 md:mt-10 w-full max-w-xl px-4 sm:px-10 sm:ml-10 md:px-10 text-left italic font-semibold text-title-blue">
           <p>
-            “QuiltBox is easy for customizing quilt block designs. It keeps
-            track of all my quilting projects and notes. The editor is
-            intuitive, and I am able to save and store all of my block designs.”
+            “QuiltBox makes it easy to create customized quilt blocks and quilt
+            designs. It can keep track of all your projects and let's you add to
+            your personal library.
           </p>
           <div className="mt-4 text-sm font-semibold text-title-blue">
             — Grace, Cozy Quilting
