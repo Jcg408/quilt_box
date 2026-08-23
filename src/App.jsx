@@ -1,4 +1,5 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { SpeedInsights } from "@vercel/speed-insights/react";
 import "./App.css";
 import { AuthProvider } from "./contexts/AuthContext.jsx";
 import LandingPage from "./components/landing/LandingPage";
@@ -11,6 +12,7 @@ import QuiltEditor from "./components/quilt-editor/QuiltEditor";
 function App() {
   return (
     <BrowserRouter>
+      <SpeedInsights />
       <AuthProvider>
         <Routes>
           <Route path="/" element={<LandingPage />} />
