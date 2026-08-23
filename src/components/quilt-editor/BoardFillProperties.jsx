@@ -1,17 +1,5 @@
-import { useEffect, useRef, useState } from "react";
 import { HexColorPicker } from "react-colorful";
-import { useImportImages } from "../../hooks/useImportImages.js";
-
-const COLOR_HISTORY_KEY = "quiltbox-color-history";
-
-function loadColorHistory() {
-  const saved = window.localStorage.getItem(COLOR_HISTORY_KEY);
-  return saved ? JSON.parse(saved) : [];
-}
-
-function saveColorHistory(colors) {
-  window.localStorage.setItem(COLOR_HISTORY_KEY, JSON.stringify(colors));
-}
+import { useBoardFillProperties } from "../../hooks/useBoardFillProperties.js";
 
 export default function BoardFillProperties({
   backgroundFillType,
@@ -21,148 +9,39 @@ export default function BoardFillProperties({
   onUpdateBoardAppearance,
   onApplyRecentColor,
 }) {
-  const [showBackgroundFillPicker, setShowBackgroundFillPicker] =
-    useState(false);
-  const [showCellFillPicker, setShowCellFillPicker] = useState(false);
-  const [cellFillColor, setCellFillColor] = useState(
-    cellFillValue?.color || "#f4f4f4",
-  );
-  const [backgroundColor, setBackgroundColor] = useState(
-    backgroundFillValue?.color || "#ffffff",
-  );
-  const [colorHistory, setColorHistory] = useState(() => loadColorHistory());
-  const [recentTarget, setRecentTarget] = useState("cell");
   const {
+    backgroundFillPickerRef,
+    cellFillPickerRef,
+    showBackgroundFillPicker,
+    setShowBackgroundFillPicker,
+    showCellFillPicker,
+    setShowCellFillPicker,
+    cellFillColor,
+    backgroundColor,
+    colorHistory,
+    recentTarget,
+    setRecentTarget,
     swatches,
-    loading: swatchesLoading,
-    error: swatchesError,
-  } = useImportImages(true);
-
-  const backgroundFillPickerRef = useRef(null);
-  const cellFillPickerRef = useRef(null);
-
-  useEffect(() => {
-    if (cellFillType === "color") {
-      setCellFillColor(cellFillValue?.color || "#f4f4f4");
-    }
-    if (backgroundFillType === "color") {
-      setBackgroundColor(backgroundFillValue?.color || "#ffffff");
-    }
-  }, [cellFillType, cellFillValue, backgroundFillType, backgroundFillValue]);
-
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const handleClickOutside = (event) => {
-      if (
-        backgroundFillPickerRef.current &&
-        !backgroundFillPickerRef.current.contains(event.target)
-      ) {
-        setShowBackgroundFillPicker(false);
-      }
-      if (
-        cellFillPickerRef.current &&
-        !cellFillPickerRef.current.contains(event.target)
-      ) {
-        setShowCellFillPicker(false);
-      }
-    };
-
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
-
-  const addToColorHistory = (color) => {
-    if (!color || color === "transparent") return;
-    setColorHistory((current) => {
-      if (current[0] === color) return current;
-      const next = [color, ...current.filter((c) => c !== color)].slice(0, 12);
-      saveColorHistory(next);
-      return next;
-    });
-  };
-
-  const handleCellFillColorChange = (color) => {
-    setCellFillColor(color);
-    onUpdateBoardAppearance("cellFillValue", { color });
-    addToColorHistory(color);
-  };
-
-  const handleCellFillColorTextChange = (event) => {
-    const color = event.target.value;
-    setCellFillColor(color);
-    if (/^#[0-9A-F]{6}$/i.test(color)) {
-      onUpdateBoardAppearance("cellFillValue", { color });
-      addToColorHistory(color);
-    }
-  };
-
-  const handleBackgroundFillColorChange = (color) => {
-    setBackgroundColor(color);
-    onUpdateBoardAppearance("backgroundFillValue", { color });
-    addToColorHistory(color);
-  };
-
-  const handleBackgroundFillColorTextChange = (event) => {
-    const color = event.target.value;
-    setBackgroundColor(color);
-    if (/^#[0-9A-F]{6}$/i.test(color)) {
-      onUpdateBoardAppearance("backgroundFillValue", { color });
-      addToColorHistory(color);
-    }
-  };
-
-  const handleBackgroundFillTypeChange = (type) => {
-    onUpdateBoardAppearance("backgroundFillType", type);
-
-    if (type === "color") {
-      onUpdateBoardAppearance("backgroundFillValue", {
-        ...backgroundFillValue,
-        color: backgroundFillValue?.color || "#ffffff",
-      });
-    } else {
-      onUpdateBoardAppearance("backgroundFillValue", {
-        ...backgroundFillValue,
-        url: backgroundFillValue?.url || "",
-      });
-    }
-  };
-
-  const handleCellFabricChange = (event) => {
-    onUpdateBoardAppearance("cellFillValue", {
-      url: event.target.value || null,
-    });
-  };
-
-  const handleBackgroundFabricChange = (event) => {
-    onUpdateBoardAppearance("backgroundFillValue", {
-      url: event.target.value || null,
-    });
-  };
-
-  const handleCellFillTypeChange = (type) => {
-    onUpdateBoardAppearance("cellFillType", type);
-
-    if (type === "color") {
-      onUpdateBoardAppearance("cellFillValue", {
-        ...cellFillValue,
-        color: cellFillValue?.color || "#f4f4f4",
-      });
-    } else {
-      onUpdateBoardAppearance("cellFillValue", {
-        ...cellFillValue,
-        url: cellFillValue?.url || "",
-      });
-    }
-  };
-
-  const clearColorHistory = () => {
-    setColorHistory([]);
-    saveColorHistory([]);
-  };
-
-  const handleColorHistorySelect = (color) => {
-    onApplyRecentColor?.(color, recentTarget);
-  };
+    swatchesLoading,
+    swatchesError,
+    handleCellFillColorChange,
+    handleCellFillColorTextChange,
+    handleBackgroundFillColorChange,
+    handleBackgroundFillColorTextChange,
+    handleBackgroundFillTypeChange,
+    handleCellFabricChange,
+    handleBackgroundFabricChange,
+    handleCellFillTypeChange,
+    clearColorHistory,
+    handleColorHistorySelect,
+  } = useBoardFillProperties({
+    cellFillType,
+    cellFillValue,
+    backgroundFillType,
+    backgroundFillValue,
+    onUpdateBoardAppearance,
+    onApplyRecentColor,
+  });
 
   return (
     <div className="space-y-4 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-theme-blue">
@@ -187,9 +66,7 @@ export default function BoardFillProperties({
       </div>
       {cellFillType === "color" ? (
         <div className="space-y-3">
-          <div className="text-xs font-medium text-theme-blue">
-            Cell fill color
-          </div>
+          <div className="text-xs font-medium text-theme-blue">Cell fill color</div>
           <div className="relative flex flex-wrap items-center gap-3">
             <button
               type="button"
@@ -220,9 +97,7 @@ export default function BoardFillProperties({
         </div>
       ) : (
         <div className="space-y-3">
-          <div className="text-xs font-medium text-theme-blue">
-            Cell fabric swatch
-          </div>
+          <div className="text-xs font-medium text-theme-blue">Cell fabric swatch</div>
           {swatchesLoading ? (
             <p className="text-sm text-slate-600">Loading swatches...</p>
           ) : swatchesError ? (
@@ -295,9 +170,7 @@ export default function BoardFillProperties({
         </div>
       ) : (
         <div className="space-y-3">
-          <div className="text-xs font-medium text-theme-blue">
-            Fabric Swatch
-          </div>
+          <div className="text-xs font-medium text-theme-blue">Fabric Swatch</div>
           {swatchesLoading ? (
             <p className="text-sm text-slate-600">Loading swatches...</p>
           ) : swatchesError ? (
@@ -325,9 +198,7 @@ export default function BoardFillProperties({
             Recent Colors
           </div>
           <div className="flex flex-wrap gap-2 items-center">
-            <span className="text-xs text-theme-blue">
-              Apply recent color to:
-            </span>
+            <span className="text-xs text-theme-blue">Apply recent color to:</span>
             <button
               type="button"
               className={`btn-fill-type ${recentTarget === "cell" ? "active" : ""}`}
@@ -345,9 +216,7 @@ export default function BoardFillProperties({
           </div>
           <div className="grid gap-2">
             <div className="flex items-center gap-2">
-              <span className="text-xs sm:text-sm text-theme-blue w-14">
-                Fill
-              </span>
+              <span className="text-xs sm:text-sm text-theme-blue w-14">Fill</span>
               <div className="flex flex-wrap gap-1">
                 {colorHistory.map((color) => (
                   <button
