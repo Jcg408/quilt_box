@@ -10,6 +10,7 @@ export default function QuiltBoardBlocks({
   blockThumbnails,
   imageCache,
   selectedBlockInstanceId,
+  selectedBlockInstanceIds = [],
   onBlockClick,
   onBlockMove,
 }) {
@@ -23,9 +24,9 @@ export default function QuiltBoardBlocks({
         const thumbnail = blockThumbnails[block.block_design_id];
         const image = thumbnail?.url ? imageCache[thumbnail.url] : null;
         const key = `block-${index}-${block.block_design_id}-${block.instanceId}`;
-        const isSelected =
-          selectedBlockInstanceId != null &&
-          String(selectedBlockInstanceId) === String(block.instanceId);
+        const isSelected = selectedBlockInstanceIds.some(
+          (selectedId) => String(selectedId) === String(block.instanceId),
+        );
 
         const dragBoundFunc = (pos) => {
           const minX = boardX;
@@ -59,7 +60,10 @@ export default function QuiltBoardBlocks({
             dragBoundFunc={dragBoundFunc}
             onClick={(event) => {
               event.cancelBubble = true;
-              onBlockClick?.(block.instanceId);
+              onBlockClick?.(
+                block.instanceId,
+                event.evt.shiftKey || event.evt.metaKey || event.evt.ctrlKey,
+              );
             }}
             onDragStart={() => onBlockClick?.(block.instanceId)}
             onDragEnd={handleDragEnd}

@@ -25,7 +25,12 @@ export default function QuiltEditor() {
     gridMode,
     showCenterGuides,
     selectedBlockInstanceId,
+    selectedBlockInstanceIds,
+    selectedBlockPlacements,
     copiedBlockPlacement,
+    copiedBlockPlacements,
+    pasteTargetCell,
+    selectedCellRange,
     currentQuiltId,
     currentQuiltName,
     currentQuiltNotes,
@@ -51,10 +56,15 @@ export default function QuiltEditor() {
     selectBlockPlacement,
     copyBlockPlacement,
     pasteBlockPlacement,
+    beginPasteTargetMode,
+    cancelPasteTargetMode,
+    isPasteTargetMode,
+    setPasteTargetCell,
     moveBlockPlacement,
     removeBlockPlacement,
     addBlockPlacement,
     fillCell,
+    fillSelectedCells,
     clearBoard,
   } = useQuiltEditor();
 
@@ -74,8 +84,7 @@ export default function QuiltEditor() {
   const selectedBlockPlacement = useMemo(() => {
     if (!selectedBlockInstanceId) return null;
     return layoutMatrix.blocks.find(
-      (placement) =>
-        String(placement.instanceId) === String(selectedBlockInstanceId),
+      (placement) => String(placement.instanceId) === String(selectedBlockInstanceId),
     );
   }, [layoutMatrix.blocks, selectedBlockInstanceId]);
 
@@ -88,27 +97,43 @@ export default function QuiltEditor() {
     return design?.name || "Saved block";
   }, [blockDesigns, selectedBlockPlacement]);
 
-  const selectedBlockIds = selectedBlockInstanceId
-    ? [selectedBlockInstanceId]
-    : [];
+  const selectedBlockIds = selectedBlockInstanceIds;
 
-  const pasteCopiedBlockPlacement = (row, col) => {
-    if (!copiedBlockPlacement) return;
-    pasteBlockPlacement(row, col);
+  const pasteCopiedBlockPlacement = () => {
+    pasteBlockPlacement();
+  };
+
+  const handleBoardCellClick = (row, col) => {
+    if (isPasteTargetMode) {
+      setPasteTargetCell({ row, col });
+      return;
+    }
+
+    onCellClick(row, col);
+  };
+
+  const handleEscape = () => {
+    if (isPasteTargetMode) {
+      cancelPasteTargetMode();
+      return;
+    }
+
+    deselectBlockPlacement();
   };
 
   useKeyboardShortcuts({
     selectedIds: selectedBlockIds,
-    copiedShapes: copiedBlockPlacement ? [copiedBlockPlacement] : [],
+    copiedShapes: copiedBlockPlacements,
     onDelete: () => {
-      if (selectedBlockInstanceId) {
-        removeBlockPlacement(selectedBlockInstanceId);
-      }
+      selectedBlockInstanceIds.forEach((instanceId) => {
+        removeBlockPlacement(instanceId);
+      });
     },
     onCopy: copyBlockPlacement,
     onPaste: pasteCopiedBlockPlacement,
+    onFill: fillSelectedCells,
     onSelectAll: () => {},
-    onEscape: deselectBlockPlacement,
+    onEscape: handleEscape,
     onEnter: () => {},
     onMove: () => {},
   });
@@ -144,6 +169,7 @@ export default function QuiltEditor() {
             cellFillValue={cellFillValue}
             blockDesigns={blockDesigns}
             selectedBlockInstanceId={selectedBlockInstanceId}
+            selectedBlockInstanceIds={selectedBlockInstanceIds}
             selectedBlockId={selectedBlockId}
             selectedBlockName={selectedBlockName}
             copiedBlockPlacement={copiedBlockPlacement}
@@ -152,18 +178,26 @@ export default function QuiltEditor() {
             onSelectBlock={setSelectedBlockId}
             onPlacementRowChange={setPlacementRow}
             onPlacementColChange={setPlacementCol}
-            onAddBlockPlacement={() =>
-              addBlockPlacement({
+            onAddBlockPlacement={() => {
+              const instanceId = addBlockPlacement({
                 row: Math.max(1, placementRow) - 1,
                 col: Math.max(1, placementCol) - 1,
                 block_design_id: selectedBlockId,
-              })
-            }
+              });
+              if (instanceId) {
+                selectBlockPlacement(instanceId);
+              }
+            }}
             onRemoveBlockPlacement={() =>
-              removeBlockPlacement(selectedBlockInstanceId)
+              selectedBlockInstanceIds.forEach((instanceId) => {
+                removeBlockPlacement(instanceId);
+              })
             }
             onCopyBlockPlacement={copyBlockPlacement}
             onPasteBlockPlacement={pasteCopiedBlockPlacement}
+            copiedBlockPlacements={copiedBlockPlacements}
+            pasteTargetCell={pasteTargetCell}
+            isPasteTargetMode={isPasteTargetMode}
             selectedBlockPlacement={selectedBlockPlacement}
             onUpdateBoardDimension={onUpdateBoardDimension}
             onUpdateBoardAppearance={onUpdateBoardAppearance}
@@ -172,6 +206,11 @@ export default function QuiltEditor() {
         </aside>
 
         <main className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+          {isPasteTargetMode && (
+            <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-slate-900">
+              Click the board to paste copied block(s). Press Escape to cancel.
+            </div>
+          )}
           <QuiltBoard
             layoutMatrix={layoutMatrix}
             rows={rows}
@@ -185,11 +224,12 @@ export default function QuiltEditor() {
             blockThumbnails={blockThumbnails}
             gridMode={gridMode}
             showCenterGuides={showCenterGuides}
+            selectedBlockInstanceIds={selectedBlockInstanceIds}
             selectedBlockInstanceId={selectedBlockInstanceId}
-            onCellClick={onCellClick}
+            onCellClick={handleBoardCellClick}
             onBlockClick={selectBlockPlacement}
             onBlockMove={moveBlockPlacement}
-            onBoardClick={onCellClick}
+            onBoardClick={handleBoardCellClick}
           />
         </main>
       </div>
@@ -209,9 +249,7 @@ export default function QuiltEditor() {
           isSaving={isSavingDesign}
           isValid={isDesignFormValid}
           validationErrors={validationErrors}
-          errorMessage={
-            saveMessage?.startsWith("Save failed") ? saveMessage : null
-          }
+          errorMessage={saveMessage?.startsWith("Save failed") ? saveMessage : null}
         />
       )}
     </div>
