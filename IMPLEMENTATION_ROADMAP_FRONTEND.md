@@ -2,7 +2,7 @@
 
 ## Current Status
 
-**Last Updated:** August 21, 2026
+**Last Updated:** August 24, 2026
 
 This document captures the client-side implementation status for the QuiltBox editor, UI, and frontend integration with the Rails API.
 
@@ -28,6 +28,8 @@ This document captures the client-side implementation status for the QuiltBox ed
 - ✅ Copy/paste and remove controls for block placements, with paste enabled only when a block is selected
 - ✅ Gallery and tooltip UI improvements: wider desktop cards capped at 4 columns and top-positioned icon tooltips
 - ✅ Responsive UI with desktop and mobile-friendly layouts
+- 🚧 Copy/paste board workflow is being refined so block copy uses explicit target-cell selection before pressing Paste
+- 🚧 `useQuiltEditor.js` cleanup is planned to split editor state and actions into smaller, reusable hooks
 
 ### ✅ Frontend Completed Features
 
@@ -73,3 +75,4 @@ This document captures the client-side implementation status for the QuiltBox ed
 - Auto-save and local working cache
 - Explicit shape alignment helpers beyond center guides
 - Print templates and seam allowance overlays
+- Refactor `src/hooks/useQuiltEditor.js` into smaller hooks for board state, placement actions, and save payload handling

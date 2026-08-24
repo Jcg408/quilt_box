@@ -16,8 +16,12 @@ export default function QuiltPropertiesPanel({
   onApplyRecentColor,
   selectedBlockId,
   selectedBlockInstanceId,
+  selectedBlockInstanceIds = [],
   selectedBlockPlacement,
   copiedBlockPlacement,
+  copiedBlockPlacements = [],
+  pasteTargetCell,
+  isPasteTargetMode = false,
   selectedBlockName,
   placementRow,
   placementCol,
@@ -44,7 +48,7 @@ export default function QuiltPropertiesPanel({
   );
 
   const canPlaceBlock = Boolean(selectedBlockId);
-  const hasSelectedBlockInstance = Boolean(selectedBlockInstanceId);
+  const hasSelectedBlockInstance = selectedBlockInstanceIds.length > 0;
   const {
     swatches,
     loading: swatchesLoading,
@@ -112,7 +116,11 @@ export default function QuiltPropertiesPanel({
             Block Actions
           </div>
           <div className="text-sm text-slate-900">
-            {selectedBlockInstanceId && selectedBlockPlacement ? (
+            {selectedBlockInstanceIds.length > 1 ? (
+              <div className="font-semibold">
+                {selectedBlockInstanceIds.length} blocks selected
+              </div>
+            ) : selectedBlockInstanceId && selectedBlockPlacement ? (
               <>
                 <div className="font-semibold">
                   {selectedBlockName || "Saved block"}
@@ -156,7 +164,7 @@ export default function QuiltPropertiesPanel({
             <button
               type="button"
               onClick={onPasteBlockPlacement}
-              disabled={!copiedBlockPlacement}
+              disabled={copiedBlockPlacements.length === 0 || !pasteTargetCell}
               className="btn-board-action disabled:opacity-50"
             >
               Paste
@@ -165,9 +173,24 @@ export default function QuiltPropertiesPanel({
           <div className="text-xs text-slate-500">
             Drag the selected block on the board to move it.
           </div>
-          {copiedBlockPlacement && (
+          {copiedBlockPlacements.length > 0 &&
+            isPasteTargetMode &&
+            !pasteTargetCell && (
+              <div className="text-xs text-amber-600">
+                Paste target not selected. Click a board cell, then press Paste.
+              </div>
+            )}
+          {copiedBlockPlacements.length > 0 &&
+            isPasteTargetMode &&
+            pasteTargetCell && (
+              <div className="text-xs text-amber-600">
+                Target selected at row {pasteTargetCell.row + 1}, column{" "}
+                {pasteTargetCell.col + 1}. Press Paste to place.
+              </div>
+            )}
+          {!isPasteTargetMode && copiedBlockPlacements.length > 0 && (
             <div className="text-xs text-slate-500">
-              Copied block ready to paste at the current coordinates.
+              Copied block ready to paste. Click a board cell, then press Paste.
             </div>
           )}
         </div>

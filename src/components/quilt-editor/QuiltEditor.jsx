@@ -25,7 +25,12 @@ export default function QuiltEditor() {
     gridMode,
     showCenterGuides,
     selectedBlockInstanceId,
+    selectedBlockInstanceIds,
+    selectedBlockPlacements,
     copiedBlockPlacement,
+    copiedBlockPlacements,
+    pasteTargetCell,
+    selectedCellRange,
     currentQuiltId,
     currentQuiltName,
     currentQuiltNotes,
@@ -51,10 +56,14 @@ export default function QuiltEditor() {
     selectBlockPlacement,
     copyBlockPlacement,
     pasteBlockPlacement,
+    beginPasteTargetMode,
+    cancelPasteTargetMode,
+    isPasteTargetMode,
     moveBlockPlacement,
     removeBlockPlacement,
     addBlockPlacement,
     fillCell,
+    fillSelectedCells,
     clearBoard,
   } = useQuiltEditor();
 
@@ -88,27 +97,43 @@ export default function QuiltEditor() {
     return design?.name || "Saved block";
   }, [blockDesigns, selectedBlockPlacement]);
 
-  const selectedBlockIds = selectedBlockInstanceId
-    ? [selectedBlockInstanceId]
-    : [];
+  const selectedBlockIds = selectedBlockInstanceIds;
 
-  const pasteCopiedBlockPlacement = (row, col) => {
-    if (!copiedBlockPlacement) return;
-    pasteBlockPlacement(row, col);
+  const pasteCopiedBlockPlacement = () => {
+    pasteBlockPlacement();
+  };
+
+  const handleBoardCellClick = (row, col) => {
+    if (isPasteTargetMode) {
+      onCellClick(row, col);
+      return;
+    }
+
+    onCellClick(row, col);
+  };
+
+  const handleEscape = () => {
+    if (isPasteTargetMode) {
+      cancelPasteTargetMode();
+      return;
+    }
+
+    deselectBlockPlacement();
   };
 
   useKeyboardShortcuts({
     selectedIds: selectedBlockIds,
-    copiedShapes: copiedBlockPlacement ? [copiedBlockPlacement] : [],
+    copiedShapes: copiedBlockPlacements,
     onDelete: () => {
-      if (selectedBlockInstanceId) {
-        removeBlockPlacement(selectedBlockInstanceId);
-      }
+      selectedBlockInstanceIds.forEach((instanceId) => {
+        removeBlockPlacement(instanceId);
+      });
     },
     onCopy: copyBlockPlacement,
     onPaste: pasteCopiedBlockPlacement,
+    onFill: fillSelectedCells,
     onSelectAll: () => {},
-    onEscape: deselectBlockPlacement,
+    onEscape: handleEscape,
     onEnter: () => {},
     onMove: () => {},
   });
@@ -144,6 +169,7 @@ export default function QuiltEditor() {
             cellFillValue={cellFillValue}
             blockDesigns={blockDesigns}
             selectedBlockInstanceId={selectedBlockInstanceId}
+            selectedBlockInstanceIds={selectedBlockInstanceIds}
             selectedBlockId={selectedBlockId}
             selectedBlockName={selectedBlockName}
             copiedBlockPlacement={copiedBlockPlacement}
@@ -160,10 +186,15 @@ export default function QuiltEditor() {
               })
             }
             onRemoveBlockPlacement={() =>
-              removeBlockPlacement(selectedBlockInstanceId)
+              selectedBlockInstanceIds.forEach((instanceId) => {
+                removeBlockPlacement(instanceId);
+              })
             }
             onCopyBlockPlacement={copyBlockPlacement}
             onPasteBlockPlacement={pasteCopiedBlockPlacement}
+            copiedBlockPlacements={copiedBlockPlacements}
+            pasteTargetCell={pasteTargetCell}
+            isPasteTargetMode={isPasteTargetMode}
             selectedBlockPlacement={selectedBlockPlacement}
             onUpdateBoardDimension={onUpdateBoardDimension}
             onUpdateBoardAppearance={onUpdateBoardAppearance}
@@ -172,6 +203,11 @@ export default function QuiltEditor() {
         </aside>
 
         <main className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+          {isPasteTargetMode && (
+            <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-slate-900">
+              Click the board to paste copied block(s). Press Escape to cancel.
+            </div>
+          )}
           <QuiltBoard
             layoutMatrix={layoutMatrix}
             rows={rows}
@@ -185,11 +221,12 @@ export default function QuiltEditor() {
             blockThumbnails={blockThumbnails}
             gridMode={gridMode}
             showCenterGuides={showCenterGuides}
+            selectedBlockInstanceIds={selectedBlockInstanceIds}
             selectedBlockInstanceId={selectedBlockInstanceId}
-            onCellClick={onCellClick}
+            onCellClick={handleBoardCellClick}
             onBlockClick={selectBlockPlacement}
             onBlockMove={moveBlockPlacement}
-            onBoardClick={onCellClick}
+            onBoardClick={handleBoardCellClick}
           />
         </main>
       </div>

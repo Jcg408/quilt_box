@@ -26,6 +26,7 @@ export function useKeyboardShortcuts(config) {
     onDelete,
     onCopy,
     onPaste,
+    onFill,
     onUndo,
     onSelectAll,
     onEscape,
@@ -70,6 +71,12 @@ export function useKeyboardShortcuts(config) {
       ) {
         e.preventDefault();
         onPaste();
+      }
+
+      // Fill selected cells: Cmd+F (Mac) or Ctrl+F (Windows/Linux)
+      if ((e.metaKey || e.ctrlKey) && e.key === "f") {
+        e.preventDefault();
+        onFill?.();
       }
 
       // Select All: Cmd+A (Mac) or Ctrl+A (Windows/Linux)
@@ -129,6 +136,7 @@ export function useKeyboardShortcuts(config) {
     onDelete,
     onCopy,
     onPaste,
+    onFill,
     onSelectAll,
     onEscape,
     onEnter,

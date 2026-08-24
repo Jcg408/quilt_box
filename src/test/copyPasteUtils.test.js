@@ -58,9 +58,11 @@ describe("copyPasteUtils", () => {
       expect.objectContaining({
         block_design_id: "design-1",
         row: 2,
-        col: 7,
+        col: 6,
       }),
     );
+    expect(pasted.width).toBe(4);
+    expect(pasted.height).toBe(4);
     expect(pasted.instanceId).toBeTruthy();
   });
 
@@ -104,7 +106,7 @@ describe("copyPasteUtils", () => {
     expect(result).not.toBeNull();
     const pasted = result.layoutMatrix.blocks[1];
     expect(pasted.row).toBe(2);
-    expect(pasted.col).toBe(7);
+    expect(pasted.col).toBe(6);
   });
 
   it("clamps paste coordinates to the quilt bounds", () => {

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { fetchBlockDesigns } from "../api/blockDesignsApi.js";
 import {
   createQuiltDesign,
@@ -17,6 +17,8 @@ import {
 import {
   copyBlockPlacement as copyBlockPlacementHelper,
   pasteBlockPlacement as pasteBlockPlacementHelper,
+  copyBlockPlacements as copyBlockPlacementsHelper,
+  pasteBlockPlacements as pasteBlockPlacementsHelper,
 } from "../utils/copyPasteUtils.js";
 
 const DEFAULT_LAYOUT_MATRIX = {
@@ -46,9 +48,12 @@ export function useQuiltEditor() {
   const [showCenterGuides, setShowCenterGuides] = useState(false);
   const [blockThumbnails, setBlockThumbnails] = useState({});
   const [blockDesigns, setBlockDesigns] = useState([]);
-  const [selectedBlockInstanceId, setSelectedBlockInstanceId] = useState(null);
-  const [copiedBlockPlacement, setCopiedBlockPlacement] = useState(null);
+  const [selectedBlockInstanceIds, setSelectedBlockInstanceIds] = useState([]);
+  const [copiedBlockPlacements, setCopiedBlockPlacements] = useState([]);
   const [selectedCell, setSelectedCell] = useState(null);
+  const [selectedCellRange, setSelectedCellRange] = useState(null);
+  const [pasteTargetCell, setPasteTargetCell] = useState(null);
+  const [isPasteTargetMode, setIsPasteTargetMode] = useState(false);
   const [currentQuiltId, setCurrentQuiltId] = useState(null);
   const [currentQuiltName, setCurrentQuiltName] = useState(
     "Untitled Quilt Design",
@@ -84,46 +89,111 @@ export function useQuiltEditor() {
   const MIN_CELL_SIZE_INCHES = 0.5;
   const MAX_CELL_SIZE_INCHES = 12;
 
-  const selectBlockPlacement = (instanceId) => {
+  const selectedBlockInstanceId = selectedBlockInstanceIds[0] ?? null;
+  const selectedBlockPlacements = useMemo(
+    () =>
+      layoutMatrix.blocks.filter((placement) =>
+        selectedBlockInstanceIds.includes(placement.instanceId),
+      ),
+    [layoutMatrix.blocks, selectedBlockInstanceIds],
+  );
+  const copiedBlockPlacement = copiedBlockPlacements[0] ?? null;
+
+  const selectBlockPlacement = (instanceId, additive = false) => {
     if (!instanceId) {
-      setSelectedBlockInstanceId(null);
+      setSelectedBlockInstanceIds([]);
       return;
     }
 
-    const placement = findBlockPlacement(layoutMatrix, instanceId);
-    if (!placement) return;
+    setSelectedBlockInstanceIds((current) => {
+      const alreadySelected = current.some(
+        (id) => String(id) === String(instanceId),
+      );
 
-    setSelectedBlockInstanceId(instanceId);
+      if (!additive) {
+        if (alreadySelected && current.length > 1) {
+          return current;
+        }
+        return [instanceId];
+      }
+
+      if (alreadySelected) {
+        return current.filter((id) => String(id) !== String(instanceId));
+      }
+
+      return [...current, instanceId];
+    });
   };
 
-  const copyBlockPlacement = () => {
-    const selectedPlacement = findBlockPlacement(
-      layoutMatrix,
-      selectedBlockInstanceId,
-    );
-    if (!selectedPlacement) return;
+  const clearPasteTargetCell = () => setPasteTargetCell(null);
 
-    setCopiedBlockPlacement(copyBlockPlacementHelper(selectedPlacement));
+  const copyBlockPlacement = () => {
+    if (selectedBlockInstanceIds.length === 0) return;
+
+    const selectedPlacements = layoutMatrix.blocks.filter((placement) =>
+      selectedBlockInstanceIds.includes(placement.instanceId),
+    );
+    if (selectedPlacements.length === 0) return;
+
+    clearPasteTargetCell();
+    setIsPasteTargetMode(true);
+
+    if (selectedPlacements.length === 1) {
+      setCopiedBlockPlacements([
+        copyBlockPlacementHelper(selectedPlacements[0]),
+      ]);
+    } else {
+      setCopiedBlockPlacements(copyBlockPlacementsHelper(selectedPlacements));
+    }
   };
 
   const pasteBlockPlacement = (row, col) => {
-    if (!copiedBlockPlacement) return;
+    if (!copiedBlockPlacements.length) return;
 
-    const result = pasteBlockPlacementHelper(
-      layoutMatrix,
-      copiedBlockPlacement,
-      rows,
-      columns,
-      blockDesigns,
-      row,
-      col,
-      1,
-    );
+    const targetRow = row ?? pasteTargetCell?.row;
+    const targetCol = col ?? pasteTargetCell?.col;
+    if (targetRow === undefined || targetRow === null) return;
+    if (targetCol === undefined || targetCol === null) return;
+
+    const result =
+      copiedBlockPlacements.length > 1
+        ? pasteBlockPlacementsHelper(
+            layoutMatrix,
+            copiedBlockPlacements,
+            rows,
+            columns,
+            blockDesigns,
+            targetRow,
+            targetCol,
+            1,
+          )
+        : pasteBlockPlacementHelper(
+            layoutMatrix,
+            copiedBlockPlacements[0],
+            rows,
+            columns,
+            blockDesigns,
+            targetRow,
+            targetCol,
+            1,
+          );
 
     if (!result) return;
 
     setLayoutMatrix(result.layoutMatrix);
-    setSelectedBlockInstanceId(result.instanceId);
+    clearPasteTargetCell();
+    setIsPasteTargetMode(false);
+    setSelectedBlockInstanceIds(result.instanceIds || [result.instanceId]);
+  };
+
+  const beginPasteTargetMode = () => {
+    if (!copiedBlockPlacements.length) return;
+    setIsPasteTargetMode(true);
+  };
+
+  const cancelPasteTargetMode = () => {
+    setIsPasteTargetMode(false);
+    clearPasteTargetCell();
   };
 
   const moveBlockPlacement = (instanceId, row, col) => {
@@ -165,9 +235,9 @@ export function useQuiltEditor() {
       ),
     }));
 
-    if (String(selectedBlockInstanceId) === String(instanceId)) {
-      setSelectedBlockInstanceId(null);
-    }
+    setSelectedBlockInstanceIds((current) =>
+      current.filter((id) => String(id) !== String(instanceId)),
+    );
   };
 
   useEffect(() => {
@@ -415,8 +485,17 @@ export function useQuiltEditor() {
   };
 
   const onCellClick = (row, col) => {
+    if (isPasteTargetMode) {
+      setPasteTargetCell({ row, col });
+      return;
+    }
+
     deselectBlockPlacement();
     setSelectedCell({ row, col });
+    setSelectedCellRange({
+      start: { row, col },
+      end: { row, col },
+    });
 
     setLayoutMatrix((current) => {
       const cells = current.cells.slice();
@@ -467,6 +546,57 @@ export function useQuiltEditor() {
     });
   };
 
+  const fillSelectedCells = () => {
+    if (!selectedCellRange) return;
+
+    const startRow = Math.min(
+      selectedCellRange.start.row,
+      selectedCellRange.end.row,
+    );
+    const endRow = Math.max(
+      selectedCellRange.start.row,
+      selectedCellRange.end.row,
+    );
+    const startCol = Math.min(
+      selectedCellRange.start.col,
+      selectedCellRange.end.col,
+    );
+    const endCol = Math.max(
+      selectedCellRange.start.col,
+      selectedCellRange.end.col,
+    );
+
+    let updatedLayoutMatrix = layoutMatrix;
+    for (let row = startRow; row <= endRow; row += 1) {
+      for (let col = startCol; col <= endCol; col += 1) {
+        updatedLayoutMatrix = {
+          ...updatedLayoutMatrix,
+          cells: updatedLayoutMatrix.cells.slice(),
+        };
+        const cells = updatedLayoutMatrix.cells;
+        while (cells.length <= row) {
+          cells.push(Array(columns).fill(null));
+        }
+
+        const rowCells = cells[row]
+          ? [...cells[row]]
+          : Array(columns).fill(null);
+        rowCells[col] = {
+          type: "fill",
+          fillType: cellFillType,
+          fill: cellFillType === "color" ? cellFillValue.color : undefined,
+          fillImageUrl:
+            cellFillType === "fabric" ? cellFillValue.url : undefined,
+        };
+        cells[row] = rowCells;
+        updatedLayoutMatrix.cells = cells;
+      }
+    }
+
+    setLayoutMatrix(updatedLayoutMatrix);
+    setSelectedCellRange(null);
+  };
+
   const applyRecentColor = (color, target) => {
     if (target === "background") {
       setBackgroundFillType("color");
@@ -483,8 +613,10 @@ export function useQuiltEditor() {
   };
 
   const deselectBlockPlacement = () => {
-    setSelectedBlockInstanceId(null);
-    setCopiedBlockPlacement(null);
+    setSelectedBlockInstanceIds([]);
+    setCopiedBlockPlacements([]);
+    setIsPasteTargetMode(false);
+    clearPasteTargetCell();
   };
 
   const addBlockPlacement = (block) => {
@@ -515,7 +647,7 @@ export function useQuiltEditor() {
       };
     });
 
-    setSelectedBlockInstanceId(instanceId);
+    setSelectedBlockInstanceIds([instanceId]);
   };
 
   const fillCell = (
@@ -561,8 +693,13 @@ export function useQuiltEditor() {
     gridMode,
     showCenterGuides,
     selectedBlockInstanceId,
+    selectedBlockInstanceIds,
+    selectedBlockPlacements,
     copiedBlockPlacement,
+    copiedBlockPlacements,
+    pasteTargetCell,
     selectedCell,
+    selectedCellRange,
     cellFillType,
     cellFillValue,
     currentQuiltId,
@@ -588,10 +725,16 @@ export function useQuiltEditor() {
     selectBlockPlacement,
     copyBlockPlacement,
     pasteBlockPlacement,
+    beginPasteTargetMode,
+    cancelPasteTargetMode,
+    isPasteTargetMode,
     moveBlockPlacement,
     removeBlockPlacement,
     addBlockPlacement,
     fillCell,
+    fillSelectedCells,
+    selectedCellRange,
+    setSelectedCellRange,
     clearBoard,
     onZoomIn,
     onZoomOut,

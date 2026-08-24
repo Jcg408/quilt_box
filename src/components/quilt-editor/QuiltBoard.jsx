@@ -22,6 +22,7 @@ export default function QuiltBoard({
   gridMode = "full",
   showCenterGuides = false,
   selectedBlockInstanceId,
+  selectedBlockInstanceIds = [],
   onCellClick,
   onBlockClick,
   onBlockMove,
@@ -156,6 +157,7 @@ export default function QuiltBoard({
               blockThumbnails={blockThumbnails}
               imageCache={imageCache}
               selectedBlockInstanceId={selectedBlockInstanceId}
+              selectedBlockInstanceIds={selectedBlockInstanceIds}
               onBlockClick={onBlockClick}
               onBlockMove={onBlockMove}
             />
