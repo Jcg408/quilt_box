@@ -49,6 +49,8 @@ This document captures the client-side implementation status for the QuiltBox ed
 - Added explicit recent-color target selection for Cell vs Background fill in the quilt editor
 - Updated recent colors so they apply directly to the selected board cell or the board background as chosen
 - Preserved background fabric state when switching between color and fabric fill modes
+- Added the Quilt Design List and Quilt Design Gallery feature with dedicated hooks and improved API sync
+- Refactored board fill management so `BoardFillProperties` is UI-only and uses extracted state/utility logic
 - Updated color history to save only after picker interaction completes, preventing intermediate palette changes from polluting history
 - Added dedicated Quilt design save flow with a separate Quilt save form, Quilt API client, and Rails-compatible `layout_matrix` payload
 - Improved save error messaging for designs to surface backend validation details

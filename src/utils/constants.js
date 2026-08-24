@@ -22,6 +22,7 @@ export const GRID_DOT_COLOR = "#b0b0b0";
 
 // Paste offset
 export const PASTE_OFFSET = 70; // pixels
+export const QUILT_BOARD_PASTE_OFFSET = 1; // grid cells
 
 // Shape defaults (in inches)
 export const DEFAULT_SHAPE_SIZES = {

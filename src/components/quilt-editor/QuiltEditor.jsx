@@ -94,20 +94,7 @@ export default function QuiltEditor() {
 
   const pasteCopiedBlockPlacement = (row, col) => {
     if (!copiedBlockPlacement) return;
-
-    const baseRow =
-      selectedBlockPlacement?.row ?? copiedBlockPlacement.row ?? 0;
-    const baseCol =
-      selectedBlockPlacement?.col ?? copiedBlockPlacement.col ?? 0;
-
-    const targetRow =
-      row !== undefined && row !== null ? row : Math.min(rows - 1, baseRow + 1);
-    const targetCol =
-      col !== undefined && col !== null
-        ? col
-        : Math.min(columns - 1, baseCol + 1);
-
-    pasteBlockPlacement(targetRow, targetCol);
+    pasteBlockPlacement(row, col);
   };
 
   useKeyboardShortcuts({
@@ -176,9 +163,7 @@ export default function QuiltEditor() {
               removeBlockPlacement(selectedBlockInstanceId)
             }
             onCopyBlockPlacement={copyBlockPlacement}
-            onPasteBlockPlacement={() =>
-              pasteCopiedBlockPlacement(placementRow - 1, placementCol - 1)
-            }
+            onPasteBlockPlacement={pasteCopiedBlockPlacement}
             selectedBlockPlacement={selectedBlockPlacement}
             onUpdateBoardDimension={onUpdateBoardDimension}
             onUpdateBoardAppearance={onUpdateBoardAppearance}

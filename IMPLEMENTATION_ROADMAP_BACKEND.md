@@ -32,6 +32,7 @@ This document captures the backend architecture, Rails API, persistence model, a
 - Added server-side password validation rule enforcement for strong sign-up passwords
 - Added user metadata JSONB storage and exposed user metadata via serialized session/user responses
 - Added `/api/v1/user` PATCH endpoint for updating current user metadata
+- Updated Quilt Design List/Gallery API support for listing, metadata, and design retrieval in the new gallery workflow
 - `railsAPI/config/database.yml` configured to use `dotenv` with `quilt_box` database
 - Save/load path for frontend designs with proper persistence and thumbnail association
 

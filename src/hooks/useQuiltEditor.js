@@ -14,6 +14,10 @@ import {
   getBlockSize,
   normalizeBlockPlacement,
 } from "../utils/quiltEditorUtils.js";
+import {
+  copyBlockPlacement as copyBlockPlacementHelper,
+  pasteBlockPlacement as pasteBlockPlacementHelper,
+} from "../utils/copyPasteUtils.js";
 
 const DEFAULT_LAYOUT_MATRIX = {
   cells: [],
@@ -99,50 +103,27 @@ export function useQuiltEditor() {
     );
     if (!selectedPlacement) return;
 
-    const copy = {
-      ...selectedPlacement,
-      instanceId: undefined,
-    };
-    setCopiedBlockPlacement(copy);
+    setCopiedBlockPlacement(copyBlockPlacementHelper(selectedPlacement));
   };
 
   const pasteBlockPlacement = (row, col) => {
     if (!copiedBlockPlacement) return;
 
-    const targetRow =
-      row !== undefined && row !== null
-        ? row
-        : Math.min(rows - 1, (copiedBlockPlacement.row ?? 0) + 1);
-    const targetCol =
-      col !== undefined && col !== null
-        ? col
-        : Math.min(columns - 1, (copiedBlockPlacement.col ?? 0) + 1);
+    const result = pasteBlockPlacementHelper(
+      layoutMatrix,
+      copiedBlockPlacement,
+      rows,
+      columns,
+      blockDesigns,
+      row,
+      col,
+      1,
+    );
 
-    const instanceId = generateInstanceId();
-    setLayoutMatrix((current) => {
-      const placement = normalizeBlockPlacement(
-        {
-          ...copiedBlockPlacement,
-          row: targetRow,
-          col: targetCol,
-        },
-        rows,
-        columns,
-        blockDesigns,
-      );
-      const newBlock = {
-        ...copiedBlockPlacement,
-        ...placement,
-        instanceId,
-      };
+    if (!result) return;
 
-      return {
-        ...current,
-        blocks: [...current.blocks, newBlock],
-      };
-    });
-
-    setSelectedBlockInstanceId(instanceId);
+    setLayoutMatrix(result.layoutMatrix);
+    setSelectedBlockInstanceId(result.instanceId);
   };
 
   const moveBlockPlacement = (instanceId, row, col) => {
