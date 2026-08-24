@@ -28,8 +28,8 @@ This document captures the client-side implementation status for the QuiltBox ed
 - ✅ Copy/paste and remove controls for block placements, with paste enabled only when a block is selected
 - ✅ Gallery and tooltip UI improvements: wider desktop cards capped at 4 columns and top-positioned icon tooltips
 - ✅ Responsive UI with desktop and mobile-friendly layouts
-- 🚧 Copy/paste board workflow is being refined so block copy uses explicit target-cell selection before pressing Paste
-- 🚧 `useQuiltEditor.js` cleanup is planned to split editor state and actions into smaller, reusable hooks
+- ✅ Copy/paste board workflow now supports explicit target-cell selection before pressing Paste
+- ✅ `useQuiltEditor.js` cleanup completed by extracting board state, appearance, cell handling, selection/paste, and save logic into focused hooks
 
 ### ✅ Frontend Completed Features
 
@@ -75,4 +75,4 @@ This document captures the client-side implementation status for the QuiltBox ed
 - Auto-save and local working cache
 - Explicit shape alignment helpers beyond center guides
 - Print templates and seam allowance overlays
-- Refactor `src/hooks/useQuiltEditor.js` into smaller hooks for board state, placement actions, and save payload handling
+- Completed refactor of `src/hooks/useQuiltEditor.js` into smaller hooks for board state, placement actions, and save payload handling
