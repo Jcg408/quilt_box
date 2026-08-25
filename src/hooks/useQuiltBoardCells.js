@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { isCellCoveredByBlock } from "../utils/quiltEditorHelpers.js";
 
 export function useQuiltBoardCells(
@@ -10,6 +10,7 @@ export function useQuiltBoardCells(
 ) {
   const [selectedCell, setSelectedCell] = useState(null);
   const [selectedCellRange, setSelectedCellRange] = useState(null);
+  const [isSelecting, setIsSelecting] = useState(false);
 
   const setCellFillAt = (row, col, fillType, value) => {
     setLayoutMatrix((current) => {
@@ -34,92 +35,91 @@ export function useQuiltBoardCells(
     });
   };
 
-  const onCellClick = (row, col) => {
+  const beginCellSelection = (row, col) => {
     setSelectedCell({ row, col });
-    setSelectedCellRange({
-      start: { row, col },
-      end: { row, col },
-    });
+    setSelectedCellRange({ start: { row, col }, end: { row, col } });
+    setIsSelecting(true);
+  };
 
-    setLayoutMatrix((current) => {
-      const cells = current.cells.slice();
-      while (cells.length <= row) {
-        cells.push(Array(columns).fill(null));
+  const updateCellSelection = (row, col) => {
+    if (!isSelecting) return;
+    setSelectedCellRange((current) => {
+      if (!current) {
+        return { start: { row, col }, end: { row, col } };
       }
-      const rowCells = cells[row] ? [...cells[row]] : Array(columns).fill(null);
-
-      if (isCellCoveredByBlock(row, col, current.blocks)) {
-        return current;
-      }
-
-      rowCells[col] = {
-        type: "fill",
-        fillType: cellFillType,
-        fill: cellFillType === "color" ? cellFillValue.color : undefined,
-        fillImageUrl: cellFillType === "fabric" ? cellFillValue.url : undefined,
-      };
-      cells[row] = rowCells;
-
       return {
         ...current,
-        cells,
+        end: { row, col },
       };
     });
   };
 
-  const fillSelectedCells = () => {
-    if (!selectedCellRange) return;
+  const endCellSelection = () => {
+    setIsSelecting(false);
+  };
 
-    const startRow = Math.min(
-      selectedCellRange.start.row,
-      selectedCellRange.end.row,
-    );
-    const endRow = Math.max(
-      selectedCellRange.start.row,
-      selectedCellRange.end.row,
-    );
-    const startCol = Math.min(
-      selectedCellRange.start.col,
-      selectedCellRange.end.col,
-    );
-    const endCol = Math.max(
-      selectedCellRange.start.col,
-      selectedCellRange.end.col,
-    );
+  const onCellClick = (row, col) => {
+    setSelectedCell({ row, col });
+    setSelectedCellRange({ start: { row, col }, end: { row, col } });
+  };
 
-    let updatedLayoutMatrix = layoutMatrix;
-    for (let row = startRow; row <= endRow; row += 1) {
-      for (let col = startCol; col <= endCol; col += 1) {
-        updatedLayoutMatrix = {
-          ...updatedLayoutMatrix,
-          cells: updatedLayoutMatrix.cells.slice(),
-        };
-        const cells = updatedLayoutMatrix.cells;
-        while (cells.length <= row) {
-          cells.push(Array(columns).fill(null));
+  const getSelectedRangeBounds = () => {
+    if (!selectedCellRange) return null;
+
+    return {
+      startRow: Math.min(selectedCellRange.start.row, selectedCellRange.end.row),
+      endRow: Math.max(selectedCellRange.start.row, selectedCellRange.end.row),
+      startCol: Math.min(selectedCellRange.start.col, selectedCellRange.end.col),
+      endCol: Math.max(selectedCellRange.start.col, selectedCellRange.end.col),
+    };
+  };
+
+  const fillSelectedCellsWith = (fillType, value) => {
+    const bounds = getSelectedRangeBounds();
+    if (!bounds) return;
+
+    setLayoutMatrix((current) => {
+      const updated = {
+        ...current,
+        cells: current.cells.slice(),
+      };
+
+      for (let row = bounds.startRow; row <= bounds.endRow; row += 1) {
+        while (updated.cells.length <= row) {
+          updated.cells.push(Array(columns).fill(null));
         }
 
-        const rowCells = cells[row]
-          ? [...cells[row]]
-          : Array(columns).fill(null);
-        rowCells[col] = {
-          type: "fill",
-          fillType: cellFillType,
-          fill: cellFillType === "color" ? cellFillValue.color : undefined,
-          fillImageUrl:
-            cellFillType === "fabric" ? cellFillValue.url : undefined,
-        };
-        cells[row] = rowCells;
-        updatedLayoutMatrix.cells = cells;
-      }
-    }
+        const rowCells = updated.cells[row] ? [...updated.cells[row]] : Array(columns).fill(null);
 
-    setLayoutMatrix(updatedLayoutMatrix);
+        for (let col = bounds.startCol; col <= bounds.endCol; col += 1) {
+          rowCells[col] = {
+            type: "fill",
+            fillType,
+            fill: fillType === "color" ? value.color : undefined,
+            fillImageUrl: fillType === "fabric" ? value.url : undefined,
+          };
+        }
+
+        updated.cells[row] = rowCells;
+      }
+
+      return updated;
+    });
+
     setSelectedCellRange(null);
+  };
+
+  const fillSelectedCells = () => {
+    fillSelectedCellsWith(cellFillType, cellFillValue);
   };
 
   const applyRecentColor = (color, target) => {
     if (target === "background") {
+      return;
+    }
+
+    if (selectedCellRange) {
+      fillSelectedCellsWith("color", { color });
       return;
     }
 
@@ -128,11 +128,7 @@ export function useQuiltBoardCells(
     }
   };
 
-  const fillCell = (
-    row,
-    col,
-    fill = { type: "fill", fillType: "color", fill: "#f4f4f4" },
-  ) => {
+  const fillCell = (row, col, fill = { type: "fill", fillType: "color", fill: "#f4f4f4" }) => {
     setLayoutMatrix((current) => {
       const cells = current.cells.map((r) => [...r]);
       while (cells.length <= row) {
@@ -153,13 +149,18 @@ export function useQuiltBoardCells(
   const clearCellSelection = () => {
     setSelectedCell(null);
     setSelectedCellRange(null);
+    setIsSelecting(false);
   };
 
   return {
     selectedCell,
     selectedCellRange,
+    isSelecting,
     setSelectedCellRange,
     onCellClick,
+    beginCellSelection,
+    updateCellSelection,
+    endCellSelection,
     fillSelectedCells,
     applyRecentColor,
     fillCell,

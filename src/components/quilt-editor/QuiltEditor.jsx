@@ -31,6 +31,10 @@ export default function QuiltEditor() {
     copiedBlockPlacements,
     pasteTargetCell,
     selectedCellRange,
+    isSelecting,
+    beginCellSelection,
+    updateCellSelection,
+    endCellSelection,
     currentQuiltId,
     currentQuiltName,
     currentQuiltNotes,
@@ -202,6 +206,8 @@ export default function QuiltEditor() {
             onUpdateBoardDimension={onUpdateBoardDimension}
             onUpdateBoardAppearance={onUpdateBoardAppearance}
             onApplyRecentColor={applyRecentColor}
+            selectedCellRange={selectedCellRange}
+            onApplySelectedCellFill={fillSelectedCells}
           />
         </aside>
 
@@ -226,10 +232,15 @@ export default function QuiltEditor() {
             showCenterGuides={showCenterGuides}
             selectedBlockInstanceIds={selectedBlockInstanceIds}
             selectedBlockInstanceId={selectedBlockInstanceId}
+            selectedCellRange={selectedCellRange}
+            isSelecting={isSelecting}
             onCellClick={handleBoardCellClick}
             onBlockClick={selectBlockPlacement}
             onBlockMove={moveBlockPlacement}
             onBoardClick={handleBoardCellClick}
+            onBeginCellSelection={beginCellSelection}
+            onUpdateCellSelection={updateCellSelection}
+            onEndCellSelection={endCellSelection}
           />
         </main>
       </div>

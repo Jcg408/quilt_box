@@ -1,6 +1,14 @@
 import { describe, it, expect, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, fireEvent } from "@testing-library/react";
 import QuiltPropertiesPanel from "../components/quilt-editor/QuiltPropertiesPanel.jsx";
+
+vi.mock("../hooks/useImportImages.js", () => ({
+  useImportImages: vi.fn(() => ({
+    swatches: [],
+    loading: false,
+    error: null,
+  })),
+}));
 
 const defaultProps = {
   rows: 5,
@@ -55,5 +63,18 @@ describe("QuiltPropertiesPanel - paste target workflow", () => {
     expect(
       screen.getByText(/Target selected at row 2, column 3\. Press Paste to place\./i),
     ).toBeInTheDocument();
+  });
+
+  it("calls onUpdateBoardDimension for binding width changes", () => {
+    const onUpdateBoardDimension = vi.fn();
+
+    render(
+      <QuiltPropertiesPanel {...defaultProps} onUpdateBoardDimension={onUpdateBoardDimension} />,
+    );
+
+    const input = screen.getByLabelText(/Binding width \(inches\)/i);
+    fireEvent.change(input, { target: { value: "2.5" } });
+
+    expect(onUpdateBoardDimension).toHaveBeenCalledWith("bindingWidthInches", 2.5);
   });
 });

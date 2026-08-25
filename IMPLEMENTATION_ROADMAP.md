@@ -28,6 +28,7 @@ The QuiltBox implementation roadmap has been split into focused layer documents:
    - Added explicit recent-color target handling for Cell vs Background fill in the quilt editor
    - Preserved background fabric state when switching between background color and fabric fill modes
    - Completed copy/paste UX refinement: copy selected block, choose target cell, then paste to place
+   - Added multi-cell board selection and explicit Apply Fill workflow for selected cell ranges
    - Completed `useQuiltEditor.js` cleanup via extracted board, selection, and save hooks
 
 3. **Fabric Fill UX** — Review in QA, not an active blocker

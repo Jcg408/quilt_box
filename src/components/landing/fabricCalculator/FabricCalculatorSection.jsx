@@ -18,11 +18,6 @@ function FabricCalculatorSection() {
   return (
     <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl shadow-slate-200/60">
       <div className="mb-6 flex flex-col gap-4">
-        <p className="max-w-2xl text-sm leading-6 text-slate-600">
-          Choose binding, backing, or piece-count calculations. All results are
-          computed in the browser and use the selected unit system.
-        </p>
-
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex w-fit items-center gap-2 rounded-2xl border border-slate-200 bg-slate-50 p-1">
             <button
