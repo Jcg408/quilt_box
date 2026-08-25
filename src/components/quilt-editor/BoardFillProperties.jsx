@@ -30,6 +30,7 @@ export default function BoardFillProperties({
     handleCellFillColorTextChange,
     handleBackgroundFillColorChange,
     handleBackgroundFillColorTextChange,
+    addToColorHistory,
     handleBackgroundFillTypeChange,
     handleCellFabricChange,
     handleBackgroundFabricChange,
@@ -47,7 +48,9 @@ export default function BoardFillProperties({
 
   return (
     <div className="space-y-4 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-theme-blue">
-      <div className="text-xs sm:text-sm font-semibold uppercase tracking-[0.16em]">Cell Color & Fabric Fill</div>
+      <div className="text-xs sm:text-sm font-semibold uppercase tracking-[0.16em]">
+        Cell Color & Fabric Fill
+      </div>
       <div className="flex flex-wrap gap-2">
         <button
           type="button"
@@ -68,7 +71,12 @@ export default function BoardFillProperties({
         <button
           type="button"
           className="inline-flex items-center rounded-sm bg-theme-blue px-3 py-1 text-xs font-semibold text-white hover:bg-theme-light-blue disabled:opacity-50"
-          onClick={() => onApplySelectedCellFill?.()}
+          onClick={() => {
+            if (cellFillType === "color") {
+              addToColorHistory(cellFillColor);
+            }
+            onApplySelectedCellFill?.();
+          }}
           disabled={!selectedCellRange}
         >
           Apply Fill

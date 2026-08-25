@@ -14,23 +14,14 @@ export function useBoardFillProperties({
   onUpdateBoardAppearance,
   onApplyRecentColor,
 }) {
-  const [showBackgroundFillPicker, setShowBackgroundFillPicker] =
-    useState(false);
+  const [showBackgroundFillPicker, setShowBackgroundFillPicker] = useState(false);
   const [showCellFillPicker, setShowCellFillPicker] = useState(false);
-  const [cellFillColor, setCellFillColor] = useState(
-    cellFillValue?.color || "#ffffff",
-  );
-  const [backgroundColor, setBackgroundColor] = useState(
-    backgroundFillValue?.color || "#ffffff",
-  );
+  const [cellFillColor, setCellFillColor] = useState(cellFillValue?.color || "#ffffff");
+  const [backgroundColor, setBackgroundColor] = useState(backgroundFillValue?.color || "#ffffff");
   const [colorHistory, setColorHistory] = useState(() => loadColorHistory());
   const [recentTarget, setRecentTarget] = useState("cell");
 
-  const {
-    swatches,
-    loading: swatchesLoading,
-    error: swatchesError,
-  } = useImportImages(true);
+  const { swatches, loading: swatchesLoading, error: swatchesError } = useImportImages(true);
 
   const backgroundFillPickerRef = useRef(null);
   const cellFillPickerRef = useRef(null);
@@ -54,10 +45,7 @@ export function useBoardFillProperties({
       ) {
         setShowBackgroundFillPicker(false);
       }
-      if (
-        cellFillPickerRef.current &&
-        !cellFillPickerRef.current.contains(event.target)
-      ) {
+      if (cellFillPickerRef.current && !cellFillPickerRef.current.contains(event.target)) {
         setShowCellFillPicker(false);
       }
     };
@@ -66,24 +54,35 @@ export function useBoardFillProperties({
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const addToColorHistory = useCallback((color) => {
-    if (!color || color === "transparent") return;
+  const normalizeColor = useCallback((value) => value?.trim().toLowerCase(), []);
 
-    setColorHistory((current) => {
-      if (current[0] === color) return current;
-      const next = [color, ...current.filter((c) => c !== color)].slice(0, 12);
-      saveColorHistory(next);
-      return next;
-    });
-  }, []);
+  const addToColorHistory = useCallback(
+    (color) => {
+      const normalizedColor = normalizeColor(color);
+      if (!normalizedColor || normalizedColor === "transparent") return;
+
+      setColorHistory((current) => {
+        if (current.some((item) => normalizeColor(item) === normalizedColor)) {
+          return current;
+        }
+
+        const next = [
+          normalizedColor,
+          ...current.filter((c) => normalizeColor(c) !== normalizedColor),
+        ].slice(0, 7);
+        saveColorHistory(next);
+        return next;
+      });
+    },
+    [normalizeColor],
+  );
 
   const handleCellFillColorChange = useCallback(
     (color) => {
       setCellFillColor(color);
       onUpdateBoardAppearance("cellFillValue", { color });
-      addToColorHistory(color);
     },
-    [addToColorHistory, onUpdateBoardAppearance],
+    [onUpdateBoardAppearance],
   );
 
   const handleCellFillColorTextChange = useCallback(
@@ -92,19 +91,17 @@ export function useBoardFillProperties({
       setCellFillColor(color);
       if (/^#[0-9A-F]{6}$/i.test(color)) {
         onUpdateBoardAppearance("cellFillValue", { color });
-        addToColorHistory(color);
       }
     },
-    [addToColorHistory, onUpdateBoardAppearance],
+    [onUpdateBoardAppearance],
   );
 
   const handleBackgroundFillColorChange = useCallback(
     (color) => {
       setBackgroundColor(color);
       onUpdateBoardAppearance("backgroundFillValue", { color });
-      addToColorHistory(color);
     },
-    [addToColorHistory, onUpdateBoardAppearance],
+    [onUpdateBoardAppearance],
   );
 
   const handleBackgroundFillColorTextChange = useCallback(
@@ -113,10 +110,9 @@ export function useBoardFillProperties({
       setBackgroundColor(color);
       if (/^#[0-9A-F]{6}$/i.test(color)) {
         onUpdateBoardAppearance("backgroundFillValue", { color });
-        addToColorHistory(color);
       }
     },
-    [addToColorHistory, onUpdateBoardAppearance],
+    [onUpdateBoardAppearance],
   );
 
   const handleBackgroundFillTypeChange = useCallback(
@@ -210,6 +206,7 @@ export function useBoardFillProperties({
     handleCellFabricChange,
     handleBackgroundFabricChange,
     handleCellFillTypeChange,
+    addToColorHistory,
     clearColorHistory: clearColorHistoryHandler,
     handleColorHistorySelect,
   };
