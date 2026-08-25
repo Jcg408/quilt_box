@@ -29,6 +29,7 @@ export default function QuiltBoard({
   onBlockClick,
   onBlockMove,
   onBoardClick,
+  onClearSelection,
   onBeginCellSelection,
   onUpdateCellSelection,
   onEndCellSelection,
@@ -133,6 +134,8 @@ export default function QuiltBoard({
     const cell = getBoardCellForPointer(event);
     if (cell) {
       onBeginCellSelection?.(cell.row, cell.col);
+    } else {
+      onClearSelection?.();
     }
   };
 

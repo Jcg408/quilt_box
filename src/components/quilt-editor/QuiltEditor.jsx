@@ -113,6 +113,7 @@ export default function QuiltEditor() {
       return;
     }
 
+    deselectBlockPlacement();
     onCellClick(row, col);
   };
 
@@ -238,6 +239,7 @@ export default function QuiltEditor() {
             onBlockClick={selectBlockPlacement}
             onBlockMove={moveBlockPlacement}
             onBoardClick={handleBoardCellClick}
+            onClearSelection={deselectBlockPlacement}
             onBeginCellSelection={beginCellSelection}
             onUpdateCellSelection={updateCellSelection}
             onEndCellSelection={endCellSelection}
