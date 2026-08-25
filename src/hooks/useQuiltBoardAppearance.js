@@ -7,7 +7,6 @@ const MAX_CELL_SIZE_INCHES = 12;
 
 export function useQuiltBoardAppearance() {
   const [cellSizeInches, setCellSizeInches] = useState(4.0);
-  const [bindingWidthInches, setBindingWidthInches] = useState(0.0);
   const [bindingFillType, setBindingFillType] = useState("color");
   const [bindingFillValue, setBindingFillValue] = useState({
     color: "#000000",
@@ -90,7 +89,6 @@ export function useQuiltBoardAppearance() {
 
   return {
     cellSizeInches,
-    bindingWidthInches,
     bindingFillType,
     bindingFillValue,
     backgroundFillType,

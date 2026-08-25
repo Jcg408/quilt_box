@@ -36,7 +36,7 @@ export default function QuiltBoard({
       bindingWidthInches,
     });
 
-  const bindingPixelSize = bindingWidthInches * renderedCellPixelSize;
+  const bindingPixelSize = bindingWidthInches * inchesToPixels;
   const cells = useMemo(() => layoutMatrix.cells || [], [layoutMatrix]);
   const blocks = useMemo(() => layoutMatrix.blocks || [], [layoutMatrix]);
   const boardX = bindingPixelSize;

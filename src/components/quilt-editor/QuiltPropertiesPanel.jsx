@@ -18,7 +18,6 @@ export default function QuiltPropertiesPanel({
   selectedBlockInstanceId,
   selectedBlockInstanceIds = [],
   selectedBlockPlacement,
-  copiedBlockPlacement,
   copiedBlockPlacements = [],
   pasteTargetCell,
   isPasteTargetMode = false,
@@ -49,11 +48,7 @@ export default function QuiltPropertiesPanel({
 
   const canPlaceBlock = Boolean(selectedBlockId);
   const hasSelectedBlockInstance = selectedBlockInstanceIds.length > 0;
-  const {
-    swatches,
-    loading: swatchesLoading,
-    error: swatchesError,
-  } = useImportImages(true);
+  const { swatches, loading: swatchesLoading, error: swatchesError } = useImportImages(true);
 
   return (
     <section className="space-y-4">
@@ -85,9 +80,7 @@ export default function QuiltPropertiesPanel({
               max={rows}
               value={placementRow}
               onChange={(event) =>
-                onPlacementRowChange(
-                  Math.min(rows, Math.max(1, Number(event.target.value) || 1)),
-                )
+                onPlacementRowChange(Math.min(rows, Math.max(1, Number(event.target.value) || 1)))
               }
               className="board-control-placement"
             />
@@ -101,10 +94,7 @@ export default function QuiltPropertiesPanel({
               value={placementCol}
               onChange={(event) =>
                 onPlacementColChange(
-                  Math.min(
-                    columns,
-                    Math.max(1, Number(event.target.value) || 1),
-                  ),
+                  Math.min(columns, Math.max(1, Number(event.target.value) || 1)),
                 )
               }
               className="board-control-placement"
@@ -112,22 +102,15 @@ export default function QuiltPropertiesPanel({
           </label>
         </div>
         <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-3">
-          <div className="text-xs uppercase tracking-[0.14em] text-theme-blue">
-            Block Actions
-          </div>
+          <div className="text-xs uppercase tracking-[0.14em] text-theme-blue">Block Actions</div>
           <div className="text-sm text-slate-900">
             {selectedBlockInstanceIds.length > 1 ? (
-              <div className="font-semibold">
-                {selectedBlockInstanceIds.length} blocks selected
-              </div>
+              <div className="font-semibold">{selectedBlockInstanceIds.length} blocks selected</div>
             ) : selectedBlockInstanceId && selectedBlockPlacement ? (
               <>
-                <div className="font-semibold">
-                  {selectedBlockName || "Saved block"}
-                </div>
+                <div className="font-semibold">{selectedBlockName || "Saved block"}</div>
                 <div>
-                  Row: {selectedBlockPlacement.row + 1}, Column:{" "}
-                  {selectedBlockPlacement.col + 1}
+                  Row: {selectedBlockPlacement.row + 1}, Column: {selectedBlockPlacement.col + 1}
                 </div>
               </>
             ) : selectedBlockInstanceId ? (
@@ -173,21 +156,17 @@ export default function QuiltPropertiesPanel({
           <div className="text-xs text-slate-500">
             Drag the selected block on the board to move it.
           </div>
-          {copiedBlockPlacements.length > 0 &&
-            isPasteTargetMode &&
-            !pasteTargetCell && (
-              <div className="text-xs text-amber-600">
-                Paste target not selected. Click a board cell, then press Paste.
-              </div>
-            )}
-          {copiedBlockPlacements.length > 0 &&
-            isPasteTargetMode &&
-            pasteTargetCell && (
-              <div className="text-xs text-amber-600">
-                Target selected at row {pasteTargetCell.row + 1}, column{" "}
-                {pasteTargetCell.col + 1}. Press Paste to place.
-              </div>
-            )}
+          {copiedBlockPlacements.length > 0 && isPasteTargetMode && !pasteTargetCell && (
+            <div className="text-xs text-amber-600">
+              Paste target not selected. Click a board cell, then press Paste.
+            </div>
+          )}
+          {copiedBlockPlacements.length > 0 && isPasteTargetMode && pasteTargetCell && (
+            <div className="text-xs text-amber-600">
+              Target selected at row {pasteTargetCell.row + 1}, column {pasteTargetCell.col + 1}.
+              Press Paste to place.
+            </div>
+          )}
           {!isPasteTargetMode && copiedBlockPlacements.length > 0 && (
             <div className="text-xs text-slate-500">
               Copied block ready to paste. Click a board cell, then press Paste.
@@ -209,10 +188,7 @@ export default function QuiltPropertiesPanel({
               step="0.5"
               value={bindingWidthInches}
               onChange={(event) =>
-                onUpdateBoardDimension(
-                  "bindingWidthInches",
-                  parseFloat(event.target.value),
-                )
+                onUpdateBoardDimension("bindingWidthInches", parseFloat(event.target.value))
               }
               className="board-control-placement"
             />
@@ -221,9 +197,7 @@ export default function QuiltPropertiesPanel({
             Binding type
             <select
               value={bindingFillType}
-              onChange={(event) =>
-                onUpdateBoardAppearance("bindingFillType", event.target.value)
-              }
+              onChange={(event) => onUpdateBoardAppearance("bindingFillType", event.target.value)}
               className="board-control-placement"
             >
               <option value="color">Color</option>

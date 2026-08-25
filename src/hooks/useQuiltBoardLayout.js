@@ -28,6 +28,7 @@ export function useQuiltBoardLayout() {
   const [layoutMatrix, setLayoutMatrix] = useState(DEFAULT_LAYOUT_MATRIX);
   const [rows, setRows] = useState(16);
   const [columns, setColumns] = useState(16);
+  const [bindingWidthInches, setBindingWidthInches] = useState(0.0);
   const [blockThumbnails, setBlockThumbnails] = useState({});
   const [blockDesigns, setBlockDesigns] = useState([]);
 
@@ -67,7 +68,8 @@ export function useQuiltBoardLayout() {
     if (value == null || Number.isNaN(value)) return;
 
     if (field === "rows") setRows(Math.max(1, Math.floor(value)));
-    if (field === "columns") setColumns(Math.max(1, Math.floor(value)));
+    else if (field === "columns") setColumns(Math.max(1, Math.floor(value)));
+    else if (field === "bindingWidthInches") setBindingWidthInches(Math.max(0, value));
   };
 
   const addBlockPlacement = (block) => {
@@ -143,6 +145,7 @@ export function useQuiltBoardLayout() {
     setLayoutMatrix,
     rows,
     columns,
+    bindingWidthInches,
     blockThumbnails,
     blockDesigns,
     onUpdateBoardDimension,
