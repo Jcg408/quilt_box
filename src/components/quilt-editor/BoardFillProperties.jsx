@@ -6,6 +6,8 @@ export default function BoardFillProperties({
   backgroundFillValue,
   cellFillType,
   cellFillValue,
+  selectedCellRange,
+  onApplySelectedCellFill,
   onUpdateBoardAppearance,
   onApplyRecentColor,
 }) {
@@ -45,45 +47,49 @@ export default function BoardFillProperties({
 
   return (
     <div className="space-y-4 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-theme-blue">
-      <div className="text-xs sm:text-sm font-semibold uppercase tracking-[0.16em]">
-        Cell Fill
-      </div>
+      <div className="text-xs sm:text-sm font-semibold uppercase tracking-[0.16em]">Cell Color & Fabric Fill</div>
       <div className="flex flex-wrap gap-2">
         <button
           type="button"
           className={`btn-fill-type ${cellFillType === "color" ? "active" : ""}`}
           onClick={() => handleCellFillTypeChange("color")}
         >
-          Color
+          Color Fill
         </button>
         <button
           type="button"
           className={`btn-fill-type ${cellFillType === "fabric" ? "active" : ""}`}
           onClick={() => handleCellFillTypeChange("fabric")}
         >
-          Fabric
+          Fabric Fill
+        </button>
+      </div>
+      <div className="pt-3">
+        <button
+          type="button"
+          className="inline-flex items-center rounded-sm bg-theme-blue px-3 py-1 text-xs font-semibold text-white hover:bg-theme-light-blue disabled:opacity-50"
+          onClick={() => onApplySelectedCellFill?.()}
+          disabled={!selectedCellRange}
+        >
+          Apply Fill
         </button>
       </div>
       {cellFillType === "color" ? (
         <div className="space-y-3">
-          <div className="text-xs font-medium text-theme-blue">Cell fill color</div>
           <div className="relative flex flex-wrap items-center gap-3">
+            <label htmlFor="picker">Click to open palette</label>
             <button
               type="button"
               className="color-swatch"
               style={{ backgroundColor: cellFillColor }}
               onClick={() => setShowCellFillPicker((current) => !current)}
-              title="Click to open color picker"
             />
             {showCellFillPicker && (
               <div
                 ref={cellFillPickerRef}
                 className="color-picker-popover color-picker-popover--side z-50"
               >
-                <HexColorPicker
-                  color={cellFillColor}
-                  onChange={handleCellFillColorChange}
-                />
+                <HexColorPicker color={cellFillColor} onChange={handleCellFillColorChange} />
               </div>
             )}
             <input
@@ -96,25 +102,26 @@ export default function BoardFillProperties({
           </div>
         </div>
       ) : (
-        <div className="space-y-3">
-          <div className="text-xs font-medium text-theme-blue">Cell fabric swatch</div>
+        <div className="space-y-1">
           {swatchesLoading ? (
             <p className="text-sm text-slate-600">Loading swatches...</p>
           ) : swatchesError ? (
             <p className="text-sm text-red-600">{swatchesError}</p>
           ) : (
-            <select
-              value={cellFillValue?.url || ""}
-              onChange={handleCellFabricChange}
-              className="board-control-placement"
-            >
-              <option value="">Choose fabric swatch</option>
-              {swatches?.map((swatch) => (
-                <option key={swatch.id} value={swatch.image_url}>
-                  {swatch.name || `Fabric ${swatch.id}`}
-                </option>
-              ))}
-            </select>
+            <>
+              <select
+                value={cellFillValue?.url || ""}
+                onChange={handleCellFabricChange}
+                className="board-control-placement"
+              >
+                <option value="">Choose fabric swatch</option>
+                {swatches?.map((swatch) => (
+                  <option key={swatch.id} value={swatch.image_url}>
+                    {swatch.name || `Fabric ${swatch.id}`}
+                  </option>
+                ))}
+              </select>
+            </>
           )}
         </div>
       )}

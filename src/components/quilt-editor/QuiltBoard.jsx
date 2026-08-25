@@ -1,5 +1,5 @@
-import { useMemo } from "react";
-import { Stage, Layer } from "react-konva";
+import { useMemo, useRef } from "react";
+import { Stage, Layer, Rect } from "react-konva";
 import { useQuiltScale } from "../../hooks/useQuiltScale.js";
 import { useBoardImageCache } from "../../hooks/useBoardImageCache.js";
 import QuiltBoardBackground from "./QuiltBoardBackground.jsx";
@@ -23,18 +23,22 @@ export default function QuiltBoard({
   showCenterGuides = false,
   selectedBlockInstanceId,
   selectedBlockInstanceIds = [],
+  selectedCellRange,
+  isSelecting = false,
   onCellClick,
   onBlockClick,
   onBlockMove,
   onBoardClick,
+  onBeginCellSelection,
+  onUpdateCellSelection,
+  onEndCellSelection,
 }) {
-  const { stageWidth, stageHeight, renderedCellPixelSize, inchesToPixels } =
-    useQuiltScale({
-      rows,
-      columns,
-      cellSizeInches,
-      bindingWidthInches,
-    });
+  const { stageWidth, stageHeight, renderedCellPixelSize, inchesToPixels } = useQuiltScale({
+    rows,
+    columns,
+    cellSizeInches,
+    bindingWidthInches,
+  });
 
   const bindingPixelSize = bindingWidthInches * inchesToPixels;
   const cells = useMemo(() => layoutMatrix.cells || [], [layoutMatrix]);
@@ -84,9 +88,7 @@ export default function QuiltBoard({
   const imageCache = useBoardImageCache(imageUrls);
 
   const renderedBackgroundFill =
-    backgroundFillType === "color"
-      ? backgroundFillValue.color || "#ffffff"
-      : "#ffffff";
+    backgroundFillType === "color" ? backgroundFillValue.color || "#ffffff" : "#ffffff";
 
   const renderedBackgroundPatternUrl =
     backgroundFillType === "fabric" ? backgroundFillValue?.url : undefined;
@@ -102,14 +104,83 @@ export default function QuiltBoard({
     bindingFillType === "fabric" ? bindingFillValue?.url : undefined;
 
   const renderedBindingPatternImage =
-    renderedBindingPatternUrl && imageCache
-      ? imageCache[renderedBindingPatternUrl]
-      : undefined;
+    renderedBindingPatternUrl && imageCache ? imageCache[renderedBindingPatternUrl] : undefined;
+
+  const getBoardCellForPointer = (event) => {
+    const stage = event.target.getStage();
+    if (!stage) return null;
+    const pointer = stage.getPointerPosition();
+    if (!pointer) return null;
+
+    const localX = pointer.x - boardX;
+    const localY = pointer.y - boardY;
+    if (localX < 0 || localY < 0 || localX >= boardWidth || localY >= boardHeight) {
+      return null;
+    }
+
+    return {
+      row: Math.floor(localY / renderedCellPixelSize),
+      col: Math.floor(localX / renderedCellPixelSize),
+    };
+  };
+
+  const pointerDownRef = useRef(false);
+  const dragSelectionActiveRef = useRef(false);
+
+  const handleStageMouseDown = (event) => {
+    pointerDownRef.current = true;
+    dragSelectionActiveRef.current = false;
+    const cell = getBoardCellForPointer(event);
+    if (cell) {
+      onBeginCellSelection?.(cell.row, cell.col);
+    }
+  };
+
+  const handleStageMouseMove = (event) => {
+    if (!pointerDownRef.current) return;
+    const cell = getBoardCellForPointer(event);
+    if (cell) {
+      dragSelectionActiveRef.current = true;
+      onUpdateCellSelection?.(cell.row, cell.col);
+    }
+  };
+
+  const handleStageMouseUp = () => {
+    pointerDownRef.current = false;
+    onEndCellSelection?.();
+  };
+
+  const selectedRangeBounds = selectedCellRange
+    ? {
+        startRow: Math.min(selectedCellRange.start.row, selectedCellRange.end.row),
+        endRow: Math.max(selectedCellRange.start.row, selectedCellRange.end.row),
+        startCol: Math.min(selectedCellRange.start.col, selectedCellRange.end.col),
+        endCol: Math.max(selectedCellRange.start.col, selectedCellRange.end.col),
+      }
+    : null;
+
+  const selectionRect = selectedRangeBounds
+    ? {
+        x: boardX + selectedRangeBounds.startCol * renderedCellPixelSize,
+        y: boardY + selectedRangeBounds.startRow * renderedCellPixelSize,
+        width:
+          (selectedRangeBounds.endCol - selectedRangeBounds.startCol + 1) * renderedCellPixelSize,
+        height:
+          (selectedRangeBounds.endRow - selectedRangeBounds.startRow + 1) * renderedCellPixelSize,
+      }
+    : null;
 
   return (
     <div className="overflow-auto rounded-xl border border-slate-200 bg-slate-50 p-3 shadow-sm">
       <div style={{ width: "100%", minHeight: stageHeight }}>
-        <Stage width={stageWidth} height={stageHeight} className="konva-stage">
+        <Stage
+          width={stageWidth}
+          height={stageHeight}
+          className="konva-stage"
+          onMouseDown={handleStageMouseDown}
+          onMouseMove={handleStageMouseMove}
+          onMouseUp={handleStageMouseUp}
+        >
           <Layer>
             <QuiltBoardBackground
               boardX={boardX}
@@ -123,7 +194,10 @@ export default function QuiltBoard({
               bindingPixelSize={bindingPixelSize}
               renderedCellPixelSize={renderedCellPixelSize}
               inchesToPixels={inchesToPixels}
-              onBoardClick={onBoardClick}
+              onBoardClick={(row, col) => {
+                if (dragSelectionActiveRef.current) return;
+                onBoardClick?.(row, col);
+              }}
             />
 
             <QuiltBoardGrid
@@ -137,6 +211,19 @@ export default function QuiltBoard({
               gridMode={gridMode}
             />
 
+            {selectionRect && (
+              <Rect
+                x={selectionRect.x}
+                y={selectionRect.y}
+                width={selectionRect.width}
+                height={selectionRect.height}
+                fill="rgba(59,130,246,0.18)"
+                stroke="#3b82f6"
+                strokeWidth={2}
+                listening={false}
+              />
+            )}
+
             <QuiltBoardCells
               cells={cells}
               boardX={boardX}
@@ -144,7 +231,10 @@ export default function QuiltBoard({
               renderedCellPixelSize={renderedCellPixelSize}
               inchesToPixels={inchesToPixels}
               imageCache={imageCache}
-              onCellClick={onCellClick}
+              onCellClick={(row, col) => {
+                if (dragSelectionActiveRef.current) return;
+                onCellClick?.(row, col);
+              }}
             />
 
             <QuiltBoardBlocks

@@ -18,7 +18,7 @@ export function useBoardFillProperties({
     useState(false);
   const [showCellFillPicker, setShowCellFillPicker] = useState(false);
   const [cellFillColor, setCellFillColor] = useState(
-    cellFillValue?.color || "#f4f4f4",
+    cellFillValue?.color || "#ffffff",
   );
   const [backgroundColor, setBackgroundColor] = useState(
     backgroundFillValue?.color || "#ffffff",
@@ -37,7 +37,7 @@ export function useBoardFillProperties({
 
   useEffect(() => {
     if (cellFillType === "color") {
-      setCellFillColor(cellFillValue?.color || "#f4f4f4");
+      setCellFillColor(cellFillValue?.color || "#ffffff");
     }
     if (backgroundFillType === "color") {
       setBackgroundColor(backgroundFillValue?.color || "#ffffff");

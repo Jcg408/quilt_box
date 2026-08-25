@@ -39,6 +39,11 @@ export function useQuiltEditor() {
     setLayoutMatrix,
     moveBlockPlacement,
     removeBlockPlacement,
+    isSelecting,
+    beginCellSelection,
+    updateCellSelection,
+    endCellSelection,
+    clearCellSelection,
   } = boardState;
 
   const selectionState = useQuiltBoardSelection(
@@ -147,7 +152,12 @@ export function useQuiltEditor() {
     fillCell,
     fillSelectedCells,
     selectedCellRange,
+    isSelecting,
+    beginCellSelection,
+    updateCellSelection,
+    endCellSelection,
     setSelectedCellRange,
+    clearCellSelection,
     clearBoard,
     onZoomIn,
     onZoomOut,

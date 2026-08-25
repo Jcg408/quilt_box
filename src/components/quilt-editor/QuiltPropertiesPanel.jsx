@@ -14,6 +14,8 @@ export default function QuiltPropertiesPanel({
   cellFillValue,
   blockDesigns,
   onApplyRecentColor,
+  selectedCellRange,
+  onApplySelectedCellFill,
   selectedBlockId,
   selectedBlockInstanceId,
   selectedBlockInstanceIds = [],
@@ -247,6 +249,8 @@ export default function QuiltPropertiesPanel({
         backgroundFillValue={backgroundFillValue}
         cellFillType={cellFillType}
         cellFillValue={cellFillValue}
+        selectedCellRange={selectedCellRange}
+        onApplySelectedCellFill={onApplySelectedCellFill}
         onUpdateBoardAppearance={onUpdateBoardAppearance}
         onApplyRecentColor={onApplyRecentColor}
       />

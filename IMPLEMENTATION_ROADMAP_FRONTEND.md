@@ -14,6 +14,7 @@ This document captures the client-side implementation status for the QuiltBox ed
 - ✅ Fabric image fill support with scale, offset, and drag repositioning
 - ✅ Fabric calculator for binding, backing, and piece-count estimates
 - ✅ Multi-selection and group operations
+- ✅ Board cell range selection with explicit Apply Fill workflow for color and fabric
 - ✅ Copy/paste with keyboard shortcuts
 - ✅ SVG path editing with anchor point and segment control
 - ✅ Color customization with hex color pickers and color history
@@ -53,6 +54,7 @@ This document captures the client-side implementation status for the QuiltBox ed
 - Preserved background fabric state when switching between color and fabric fill modes
 - Added the Quilt Design List and Quilt Design Gallery feature with dedicated hooks and improved API sync
 - Refactored board fill management so `BoardFillProperties` is UI-only and uses extracted state/utility logic
+- Added multi-cell board selection and always-visible Apply Fill action for selected cell ranges
 - Updated color history to save only after picker interaction completes, preventing intermediate palette changes from polluting history
 - Added dedicated Quilt design save flow with a separate Quilt save form, Quilt API client, and Rails-compatible `layout_matrix` payload
 - Improved save error messaging for designs to surface backend validation details
