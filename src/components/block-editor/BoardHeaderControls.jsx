@@ -44,11 +44,7 @@ export default function BoardHeaderControls({
         id={controlsId}
         className={`${isOpen ? "flex" : "hidden"} relative flex-wrap items-center gap-3 sm:flex`}
       >
-        <button
-          className="btn-nav-blue"
-          onClick={() => navigate(homeLink)}
-          title="Home"
-        >
+        <button className="btn-nav-blue" onClick={() => navigate(homeLink)} title="Home">
           Home
         </button>
 
@@ -85,19 +81,11 @@ export default function BoardHeaderControls({
           +
         </button>
 
-        <button
-          className="toggle-editor"
-          onClick={onGridModeToggle}
-          title="Cycle grid display"
-        >
+        <button className="toggle-editor" onClick={onGridModeToggle} title="Cycle grid display">
           {getGridButtonText(gridMode)}
         </button>
 
-        <button
-          className="toggle-editor"
-          onClick={onSnapToggle}
-          title="Toggle snap to grid"
-        >
+        <button className="toggle-editor" onClick={onSnapToggle} title="Toggle snap to grid">
           {snapToGrid ? "Snap: On" : "Snap: Off"}
         </button>
 
