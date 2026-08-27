@@ -36,6 +36,7 @@ function App() {
           <Route path="/block-editor" element={<BlockEditor />} />
           <Route path="/block-editor/:designId" element={<BlockEditor />} />
           <Route path="/quilt-editor" element={<QuiltEditor />} />
+          <Route path="/quilt-editor/:designId" element={<QuiltEditor />} />
         </Routes>
       </AuthProvider>
     </BrowserRouter>

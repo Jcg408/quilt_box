@@ -12,6 +12,7 @@ export function useQuiltDesignSave(
   bindingFillValue,
   backgroundFillType,
   backgroundFillValue,
+  stageRef,
 ) {
   const [currentQuiltId, setCurrentQuiltId] = useState(null);
   const [currentQuiltName, setCurrentQuiltName] = useState("Untitled Quilt Design");
@@ -35,6 +36,16 @@ export function useQuiltDesignSave(
     ...designSubmitErrors,
   };
 
+  const generateThumbnail = () => {
+    if (!stageRef?.current) return null;
+
+    return stageRef.current.toDataURL({
+      pixelRatio: 0.5,
+      mimeType: "image/png",
+      quality: 0.8,
+    });
+  }
+
   const isDesignFormValid = Object.keys(clientValidationErrors).length === 0;
 
   const saveQuiltDesign = async (formValues) => {
@@ -52,7 +63,8 @@ export function useQuiltDesignSave(
     setDesignSaveMessage(null);
 
     try {
-      const payload = buildQuiltPayload({
+      const payload = { 
+        ... buildQuiltPayload({
         name: formValues.name.trim(),
         notes: formValues.notes,
         rows,
@@ -64,7 +76,9 @@ export function useQuiltDesignSave(
         backgroundFillType,
         backgroundFillValue,
         layoutMatrix,
-      });
+      }),
+      thumbnail: generateThumbnail(),
+    };
 
       const savedDesign = currentQuiltId
         ? await updateQuiltDesign(currentQuiltId, payload)

@@ -29,9 +29,11 @@ export default function QuiltBoard({
   onBlockClick,
   onBlockMove,
   onBoardClick,
+  onClearSelection,
   onBeginCellSelection,
   onUpdateCellSelection,
   onEndCellSelection,
+  stageRef,
 }) {
   const { stageWidth, stageHeight, renderedCellPixelSize, inchesToPixels } = useQuiltScale({
     rows,
@@ -133,6 +135,8 @@ export default function QuiltBoard({
     const cell = getBoardCellForPointer(event);
     if (cell) {
       onBeginCellSelection?.(cell.row, cell.col);
+    } else {
+      onClearSelection?.();
     }
   };
 
@@ -171,9 +175,13 @@ export default function QuiltBoard({
     : null;
 
   return (
-    <div className="overflow-auto rounded-xl border border-slate-200 bg-slate-50 p-3 shadow-sm">
+    <div
+      className="overflow-auto rounded-xl border border-slate-200 bg-slate-50 p-3 shadow-sm"
+      onMouseDown={(event) => event.stopPropagation()}
+    >
       <div style={{ width: "100%", minHeight: stageHeight }}>
         <Stage
+          ref={stageRef}
           width={stageWidth}
           height={stageHeight}
           className="konva-stage"
@@ -211,18 +219,7 @@ export default function QuiltBoard({
               gridMode={gridMode}
             />
 
-            {selectionRect && (
-              <Rect
-                x={selectionRect.x}
-                y={selectionRect.y}
-                width={selectionRect.width}
-                height={selectionRect.height}
-                fill="rgba(59,130,246,0.18)"
-                stroke="#3b82f6"
-                strokeWidth={2}
-                listening={false}
-              />
-            )}
+          
 
             <QuiltBoardCells
               cells={cells}
@@ -236,6 +233,20 @@ export default function QuiltBoard({
                 onCellClick?.(row, col);
               }}
             />
+            
+              {selectionRect && (
+              <Rect
+                x={selectionRect.x}
+                y={selectionRect.y}
+                width={selectionRect.width}
+                height={selectionRect.height}
+                fill="transparent"
+                stroke="#0c4d70"
+                dash={[8, 6]}
+                strokeWidth={3}
+                listening={false}
+              />
+            )}
 
             <QuiltBoardBlocks
               blocks={blocks}

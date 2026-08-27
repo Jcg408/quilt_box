@@ -2,7 +2,7 @@ import { useQuiltBoardState } from "./useQuiltBoardState.js";
 import { useQuiltBoardSelection } from "./useQuiltBoardSelection.js";
 import { useQuiltDesignSave } from "./useQuiltDesignSave.js";
 
-export function useQuiltEditor() {
+export function useQuiltEditor(stageRef) {
   const boardState = useQuiltBoardState();
 
   const {
@@ -32,6 +32,11 @@ export function useQuiltEditor() {
     fillCell,
     fillSelectedCells,
     clearBoard,
+    undo,
+    redo,
+    canUndo,
+    canRedo,
+    canClearBoard,
     onZoomIn,
     onZoomOut,
     onToggleGridMode,
@@ -94,6 +99,7 @@ export function useQuiltEditor() {
     bindingFillValue,
     backgroundFillType,
     backgroundFillValue,
+    stageRef,
   );
 
   return {
@@ -162,5 +168,10 @@ export function useQuiltEditor() {
     onZoomIn,
     onZoomOut,
     setPasteTargetCell,
+    undo,
+    redo,
+    canUndo,
+    canRedo,
+    canClearBoard,
   };
 }

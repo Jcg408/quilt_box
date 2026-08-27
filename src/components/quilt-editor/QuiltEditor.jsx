@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import QuiltBoard from "./QuiltBoard.jsx";
 import QuiltEditorHeader from "./QuiltEditorHeader.jsx";
@@ -8,6 +8,8 @@ import { useKeyboardShortcuts } from "../../hooks/useKeyboardShortcuts.js";
 import { useQuiltEditor } from "../../hooks/useQuiltEditor.js";
 
 export default function QuiltEditor() {
+  const stageRef = useRef(null);
+
   const {
     layoutMatrix,
     rows,
@@ -35,6 +37,7 @@ export default function QuiltEditor() {
     beginCellSelection,
     updateCellSelection,
     endCellSelection,
+    clearCellSelection,
     currentQuiltId,
     currentQuiltName,
     currentQuiltNotes,
@@ -70,7 +73,12 @@ export default function QuiltEditor() {
     fillCell,
     fillSelectedCells,
     clearBoard,
-  } = useQuiltEditor();
+    undo,
+    redo,
+    canUndo,
+    canRedo,
+    canClearBoard,
+  } = useQuiltEditor(stageRef);
 
   const [selectedBlockId, setSelectedBlockId] = useState(null);
   const [placementRow, setPlacementRow] = useState(1);
@@ -107,12 +115,18 @@ export default function QuiltEditor() {
     pasteBlockPlacement();
   };
 
+  const handleBlockClick = (instanceId, additive = false) => {
+    clearCellSelection();
+    selectBlockPlacement(instanceId, additive);
+  };
+
   const handleBoardCellClick = (row, col) => {
     if (isPasteTargetMode) {
       setPasteTargetCell({ row, col });
       return;
     }
 
+    deselectBlockPlacement();
     onCellClick(row, col);
   };
 
@@ -136,6 +150,8 @@ export default function QuiltEditor() {
     onCopy: copyBlockPlacement,
     onPaste: pasteCopiedBlockPlacement,
     onFill: fillSelectedCells,
+    onUndo: undo,
+    onRedo: redo,
     onSelectAll: () => {},
     onEscape: handleEscape,
     onEnter: () => {},
@@ -143,7 +159,7 @@ export default function QuiltEditor() {
   });
 
   return (
-    <div className="min-h-screen bg-slate-50 px-4 sm:px-6">
+    <div className="min-h-screen bg-slate-50 px-4 sm:px-6" onMouseDown={deselectBlockPlacement}>
       <QuiltEditorHeader
         rows={rows}
         columns={columns}
@@ -155,6 +171,11 @@ export default function QuiltEditor() {
         onZoomOut={onZoomOut}
         onUpdateBoardDimension={onUpdateBoardDimension}
         onClearBoard={clearBoard}
+        canClearBoard={canClearBoard}
+        onUndo={undo}
+        onRedo={redo}
+        canUndo={canUndo}
+        canRedo={canRedo}
         onNavigateHome={() => navigate("/")}
         onOpenSaveForm={openDesignForm}
       />
@@ -183,6 +204,7 @@ export default function QuiltEditor() {
             onPlacementRowChange={setPlacementRow}
             onPlacementColChange={setPlacementCol}
             onAddBlockPlacement={() => {
+              clearCellSelection();
               const instanceId = addBlockPlacement({
                 row: Math.max(1, placementRow) - 1,
                 col: Math.max(1, placementCol) - 1,
@@ -192,11 +214,12 @@ export default function QuiltEditor() {
                 selectBlockPlacement(instanceId);
               }
             }}
-            onRemoveBlockPlacement={() =>
+            onRemoveBlockPlacement={() => {
               selectedBlockInstanceIds.forEach((instanceId) => {
                 removeBlockPlacement(instanceId);
-              })
-            }
+              });
+              deselectBlockPlacement();
+            }}
             onCopyBlockPlacement={copyBlockPlacement}
             onPasteBlockPlacement={pasteCopiedBlockPlacement}
             copiedBlockPlacements={copiedBlockPlacements}
@@ -235,12 +258,14 @@ export default function QuiltEditor() {
             selectedCellRange={selectedCellRange}
             isSelecting={isSelecting}
             onCellClick={handleBoardCellClick}
-            onBlockClick={selectBlockPlacement}
+            onBlockClick={handleBlockClick}
             onBlockMove={moveBlockPlacement}
             onBoardClick={handleBoardCellClick}
+            onClearSelection={deselectBlockPlacement}
             onBeginCellSelection={beginCellSelection}
             onUpdateCellSelection={updateCellSelection}
             onEndCellSelection={endCellSelection}
+            stageRef={stageRef}
           />
         </main>
       </div>
