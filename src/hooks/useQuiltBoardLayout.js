@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
+import { useParams } from "react-router-dom";
 import { fetchBlockDesigns } from "../api/blockDesignsApi.js";
+import { fetchQuiltDesign } from "../api/quiltDesignsApi.js"
 import { generateInstanceId, normalizeBlockPlacement } from "../utils/quiltEditorUtils.js";
 
 const DEFAULT_LAYOUT_MATRIX = {
@@ -25,12 +27,33 @@ const DEFAULT_BLOCK_DESIGNS = [
 ];
 
 export function useQuiltBoardLayout() {
+  const { designId } = useParams();
+
   const [layoutMatrix, setLayoutMatrix] = useState(DEFAULT_LAYOUT_MATRIX);
   const [rows, setRows] = useState(16);
   const [columns, setColumns] = useState(16);
   const [bindingWidthInches, setBindingWidthInches] = useState(0.0);
   const [blockThumbnails, setBlockThumbnails] = useState({});
   const [blockDesigns, setBlockDesigns] = useState([]);
+
+
+  useEffect(() => {
+
+    const loadQuiltDesign = async () => {
+      try {
+        const design = await fetchQuiltDesign(designId);
+
+        setLayoutMatrix(design.layout_matrix || { cells: [], blocks: [] });
+        setRows(design.rows ?? 16);
+        setColumns(design.columns ?? 16);
+        setBindingWidthInches(design.binding_width_inches ?? 0.0);
+      } catch (error) {
+        console.error("Failed to load quilt design", error);
+      }
+    };
+
+    loadQuiltDesign();
+  }, [designId]);
 
   useEffect(() => {
     const loadBlockThumbnails = async () => {

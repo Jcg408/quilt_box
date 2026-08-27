@@ -195,11 +195,12 @@ export default function QuiltEditor() {
                 selectBlockPlacement(instanceId);
               }
             }}
-            onRemoveBlockPlacement={() =>
+            onRemoveBlockPlacement={() => {
               selectedBlockInstanceIds.forEach((instanceId) => {
                 removeBlockPlacement(instanceId);
-              })
-            }
+              });
+              deselectBlockPlacement();
+            }}
             onCopyBlockPlacement={copyBlockPlacement}
             onPasteBlockPlacement={pasteCopiedBlockPlacement}
             copiedBlockPlacements={copiedBlockPlacements}
