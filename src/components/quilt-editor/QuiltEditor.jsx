@@ -37,6 +37,7 @@ export default function QuiltEditor() {
     beginCellSelection,
     updateCellSelection,
     endCellSelection,
+    clearCellSelection,
     currentQuiltId,
     currentQuiltName,
     currentQuiltNotes,
@@ -109,6 +110,11 @@ export default function QuiltEditor() {
     pasteBlockPlacement();
   };
 
+  const handleBlockClick = (instanceId, additive = false) => {
+    clearCellSelection();
+    selectBlockPlacement(instanceId, additive);
+  }
+
   const handleBoardCellClick = (row, col) => {
     if (isPasteTargetMode) {
       setPasteTargetCell({ row, col });
@@ -146,10 +152,7 @@ export default function QuiltEditor() {
   });
 
   return (
-    <div
-      className="min-h-screen bg-slate-50 px-4 sm:px-6"
-      onMouseDown={deselectBlockPlacement}
-    >
+    <div className="min-h-screen bg-slate-50 px-4 sm:px-6" onMouseDown={deselectBlockPlacement}>
       <QuiltEditorHeader
         rows={rows}
         columns={columns}
@@ -189,13 +192,14 @@ export default function QuiltEditor() {
             onPlacementRowChange={setPlacementRow}
             onPlacementColChange={setPlacementCol}
             onAddBlockPlacement={() => {
+              clearCellSelection();
               const instanceId = addBlockPlacement({
                 row: Math.max(1, placementRow) - 1,
                 col: Math.max(1, placementCol) - 1,
                 block_design_id: selectedBlockId,
               });
               if (instanceId) {
-                selectBlockPlacement(instanceId);
+                selectBlockPlacement(instanceId);  
               }
             }}
             onRemoveBlockPlacement={() => {
@@ -242,7 +246,7 @@ export default function QuiltEditor() {
             selectedCellRange={selectedCellRange}
             isSelecting={isSelecting}
             onCellClick={handleBoardCellClick}
-            onBlockClick={selectBlockPlacement}
+            onBlockClick={handleBlockClick}
             onBlockMove={moveBlockPlacement}
             onBoardClick={handleBoardCellClick}
             onClearSelection={deselectBlockPlacement}

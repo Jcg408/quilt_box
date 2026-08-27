@@ -225,9 +225,10 @@ export default function QuiltBoard({
                 y={selectionRect.y}
                 width={selectionRect.width}
                 height={selectionRect.height}
-                fill="rgba(59,130,246,0.18)"
-                stroke="#3b82f6"
-                strokeWidth={2}
+                fill="transparent"
+                stroke="#0c4d70"
+                dash={[8, 6]}
+                strokeWidth={3}
                 listening={false}
               />
             )}
