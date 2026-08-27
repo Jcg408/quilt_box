@@ -5,20 +5,23 @@ module Api
       before_action :set_quilt_design, only: [ :show, :update, :destroy ]
 
       def index
-        @quilt_designs = current_user.quilt_designs.order(created_at: :desc)
+        @quilt_designs = current_user.quilt_designs
+        .with_attached_thumbnail
+        .with_attached_reference_images
+        .order(created_at: :desc)
 
-        render json: @quilt_designs
+        render json: @quilt_designs, methods: [ :thumbnail_url, :thumbnail_download_url, :reference_image_urls ]
       end
 
       def show
-        render json: @quilt_design
+        render json: @quilt_design, methods: [ :thumbnail_url, :thumbnail_download_url, :reference_image_urls ]
       end
 
       def create
         @quilt_design = current_user.quilt_designs.build(quilt_design_params)
 
         if @quilt_design.save
-          render json: @quilt_design, status: :created
+          render json: @quilt_design, status: :created, methods: [ :thumbnail_url, :thumbnail_download_url, :reference_image_urls ]
         else
           render json: { errors: @quilt_design.errors.to_hash(true) }, status: :unprocessable_entity
         end
@@ -26,7 +29,7 @@ module Api
 
       def update
         if @quilt_design.update(quilt_design_params)
-          render json: @quilt_design
+          render json: @quilt_design, methods: [ :thumbnail_url, :thumbnail_download_url, :reference_image_urls]
         else
           render json: { errors: @quilt_design.errors.to_hash(true) }, status: :unprocessable_entity
         end
@@ -55,7 +58,9 @@ module Api
           :binding_fill_value,
           :background_fill_type,
           :background_fill_value,
-          :layout_matrix
+          :layout_matrix,
+          :thumbnail,
+          reference_images: []
         )
 
         payload = QuiltDesignPayloadSerializer.new(

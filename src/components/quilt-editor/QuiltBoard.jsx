@@ -33,6 +33,7 @@ export default function QuiltBoard({
   onBeginCellSelection,
   onUpdateCellSelection,
   onEndCellSelection,
+  stageRef,
 }) {
   const { stageWidth, stageHeight, renderedCellPixelSize, inchesToPixels } = useQuiltScale({
     rows,
@@ -177,6 +178,7 @@ export default function QuiltBoard({
     <div className="overflow-auto rounded-xl border border-slate-200 bg-slate-50 p-3 shadow-sm">
       <div style={{ width: "100%", minHeight: stageHeight }}>
         <Stage
+          ref={stageRef}
           width={stageWidth}
           height={stageHeight}
           className="konva-stage"

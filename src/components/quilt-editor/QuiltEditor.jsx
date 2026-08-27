@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import QuiltBoard from "./QuiltBoard.jsx";
 import QuiltEditorHeader from "./QuiltEditorHeader.jsx";
@@ -8,6 +8,8 @@ import { useKeyboardShortcuts } from "../../hooks/useKeyboardShortcuts.js";
 import { useQuiltEditor } from "../../hooks/useQuiltEditor.js";
 
 export default function QuiltEditor() {
+  const stageRef = useRef(null);
+
   const {
     layoutMatrix,
     rows,
@@ -70,7 +72,7 @@ export default function QuiltEditor() {
     fillCell,
     fillSelectedCells,
     clearBoard,
-  } = useQuiltEditor();
+  } = useQuiltEditor(stageRef);
 
   const [selectedBlockId, setSelectedBlockId] = useState(null);
   const [placementRow, setPlacementRow] = useState(1);
@@ -243,6 +245,7 @@ export default function QuiltEditor() {
             onBeginCellSelection={beginCellSelection}
             onUpdateCellSelection={updateCellSelection}
             onEndCellSelection={endCellSelection}
+            stageRef={stageRef}
           />
         </main>
       </div>
