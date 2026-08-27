@@ -48,7 +48,10 @@ export default function BoardHeaderControls({
           Home
         </button>
 
-        <button className="btn-nav-blue" onClick={() => navigate(galleryLink)}>
+        <button
+          className="btn-nav-blue"
+          onClick={() => navigate(galleryLink)}
+        >
           Block Design Gallery
         </button>
 
