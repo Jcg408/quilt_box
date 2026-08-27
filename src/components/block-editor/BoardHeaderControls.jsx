@@ -8,9 +8,7 @@ export default function BoardHeaderControls({
   onToggleOpen,
   homeLink = "/",
   galleryLink = "/",
-  galleryLabel = "Gallery",
   galleryItems = [],
-  galleryButtonLabel = "Blocks",
   additionalButtons,
   gridMode,
   snapToGrid,
@@ -57,20 +55,11 @@ export default function BoardHeaderControls({
         <button
           className="btn-nav-blue"
           onClick={() => navigate(galleryLink)}
-          title={galleryLabel}
         >
-          {galleryLabel}
+          Block Design Gallery
         </button>
 
         <div className="relative">
-          <button
-            className="btn-nav-blue"
-            type="button"
-            onClick={() => setIsGalleryOpen((current) => !current)}
-            title="Open block gallery"
-          >
-            {galleryButtonLabel}
-          </button>
           {isGalleryOpen && galleryItems.length > 0 && (
             <div className="gallery-dropdown">
               {galleryItems.map((item) => (
