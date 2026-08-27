@@ -12,15 +12,17 @@ export default function QuiltEditorHeader({
   onZoomOut,
   onUpdateBoardDimension,
   onClearBoard,
+  canClearBoard,
+  onUndo,
+  onRedo,
+  canUndo,
+  canRedo,
   onNavigateHome,
   onOpenSaveForm,
 }) {
   const [isHeaderOpen, setIsHeaderOpen] = useState(false);
   const navigate = useNavigate();
-  const navigateGallery = useCallback(
-    () => navigate("/quilt-designs"),
-    [navigate],
-  );
+  const navigateGallery = useCallback(() => navigate("/quilt-designs"), [navigate]);
 
   return (
     <div className="items-center justify-between sm:gap-4 bg-white py-2 ">
@@ -40,27 +42,36 @@ export default function QuiltEditorHeader({
         <div
           className={`${isHeaderOpen ? "flex" : "hidden"} relative flex-wrap items-center gap-3 sm:flex`}
         >
-          <button
-            type="button"
-            className="btn-nav-blue"
-            onClick={onNavigateHome}
-          >
+          <button type="button" className="btn-nav-blue" onClick={onNavigateHome}>
             Home
           </button>
           <button type="button" className="btn-nav-blue" onClick={navigateGallery}>
             Quilt Design Gallery
           </button>
-          <button
-            type="button"
-            className="btn-nav-blue"
-            onClick={onOpenSaveForm}
-          >
+          <button type="button" className="btn-nav-blue" onClick={onOpenSaveForm}>
             Save Quilt Design
           </button>
           <button
             type="button"
-            className="toggle-editor"
+            className="btn-board-action disabled:opacity-50"
+            onClick={onUndo}
+            disabled={!canUndo}
+          >
+            Undo
+          </button>
+          <button
+            type="button"
+            className="btn-board-action disabled:opacity-50"
+            onClick={onRedo}
+            disabled={!canRedo}
+          >
+            Redo
+          </button>
+          <button
+            type="button"
+            className="btn-board-action disabled:opacity-50"
             onClick={onClearBoard}
+            disabled={!canClearBoard}
           >
             Clear board
           </button>
@@ -70,9 +81,7 @@ export default function QuiltEditorHeader({
               type="number"
               min="1"
               value={rows}
-              onChange={(event) =>
-                onUpdateBoardDimension("rows", parseInt(event.target.value, 10))
-              }
+              onChange={(event) => onUpdateBoardDimension("rows", parseInt(event.target.value, 10))}
               className="board-control-row-column"
             />
           </label>
@@ -83,10 +92,7 @@ export default function QuiltEditorHeader({
               min="1"
               value={columns}
               onChange={(event) =>
-                onUpdateBoardDimension(
-                  "columns",
-                  parseInt(event.target.value, 10),
-                )
+                onUpdateBoardDimension("columns", parseInt(event.target.value, 10))
               }
               className="board-control-row-column"
             />
@@ -100,11 +106,7 @@ export default function QuiltEditorHeader({
             </button>
           </div>
           <div className="flex items-center justify-between gap-4">
-            <button
-              type="button"
-              onClick={onToggleGridMode}
-              className="toggle-editor"
-            >
+            <button type="button" onClick={onToggleGridMode} className="toggle-editor">
               {gridMode === "full"
                 ? "Grid: Blocks"
                 : gridMode === "dots"
@@ -113,11 +115,7 @@ export default function QuiltEditorHeader({
             </button>
           </div>
           <div className="flex items-center justify-between gap-4">
-            <button
-              type="button"
-              onClick={onToggleShowCenterGuides}
-              className="toggle-editor"
-            >
+            <button type="button" onClick={onToggleShowCenterGuides} className="toggle-editor">
               {showCenterGuides ? "Center Guides: On" : "Center Guides: Off"}
             </button>
           </div>

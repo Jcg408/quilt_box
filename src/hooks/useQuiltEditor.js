@@ -32,6 +32,11 @@ export function useQuiltEditor(stageRef) {
     fillCell,
     fillSelectedCells,
     clearBoard,
+    undo,
+    redo,
+    canUndo,
+    canRedo,
+    canClearBoard,
     onZoomIn,
     onZoomOut,
     onToggleGridMode,
@@ -163,5 +168,10 @@ export function useQuiltEditor(stageRef) {
     onZoomIn,
     onZoomOut,
     setPasteTargetCell,
+    undo,
+    redo,
+    canUndo,
+    canRedo,
+    canClearBoard,
   };
 }

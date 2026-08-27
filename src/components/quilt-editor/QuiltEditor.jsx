@@ -73,6 +73,11 @@ export default function QuiltEditor() {
     fillCell,
     fillSelectedCells,
     clearBoard,
+    undo,
+    redo,
+    canUndo,
+    canRedo,
+    canClearBoard,
   } = useQuiltEditor(stageRef);
 
   const [selectedBlockId, setSelectedBlockId] = useState(null);
@@ -113,7 +118,7 @@ export default function QuiltEditor() {
   const handleBlockClick = (instanceId, additive = false) => {
     clearCellSelection();
     selectBlockPlacement(instanceId, additive);
-  }
+  };
 
   const handleBoardCellClick = (row, col) => {
     if (isPasteTargetMode) {
@@ -145,6 +150,8 @@ export default function QuiltEditor() {
     onCopy: copyBlockPlacement,
     onPaste: pasteCopiedBlockPlacement,
     onFill: fillSelectedCells,
+    onUndo: undo,
+    onRedo: redo,
     onSelectAll: () => {},
     onEscape: handleEscape,
     onEnter: () => {},
@@ -164,6 +171,11 @@ export default function QuiltEditor() {
         onZoomOut={onZoomOut}
         onUpdateBoardDimension={onUpdateBoardDimension}
         onClearBoard={clearBoard}
+        canClearBoard={canClearBoard}
+        onUndo={undo}
+        onRedo={redo}
+        canUndo={canUndo}
+        canRedo={canRedo}
         onNavigateHome={() => navigate("/")}
         onOpenSaveForm={openDesignForm}
       />
@@ -199,7 +211,7 @@ export default function QuiltEditor() {
                 block_design_id: selectedBlockId,
               });
               if (instanceId) {
-                selectBlockPlacement(instanceId);  
+                selectBlockPlacement(instanceId);
               }
             }}
             onRemoveBlockPlacement={() => {

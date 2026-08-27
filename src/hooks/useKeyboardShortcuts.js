@@ -28,6 +28,7 @@ export function useKeyboardShortcuts(config) {
     onPaste,
     onFill,
     onUndo,
+    onRedo,
     onSelectAll,
     onEscape,
     onEnter,
@@ -64,11 +65,7 @@ export function useKeyboardShortcuts(config) {
       }
 
       // Paste: Cmd+V (Mac) or Ctrl+V (Windows/Linux)
-      if (
-        (e.metaKey || e.ctrlKey) &&
-        e.key === "v" &&
-        copiedShapes.length > 0
-      ) {
+      if ((e.metaKey || e.ctrlKey) && e.key === "v" && copiedShapes.length > 0) {
         e.preventDefault();
         onPaste();
       }
@@ -89,6 +86,12 @@ export function useKeyboardShortcuts(config) {
       if ((e.metaKey || e.ctrlKey) && e.key === "z") {
         e.preventDefault();
         onUndo();
+      }
+
+      // Redo: Cmd+Shift+Z or Ctrl+Shift+Z
+      if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key === "Z") {
+        e.preventDefault();
+        onRedo?.();
       }
 
       // Escape: Exit transform mode (skip if in path edit mode - PathAnchorEditor handles it)

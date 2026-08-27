@@ -1,13 +1,88 @@
-import { useEffect, useState } from "react";
+import { useEffect, useReducer, useState } from "react";
 import { useParams } from "react-router-dom";
 import { fetchBlockDesigns } from "../api/blockDesignsApi.js";
-import { fetchQuiltDesign } from "../api/quiltDesignsApi.js"
+import { fetchQuiltDesign } from "../api/quiltDesignsApi.js";
 import { generateInstanceId, normalizeBlockPlacement } from "../utils/quiltEditorUtils.js";
+import {
+  saveToHistory as saveHistory,
+  undo as historyUndo,
+  redo as historyRedo,
+  canUndo as canUndoHistory,
+  canRedo as canRedoHistory,
+} from "../utils/historyManager.js";
 
 const DEFAULT_LAYOUT_MATRIX = {
   cells: [],
   blocks: [],
 };
+
+const initialLayoutState = {
+  layoutMatrix: DEFAULT_LAYOUT_MATRIX,
+  history: [DEFAULT_LAYOUT_MATRIX],
+  historyStep: 0,
+};
+
+const hasBoardContent = (layoutMatrix) => {
+  const hasBlocks = Array.isArray(layoutMatrix.blocks) && layoutMatrix.blocks.length > 0;
+  const hasFilledCells =
+    Array.isArray(layoutMatrix.cells) &&
+    layoutMatrix.cells.some((row) => Array.isArray(row) && row.some((cell) => cell != null));
+  return hasBlocks || hasFilledCells;
+};
+
+function quiltBoardReducer(state, action) {
+  switch (action.type) {
+    case "RESET_LAYOUT": {
+      return {
+        layoutMatrix: action.payload,
+        history: [action.payload],
+        historyStep: 0,
+      };
+    }
+    case "SET_LAYOUT": {
+      const nextLayout =
+        typeof action.payload === "function" ? action.payload(state.layoutMatrix) : action.payload;
+
+      if (nextLayout === state.layoutMatrix) {
+        return state;
+      }
+
+      const { history, step } = saveHistory(state.history, state.historyStep, nextLayout);
+
+      return {
+        layoutMatrix: nextLayout,
+        history,
+        historyStep: step,
+      };
+    }
+    case "UNDO": {
+      const previousState = historyUndo(state.history, state.historyStep);
+      if (!previousState) {
+        return state;
+      }
+
+      return {
+        ...state,
+        layoutMatrix: previousState.shapes,
+        historyStep: previousState.step,
+      };
+    }
+    case "REDO": {
+      const nextState = historyRedo(state.history, state.historyStep);
+      if (!nextState) {
+        return state;
+      }
+
+      return {
+        ...state,
+        layoutMatrix: nextState.shapes,
+        historyStep: nextState.step,
+      };
+    }
+    default:
+      return state;
+  }
+}
 
 const DEFAULT_BLOCK_DESIGNS = [
   {
@@ -29,21 +104,30 @@ const DEFAULT_BLOCK_DESIGNS = [
 export function useQuiltBoardLayout() {
   const { designId } = useParams();
 
-  const [layoutMatrix, setLayoutMatrix] = useState(DEFAULT_LAYOUT_MATRIX);
+  const [{ layoutMatrix, history, historyStep }, dispatch] = useReducer(
+    quiltBoardReducer,
+    initialLayoutState,
+  );
+  const canUndo = canUndoHistory(historyStep);
+  const canRedo = canRedoHistory(history, historyStep);
+  const canClearBoard = hasBoardContent(layoutMatrix);
   const [rows, setRows] = useState(16);
   const [columns, setColumns] = useState(16);
   const [bindingWidthInches, setBindingWidthInches] = useState(0.0);
   const [blockThumbnails, setBlockThumbnails] = useState({});
   const [blockDesigns, setBlockDesigns] = useState([]);
 
-
   useEffect(() => {
+    if (!designId) return;
 
     const loadQuiltDesign = async () => {
       try {
         const design = await fetchQuiltDesign(designId);
 
-        setLayoutMatrix(design.layout_matrix || { cells: [], blocks: [] });
+        dispatch({
+          type: "RESET_LAYOUT",
+          payload: design.layout_matrix || { cells: [], blocks: [] },
+        });
         setRows(design.rows ?? 16);
         setColumns(design.columns ?? 16);
         setBindingWidthInches(design.binding_width_inches ?? 0.0);
@@ -86,6 +170,18 @@ export function useQuiltBoardLayout() {
 
     loadBlockThumbnails();
   }, []);
+
+  const setLayoutMatrix = (updater) => {
+    dispatch({ type: "SET_LAYOUT", payload: updater });
+  };
+
+  const undo = () => {
+    dispatch({ type: "UNDO" });
+  };
+
+  const redo = () => {
+    dispatch({ type: "REDO" });
+  };
 
   const onUpdateBoardDimension = (field, value) => {
     if (value == null || Number.isNaN(value)) return;
@@ -160,7 +256,7 @@ export function useQuiltBoardLayout() {
   };
 
   const clearBoard = () => {
-    setLayoutMatrix({ cells: [], blocks: [] });
+    dispatch({ type: "RESET_LAYOUT", payload: { cells: [], blocks: [] } });
   };
 
   return {
@@ -176,5 +272,10 @@ export function useQuiltBoardLayout() {
     moveBlockPlacement,
     removeBlockPlacement,
     clearBoard,
+    undo,
+    redo,
+    canUndo,
+    canRedo,
+    canClearBoard,
   };
 }

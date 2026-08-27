@@ -219,19 +219,7 @@ export default function QuiltBoard({
               gridMode={gridMode}
             />
 
-            {selectionRect && (
-              <Rect
-                x={selectionRect.x}
-                y={selectionRect.y}
-                width={selectionRect.width}
-                height={selectionRect.height}
-                fill="transparent"
-                stroke="#0c4d70"
-                dash={[8, 6]}
-                strokeWidth={3}
-                listening={false}
-              />
-            )}
+          
 
             <QuiltBoardCells
               cells={cells}
@@ -245,6 +233,20 @@ export default function QuiltBoard({
                 onCellClick?.(row, col);
               }}
             />
+            
+              {selectionRect && (
+              <Rect
+                x={selectionRect.x}
+                y={selectionRect.y}
+                width={selectionRect.width}
+                height={selectionRect.height}
+                fill="transparent"
+                stroke="#0c4d70"
+                dash={[8, 6]}
+                strokeWidth={3}
+                listening={false}
+              />
+            )}
 
             <QuiltBoardBlocks
               blocks={blocks}
