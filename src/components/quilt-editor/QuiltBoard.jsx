@@ -175,7 +175,10 @@ export default function QuiltBoard({
     : null;
 
   return (
-    <div className="overflow-auto rounded-xl border border-slate-200 bg-slate-50 p-3 shadow-sm">
+    <div
+      className="overflow-auto rounded-xl border border-slate-200 bg-slate-50 p-3 shadow-sm"
+      onMouseDown={(event) => event.stopPropagation()}
+    >
       <div style={{ width: "100%", minHeight: stageHeight }}>
         <Stage
           ref={stageRef}
