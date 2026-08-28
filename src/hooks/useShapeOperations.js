@@ -18,11 +18,7 @@ import {
   undo as undoHelper,
   canUndo as canUndoHelper,
 } from "../utils/historyManager.js";
-import {
-  createPathFromShape,
-  scalePathData,
-  scalePoints,
-} from "../utils/pathHelpers.js";
+import { createPathFromShape, scalePathData, scalePoints } from "../utils/pathHelpers.js";
 import { snapShapeToGrid } from "../utils/gridHelpers.js";
 
 const getShapeFallbackBoundingBox = (shape) => {
@@ -77,9 +73,7 @@ const getSelectionBounds = (selectedIds, shapes, shapeRefs) => {
     if (!shape) return;
 
     const node = shapeRefs?.current?.[selectedId];
-    const box = node
-      ? getNodeBoundingBox(node)
-      : getShapeFallbackBoundingBox(shape);
+    const box = node ? getNodeBoundingBox(node) : getShapeFallbackBoundingBox(shape);
 
     minX = Math.min(minX, box.x);
     minY = Math.min(minY, box.y);
@@ -94,15 +88,7 @@ const getSelectionBounds = (selectedIds, shapes, shapeRefs) => {
   return { minX, minY, maxX, maxY };
 };
 
-const clampMovement = (
-  dx,
-  dy,
-  selectedIds,
-  shapes,
-  shapeRefs,
-  canvasWidth,
-  canvasHeight,
-) => {
+const clampMovement = (dx, dy, selectedIds, shapes, shapeRefs, canvasWidth, canvasHeight) => {
   if (selectedIds.length === 0 || !canvasWidth || !canvasHeight) {
     return { dx, dy };
   }
@@ -110,14 +96,8 @@ const clampMovement = (
   const bounds = getSelectionBounds(selectedIds, shapes, shapeRefs);
   if (!bounds) return { dx, dy };
 
-  const clampedDx = Math.min(
-    Math.max(dx, -bounds.minX),
-    canvasWidth - bounds.maxX,
-  );
-  const clampedDy = Math.min(
-    Math.max(dy, -bounds.minY),
-    canvasHeight - bounds.maxY,
-  );
+  const clampedDx = Math.min(Math.max(dx, -bounds.minX), canvasWidth - bounds.maxX);
+  const clampedDy = Math.min(Math.max(dy, -bounds.minY), canvasHeight - bounds.maxY);
 
   return { dx: clampedDx, dy: clampedDy };
 };
@@ -192,8 +172,7 @@ export function useShapeOperations(clearSelection, options = {}) {
   const [history, setHistory] = useState([[]]);
   const [historyStep, setHistoryStep] = useState(0);
 
-  const maybeSnapShape = (shape) =>
-    snapToGrid ? snapShapeToGrid(shape) : shape;
+  const maybeSnapShape = (shape) => (snapToGrid ? snapShapeToGrid(shape) : shape);
 
   const maybeSnapShapesById = (nextShapes, shapeIds) => {
     if (!snapToGrid || shapeIds.length === 0) {
@@ -239,6 +218,15 @@ export function useShapeOperations(clearSelection, options = {}) {
     updateShapes(updateShape(shapes, id, updates), saveHistory);
   };
 
+  const updateShapesByIds = (selectedIds, updates, options = {}) => {
+    if (!selectedIds || selectedIds.length === 0) return;
+    const { saveHistory = true } = options;
+    const newShapes = shapes.map((shape) =>
+      selectedIds.includes(shape.id) ? { ...shape, ...updates } : shape,
+    );
+    updateShapes(newShapes, saveHistory);
+  };
+
   const deleteSelected = (selectedIds) => {
     if (selectedIds.length === 0) return;
     const newShapes = deleteShapes(shapes, selectedIds);
@@ -276,14 +264,7 @@ export function useShapeOperations(clearSelection, options = {}) {
   const bringForward = withSelectedIds(bringForwardHelper);
   const sendBackward = withSelectedIds(sendBackwardHelper);
 
-  const moveSelected = (
-    selectedIds,
-    dx,
-    dy,
-    shapeRefs,
-    canvasWidth,
-    canvasHeight,
-  ) => {
+  const moveSelected = (selectedIds, dx, dy, shapeRefs, canvasWidth, canvasHeight) => {
     const movement = clampMovement(
       dx,
       dy,
@@ -295,10 +276,7 @@ export function useShapeOperations(clearSelection, options = {}) {
     );
     if (movement.dx === 0 && movement.dy === 0) return;
     updateShapes(
-      maybeSnapShapesById(
-        moveShapes(shapes, selectedIds, movement.dx, movement.dy),
-        selectedIds,
-      ),
+      maybeSnapShapesById(moveShapes(shapes, selectedIds, movement.dx, movement.dy), selectedIds),
     );
   };
 
@@ -474,6 +452,7 @@ export function useShapeOperations(clearSelection, options = {}) {
     canUndo: canUndoHelper(historyStep),
     addShape,
     updateShapeById,
+    updateShapesByIds,
     deleteSelected,
     copySelected,
     paste,

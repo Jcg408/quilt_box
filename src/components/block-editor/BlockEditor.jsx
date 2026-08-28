@@ -50,21 +50,10 @@ function BlockEditor() {
     clearSelection,
   } = selection;
 
-  const {
-    transformerRef,
-    groupRef,
-    shapeRefs,
-    handleTransformStart,
-    handleTransformEndCursor,
-  } = transform;
+  const { transformerRef, groupRef, shapeRefs, handleTransformStart, handleTransformEndCursor } =
+    transform;
 
-  const {
-    pathEditMode,
-    pathAddMode,
-    togglePathEdit,
-    toggleAddPath,
-    handleUndo,
-  } = pathEditing;
+  const { pathEditMode, pathAddMode, togglePathEdit, toggleAddPath, handleUndo } = pathEditing;
 
   const {
     designFormValues,
@@ -84,6 +73,7 @@ function BlockEditor() {
   const {
     addShapeAndSelect,
     updateShapeById,
+    updateShapesByIds,
     deleteSelected,
     copySelected,
     pasteShapes,
@@ -120,6 +110,7 @@ function BlockEditor() {
       toggleAddPath,
       updateShapeById,
       onUpdateShape: updateShapeById,
+      onUpdateShapesByIds: updateShapesByIds,
       onTogglePathEdit: togglePathEdit,
       onAddPath: toggleAddPath,
       onUndo: handleUndo,
@@ -210,6 +201,7 @@ function BlockEditor() {
       toggleSnapToGrid,
       toggleCenterGuides,
       shapes,
+      updateShapesByIds,
       openDesignForm,
       isSaving,
       saveMessage,
@@ -219,8 +211,7 @@ function BlockEditor() {
   const navigate = useNavigate();
 
   const handleEditorMouseDown = (e) => {
-    const isCanvasClick =
-      e.target.closest(".konva-stage") || e.target.tagName === "CANVAS";
+    const isCanvasClick = e.target.closest(".konva-stage") || e.target.tagName === "CANVAS";
     const isToolbarClick = e.target.closest(".toolbar");
     const isPropertiesPanelClick = e.target.closest(".properties-panel");
 
@@ -265,9 +256,7 @@ function BlockEditor() {
             isSaving={isSaving}
             isValid={isDesignFormValid}
             validationErrors={validationErrors}
-            errorMessage={
-              saveMessage?.startsWith("Save failed") ? saveMessage : null
-            }
+            errorMessage={saveMessage?.startsWith("Save failed") ? saveMessage : null}
           />
         )}
 
