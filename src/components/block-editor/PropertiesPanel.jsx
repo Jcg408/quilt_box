@@ -13,8 +13,10 @@ function PropertiesPanel() {
   const [activeTab, setActiveTab] = useState("properties");
   const {
     selectedShape,
+    selectedIds,
     selectedCount,
     updateShapeById,
+    updateShapesByIds,
     fillDragMode,
     toggleFillDragMode,
   } = useEditorContext();
@@ -44,20 +46,10 @@ function PropertiesPanel() {
     clearColorHistory,
   } = useColorManagement(selectedShape, onUpdateShape);
 
-  const {
-    width,
-    height,
-    radius,
-    handleWidthChange,
-    handleHeightChange,
-    handleRadiusChange,
-  } = useShapeDimensions(selectedShape, onUpdateShape);
+  const { width, height, radius, handleWidthChange, handleHeightChange, handleRadiusChange } =
+    useShapeDimensions(selectedShape, onUpdateShape);
 
-  const {
-    swatches,
-    loading: swatchesLoading,
-    error: swatchesError,
-  } = useImportImages(true);
+  const { swatches, loading: swatchesLoading, error: swatchesError } = useImportImages(true);
 
   const effectiveActiveTab = selectedShape ? activeTab : "properties";
 
