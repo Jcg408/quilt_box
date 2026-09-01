@@ -11,7 +11,7 @@ This document captures the client-side implementation status for the QuiltBox ed
 - ✅ Full shape editor with 10 shape types
 - ✅ Tailwind-based toolbar rendering, replacing legacy external toolbar CSS
 - ✅ Drag, resize, rotate, flip, and layer ordering
-- ✅ Fabric image fill support with scale, offset, and drag repositioning
+- ✅ Fabric image fill support with natural-size image rendering, shared Konva pattern helper, scale, offset, and drag repositioning
 - ✅ Fabric calculator for binding, backing, and piece-count estimates
 - ✅ Multi-selection and group operations
 - ✅ Board cell range selection with explicit Apply Fill workflow for color and fabric
@@ -40,6 +40,9 @@ This document captures the client-side implementation status for the QuiltBox ed
 - Cleaned up canvas rendering by moving `ShapeRenderer` fill drag mode out of direct context consumption and into explicit props
 - Refactored landing, library, and auth pages to use Tailwind utility classes, while preserving dedicated editor stylesheet files for complex canvas layout needs
 - Fixed Konva transformer aspect ratio handling so unlocked shapes resize freely from side anchors across non-rectangular shapes
+- Added shared fabric pattern rendering helper and updated block/quilt editors to use native image fill scaling
+- Added fallback fill rendering while fabric images load so shapes stay visible before texture load completes
+- Fixed fabric image transform handling so fabric fills no longer stretch incorrectly during live shape resize/rotation
 - Added auth dialog password field show/hide toggles with SVG eye icons and confirm-password visibility toggle
 - Implemented live password confirmation feedback with debounced `Match` / `Not a match` messaging
 - Added landing page welcome banner state driven by server-side user metadata (`welcome_banner`)

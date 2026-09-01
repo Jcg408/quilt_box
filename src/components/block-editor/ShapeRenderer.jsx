@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Rect, Circle, Line, RegularPolygon, Path, Shape } from "react-konva";
+import { getFabricPatternProps } from "../../utils/fabricPatternUtils.js";
 
 /**
  * Renders a single shape based on its type
@@ -51,18 +52,23 @@ export function ShapeRenderer({
 
   useEffect(() => {
     if (shape.fillType !== "image" || !shape.fillImageUrl) {
+      setFillImage(null);
       return undefined;
     }
 
     const image = new window.Image();
     image.crossOrigin = "anonymous";
-    image.src = shape.fillImageUrl;
 
     const handleLoad = () => setFillImage(image);
     const handleError = () => setFillImage(null);
 
     image.addEventListener("load", handleLoad);
     image.addEventListener("error", handleError);
+    image.src = shape.fillImageUrl;
+
+    if (image.complete && image.naturalWidth > 0) {
+      handleLoad();
+    }
 
     return () => {
       image.removeEventListener("load", handleLoad);
@@ -91,45 +97,55 @@ export function ShapeRenderer({
     };
   }, [fillDragMode]);
 
-  const resolvedPatternScale = useMemo(() => {
-    if (shape.fillType !== "image") return undefined;
-
-    const scale = shape.fillPatternScale ?? 1;
-    if (typeof scale === "number") {
-      return { x: scale, y: scale };
-    }
-    if (scale && typeof scale === "object") {
-      return {
-        x: typeof scale.x === "number" ? scale.x : 1,
-        y: typeof scale.y === "number" ? scale.y : 1,
-      };
-    }
-    return { x: 1, y: 1 };
-  }, [shape.fillType, shape.fillPatternScale]);
-
-  const patternPosition = useMemo(() => {
-    if (shape.fillType !== "image") return { x: 0, y: 0 };
-
-    const baseOffset = {
-      x: shape.fillPatternOffset?.x ?? 0,
-      y: shape.fillPatternOffset?.y ?? 0,
-    };
-
-    if (
-      shape.type === "circle" ||
-      shape.type === "triangle" ||
-      shape.type === "hexagon" ||
-      shape.type === "pentagon"
-    ) {
-      const radius = shape.radius ?? 0;
-      return {
-        x: baseOffset.x - radius,
-        y: baseOffset.y - radius,
-      };
+  const patternProps = useMemo(() => {
+    if (shape.fillType !== "image" || !fillImage) {
+      return {};
     }
 
-    return baseOffset;
-  }, [shape.fillType, shape.fillPatternOffset, shape.type, shape.radius]);
+    const scaleX = shape.scaleX === 0 ? 1 : (shape.scaleX ?? 1);
+    const scaleY = shape.scaleY === 0 ? 1 : (shape.scaleY ?? 1);
+    const normalizedScaleX = Math.abs(scaleX) || 1;
+    const normalizedScaleY = Math.abs(scaleY) || 1;
+
+    return getFabricPatternProps({
+      image: fillImage,
+      fillPatternScale: {
+        x: 1 / normalizedScaleX,
+        y: 1 / normalizedScaleY,
+      },
+      fillPatternOffset: {
+        x: (shape.fillPatternOffset?.x ?? 0) / normalizedScaleX,
+        y: (shape.fillPatternOffset?.y ?? 0) / normalizedScaleY,
+      },
+      fillPatternRepeat: shape.fillPatternRepeat || "repeat",
+      rotation: shape.rotation ?? 0,
+    });
+  }, [fillImage, shape]);
+
+  const handleTransform = useCallback(
+    (e) => {
+      if (shape.fillType !== "image" || !fillImage) return;
+      const node = e.target;
+      const scaleX = node.scaleX() || 1;
+      const scaleY = node.scaleY() || 1;
+      const normalizedScaleX = Math.abs(scaleX) || 1;
+      const normalizedScaleY = Math.abs(scaleY) || 1;
+      const rotation = node.rotation() || 0;
+
+      node.fillPatternScale({
+        x: 1 / normalizedScaleX,
+        y: 1 / normalizedScaleY,
+      });
+      node.fillPatternOffset({
+        x: (shape.fillPatternOffset?.x ?? 0) / normalizedScaleX,
+        y: (shape.fillPatternOffset?.y ?? 0) / normalizedScaleY,
+      });
+      node.fillPatternRotation(rotation ? -rotation : undefined);
+      node.fillPatternRepeat(shape.fillPatternRepeat || "repeat");
+      node.getLayer()?.batchDraw();
+    },
+    [fillImage, shape.fillType, shape.fillPatternOffset, shape.fillPatternRepeat],
+  );
 
   const handleFabricPointerDown = (e) => {
     if (!fillDragMode || shape.locked) return;
@@ -189,17 +205,9 @@ export function ShapeRenderer({
     ref: setShapeRef,
     x: shape.x,
     y: shape.y,
-    fill: shape.fillType === "image" ? undefined : shape.fill,
-    fillPatternImage: shape.fillType === "image" ? fillImage : undefined,
-    fillPatternScale:
-      shape.fillType === "image" ? resolvedPatternScale : undefined,
-    fillPatternX: shape.fillType === "image" ? patternPosition.x : undefined,
-    fillPatternY: shape.fillType === "image" ? patternPosition.y : undefined,
-    fillPatternRepeat:
-      shape.fillType === "image"
-        ? shape.fillPatternRepeat || "no-repeat"
-        : undefined,
-    fillPatternOpacity: shape.fillType === "image" ? 1 : undefined,
+    fill:
+      shape.fillType === "image" ? (fillImage ? undefined : shape.fill || "#ffffff") : shape.fill,
+    ...patternProps,
     stroke: shape.stroke,
     strokeWidth: shape.strokeWidth,
     strokeScaleEnabled: false,
@@ -209,8 +217,7 @@ export function ShapeRenderer({
     draggable:
       !fillDragMode &&
       !inGroup &&
-      (selectedIds.includes(shape.id) ||
-        (transformingIds.includes(shape.id) && !shape.locked)),
+      (selectedIds.includes(shape.id) || (transformingIds.includes(shape.id) && !shape.locked)),
     dragBoundFunc: (pos) => {
       const node = shapeRefsRef.current[shape.id];
       if (!node) return pos;
@@ -255,6 +262,7 @@ export function ShapeRenderer({
     onPointerUp: handleFabricPointerUp,
     onDragMove: (e) => handleDragMove(shape.id, e, selectedIds, shapeRefsRef),
     onDragEnd: (e) => handleDragEnd(shape.id, e, selectedIds),
+    onTransform: handleTransform,
     onTransformEnd: (e) => handleTransformEnd(shape.id, e),
     onMouseEnter: (e) => {
       const container = e.target.getStage().container();
@@ -330,18 +338,9 @@ export function ShapeRenderer({
     return <Path key={shape.id} {...commonProps} data={shape.data} />;
   }
 
-  if (
-    shape.type === "triangle" ||
-    shape.type === "hexagon" ||
-    shape.type === "pentagon"
-  ) {
+  if (shape.type === "triangle" || shape.type === "hexagon" || shape.type === "pentagon") {
     return (
-      <RegularPolygon
-        key={shape.id}
-        {...commonProps}
-        radius={shape.radius}
-        sides={shape.sides}
-      />
+      <RegularPolygon key={shape.id} {...commonProps} radius={shape.radius} sides={shape.sides} />
     );
   }
 

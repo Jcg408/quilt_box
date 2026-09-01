@@ -30,6 +30,7 @@ This document captures the backend architecture, Rails API, persistence model, a
 - Backend error rescue for `ActiveRecord::RecordNotFound`, `RecordInvalid`, and `ParameterMissing`
 - User authentication and session handling for secure design access
 - Added server-side password validation rule enforcement for strong sign-up passwords
+- Optimized fabric swatch preview delivery through Active Storage variants for frontend fabric image fills while preserving original upload URLs for download
 - Added user metadata JSONB storage and exposed user metadata via serialized session/user responses
 - Added `/api/v1/user` PATCH endpoint for updating current user metadata
 - Updated Quilt Design List/Gallery API support for listing, metadata, and design retrieval in the new gallery workflow
