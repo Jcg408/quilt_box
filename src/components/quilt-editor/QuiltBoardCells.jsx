@@ -1,4 +1,5 @@
 import { Rect } from "react-konva";
+import { getFabricPatternProps } from "../../utils/fabricPatternUtils.js";
 
 export default function QuiltBoardCells({
   cells,
@@ -21,6 +22,15 @@ export default function QuiltBoardCells({
 
           if (cell.fillType === "fabric" && cell.fillImageUrl) {
             const image = imageCache[cell.fillImageUrl];
+            const patternProps = image
+              ? getFabricPatternProps({
+                  image,
+                  fillPatternOffset: cell.fillPatternOffset || { x: 0, y: 0 },
+                  fillPatternRepeat: cell.fillPatternRepeat || "repeat",
+                  rotation: 0,
+                })
+              : {};
+
             return (
               <Rect
                 key={key}
@@ -28,15 +38,11 @@ export default function QuiltBoardCells({
                 y={y}
                 width={renderedCellPixelSize}
                 height={renderedCellPixelSize}
-                fillPatternImage={image || undefined}
-                fillPatternScale={{
-                  x: inchesToPixels / 100,
-                  y: inchesToPixels / 100,
-                }}
                 fill={image ? undefined : cell.fill || "#ffffff"}
                 stroke={cell.stroke || "rgba(0,0,0,0.08)"}
                 strokeWidth={1}
                 onClick={() => onCellClick?.(rowIndex, colIndex)}
+                {...patternProps}
               />
             );
           }
