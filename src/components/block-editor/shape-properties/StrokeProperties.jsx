@@ -1,4 +1,4 @@
-import { HexColorPicker } from "react-colorful";
+import { HexAlphaColorPicker } from "react-colorful";
 
 export default function StrokeProperties({
   strokeColor,
@@ -11,7 +11,7 @@ export default function StrokeProperties({
   handleStrokeWidthChange,
   copyFillToStroke,
 }) {
-  const strokeValue = strokeColor || "#0c4d70";
+  const strokeValue = strokeColor || "#9fbcd69c";
 
   return (
     <>
@@ -30,7 +30,7 @@ export default function StrokeProperties({
             />
             {showStrokePicker && (
               <div className="color-picker-popover">
-                <HexColorPicker
+                <HexAlphaColorPicker
                   color={strokeValue}
                   onChange={handleStrokeColorChange}
                 />
