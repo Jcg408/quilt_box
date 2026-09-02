@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { createQuiltDesign, updateQuiltDesign } from "../api/quiltDesignsApi.js";
 import { validateDesignValues, buildQuiltPayload } from "../utils/quiltEditorHelpers.js";
 
@@ -13,10 +13,27 @@ export function useQuiltDesignSave(
   backgroundFillType,
   backgroundFillValue,
   stageRef,
+  initialQuiltId = null,
+  initialQuiltName = "Untitled Quilt Design",
+  initialQuiltNotes = "",
 ) {
-  const [currentQuiltId, setCurrentQuiltId] = useState(null);
-  const [currentQuiltName, setCurrentQuiltName] = useState("Untitled Quilt Design");
-  const [currentQuiltNotes, setCurrentQuiltNotes] = useState("");
+  const [currentQuiltId, setCurrentQuiltId] = useState(initialQuiltId ?? null);
+  const [currentQuiltName, setCurrentQuiltName] = useState(
+    initialQuiltName || "Untitled Quilt Design",
+  );
+  const [currentQuiltNotes, setCurrentQuiltNotes] = useState(initialQuiltNotes || "");
+
+  useEffect(() => {
+    setCurrentQuiltId(initialQuiltId ?? null);
+  }, [initialQuiltId]);
+
+  useEffect(() => {
+    setCurrentQuiltName(initialQuiltName || "Untitled Quilt Design");
+  }, [initialQuiltName]);
+
+  useEffect(() => {
+    setCurrentQuiltNotes(initialQuiltNotes || "");
+  }, [initialQuiltNotes]);
   const [designFormValues, setDesignFormValues] = useState({
     name: "",
     notes: "",
@@ -44,7 +61,7 @@ export function useQuiltDesignSave(
       mimeType: "image/png",
       quality: 0.8,
     });
-  }
+  };
 
   const isDesignFormValid = Object.keys(clientValidationErrors).length === 0;
 
@@ -63,22 +80,22 @@ export function useQuiltDesignSave(
     setDesignSaveMessage(null);
 
     try {
-      const payload = { 
-        ... buildQuiltPayload({
-        name: formValues.name.trim(),
-        notes: formValues.notes,
-        rows,
-        columns,
-        cellSizeInches,
-        bindingWidthInches,
-        bindingFillType,
-        bindingFillValue,
-        backgroundFillType,
-        backgroundFillValue,
-        layoutMatrix,
-      }),
-      thumbnail: generateThumbnail(),
-    };
+      const payload = {
+        ...buildQuiltPayload({
+          name: formValues.name.trim(),
+          notes: formValues.notes,
+          rows,
+          columns,
+          cellSizeInches,
+          bindingWidthInches,
+          bindingFillType,
+          bindingFillValue,
+          backgroundFillType,
+          backgroundFillValue,
+          layoutMatrix,
+        }),
+        thumbnail: generateThumbnail(),
+      };
 
       const savedDesign = currentQuiltId
         ? await updateQuiltDesign(currentQuiltId, payload)
