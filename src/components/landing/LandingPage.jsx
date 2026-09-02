@@ -257,10 +257,10 @@ function LandingPage() {
           </div>
         )}
 
-        <div className="self-start sm:mt-8 md:mt-10 w-full max-w-xl px-4 sm:px-10 sm:ml-10 md:px-10 text-left italic font-semibold text-title-blue">
+        <div className="self-start sm:mt-8 md:mt-10 w-full max-w-xl px-4 sm:px-10 sm:ml-10 md:px-10 text-left sm:text-lg italic font-semibold text-title-blue">
           <p>
             “QuiltBox makes it easy to create customized quilt blocks and quilt
-            designs. It can keep track of all your projects and let's you add to
+            designs. I can keep track of all of my quilting projects and reference materials.
             your personal library.
           </p>
           <div className="mt-4 text-sm font-semibold text-title-blue">

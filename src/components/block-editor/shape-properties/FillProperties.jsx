@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { HexColorPicker } from "react-colorful";
+import { HexAlphaColorPicker } from "react-colorful";
 
 export default function FillProperties({
   selectedShape,
@@ -178,7 +178,7 @@ export default function FillProperties({
               />
               {showFillPicker && (
                 <div className="color-picker-popover color-picker-popover--side">
-                  <HexColorPicker color={fillValue} onChange={setPendingFillColor} />
+                  <HexAlphaColorPicker color={fillValue} onChange={setPendingFillColor} />
                 </div>
               )}
             </div>
