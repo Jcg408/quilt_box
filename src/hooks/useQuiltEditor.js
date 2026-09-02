@@ -21,6 +21,9 @@ export function useQuiltEditor(stageRef) {
     showCenterGuides,
     blockThumbnails,
     blockDesigns,
+    currentQuiltId: loadedQuiltId,
+    quiltName,
+    quiltNotes,
     selectedCell,
     selectedCellRange,
     setSelectedCellRange,
@@ -100,6 +103,9 @@ export function useQuiltEditor(stageRef) {
     backgroundFillType,
     backgroundFillValue,
     stageRef,
+    loadedQuiltId,
+    quiltName,
+    quiltNotes,
   );
 
   return {

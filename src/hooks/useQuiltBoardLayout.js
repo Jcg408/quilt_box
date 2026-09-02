@@ -116,9 +116,17 @@ export function useQuiltBoardLayout() {
   const [bindingWidthInches, setBindingWidthInches] = useState(0.0);
   const [blockThumbnails, setBlockThumbnails] = useState({});
   const [blockDesigns, setBlockDesigns] = useState([]);
+  const [currentQuiltId, setCurrentQuiltId] = useState(null);
+  const [quiltName, setQuiltName] = useState("");
+  const [quiltNotes, setQuiltNotes] = useState("");
 
   useEffect(() => {
-    if (!designId) return;
+    if (!designId) {
+      setCurrentQuiltId(null);
+      setQuiltName("");
+      setQuiltNotes("");
+      return;
+    }
 
     const loadQuiltDesign = async () => {
       try {
@@ -128,9 +136,12 @@ export function useQuiltBoardLayout() {
           type: "RESET_LAYOUT",
           payload: design.layout_matrix || { cells: [], blocks: [] },
         });
+        setCurrentQuiltId(design.id ?? null);
         setRows(design.rows ?? 16);
         setColumns(design.columns ?? 16);
         setBindingWidthInches(design.binding_width_inches ?? 0.0);
+        setQuiltName(design.name || "");
+        setQuiltNotes(design.notes || "");
       } catch (error) {
         console.error("Failed to load quilt design", error);
       }
@@ -267,6 +278,9 @@ export function useQuiltBoardLayout() {
     bindingWidthInches,
     blockThumbnails,
     blockDesigns,
+    currentQuiltId,
+    quiltName,
+    quiltNotes,
     onUpdateBoardDimension,
     addBlockPlacement,
     moveBlockPlacement,
