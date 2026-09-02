@@ -1,12 +1,5 @@
 import { Rect } from "react-konva";
-
-const getPatternProps = (patternImage, inchesToPixels) => ({
-  fillPatternImage: patternImage,
-  fillPatternRepeat: patternImage ? "repeat" : undefined,
-  fillPatternScale: patternImage
-    ? { x: inchesToPixels / 100, y: inchesToPixels / 100 }
-    : undefined,
-});
+import { getFabricPatternProps } from "../../utils/fabricPatternUtils.js";
 
 export default function QuiltBoardBackground({
   boardX,
@@ -30,12 +23,7 @@ export default function QuiltBoardBackground({
 
     const localX = pointer.x - boardX;
     const localY = pointer.y - boardY;
-    if (
-      localX < 0 ||
-      localY < 0 ||
-      localX >= boardWidth ||
-      localY >= boardHeight
-    ) {
+    if (localX < 0 || localY < 0 || localX >= boardWidth || localY >= boardHeight) {
       return;
     }
 
@@ -44,13 +32,32 @@ export default function QuiltBoardBackground({
     onBoardClick?.(row, col);
   };
 
+  const boardPatternProps = renderedBackgroundPatternImage
+    ? getFabricPatternProps({
+        image: renderedBackgroundPatternImage,
+        fillPatternOffset: { x: 0, y: 0 },
+        fillPatternRepeat: "repeat",
+        rotation: 0,
+      })
+    : {};
+
+  const bindingPatternProps = (patternImage, x, y, width, height) =>
+    patternImage
+      ? getFabricPatternProps({
+          image: patternImage,
+          fillPatternOffset: { x: 0, y: 0 },
+          fillPatternRepeat: "repeat",
+          rotation: 0,
+        })
+      : {};
+
   const boardRectProps = {
     x: boardX,
     y: boardY,
     width: boardWidth,
     height: boardHeight,
     fill: renderedBackgroundPatternImage ? undefined : renderedBackgroundFill,
-    ...getPatternProps(renderedBackgroundPatternImage, inchesToPixels),
+    ...boardPatternProps,
     onClick: handleBoardClick,
   };
 
@@ -60,7 +67,7 @@ export default function QuiltBoardBackground({
     width: boardWidth + bindingPixelSize * 2,
     height: bindingPixelSize,
     fill: renderedBindingPatternImage ? undefined : renderedBindingFill,
-    ...getPatternProps(renderedBindingPatternImage, inchesToPixels),
+    ...bindingPatternProps(renderedBindingPatternImage, 0, 0),
     listening: false,
   };
 
@@ -70,7 +77,7 @@ export default function QuiltBoardBackground({
     width: bindingPixelSize,
     height: boardHeight,
     fill: renderedBindingPatternImage ? undefined : renderedBindingFill,
-    ...getPatternProps(renderedBindingPatternImage, inchesToPixels),
+    ...bindingPatternProps(renderedBindingPatternImage, 0, bindingPixelSize),
     listening: false,
   };
 
@@ -80,7 +87,7 @@ export default function QuiltBoardBackground({
     width: bindingPixelSize,
     height: boardHeight,
     fill: renderedBindingPatternImage ? undefined : renderedBindingFill,
-    ...getPatternProps(renderedBindingPatternImage, inchesToPixels),
+    ...bindingPatternProps(renderedBindingPatternImage, boardX + boardWidth, bindingPixelSize),
     listening: false,
   };
 
@@ -90,7 +97,7 @@ export default function QuiltBoardBackground({
     width: boardWidth + bindingPixelSize * 2,
     height: bindingPixelSize,
     fill: renderedBindingPatternImage ? undefined : renderedBindingFill,
-    ...getPatternProps(renderedBindingPatternImage, inchesToPixels),
+    ...bindingPatternProps(renderedBindingPatternImage, 0, boardY + boardHeight),
     listening: false,
   };
 

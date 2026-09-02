@@ -32,7 +32,8 @@ The QuiltBox implementation roadmap has been split into focused layer documents:
    - Completed `useQuiltEditor.js` cleanup via extracted board, selection, and save hooks
 
 3. **Fabric Fill UX** — Review in QA, not an active blocker
-   - Fabric fill with scale, offset, and drag repositioning is already functional
+   - Fabric image fill now uses natural-size rendering with a shared Konva pattern helper for both block and quilt editors
+   - Block editor transform behavior was fixed so live resize/rotate no longer stretches or mis-rotates fabric fills
    - Monitor usability around the fabric pattern controls during user testing
    - Optimize imported fabric preview images in the API serializer using Active Storage variants, while keeping the original file available for download
 

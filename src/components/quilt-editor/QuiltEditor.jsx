@@ -159,7 +159,7 @@ export default function QuiltEditor() {
   });
 
   return (
-    <div className="min-h-screen bg-slate-50 px-4 sm:px-6" onMouseDown={deselectBlockPlacement}>
+    <div className="min-h-screen bg-slate-50 px-4 sm:px-6">
       <QuiltEditorHeader
         rows={rows}
         columns={columns}
@@ -234,7 +234,7 @@ export default function QuiltEditor() {
           />
         </aside>
 
-        <main className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+        <main className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm" onMouseDown={deselectBlockPlacement}>
           {isPasteTargetMode && (
             <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-slate-900">
               Click the board to paste copied block(s). Press Escape to cancel.

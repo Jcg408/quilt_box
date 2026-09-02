@@ -24,23 +24,19 @@ export default function FillProperties({
   const [pendingFillType, setPendingFillType] = useState(selectedShape.fillType);
   const [pendingFillColor, setPendingFillColor] = useState(fillColor || "#ffffff");
   const [pendingFillImageUrl, setPendingFillImageUrl] = useState(selectedShape.fillImageUrl || "");
-  const [pendingPatternScale, setPendingPatternScale] = useState(
-    selectedShape.fillPatternScale ?? 1,
-  );
   const [pendingPatternOffset, setPendingPatternOffset] = useState(
     selectedShape.fillPatternOffset || { x: 0, y: 0 },
   );
   const [pendingPatternRepeat, setPendingPatternRepeat] = useState(
-    selectedShape.fillPatternRepeat || "no-repeat",
+    selectedShape.fillPatternRepeat || "repeat",
   );
 
   useEffect(() => {
     setPendingFillType(selectedShape.fillType);
     setPendingFillColor(fillColor || "#ffffff");
     setPendingFillImageUrl(selectedShape.fillImageUrl || "");
-    setPendingPatternScale(selectedShape.fillPatternScale ?? 1);
     setPendingPatternOffset(selectedShape.fillPatternOffset || { x: 0, y: 0 });
-    setPendingPatternRepeat(selectedShape.fillPatternRepeat || "no-repeat");
+    setPendingPatternRepeat(selectedShape.fillPatternRepeat || "repeat");
   }, [selectedShape, fillColor]);
 
   const isImageFill = pendingFillType === "image";
@@ -51,7 +47,6 @@ export default function FillProperties({
       fillType: pendingFillType,
       fillImageUrl: isImageFill ? pendingFillImageUrl || null : null,
       fill: !isImageFill ? pendingFillColor : undefined,
-      fillPatternScale: isImageFill ? pendingPatternScale : undefined,
       fillPatternRepeat: isImageFill ? pendingPatternRepeat : undefined,
       fillPatternOffset: isImageFill ? pendingPatternOffset : undefined,
     };
@@ -128,18 +123,6 @@ export default function FillProperties({
                 >
                   {fillDragMode ? "Dragging on" : "Enable drag"}
                 </button>
-              </div>
-
-              <div className="property-group">
-                <label>Fabric Scale</label>
-                <input
-                  type="number"
-                  value={pendingPatternScale}
-                  min="0.05"
-                  step="0.1"
-                  className="number-input"
-                  onChange={(event) => setPendingPatternScale(Number(event.target.value) || 1)}
-                />
               </div>
 
               <div className="property-group fabric-offset-row">
