@@ -261,7 +261,6 @@ function LandingPage() {
           <p>
             “QuiltBox makes it easy to create customized quilt blocks and quilt
             designs. I can keep track of all of my quilting projects and reference materials.
-            your personal library.
           </p>
           <div className="mt-4 text-sm font-semibold text-title-blue">
             — Grace, Cozy Quilting
