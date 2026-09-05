@@ -6,12 +6,12 @@ import trashIcon from "../../svgs/trash.svg";
 function FabricSwatchCard({ swatch, onEdit, onDelete }) {
   return (
     <article className="group flex flex-col gap-3 rounded-[20px] border border-slate-200 bg-white p-3 shadow-sm shadow-slate-200/50 md:flex-row md:gap-4">
-      <div className="overflow-hidden rounded-3xl bg-slate-100 md:h-27 md:min-w-27 md:max-w-27">
+      <div className="overflow-hidden rounded-3xl bg-slate-100 w-fit md:h-27 md:max-w-27">
         {swatch.image_url ? (
           <img
             src={swatch.image_url}
             alt={swatch.name || "Fabric swatch"}
-            className="h-27 w-27 object-cover"
+            className="h-23 md:h-27 w-23 md:w-27 object-cover"
           />
         ) : (
           <div className="flex h-27 w-27 items-center justify-center text-xs text-slate-500">
@@ -23,11 +23,11 @@ function FabricSwatchCard({ swatch, onEdit, onDelete }) {
       <div className="flex-1 text-sm text-slate-700">
         <div className="mb-3 flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h3 className="mb-1 text-base font-semibold text-slate-900 truncate">
+            <h3 className="sm:mb-1 text-base font-semibold text-slate-900 truncate">
               {swatch.name || "Untitled Fabric"}
             </h3>
             {swatch.description ? (
-              <p className="line-clamp-3 text-sm leading-5 text-slate-600">
+              <p className="inline-flexline-clamp-3 text-sm leading-5 text-slate-600">
                 {swatch.description}
               </p>
             ) : (
@@ -37,7 +37,7 @@ function FabricSwatchCard({ swatch, onEdit, onDelete }) {
             )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 transition duration-200">
+          <div className="inline-flex items-center gap-1 md:gap-2 transition duration-200">
             <Tooltip label="Edit" position="top">
               <button
                 type="button"

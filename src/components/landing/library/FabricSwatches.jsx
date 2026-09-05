@@ -105,7 +105,7 @@ function FabricSwatchesPage() {
         </div>
 
         <section className="rounded-[28px] bg-white p-8 shadow-2xl shadow-slate-200/60">
-          <h2 className="mb-1 text-2xl font-semibold text-theme-blue">
+          <h2 className="sm:mb-1 sm:text-2xl font-semibold text-theme-blue">
             Fabric Samples
           </h2>
           <p className="mb-6 max-w-3xl text-sm leading-6 text-slate-700">

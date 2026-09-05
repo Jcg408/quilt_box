@@ -16,8 +16,7 @@ QuiltBox is a prototype web application for generating quilting ideas and planni
 ## Getting Started
 
 ```bash
-npm install
-npm run dev
+npm run dev:all
 ```
 
 ## Testing
