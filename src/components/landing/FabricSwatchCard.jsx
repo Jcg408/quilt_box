@@ -5,7 +5,7 @@ import trashIcon from "../../svgs/trash.svg";
 
 function FabricSwatchCard({ swatch, onEdit, onDelete }) {
   return (
-    <article className="group flex flex-col gap-3 rounded-[20px] border border-slate-200 bg-white p-3 shadow-sm shadow-slate-200/50 md:flex-row md:gap-4">
+    <article className="group flex flex-wrap gap-1 sm:gap-3 rounded-[20px] border border-slate-200 bg-white p-3 shadow-sm shadow-slate-200/50 md:flex-row md:gap-4">
       <div className="overflow-hidden rounded-3xl bg-slate-100 w-fit md:h-27 md:max-w-27">
         {swatch.image_url ? (
           <img
@@ -27,7 +27,7 @@ function FabricSwatchCard({ swatch, onEdit, onDelete }) {
               {swatch.name || "Untitled Fabric"}
             </h3>
             {swatch.description ? (
-              <p className="inline-flexline-clamp-3 text-sm leading-5 text-slate-600">
+              <p className="inline-flex line-clamp-3 text-sm sm:text-base leading-5 text-slate-600">
                 {swatch.description}
               </p>
             ) : (
