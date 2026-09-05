@@ -1,4 +1,4 @@
-import { useEditorContext } from "../../contexts/EditorContext.jsx";
+import { useBlockEditorContext } from "../../contexts/BlockEditorContext.jsx";
 import CanvasHeader from "./CanvasHeader";
 
 export default function EditorHeader() {
@@ -17,7 +17,7 @@ export default function EditorHeader() {
     openDesignForm,
     isSaving,
     saveMessage,
-  } = useEditorContext();
+  } = useBlockEditorContext();
 
   return (
     <div className="editor-topbar">

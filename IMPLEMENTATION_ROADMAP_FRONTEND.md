@@ -77,6 +77,7 @@ This document captures the client-side implementation status for the QuiltBox ed
 - Merge quilt board behavior with backend persistence and save/load flow
 
 - Export to PNG/SVG
+- Import / Export .pdf and .txt files
 - Auto-save and local working cache
 - Explicit shape alignment helpers beyond center guides
 - Print templates and seam allowance overlays

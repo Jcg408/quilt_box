@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { useColorManagement } from "../../hooks/useColorManagement.js";
 import { useShapeDimensions } from "../../hooks/useShapeDimensions.js";
 import { useImportImages } from "../../hooks/useImportImages.js";
-import { useEditorContext } from "../../contexts/EditorContext.jsx";
+import { useBlockEditorContext } from "../../contexts/BlockEditorContext.jsx";
 import PanelNavigation from "./PanelNavigation.jsx";
 import ShapeActions from "./ShapeActions.jsx";
 import ShapeProperties from "./ShapeProperties.jsx";
@@ -19,7 +19,7 @@ function PropertiesPanel() {
     updateShapesByIds,
     fillDragMode,
     toggleFillDragMode,
-  } = useEditorContext();
+  } = useBlockEditorContext();
 
   const onUpdateShape = updateShapeById;
 

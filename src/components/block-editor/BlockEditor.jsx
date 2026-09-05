@@ -6,7 +6,7 @@ import EditorCanvas from "./EditorCanvas";
 import EditorSidebar from "./EditorSidebar";
 import Toolbar from "./Toolbar";
 import { useBlockEditor } from "../../hooks/useBlockEditor.js";
-import { EditorProvider } from "../../contexts/EditorContext.jsx";
+import { BlockEditorProvider } from "../../contexts/BlockEditorContext.jsx";
 import "../../styles/BlockEditor.css";
 
 function BlockEditor() {
@@ -90,7 +90,7 @@ function BlockEditor() {
     handleGroupTransformEnd,
   } = actions;
 
-  const editorContextValue = useMemo(
+  const blockEditorContextValue = useMemo(
     () => ({
       fillDragMode,
       setFillDragMode,
@@ -221,7 +221,7 @@ function BlockEditor() {
   };
 
   return (
-    <EditorProvider value={editorContextValue}>
+    <BlockEditorProvider value={blockEditorContextValue}>
       <div className="editor-container">
         <EditorHeader />
 
@@ -275,7 +275,7 @@ function BlockEditor() {
           <EditorSidebar />
         </div>
       </div>
-    </EditorProvider>
+    </BlockEditorProvider>
   );
 }
 

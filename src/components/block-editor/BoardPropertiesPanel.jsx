@@ -1,4 +1,4 @@
-import { useEditorContext } from "../../contexts/EditorContext.jsx";
+import { useBlockEditorContext } from "../../contexts/BlockEditorContext.jsx";
 
 export default function BoardPropertiesPanel() {
   const {
@@ -12,7 +12,7 @@ export default function BoardPropertiesPanel() {
     toggleSnapToGrid,
     showCenterGuides,
     toggleCenterGuides,
-  } = useEditorContext();
+  } = useBlockEditorContext();
 
   return (
     <div className="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm">
