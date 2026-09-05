@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useEditorContext } from "../../contexts/EditorContext.jsx";
+import { useBlockEditorContext } from "../../contexts/BlockEditorContext.jsx";
 import squareIcon from "../../svgs/shapes/square.svg";
 import rectangleIcon from "../../svgs/shapes/rectangle.svg";
 import circleIcon from "../../svgs/shapes/circle.svg";
@@ -12,7 +12,7 @@ import parallelogramIcon from "../../svgs/shapes/parallelogram.svg";
 import lineIcon from "../../svgs/shapes/line.svg";
 
 function Toolbar() {
-  const { addShapeAndSelect } = useEditorContext();
+  const { addShapeAndSelect } = useBlockEditorContext();
   const [isShapeListOpen, setIsShapeListOpen] = useState(false);
 
   const shapes = [
@@ -66,9 +66,7 @@ function Toolbar() {
               alt={shape.label}
               className="h-4 sm:h-7 w-4 sm:w-7 object-contain"
             />
-            <span className="text-sm sm:text-base font-medium">
-              {shape.label}
-            </span>
+            <span className="text-sm sm:text-base font-medium">{shape.label}</span>
           </button>
         ))}
       </div>

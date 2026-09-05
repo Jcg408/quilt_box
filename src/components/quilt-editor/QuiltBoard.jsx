@@ -61,10 +61,6 @@ export default function QuiltBoard({
       });
     });
 
-    if (backgroundFillType === "fabric" && backgroundFillValue?.url) {
-      urls.add(backgroundFillValue.url);
-    }
-
     if (bindingFillType === "fabric" && bindingFillValue?.url) {
       urls.add(bindingFillValue.url);
     }
@@ -89,16 +85,7 @@ export default function QuiltBoard({
 
   const imageCache = useBoardImageCache(imageUrls);
 
-  const renderedBackgroundFill =
-    backgroundFillType === "color" ? backgroundFillValue.color || "#ffffff" : "#ffffff";
-
-  const renderedBackgroundPatternUrl =
-    backgroundFillType === "fabric" ? backgroundFillValue?.url : undefined;
-
-  const renderedBackgroundPatternImage =
-    renderedBackgroundPatternUrl && imageCache
-      ? imageCache[renderedBackgroundPatternUrl]
-      : undefined;
+  const renderedBackgroundFill = backgroundFillValue.color || "#ffffff";
 
   const renderedBindingFill = bindingFillValue.color || "#000000";
 
@@ -196,7 +183,6 @@ export default function QuiltBoard({
               boardWidth={boardWidth}
               boardHeight={boardHeight}
               renderedBackgroundFill={renderedBackgroundFill}
-              renderedBackgroundPatternImage={renderedBackgroundPatternImage}
               renderedBindingFill={renderedBindingFill}
               renderedBindingPatternImage={renderedBindingPatternImage}
               bindingPixelSize={bindingPixelSize}
@@ -219,8 +205,6 @@ export default function QuiltBoard({
               gridMode={gridMode}
             />
 
-          
-
             <QuiltBoardCells
               cells={cells}
               boardX={boardX}
@@ -233,8 +217,8 @@ export default function QuiltBoard({
                 onCellClick?.(row, col);
               }}
             />
-            
-              {selectionRect && (
+
+            {selectionRect && (
               <Rect
                 x={selectionRect.x}
                 y={selectionRect.y}

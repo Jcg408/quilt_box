@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { useImportImages } from "../../hooks/useImportImages.js";
+import { useHoldRotateBlock } from "../../hooks/useHoldRotateBlock.js";
 import BoardFillProperties from "./BoardFillProperties.jsx";
 
 export default function QuiltPropertiesPanel({
@@ -30,6 +31,7 @@ export default function QuiltPropertiesPanel({
   onPlacementRowChange,
   onPlacementColChange,
   onAddBlockPlacement,
+  onRotateBlock,
   onRemoveBlockPlacement,
   onCopyBlockPlacement,
   onPasteBlockPlacement,
@@ -51,6 +53,9 @@ export default function QuiltPropertiesPanel({
   const canPlaceBlock = Boolean(selectedBlockId);
   const hasSelectedBlockInstance = selectedBlockInstanceIds.length > 0;
   const { swatches, loading: swatchesLoading, error: swatchesError } = useImportImages(true);
+
+  const { bindRotateHoldHandlers } = useHoldRotateBlock(selectedBlockPlacement, onRotateBlock);
+  const rotateButtonProps = bindRotateHoldHandlers();
 
   return (
     <section className="space-y-4">
@@ -130,6 +135,7 @@ export default function QuiltPropertiesPanel({
             >
               Set Block
             </button>
+
             <button
               type="button"
               onClick={onRemoveBlockPlacement}
@@ -153,6 +159,9 @@ export default function QuiltPropertiesPanel({
               className="btn-board-action disabled:opacity-50"
             >
               Paste
+            </button>
+            <button type="button" className="btn-board-action" {...rotateButtonProps}>
+              Rotate
             </button>
           </div>
           <div className="text-xs text-slate-500">

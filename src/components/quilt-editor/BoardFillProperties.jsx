@@ -1,4 +1,4 @@
-import { HexColorPicker } from "react-colorful";
+import { HexAlphaColorPicker } from "react-colorful";
 import { useBoardFillProperties } from "../../hooks/useBoardFillProperties.js";
 
 export default function BoardFillProperties({
@@ -33,7 +33,6 @@ export default function BoardFillProperties({
     addToColorHistory,
     handleBackgroundFillTypeChange,
     handleCellFabricChange,
-    handleBackgroundFabricChange,
     handleCellFillTypeChange,
     clearColorHistory,
     handleColorHistorySelect,
@@ -97,7 +96,7 @@ export default function BoardFillProperties({
                 ref={cellFillPickerRef}
                 className="color-picker-popover color-picker-popover--side z-50"
               >
-                <HexColorPicker color={cellFillColor} onChange={handleCellFillColorChange} />
+                <HexAlphaColorPicker color={cellFillColor} onChange={handleCellFillColorChange} />
               </div>
             )}
             <input
@@ -144,68 +143,37 @@ export default function BoardFillProperties({
         >
           Color
         </button>
-        <button
-          type="button"
-          className={`btn-fill-type ${backgroundFillType === "fabric" ? "active" : ""}`}
-          onClick={() => handleBackgroundFillTypeChange("fabric")}
-        >
-          Fabric
-        </button>
       </div>
-      {backgroundFillType === "color" ? (
-        <div className="space-y-3">
-          <div className="text-xs font-medium text-theme-blue">Fill Color</div>
-          <div className="relative flex flex-wrap items-center gap-3">
-            <button
-              type="button"
-              className="color-swatch"
-              style={{ backgroundColor: backgroundColor }}
-              onClick={() => setShowBackgroundFillPicker((current) => !current)}
-              title="Click to open color picker"
-            />
-            {showBackgroundFillPicker && (
-              <div
-                ref={backgroundFillPickerRef}
-                className="color-picker-popover color-picker-popover--side z-50"
-              >
-                <HexColorPicker
-                  color={backgroundColor}
-                  onChange={handleBackgroundFillColorChange}
-                />
-              </div>
-            )}
-            <input
-              type="text"
-              value={backgroundColor}
-              onChange={handleBackgroundFillColorTextChange}
-              className="color-text"
-              placeholder="Enter hex code"
-            />
-          </div>
-        </div>
-      ) : (
-        <div className="space-y-3">
-          <div className="text-xs font-medium text-theme-blue">Fabric Swatch</div>
-          {swatchesLoading ? (
-            <p className="text-sm text-slate-600">Loading swatches...</p>
-          ) : swatchesError ? (
-            <p className="text-sm text-red-600">{swatchesError}</p>
-          ) : (
-            <select
-              value={backgroundFillValue?.url || ""}
-              onChange={handleBackgroundFabricChange}
-              className="board-control-placement"
+      <div className="space-y-3">
+        <div className="text-xs font-medium text-theme-blue">Fill Color</div>
+        <div className="relative flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            className="color-swatch"
+            style={{ backgroundColor: backgroundColor }}
+            onClick={() => setShowBackgroundFillPicker((current) => !current)}
+            title="Click to open color picker"
+          />
+          {showBackgroundFillPicker && (
+            <div
+              ref={backgroundFillPickerRef}
+              className="color-picker-popover color-picker-popover--side z-50"
             >
-              <option value="">Choose fabric swatch</option>
-              {swatches?.map((swatch) => (
-                <option key={swatch.id} value={swatch.image_url}>
-                  {swatch.name || `Fabric ${swatch.id}`}
-                </option>
-              ))}
-            </select>
+              <HexAlphaColorPicker
+                color={backgroundColor}
+                onChange={handleBackgroundFillColorChange}
+              />
+            </div>
           )}
+          <input
+            type="text"
+            value={backgroundColor}
+            onChange={handleBackgroundFillColorTextChange}
+            className="color-text"
+            placeholder="Enter hex code"
+          />
         </div>
-      )}
+      </div>
 
       {colorHistory.length > 0 && (
         <div className="space-y-3">

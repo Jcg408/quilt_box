@@ -1,4 +1,4 @@
-import { useEditorContext } from "../../contexts/EditorContext.jsx";
+import { useBlockEditorContext } from "../../contexts/BlockEditorContext.jsx";
 import { Stage, Layer, Transformer, Group, Line } from "react-konva";
 import { ShapeRenderer } from "./ShapeRenderer";
 import PathAnchorEditor from "./PathAnchorEditor";
@@ -35,12 +35,10 @@ export default function EditorCanvas({
     updateShapeById,
     fillDragMode,
     saveMessage,
-  } = useEditorContext();
+  } = useBlockEditorContext();
 
   const selectedPathShape =
-    (pathEditMode || pathAddMode) && selectedShape?.type === "path"
-      ? selectedShape
-      : null;
+    (pathEditMode || pathAddMode) && selectedShape?.type === "path" ? selectedShape : null;
 
   return (
     <div className="canvas-area">
@@ -180,12 +178,7 @@ export default function EditorCanvas({
                 anchorCornerRadius={TRANSFORMER_CONFIG.anchorCornerRadius}
                 enabledAnchors={
                   selectedShape?.type === "line"
-                    ? [
-                        "middle-left",
-                        "middle-right",
-                        "top-center",
-                        "bottom-center",
-                      ]
+                    ? ["middle-left", "middle-right", "top-center", "bottom-center"]
                     : selectedShape?.aspectRatioLocked === false
                       ? undefined
                       : ["top-left", "top-right", "bottom-left", "bottom-right"]
@@ -199,9 +192,7 @@ export default function EditorCanvas({
                 anchorStrokeWidth={TRANSFORMER_CONFIG.anchorStrokeWidth}
                 rotateAnchorCursor="grabbing"
                 keepRatio={
-                  transformingIds.length === 1
-                    ? (selectedShape?.aspectRatioLocked ?? true)
-                    : true
+                  transformingIds.length === 1 ? (selectedShape?.aspectRatioLocked ?? true) : true
                 }
                 onTransformStart={handleTransformStart}
                 onTransformEnd={handleTransformEndCursor}
@@ -209,12 +200,9 @@ export default function EditorCanvas({
                   const minSize = 5;
                   return {
                     ...newBox,
-                    width:
-                      Math.sign(newBox.width || 1) *
-                      Math.max(minSize, Math.abs(newBox.width)),
+                    width: Math.sign(newBox.width || 1) * Math.max(minSize, Math.abs(newBox.width)),
                     height:
-                      Math.sign(newBox.height || 1) *
-                      Math.max(minSize, Math.abs(newBox.height)),
+                      Math.sign(newBox.height || 1) * Math.max(minSize, Math.abs(newBox.height)),
                   };
                 }}
               />

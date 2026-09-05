@@ -1,4 +1,4 @@
-import { useEditorContext } from "../../contexts/EditorContext.jsx";
+import { useBlockEditorContext } from "../../contexts/BlockEditorContext.jsx";
 
 function ShapeActions() {
   const {
@@ -20,7 +20,7 @@ function ShapeActions() {
     onSendBackward,
     onTogglePathEdit,
     onAddPath,
-  } = useEditorContext();
+  } = useBlockEditorContext();
 
   const selectedCount = selectedIds.length;
   const isPath = selectedShape?.type === "path";
@@ -76,11 +76,7 @@ function ShapeActions() {
           className={pathAddMode ? activePathButton : neutralButton}
           onClick={onAddPath}
           disabled={!hasSelection}
-          title={
-            pathAddMode
-              ? "Save path changes"
-              : "Convert to path and add anchor points"
-          }
+          title={pathAddMode ? "Save path changes" : "Convert to path and add anchor points"}
         >
           {pathAddMode ? "✓ Save Path" : "✚ Add Path"}
         </button>

@@ -17,7 +17,7 @@ export function useQuiltBoardAppearance() {
   });
   const [cellFillType, setCellFillType] = useState("color");
   const [cellFillValue, setCellFillValue] = useState({
-    color: "#f4f4f4",
+    color: "#9fbcd69c",
   });
   const [gridMode, setGridMode] = useState("full");
   const [showCenterGuides, setShowCenterGuides] = useState(false);
@@ -37,12 +37,10 @@ export function useQuiltBoardAppearance() {
     }
 
     if (field === "backgroundFillType") {
-      setBackgroundFillType(value);
-      if (value === "color") {
-        setBackgroundFillValue((current) => ({
-          color: current.color || "#ffffff",
-        }));
-      }
+      setBackgroundFillType(value === "color" ? "color" : "color");
+      setBackgroundFillValue((current) => ({
+        color: current.color || "#ffffff",
+      }));
     }
 
     if (field === "backgroundFillValue") {
@@ -53,7 +51,7 @@ export function useQuiltBoardAppearance() {
       setCellFillType(value);
       if (value === "color") {
         setCellFillValue((current) => ({
-          color: current.color || "#f4f4f4",
+          color: current.color || "#9fbcd69c",
         }));
       }
     }
