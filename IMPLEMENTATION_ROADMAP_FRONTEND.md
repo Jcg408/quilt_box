@@ -54,7 +54,7 @@ This document captures the client-side implementation status for the QuiltBox ed
 - Added recent color history with clear-history button and compact swatches
 - Added explicit recent-color target selection for Cell vs Background fill in the quilt editor
 - Updated recent colors so they apply directly to the selected board cell or the board background as chosen
-- Preserved background fabric state when switching between color and fabric fill modes
+- Removed the board background fabric option; background fills are now color-only, while cell and binding fabric fill controls remain available
 - Added the Quilt Design List and Quilt Design Gallery feature with dedicated hooks and improved API sync
 - Refactored board fill management so `BoardFillProperties` is UI-only and uses extracted state/utility logic
 - Added multi-cell board selection and always-visible Apply Fill action for selected cell ranges

@@ -117,19 +117,11 @@ export function useBoardFillProperties({
 
   const handleBackgroundFillTypeChange = useCallback(
     (type) => {
-      onUpdateBoardAppearance("backgroundFillType", type);
-
-      if (type === "color") {
-        onUpdateBoardAppearance("backgroundFillValue", {
-          ...backgroundFillValue,
-          color: backgroundFillValue?.color || "#ffffff",
-        });
-      } else {
-        onUpdateBoardAppearance("backgroundFillValue", {
-          ...backgroundFillValue,
-          url: backgroundFillValue?.url || "",
-        });
-      }
+      onUpdateBoardAppearance("backgroundFillType", type === "color" ? "color" : "color");
+      onUpdateBoardAppearance("backgroundFillValue", {
+        ...backgroundFillValue,
+        color: backgroundFillValue?.color || "#ffffff",
+      });
     },
     [backgroundFillValue, onUpdateBoardAppearance],
   );
@@ -137,15 +129,6 @@ export function useBoardFillProperties({
   const handleCellFabricChange = useCallback(
     (event) => {
       onUpdateBoardAppearance("cellFillValue", {
-        url: event.target.value || null,
-      });
-    },
-    [onUpdateBoardAppearance],
-  );
-
-  const handleBackgroundFabricChange = useCallback(
-    (event) => {
-      onUpdateBoardAppearance("backgroundFillValue", {
         url: event.target.value || null,
       });
     },
@@ -204,7 +187,6 @@ export function useBoardFillProperties({
     handleBackgroundFillColorTextChange,
     handleBackgroundFillTypeChange,
     handleCellFabricChange,
-    handleBackgroundFabricChange,
     handleCellFillTypeChange,
     addToColorHistory,
     clearColorHistory: clearColorHistoryHandler,

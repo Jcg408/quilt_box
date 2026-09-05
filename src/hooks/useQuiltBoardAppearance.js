@@ -37,12 +37,10 @@ export function useQuiltBoardAppearance() {
     }
 
     if (field === "backgroundFillType") {
-      setBackgroundFillType(value);
-      if (value === "color") {
-        setBackgroundFillValue((current) => ({
-          color: current.color || "#ffffff",
-        }));
-      }
+      setBackgroundFillType(value === "color" ? "color" : "color");
+      setBackgroundFillValue((current) => ({
+        color: current.color || "#ffffff",
+      }));
     }
 
     if (field === "backgroundFillValue") {
