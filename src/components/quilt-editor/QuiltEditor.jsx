@@ -68,6 +68,7 @@ export default function QuiltEditor() {
     isPasteTargetMode,
     setPasteTargetCell,
     moveBlockPlacement,
+    updateBlockRotation,
     removeBlockPlacement,
     addBlockPlacement,
     fillCell,
@@ -225,6 +226,7 @@ export default function QuiltEditor() {
             copiedBlockPlacements={copiedBlockPlacements}
             pasteTargetCell={pasteTargetCell}
             isPasteTargetMode={isPasteTargetMode}
+            onRotateBlock={updateBlockRotation}
             selectedBlockPlacement={selectedBlockPlacement}
             onUpdateBoardDimension={onUpdateBoardDimension}
             onUpdateBoardAppearance={onUpdateBoardAppearance}

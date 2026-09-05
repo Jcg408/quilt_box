@@ -217,6 +217,7 @@ export function useQuiltBoardLayout() {
             : firstAvailableId || blockDesignId,
         instanceId,
         type: "block",
+        rotation: Number(block.rotation ?? 0),
       };
 
       return {
@@ -257,6 +258,23 @@ export function useQuiltBoardLayout() {
     });
   };
 
+  const updateBlockRotation = (instanceId, rotation) => {
+    setLayoutMatrix((current) => ({
+      ...current,
+      blocks: current.blocks.map((placement) => {
+        if(String(placement.instanceId) !==String(instanceId)) {
+          return placement;
+        }
+        const nextRotation = ((Number(rotation) % 360) + 360) % 360;
+
+        return {
+          ...placement,
+          rotation: nextRotation,
+        };
+      }),
+    }));
+  }
+
   const removeBlockPlacement = (instanceId) => {
     setLayoutMatrix((current) => ({
       ...current,
@@ -284,6 +302,7 @@ export function useQuiltBoardLayout() {
     onUpdateBoardDimension,
     addBlockPlacement,
     moveBlockPlacement,
+    updateBlockRotation,
     removeBlockPlacement,
     clearBoard,
     undo,

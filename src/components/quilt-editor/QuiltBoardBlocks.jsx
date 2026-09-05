@@ -17,10 +17,10 @@ export default function QuiltBoardBlocks({
   return (
     <>
       {blocks.map((block, index) => {
-        const x = boardX + block.col * renderedCellPixelSize;
-        const y = boardY + block.row * renderedCellPixelSize;
         const width = block.width * renderedCellPixelSize;
         const height = block.height * renderedCellPixelSize;
+        const x = boardX + block.col * renderedCellPixelSize + width / 2;
+        const y = boardY + block.row * renderedCellPixelSize + height / 2;
         const thumbnail = blockThumbnails[block.block_design_id];
         const image = thumbnail?.url ? imageCache[thumbnail.url] : null;
         const key = `block-${index}-${block.block_design_id}-${block.instanceId}`;
@@ -42,12 +42,8 @@ export default function QuiltBoardBlocks({
         const handleDragEnd = (event) => {
           const droppedX = event.target.x();
           const droppedY = event.target.y();
-          const newCol = Math.round(
-            (droppedX - boardX) / renderedCellPixelSize,
-          );
-          const newRow = Math.round(
-            (droppedY - boardY) / renderedCellPixelSize,
-          );
+          const newCol = Math.round((droppedX - boardX) / renderedCellPixelSize);
+          const newRow = Math.round((droppedY - boardY) / renderedCellPixelSize);
           onBlockMove?.(block.instanceId, newRow, newCol);
         };
 
@@ -56,6 +52,9 @@ export default function QuiltBoardBlocks({
             key={key}
             x={x}
             y={y}
+            rotation={Number(block.rotation ?? 0)}
+            offsetX={width / 2}
+            offsetY={height / 2}
             draggable
             dragBoundFunc={dragBoundFunc}
             onClick={(event) => {
@@ -79,13 +78,7 @@ export default function QuiltBoardBlocks({
                 strokeWidth={2}
               />
             ) : (
-              <KonvaImage
-                x={0}
-                y={0}
-                width={width}
-                height={height}
-                image={image || undefined}
-              />
+              <KonvaImage x={0} y={0} width={width} height={height} image={image || undefined} />
             )}
             {isSelected && (
               <Rect
@@ -95,7 +88,7 @@ export default function QuiltBoardBlocks({
                 height={height}
                 stroke="#0c4d70"
                 strokeWidth={3}
-                dash={[8,6]}
+                dash={[8, 6]}
                 listening={false}
               />
             )}
