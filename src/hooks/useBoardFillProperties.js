@@ -16,7 +16,7 @@ export function useBoardFillProperties({
 }) {
   const [showBackgroundFillPicker, setShowBackgroundFillPicker] = useState(false);
   const [showCellFillPicker, setShowCellFillPicker] = useState(false);
-  const [cellFillColor, setCellFillColor] = useState(cellFillValue?.color || "#ffffff");
+  const [cellFillColor, setCellFillColor] = useState(cellFillValue?.color || "#9fbcd69c");
   const [backgroundColor, setBackgroundColor] = useState(backgroundFillValue?.color || "#ffffff");
   const [colorHistory, setColorHistory] = useState(() => loadColorHistory());
   const [recentTarget, setRecentTarget] = useState("cell");
@@ -159,7 +159,7 @@ export function useBoardFillProperties({
       if (type === "color") {
         onUpdateBoardAppearance("cellFillValue", {
           ...cellFillValue,
-          color: cellFillValue?.color || "#f4f4f4",
+          color: cellFillValue?.color || "#9fbcd69c",
         });
       } else {
         onUpdateBoardAppearance("cellFillValue", {
