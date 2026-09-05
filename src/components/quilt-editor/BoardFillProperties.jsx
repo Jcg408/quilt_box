@@ -1,4 +1,4 @@
-import { HexColorPicker } from "react-colorful";
+import { HexAlphaColorPicker } from "react-colorful";
 import { useBoardFillProperties } from "../../hooks/useBoardFillProperties.js";
 
 export default function BoardFillProperties({
@@ -97,7 +97,7 @@ export default function BoardFillProperties({
                 ref={cellFillPickerRef}
                 className="color-picker-popover color-picker-popover--side z-50"
               >
-                <HexColorPicker color={cellFillColor} onChange={handleCellFillColorChange} />
+                <HexAlphaColorPicker color={cellFillColor} onChange={handleCellFillColorChange} />
               </div>
             )}
             <input

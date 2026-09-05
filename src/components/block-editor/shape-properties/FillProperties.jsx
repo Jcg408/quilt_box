@@ -118,7 +118,7 @@ export default function FillProperties({
                 <label>Fabric Drag</label>
                 <button
                   type="button"
-                  className={`fill-type-button ${fillDragMode ? "active" : ""}`}
+                  className={`btn-fill-type ${fillDragMode ? "active" : ""}`}
                   onClick={() => onToggleFillDragMode(!fillDragMode)}
                 >
                   {fillDragMode ? "Dragging on" : "Enable drag"}

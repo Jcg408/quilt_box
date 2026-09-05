@@ -28,7 +28,7 @@ export function useBoardFillProperties({
 
   useEffect(() => {
     if (cellFillType === "color") {
-      setCellFillColor(cellFillValue?.color || "#ffffff");
+      setCellFillColor(cellFillValue?.color || "#9fbcd69c");
     }
     if (backgroundFillType === "color") {
       setBackgroundColor(backgroundFillValue?.color || "#ffffff");
