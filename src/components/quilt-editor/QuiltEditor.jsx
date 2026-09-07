@@ -84,6 +84,7 @@ export default function QuiltEditor() {
   const [selectedBlockId, setSelectedBlockId] = useState(null);
   const [placementRow, setPlacementRow] = useState(1);
   const [placementCol, setPlacementCol] = useState(1);
+  const [snapToGrid, setSnapToGrid] = useState(false);
 
   useEffect(() => {
     if (!selectedBlockId && blockDesigns.length > 0) {
@@ -111,6 +112,10 @@ export default function QuiltEditor() {
   }, [blockDesigns, selectedBlockPlacement]);
 
   const selectedBlockIds = selectedBlockInstanceIds;
+
+  const onSnapToggle = () => {
+    setSnapToGrid((current) => !current);
+  };
 
   const pasteCopiedBlockPlacement = () => {
     pasteBlockPlacement();
@@ -233,6 +238,8 @@ export default function QuiltEditor() {
             onApplyRecentColor={applyRecentColor}
             selectedCellRange={selectedCellRange}
             onApplySelectedCellFill={fillSelectedCells}
+            snapToGrid={snapToGrid}
+            onSnapToggle={onSnapToggle}
           />
         </aside>
 

@@ -27,12 +27,15 @@ export default function QuiltBoardBlocks({
         const isSelected = selectedBlockInstanceIds.some(
           (selectedId) => String(selectedId) === String(block.instanceId),
         );
-
         const dragBoundFunc = (pos) => {
-          const minX = boardX;
-          const maxX = boardX + boardWidth - width;
-          const minY = boardY;
-          const maxY = boardY + boardHeight - height;
+          const halfWidth = width / 2;
+          const halfHeight = height / 2;
+
+          const minX = boardX + halfWidth;
+          const maxX = boardX + boardWidth - halfWidth;
+          const minY = boardY + halfHeight;
+          const maxY = boardY + boardHeight - halfHeight;
+
           return {
             x: Math.min(Math.max(pos.x, minX), maxX),
             y: Math.min(Math.max(pos.y, minY), maxY),
@@ -40,11 +43,16 @@ export default function QuiltBoardBlocks({
         };
 
         const handleDragEnd = (event) => {
-          const droppedX = event.target.x();
-          const droppedY = event.target.y();
-          const newCol = Math.round((droppedX - boardX) / renderedCellPixelSize);
-          const newRow = Math.round((droppedY - boardY) / renderedCellPixelSize);
-          onBlockMove?.(block.instanceId, newRow, newCol);
+          const centerX = event.target.x();
+          const centerY = event.target.y();
+
+          const relativeX = centerX - boardX - width / 2;
+          const relativeY = centerY - boardY - height / 2;
+
+          const nextCol = Math.round(relativeX / renderedCellPixelSize);
+          const nextRow = Math.round(relativeY / renderedCellPixelSize);
+
+          onBlockMove?.(block.instanceId, nextRow, nextCol);
         };
 
         return (

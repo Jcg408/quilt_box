@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { useImportImages } from "../../hooks/useImportImages.js";
 import { useHoldRotateBlock } from "../../hooks/useHoldRotateBlock.js";
+import { useRotationInput } from "../../hooks/useRotationInput.js";
 import BoardFillProperties from "./BoardFillProperties.jsx";
 
 export default function QuiltPropertiesPanel({
@@ -37,6 +38,8 @@ export default function QuiltPropertiesPanel({
   onPasteBlockPlacement,
   onUpdateBoardDimension,
   onUpdateBoardAppearance,
+  snapToGrid = false,
+  onSnapToggle,
 }) {
   const blockOptions = useMemo(
     () =>
@@ -54,8 +57,21 @@ export default function QuiltPropertiesPanel({
   const hasSelectedBlockInstance = selectedBlockInstanceIds.length > 0;
   const { swatches, loading: swatchesLoading, error: swatchesError } = useImportImages(true);
 
-  const { bindRotateHoldHandlers } = useHoldRotateBlock(selectedBlockPlacement, onRotateBlock);
-  const rotateButtonProps = bindRotateHoldHandlers();
+  const { bindRotateHoldHandlers } = useHoldRotateBlock(selectedBlockPlacement, onRotateBlock, {
+    snapToGrid,
+    snapStep: 5,
+  });
+
+  const {
+    value: rotationInputValue,
+    onChange: handleRotationInputChange,
+    onBlur: handleRotationInputBlur,
+  } = useRotationInput({
+    selectedBlockPlacement,
+    onRotateBlock,
+    snapToGrid,
+    snapStep: 5,
+  });
 
   return (
     <section className="space-y-4">
@@ -160,9 +176,51 @@ export default function QuiltPropertiesPanel({
             >
               Paste
             </button>
-            <button type="button" className="btn-board-action" {...rotateButtonProps}>
-              Rotate
+
+            <button
+              type="button"
+              className="btn-board-action"
+              {...bindRotateHoldHandlers("clockwise")}
+            >
+              Rotate Right
             </button>
+
+            <button
+              type="button"
+              className="btn-board-action"
+              {...bindRotateHoldHandlers("counterClockwise")}
+            >
+              Rotate Left
+            </button>
+          </div>
+          <div className="space-y-2">
+            <label className="inline-block text-xs sm:text-sm font-medium text-theme-blue">
+              Rotation degrees
+              <input
+                type="number"
+                min="0"
+                max="359"
+                step={snapToGrid ? 5 : 1}
+                value={rotationInputValue}
+                onChange={handleRotationInputChange}
+                onBlur={handleRotationInputBlur}
+                className="board-control-placement w-2 h-4"
+                placeholder="0"
+              />
+            </label>
+
+            <button
+              type="button"
+              onClick={onSnapToggle}
+              className="w-fit rounded-md border border-slate-200 bg-slate-100 px-3 py-2 text-left text-xs font-medium text-theme-blue transition hover:bg-slate-200"
+              title="Toggle snap to grid"
+            >
+              {snapToGrid ? "Snap: On" : "Snap: Off"}
+            </button>
+
+            <div className="text-xs text-slate-500">
+              {snapToGrid ? "Rotation is snapped to 5° increments." : "Rotation is freeform."}
+            </div>
           </div>
           <div className="text-xs text-slate-500">
             Drag the selected block on the board to move it.

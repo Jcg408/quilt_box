@@ -29,8 +29,7 @@ The QuiltBox implementation roadmap has been split into focused layer documents:
    - Preserved background fabric state when switching between background color and fabric fill modes
    - Completed copy/paste UX refinement: copy selected block, choose target cell, then paste to place
    - Added multi-cell board selection and explicit Apply Fill workflow for selected cell ranges
-   - Completed `useQuiltEditor.js` cleanup via extracted board, selection, and save hooks
-
+- Completed rotation + snap-to-grid support for placed blocks: in-place center rotation, hold-to-rotate controls, and a 5° snap toggle for precise placement
 3. **Fabric Fill UX** — Review in QA, not an active blocker
    - Fabric image fill now uses natural-size rendering with a shared Konva pattern helper for both block and quilt editors
    - Block editor transform behavior was fixed so live resize/rotate no longer stretches or mis-rotates fabric fills

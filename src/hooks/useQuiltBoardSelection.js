@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   copyBlockPlacement as copyBlockPlacementHelper,
   pasteBlockPlacement as pasteBlockPlacementHelper,
@@ -11,6 +11,19 @@ export function useQuiltBoardSelection(layoutMatrix, rows, columns, blockDesigns
   const [copiedBlockPlacements, setCopiedBlockPlacements] = useState([]);
   const [pasteTargetCell, setPasteTargetCell] = useState(null);
   const [isPasteTargetMode, setIsPasteTargetMode] = useState(false);
+
+  const resetSelectionState = () => {
+    setSelectedBlockInstanceIds([]);
+    setCopiedBlockPlacements([]);
+    setPasteTargetCell(null);
+    setIsPasteTargetMode(false);
+  };
+
+  useEffect(() => {
+    if (layoutMatrix.blocks.length === 0) {
+      resetSelectionState();
+    }
+  }, [layoutMatrix.blocks]);
 
   const copiedBlockPlacement = copiedBlockPlacements[0] ?? null;
 
@@ -119,10 +132,7 @@ export function useQuiltBoardSelection(layoutMatrix, rows, columns, blockDesigns
   };
 
   const deselectBlockPlacement = () => {
-    setSelectedBlockInstanceIds([]);
-    setCopiedBlockPlacements([]);
-    setIsPasteTargetMode(false);
-    clearPasteTargetCell();
+    resetSelectionState();
   };
 
   return {
