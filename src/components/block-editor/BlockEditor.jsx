@@ -38,6 +38,8 @@ function BlockEditor() {
     cycleGridMode,
     toggleSnapToGrid,
     toggleCenterGuides,
+    onZoomIn,
+    onZoomOut,
   } = canvas;
 
   const {
@@ -149,6 +151,8 @@ function BlockEditor() {
       cycleGridMode,
       toggleSnapToGrid,
       toggleCenterGuides,
+      onZoomIn,
+      onZoomOut,
       hasShapes: shapes.length > 0,
       openDesignForm,
       isSaving,
@@ -200,6 +204,8 @@ function BlockEditor() {
       cycleGridMode,
       toggleSnapToGrid,
       toggleCenterGuides,
+      onZoomIn,
+      onZoomOut,
       shapes,
       updateShapesByIds,
       openDesignForm,

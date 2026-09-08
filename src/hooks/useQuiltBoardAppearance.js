@@ -1,9 +1,5 @@
 import { useState } from "react";
-import { clamp } from "../utils/quiltEditorUtils.js";
-
-const ZOOM_STEP_INCHES = 0.25;
-const MIN_CELL_SIZE_INCHES = 0.5;
-const MAX_CELL_SIZE_INCHES = 12;
+import { MIN_ZOOM_INCHES, MAX_ZOOM_INCHES, zoomValueByDirection } from "../utils/zoomHelpers.js";
 
 export function useQuiltBoardAppearance() {
   const [cellSizeInches, setCellSizeInches] = useState(4.0);
@@ -63,13 +59,13 @@ export function useQuiltBoardAppearance() {
 
   const onZoomIn = () => {
     setCellSizeInches((current) =>
-      clamp(current + ZOOM_STEP_INCHES, MIN_CELL_SIZE_INCHES, MAX_CELL_SIZE_INCHES),
+      zoomValueByDirection(current, 1, MIN_ZOOM_INCHES, MAX_ZOOM_INCHES),
     );
   };
 
   const onZoomOut = () => {
     setCellSizeInches((current) =>
-      clamp(current - ZOOM_STEP_INCHES, MIN_CELL_SIZE_INCHES, MAX_CELL_SIZE_INCHES),
+      zoomValueByDirection(current, -1, MIN_ZOOM_INCHES, MAX_ZOOM_INCHES),
     );
   };
 

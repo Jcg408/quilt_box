@@ -14,6 +14,8 @@ export default function EditorHeader() {
     cycleGridMode,
     toggleSnapToGrid,
     toggleCenterGuides,
+    onZoomIn,
+    onZoomOut,
     openDesignForm,
     isSaving,
     saveMessage,
@@ -35,6 +37,8 @@ export default function EditorHeader() {
         onToggleCenterGuides={toggleCenterGuides}
         onSaveDesign={openDesignForm}
         isSaving={isSaving}
+        onZoomIn={onZoomIn}
+        onZoomOut={onZoomOut}
       />
     </div>
   );
