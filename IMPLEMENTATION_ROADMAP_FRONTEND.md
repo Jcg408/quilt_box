@@ -28,6 +28,8 @@ This document captures the client-side implementation status for the QuiltBox ed
 - ✅ Block selection, deselection, and drag-to-move support for existing saved blocks
 - ✅ Block rotation support for placed blocks, using in-place center rotation without moving the block location
 - ✅ Hold-to-rotate control for selected blocks, separate from drag-to-move behavior, with stop-on-release interaction
+- ✅ Rotation input with optional snap-to-grid behavior for 5° increments, exposed in the block actions panel
+- ✅ Snap toggle for board block rotation, allowing freeform or snapped rotation without affecting drag behavior
 - ✅ Copy/paste and remove controls for block placements, with paste enabled only when a block is selected
 - ✅ Gallery and tooltip UI improvements: wider desktop cards capped at 4 columns and top-positioned icon tooltips
 - ✅ Responsive UI with desktop and mobile-friendly layouts
@@ -61,6 +63,7 @@ This document captures the client-side implementation status for the QuiltBox ed
 - Refactored board fill management so `BoardFillProperties` is UI-only and uses extracted state/utility logic
 - Added multi-cell board selection and always-visible Apply Fill action for selected cell ranges
 - Added block rotation controls for placed pieces with center-based rotation, while keeping drag-to-move as a separate action
+- Added rotation input and hold-to-rotate controls for selected board blocks, including optional snap-to-grid at 5° increments
 - Updated color history to save only after picker interaction completes, preventing intermediate palette changes from polluting history
 - Added dedicated Quilt design save flow with a separate Quilt save form, Quilt API client, and Rails-compatible `layout_matrix` payload
 - Improved save error messaging for designs to surface backend validation details

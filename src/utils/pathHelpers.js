@@ -111,8 +111,7 @@ const shapeConverters = {
   hexagon: ({ radius, sides }) => polygonToPath(radius, sides),
   "quarter-circle": ({ radius, angle }) => wedgeToPath(radius, angle),
   "right-triangle": () => RIGHT_TRIANGLE_PATH_DATA,
-  parallelogram: ({ width, height, skewX }) =>
-    parallelogramToPath(width, height, skewX),
+  parallelogram: ({ width, height, skewX }) => parallelogramToPath(width, height, skewX),
   line: ({ points }) => lineToPath(points),
 };
 
@@ -146,6 +145,7 @@ export function createPathFromShape(shape) {
     x: shape.x,
     y: shape.y,
     data,
+    fillType: shape.fillType || "color",
     fill: shape.fill,
     stroke: shape.stroke,
     strokeWidth: shape.strokeWidth,
@@ -189,18 +189,7 @@ export function isValidPathData(pathData) {
   const commands = parsePathData(pathData);
   if (!commands.length) return false;
 
-  const validCommands = new Set([
-    "M",
-    "L",
-    "H",
-    "V",
-    "C",
-    "S",
-    "Q",
-    "T",
-    "A",
-    "Z",
-  ]);
+  const validCommands = new Set(["M", "L", "H", "V", "C", "S", "Q", "T", "A", "Z"]);
 
   return commands.every(
     ({ type, args }) =>
@@ -217,17 +206,13 @@ export function isValidPathData(pathData) {
  */
 export function commandsToPathData(commands) {
   return commands
-    .map((cmd) =>
-      cmd.type === "Z" ? "Z" : `${cmd.type} ${cmd.args.join(" ")}`,
-    )
+    .map((cmd) => (cmd.type === "Z" ? "Z" : `${cmd.type} ${cmd.args.join(" ")}`))
     .join(" ");
 }
 
 export function scalePoints(points = [], scaleX = 1, scaleY = 1) {
   if (!Array.isArray(points)) return points;
-  return points.map((value, index) =>
-    index % 2 === 0 ? value * scaleX : value * scaleY,
-  );
+  return points.map((value, index) => (index % 2 === 0 ? value * scaleX : value * scaleY));
 }
 
 export function scalePathData(pathData, scaleX = 1, scaleY = 1) {
@@ -266,9 +251,7 @@ export function scalePathData(pathData, scaleX = 1, scaleY = 1) {
 
     return {
       ...cmd,
-      args: cmd.args.map((value, index) =>
-        index % 2 === 0 ? value * scaleX : value * scaleY,
-      ),
+      args: cmd.args.map((value, index) => (index % 2 === 0 ? value * scaleX : value * scaleY)),
     };
   });
 
@@ -427,10 +410,7 @@ function closestPointOnSegment(ax, ay, bx, by, x, y) {
     return { x: ax, y: ay, distance: Math.hypot(x - ax, y - ay), t: 0 };
   }
 
-  const t = Math.max(
-    0,
-    Math.min(1, ((x - ax) * dx + (y - ay) * dy) / lengthSquared),
-  );
+  const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / lengthSquared));
   const px = ax + dx * t;
   const py = ay + dy * t;
   return { x: px, y: py, distance: Math.hypot(x - px, y - py), t };
@@ -449,9 +429,7 @@ export function addAnchorPoint(commands, anchorId, x, y) {
 }
 
 export function addAnchorPointAtPosition(commands, x, y) {
-  const anchors = extractAnchorPoints(commands).filter(
-    (anchor) => !anchor.isControl,
-  );
+  const anchors = extractAnchorPoints(commands).filter((anchor) => !anchor.isControl);
   if (anchors.length < 2) return null;
 
   const segments = [];
@@ -491,8 +469,7 @@ export function deleteAnchorPoint(commands, anchorId) {
   const anchors = extractAnchorPoints(commands);
   const anchorToDelete = anchors.find((anchor) => anchor.id === anchorId);
   if (!anchorToDelete || anchorToDelete.isControl) return null;
-  if (anchorToDelete.type === "M" && anchorToDelete.commandIndex === 0)
-    return null;
+  if (anchorToDelete.type === "M" && anchorToDelete.commandIndex === 0) return null;
 
   const mainAnchors = anchors.filter((anchor) => !anchor.isControl);
   if (mainAnchors.length <= 2) return null;

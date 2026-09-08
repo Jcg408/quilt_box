@@ -1,6 +1,10 @@
-import { describe, it, expect, vi } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { useState } from "react";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { render, screen, fireEvent, renderHook, act } from "@testing-library/react";
 import QuiltPropertiesPanel from "../components/quilt-editor/QuiltPropertiesPanel.jsx";
+import { useQuiltBoardSelection } from "../hooks/useQuiltBoardSelection.js";
+import { useHoldRotateBlock } from "../hooks/useHoldRotateBlock.js";
+import { useRotationInput } from "../hooks/useRotationInput.js";
 
 vi.mock("../hooks/useImportImages.js", () => ({
   useImportImages: vi.fn(() => ({
@@ -76,5 +80,134 @@ describe("QuiltPropertiesPanel - paste target workflow", () => {
     fireEvent.change(input, { target: { value: "2.5" } });
 
     expect(onUpdateBoardDimension).toHaveBeenCalledWith("bindingWidthInches", 2.5);
+  });
+
+  it("clears selection state when the board has no blocks left", () => {
+    const setLayoutMatrix = vi.fn();
+
+    const { result, rerender } = renderHook(
+      ({ layoutMatrix }) =>
+        useQuiltBoardSelection(
+          layoutMatrix,
+          5,
+          5,
+          [{ id: "design-1", name: "Test Block" }],
+          setLayoutMatrix,
+        ),
+      {
+        initialProps: {
+          layoutMatrix: {
+            blocks: [{ instanceId: "block-1", row: 0, col: 0, block_design_id: "design-1" }],
+            cells: [],
+          },
+        },
+      },
+    );
+
+    act(() => {
+      result.current.selectBlockPlacement("block-1");
+    });
+
+    expect(result.current.selectedBlockInstanceIds).toEqual(["block-1"]);
+
+    rerender({
+      layoutMatrix: {
+        blocks: [],
+        cells: [],
+      },
+    });
+
+    expect(result.current.selectedBlockInstanceIds).toEqual([]);
+    expect(result.current.copiedBlockPlacements).toEqual([]);
+    expect(result.current.pasteTargetCell).toBeNull();
+    expect(result.current.isPasteTargetMode).toBe(false);
+  });
+
+  it("snaps rotation input to 5 degree increments when snap is enabled", () => {
+    const onRotateBlock = vi.fn();
+    const selectedBlockPlacement = { instanceId: "block-1", rotation: 0, row: 1, col: 1 };
+
+    const { result } = renderHook(() =>
+      useRotationInput({
+        selectedBlockPlacement,
+        onRotateBlock,
+        snapToGrid: true,
+        snapStep: 5,
+      }),
+    );
+
+    act(() => {
+      result.current.onChange({ target: { value: "33" } });
+    });
+
+    expect(onRotateBlock).toHaveBeenCalledWith("block-1", 35);
+    expect(result.current.value).toBe("35");
+  });
+
+  it("shows the snap mode indicator in the panel and rotates in fixed increments while held", () => {
+    vi.useFakeTimers();
+
+    try {
+      const onRotateBlock = vi.fn();
+
+      const TestRotateHarness = () => {
+        const [rotation, setRotation] = useState(0);
+        const selectedBlockPlacement = { instanceId: "block-1", rotation, row: 1, col: 1 };
+
+        const { bindRotateHoldHandlers } = useHoldRotateBlock(
+          selectedBlockPlacement,
+          (id, next) => {
+            setRotation(next);
+            onRotateBlock(id, next);
+          },
+          {
+            snapToGrid: true,
+            snapStep: 5,
+          },
+        );
+
+        return (
+          <button type="button" {...bindRotateHoldHandlers("clockwise")}>
+            Hold Rotate
+          </button>
+        );
+      };
+
+      render(
+        <>
+          <QuiltPropertiesPanel
+            {...defaultProps}
+            selectedBlockPlacement={{ instanceId: "block-1", rotation: 0, row: 1, col: 1 }}
+            selectedBlockInstanceId="block-1"
+            selectedBlockInstanceIds={["block-1"]}
+            selectedBlockName="Test Block"
+            onRotateBlock={onRotateBlock}
+            snapToGrid={true}
+            onSnapToggle={vi.fn()}
+          />
+          <TestRotateHarness />
+        </>,
+      );
+
+      expect(screen.getByRole("button", { name: /Snap: On/i })).toBeInTheDocument();
+      expect(screen.getByText(/Rotation is snapped to 5° increments\./i)).toBeInTheDocument();
+
+      fireEvent.mouseDown(screen.getByRole("button", { name: /Hold Rotate/i }), {
+        preventDefault: vi.fn(),
+        stopPropagation: vi.fn(),
+      });
+
+      expect(onRotateBlock).toHaveBeenCalledWith("block-1", 5);
+
+      act(() => {
+        vi.advanceTimersByTime(120);
+      });
+
+      const values = onRotateBlock.mock.calls.map(([, value]) => value);
+      expect(values.some((value) => value % 5 === 0)).toBe(true);
+      expect(values[0]).toBe(5);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

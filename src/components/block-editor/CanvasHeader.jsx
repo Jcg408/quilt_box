@@ -16,6 +16,8 @@ function CanvasHeader({
   onToggleCenterGuides,
   onSaveDesign,
   isSaving,
+  onZoomIn,
+  onZoomOut,
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const [showQuickReference, setShowQuickReference] = useState(false);
@@ -26,9 +28,7 @@ function CanvasHeader({
   return (
     <div className="flex flex-wrap items-center justify-between gap-5 sm:gap-4 bg-white sm:py-4 m-auto sticky top-0 z-50">
       <div className="flex flex-col">
-        <p className="text-md sm:text-2xl font-semibold text-theme-blue">
-          Quilt Block Canvas
-        </p>
+        <p className="text-md sm:text-2xl font-semibold text-theme-blue">Quilt Block Canvas</p>
       </div>
 
       <BoardHeaderControls
@@ -43,9 +43,7 @@ function CanvasHeader({
             className={disabled ? "btn-save-disabled" : "btn-nav-blue"}
             onClick={onSaveDesign}
             disabled={disabled}
-            title={
-              hasShapes ? "Save current design" : "Add a shape before saving"
-            }
+            title={hasShapes ? "Save current design" : "Add a shape before saving"}
           >
             {isSaving ? "Saving…" : "Save Design"}
           </button>
@@ -64,6 +62,8 @@ function CanvasHeader({
         maxValue={24}
         onWidthChange={onWidthChange}
         onHeightChange={onHeightChange}
+        onZoomIn={onZoomIn}
+        onZoomOut={onZoomOut}
       />
       <button
         type="button"
@@ -78,9 +78,7 @@ function CanvasHeader({
           id="canvas-quick-reference"
           className="w-full rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-700 sm:text-sm"
         >
-          <div className="font-semibold text-theme-blue mb-2">
-            Keyboard & mouse shortcuts
-          </div>
+          <div className="font-semibold text-theme-blue mb-2">Keyboard & mouse shortcuts</div>
           <ul className="grid gap-2 sm:grid-cols-2">
             <li>
               <strong>Click</strong> select shape
