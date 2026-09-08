@@ -9,7 +9,6 @@ export default function QuiltBoardBlocks({
   renderedCellPixelSize,
   blockThumbnails,
   imageCache,
-  selectedBlockInstanceId,
   selectedBlockInstanceIds = [],
   onBlockClick,
   onBlockMove,
@@ -27,14 +26,26 @@ export default function QuiltBoardBlocks({
         const isSelected = selectedBlockInstanceIds.some(
           (selectedId) => String(selectedId) === String(block.instanceId),
         );
-        const dragBoundFunc = (pos) => {
-          const halfWidth = width / 2;
-          const halfHeight = height / 2;
 
-          const minX = boardX + halfWidth;
-          const maxX = boardX + boardWidth - halfWidth;
-          const minY = boardY + halfHeight;
-          const maxY = boardY + boardHeight - halfHeight;
+        const dragBoundFunc = (pos) => {
+          const rotation = ((Number(block.rotation ?? 0) % 360) + 360) % 360;
+          const radians = (rotation * Math.PI) / 180;
+
+          const unrotatedHalfWidth = width / 2;
+          const unrotatedHalfHeight = height / 2;
+
+          const rotatedHalfWidth =
+            Math.abs(Math.cos(radians)) * unrotatedHalfWidth +
+            Math.abs(Math.sin(radians)) * unrotatedHalfHeight;
+
+          const rotatedHalfHeight =
+            Math.abs(Math.sin(radians)) * unrotatedHalfWidth +
+            Math.abs(Math.cos(radians)) * unrotatedHalfHeight;
+
+          const minX = boardX + rotatedHalfWidth;
+          const maxX = boardX + boardWidth - rotatedHalfWidth;
+          const minY = boardY + rotatedHalfHeight;
+          const maxY = boardY + boardHeight - rotatedHalfHeight;
 
           return {
             x: Math.min(Math.max(pos.x, minX), maxX),
@@ -46,15 +57,15 @@ export default function QuiltBoardBlocks({
           const centerX = event.target.x();
           const centerY = event.target.y();
 
-          const relativeX = centerX - boardX - width / 2;
-          const relativeY = centerY - boardY - height / 2;
+          const topLeftX = centerX - boardX - width / 2;
+          const topLeftY = centerY - boardY - height / 2;
 
-          const nextCol = Math.round(relativeX / renderedCellPixelSize);
-          const nextRow = Math.round(relativeY / renderedCellPixelSize);
+          const nextCol = Math.round(topLeftX / renderedCellPixelSize);
+          const nextRow = Math.round(topLeftY / renderedCellPixelSize);
 
           onBlockMove?.(block.instanceId, nextRow, nextCol);
         };
-
+        
         return (
           <Group
             key={key}
