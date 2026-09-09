@@ -16,8 +16,9 @@ It is currently in demo stage and deployed on Vercel with Render db.
 ## Getting Started
 
 ```bash
-npm run dev:all
+npm run dev:all for localhost
 ```
+https://quiltbox.space
 
 ## Testing
 
