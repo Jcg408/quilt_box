@@ -1,115 +1,39 @@
-import { useState, useRef } from "react";
 import { Stage, Layer, Line } from "react-konva";
-import {
-  COLOR_PRESETS,
-  WIDTH_PRESETS,
-  STYLE_PRESETS,
-  SAMPLE_MARKS,
-  getSwatchClassName,
-  getToolToggleClassName,
-  getSamplePoints,
-  createStroke,
-  appendPointToStroke,
-} from "../../utils/freehandPresets";
+import { useFreehandCanvas } from "../../hooks/useFreehandCanvas";
+import { getSwatchClassName, getToolToggleClassName } from "../../utils/freehandPresets";
 
 function FreehandCanvas() {
-  const [tool, setTool] = useState("pen");
-  const [lines, setLines] = useState([]);
-  const [history, setHistory] = useState([]);
-  const [redoStack, setRedoStack] = useState([]);
-  const [strokeColor, setStrokeColor] = useState(COLOR_PRESETS[0].value);
-  const [strokeWidth, setStrokeWidth] = useState(WIDTH_PRESETS[1].value);
-  const [strokeStyle, setStrokeStyle] = useState(STYLE_PRESETS[0]);
-  const isDrawing = useRef(false);
-
-  const cloneLines = (items) => items.map((line) => ({ ...line, points: [...line.points] }));
-
-  const commitLines = (nextLines) => {
-    setHistory((prevHistory) => [...prevHistory, cloneLines(lines)]);
-    setRedoStack([]);
-    setLines(nextLines);
-  };
-
-  const handleMouseDown = (e) => {
-    isDrawing.current = true;
-
-    const stage = e.target.getStage();
-    const pos = stage.getPointerPosition();
-
-    if (!pos) return;
-
-    const newLine = createStroke({
-      tool,
-      strokeColor,
-      strokeWidth,
-      strokeStyle,
-      point: pos,
-    });
-
-    commitLines([...lines, newLine]);
-  };
-
-  const handleMouseMove = (e) => {
-    if (!isDrawing.current) return;
-
-    const stage = e.target.getStage();
-    const point = stage.getPointerPosition();
-
-    if (!point) return;
-
-    setLines((prevLines) => {
-      if (!prevLines.length) return prevLines;
-
-      const nextLines = [...prevLines];
-      const lastStrokeIndex = nextLines.length - 1;
-      nextLines[lastStrokeIndex] = appendPointToStroke(nextLines[lastStrokeIndex], point);
-
-      return nextLines;
-    });
-  };
-
-  const handleMouseUp = () => {
-    isDrawing.current = false;
-  };
-
-  const addSampleMark = (points, sampleIndex) => {
-    const sampleStroke = createStroke({
-      tool: "pen",
-      strokeColor,
-      strokeWidth,
-      strokeStyle,
-      point: {
-        x: getSamplePoints(points, sampleIndex)[0],
-        y: getSamplePoints(points, sampleIndex)[1],
-      },
-    });
-
-    sampleStroke.points = getSamplePoints(points, sampleIndex);
-    commitLines([...lines, sampleStroke]);
-  };
-
-  const handleUndo = () => {
-    if (!history.length) return;
-
-    const previousLines = history[history.length - 1];
-    setRedoStack((prevRedoStack) => [...prevRedoStack, cloneLines(lines)]);
-    setHistory((prevHistory) => prevHistory.slice(0, -1));
-    setLines(cloneLines(previousLines));
-  };
-
-  const handleRedo = () => {
-    if (!redoStack.length) return;
-
-    const restoredLines = redoStack[redoStack.length - 1];
-    setHistory((prevHistory) => [...prevHistory, cloneLines(lines)]);
-    setRedoStack((prevRedoStack) => prevRedoStack.slice(0, -1));
-    setLines(cloneLines(restoredLines));
-  };
-
-  const handleClearCanvas = () => {
-    if (!lines.length) return;
-    commitLines([]);
-  };
+  const {
+    tool,
+    setTool,
+    lines,
+    strokeColor,
+    setStrokeColor,
+    activeWidth,
+    minWidth,
+    maxWidth,
+    updateActiveWidth,
+    handleMouseDown,
+    handleMouseMove,
+    handleMouseUp,
+    addSampleMark,
+    handleUndo,
+    handleRedo,
+    handleClearCanvas,
+    history,
+    redoStack,
+    boardCursor,
+    cursorXHotspot,
+    cursorYHotspot,
+    colorPresets,
+    widthPresets,
+    stylePresets,
+    sampleMarks,
+    strokeStyle,
+    setStrokeStyle,
+    setEraserWidth,
+    setStrokeWidth,
+  } = useFreehandCanvas();
 
   return (
     <div className="grid min-h-screen w-screen place-items-center bg-theme-light-blue p-4">
@@ -126,7 +50,7 @@ function FreehandCanvas() {
 
           <div className="flex items-center gap-2">
             <span className="text-sm font-medium">Colors</span>
-            {COLOR_PRESETS.map((color) => (
+            {colorPresets.map((color) => (
               <button
                 key={color.id}
                 type="button"
@@ -138,13 +62,53 @@ function FreehandCanvas() {
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="text-sm font-medium">Width</span>
-            {WIDTH_PRESETS.map((width) => (
+            <span className="text-sm font-medium">
+              {tool === "eraser" ? "Eraser" : "Pen"} Width
+            </span>
+            <div className="flex items-center gap-2 rounded border border-slate-300 bg-white px-2 py-1">
+              <button
+                type="button"
+                onClick={() => updateActiveWidth(activeWidth - 2)}
+                className="h-6 w-6 rounded border border-slate-300 bg-slate-50 text-sm font-medium text-slate-700"
+                aria-label="Decrease width"
+              >
+                −
+              </button>
+              <input
+                type="range"
+                min={minWidth}
+                max={maxWidth}
+                step={1}
+                value={activeWidth}
+                onChange={(event) => updateActiveWidth(Number(event.target.value))}
+                className="h-2 w-24 accent-theme-blue"
+                aria-label={`${tool === "eraser" ? "Eraser" : "Pen"} width`}
+              />
+              <button
+                type="button"
+                onClick={() => updateActiveWidth(activeWidth + 2)}
+                className="h-6 w-6 rounded border border-slate-300 bg-slate-50 text-sm font-medium text-slate-700"
+                aria-label="Increase width"
+              >
+                +
+              </button>
+              <span className="min-w-8 text-right text-xs font-semibold text-slate-700">
+                {activeWidth}px
+              </span>
+            </div>
+            {widthPresets.map((width) => (
               <button
                 key={width.id}
                 type="button"
-                onClick={() => setStrokeWidth(width.value)}
-                className={getToolToggleClassName(strokeWidth === width.value)}
+                onClick={() => {
+                  if (tool === "eraser") {
+                    setEraserWidth(width.value);
+                    return;
+                  }
+
+                  setStrokeWidth(width.value);
+                }}
+                className={getToolToggleClassName(activeWidth === width.value)}
               >
                 {width.label}
               </button>
@@ -153,7 +117,7 @@ function FreehandCanvas() {
 
           <div className="flex items-center gap-2">
             <span className="text-sm font-medium">Style</span>
-            {STYLE_PRESETS.map((styleOption) => (
+            {stylePresets.map((styleOption) => (
               <button
                 key={styleOption.id}
                 type="button"
@@ -167,7 +131,7 @@ function FreehandCanvas() {
 
           <div className="flex items-center gap-2">
             <span className="text-sm font-medium">Samples</span>
-            {SAMPLE_MARKS.map((sample, sampleIndex) => (
+            {sampleMarks.map((sample, sampleIndex) => (
               <button
                 key={sample.id}
                 type="button"
@@ -206,7 +170,12 @@ function FreehandCanvas() {
           </div>
         </div>
 
-        <div className={`paper-board ${tool === "eraser" ? "cursor-cell" : "cursor-crosshair"}`}>
+        <div
+          className="paper-board"
+          style={{
+            cursor: `url(${boardCursor}) ${cursorXHotspot} ${cursorYHotspot}, crosshair`,
+          }}
+        >
           <Stage
             width={window.innerWidth - 80}
             height={window.innerHeight - 220}
@@ -219,21 +188,36 @@ function FreehandCanvas() {
             onTouchEnd={handleMouseUp}
           >
             <Layer>
-              {lines.map((line, i) => (
-                <Line
-                  key={`${line.tool}-${i}-${line.points.length}`}
-                  points={line.points}
-                  stroke={line.tool === "eraser" ? "#000000" : line.strokeColor}
-                  strokeWidth={line.strokeWidth}
-                  dash={line.tool === "eraser" ? [] : line.dash}
-                  tension={0.5}
-                  lineCap="round"
-                  lineJoin="round"
-                  globalCompositeOperation={
-                    line.tool === "eraser" ? "destination-out" : "source-over"
-                  }
-                />
-              ))}
+              {lines.map((line, i) => {
+                if (line.tool === "eraser") {
+                  return (
+                    <Line
+                      key={`${line.tool}-${i}-${line.points.length}`}
+                      points={line.points}
+                      stroke="black"
+                      strokeWidth={line.strokeWidth}
+                      tension={0.5}
+                      lineCap="round"
+                      lineJoin="round"
+                      globalCompositeOperation="destination-out"
+                    />
+                  );
+                }
+
+                return (
+                  <Line
+                    key={`${line.tool}-${i}-${line.points.length}`}
+                    points={line.points}
+                    stroke={line.strokeColor}
+                    strokeWidth={line.strokeWidth}
+                    dash={line.dash}
+                    tension={0.5}
+                    lineCap="round"
+                    lineJoin="round"
+                    globalCompositeOperation="source-over"
+                  />
+                );
+              })}
             </Layer>
           </Stage>
         </div>

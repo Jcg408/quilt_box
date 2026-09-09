@@ -41,6 +41,51 @@ export const getSwatchClassName = (color, isSelected) => {
   ].join(" ");
 };
 
+export const getPenCursor = (size = 12) => {
+  const radius = Math.max(1, Math.ceil(size / 2));
+  const diameter = Math.max(6, radius * 2 + 2);
+  const center = diameter / 2;
+
+  const svg = `
+    <svg xmlns="http://www.w3.org/2000/svg" width="${diameter}" height="${diameter}" viewBox="0 0 ${diameter} ${diameter}">
+      <circle cx="${center}" cy="${center}" r="${radius}" fill="black" />
+    </svg>
+  `;
+
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+};
+
+export const getPenCursorHotspot = (size = 12) => {
+  const radius = Math.max(1, Math.ceil(size / 2));
+  const diameter = Math.max(6, radius * 2 + 2);
+
+  return {
+    x: diameter / 2,
+    y: diameter / 2,
+  };
+};
+
+export const getEraserCursorSvg = (size = 18) => {
+  const minimumSize = Math.max(24, size + 8);
+  const radius = Math.max(4, size / 2);
+  const center = minimumSize / 2;
+
+  return `
+    <svg xmlns="http://www.w3.org/2000/svg" width="${minimumSize}" height="${minimumSize}" viewBox="0 0 ${minimumSize} ${minimumSize}">
+      <circle cx="${center}" cy="${center}" r="${radius}" fill="none" stroke="#ef4444" stroke-width="1.5" />
+      <circle cx="${center}" cy="${center}" r="${Math.max(2, radius - 1)}" fill="none" stroke="white" stroke-width="1" />
+    </svg>
+  `;
+};
+
+export const getCanvasCursor = (tool, size) => {
+  if (tool === "eraser") {
+    return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(getEraserCursorSvg(size))}`;
+  }
+
+  return getPenCursor(size);
+};
+
 export const getToolToggleClassName = (isActive) => {
   return `tool-toggle ${isActive ? "tool-toggle--active" : "tool-toggle--inactive"}`;
 };
@@ -57,7 +102,7 @@ export const createStroke = ({ tool, strokeColor, strokeWidth, strokeStyle, poin
   tool,
   points: [point.x, point.y],
   strokeColor: tool === "eraser" ? "#000000" : strokeColor,
-  strokeWidth: tool === "eraser" ? strokeWidth * 2 : strokeWidth,
+  strokeWidth,
   dash: tool === "eraser" ? [] : strokeStyle.dash,
 });
 

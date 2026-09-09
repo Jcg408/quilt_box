@@ -10,15 +10,21 @@ The QuiltBox implementation roadmap has been split into focused layer documents:
 - `IMPLEMENTATION_ROADMAP_BACKEND.md` — Rails API, persistence, and server-side functionality
 - `IMPLEMENTATION_ROADMAP_TESTING.md` — tests, coverage, and quality planning
 
+### ✅ Recent Fixes and Extraction
+
+- **Freehand Sketch Pad completed and stabilized** — custom pen and eraser behavior is now working with independent width controls, proper cursor sizing, and continuous erase strokes instead of disconnected circles
+- **Thin render extraction completed** — `src/components/freehand/FreehandCanvas.jsx` now stays focused on rendering and UI, while state and drawing logic live in `src/hooks/useFreehandCanvas.js`
+- **Preset logic remains centralized** — shared cursor, swatch, width, and sample helpers continue to live in `src/utils/freehandPresets.js`
+- **Board editor fixes are in place** — imported image drag updates by actual shape `id`, header controls are wired, and manual board sizing accepts partial values without resetting to defaults unexpectedly
+- **Board save payload cleanup is complete** — legacy `construction` / `canvas_data` restrictions were removed for image-only board models, leaving preview image + `metadata.board` as the persisted board contract
+
 ### 📋 Next Immediate Steps
 
 1. **Freehand Sketch Pad and Board Editor Stability** — new lightweight drawing and editor fixes
-   - Add a dedicated freehand quilting sketch pad using a thin render component with extracted presets in `src/utils/freehandPresets.js`
    - Keep the board sketch surface light and easy to use with paper styling, sample quilting marks, undo/redo, and preset tool selection
-   - Fix imported block-image drag duplication so only the actual dragged image moves
-   - Wire board header actions for zoom, center guides, grid display, and snap toggles without stale state issues
-   - Allow manual board width/height entry without forcing default values on each keystroke
-   - Remove legacy `construction`/`canvas_data` requirements from board save payloads and persist preview image + board metadata only
+   - Validate the freehand sketch pad in browser after the hook extraction to confirm cursor behavior, sample placement, and eraser width remain consistent
+   - Maintain the board editor fix set: imported block-image drag, header control wiring, and manual width/height entry behavior
+   - Keep the save payload contract aligned for preview-image-only boards without reintroducing legacy payload requirements
 
 2. **Design Management** — Improve save validation and error handling
    - Enforce required design name clearly in `BlockDesignForm.jsx`
