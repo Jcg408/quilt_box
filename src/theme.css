@@ -18,9 +18,9 @@
   }
 
   .paper-board {
-    @apply overflow-hidden rounded-xl border border-theme-blue p-3 shadow-sm;
-    background-image: linear-gradient(var(--color-paper-grid) 1px, transparent 1px), linear-gradient(90deg, var(--color-paper-grid) 1px, transparent 1px), radial-gradient(circle at center, var(--color-paper-glow), rgba(247,243,238,0.9));
-    background-size: 24px 24px, 24px 24px, 100% 100%;
+    @apply overflow-hidden rounded-xl border border-slate-200 bg-white p-3 shadow-sm;
+    background-image: linear-gradient(rgba(15, 23, 42, 0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(15, 23, 42, 0.06) 1px, transparent 1px);
+    background-size: 24px 24px;
     background-position: center;
   }
 

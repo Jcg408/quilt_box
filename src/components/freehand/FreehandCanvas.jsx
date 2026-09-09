@@ -113,8 +113,8 @@ function FreehandCanvas() {
 
   return (
     <div className="grid min-h-screen w-screen place-items-center bg-theme-light-blue p-4">
-      <div className="w-full max-w-5xl rounded-xl border border-theme-blue bg-white p-4 shadow-sm">
-        <div className="mb-4 flex flex-wrap items-center gap-2 rounded-md border border-theme-blue bg-theme-paper p-3 text-theme-blue">
+      <div className="w-full max-w-5xl rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div className="mb-4 flex flex-wrap items-center gap-2 rounded-md border border-slate-200 bg-[#a2cee5] p-3 text-theme-blue">
           <select
             value={tool}
             onChange={(e) => setTool(e.target.value)}
