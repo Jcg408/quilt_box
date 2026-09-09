@@ -2,7 +2,7 @@
 
 ## Current Status
 
-**Last Updated:** July 31, 2026
+**Last Updated:** September 9, 2026
 
 This document captures the backend architecture, Rails API, persistence model, and server-side integration for QuiltBox.
 
@@ -35,11 +35,12 @@ This document captures the backend architecture, Rails API, persistence model, a
 - Added `/api/v1/user` PATCH endpoint for updating current user metadata
 - Updated Quilt Design List/Gallery API support for listing, metadata, and design retrieval in the new gallery workflow
 - `railsAPI/config/database.yml` configured to use `dotenv` with `quilt_box` database
-- Save/load path for frontend designs with proper persistence and thumbnail association
+- Save/load path for frontend designs with proper persistence and thumbnail association- ✅ Board design save compatibility for preview-image-only models, including `metadata.board` payloads without legacy `construction` or `canvas_data` requirements- Added support for board-only design saves that store preview images and board metadata without requiring legacy `construction` or shape-level `canvas_data` payloads
 
 ### 🛠 Ready to Build
 
 - QuiltDesign API contract and serializer validation for the new Quilt editor payload
+- Board design save contract cleanup to accept preview-image-based models with `metadata.board` and no legacy `construction` requirement
 - Export generation service and file streaming endpoints
 - Auto-save endpoint / draft persistence strategy
 - Improved backend logging and diagnostics for save failures

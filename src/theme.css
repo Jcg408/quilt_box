@@ -1,7 +1,11 @@
 @theme {
   --color-theme-background: #E9E2D2;
   --color-theme-blue: #0c4d70;
-  --color-theme-light-blue: #1a7aa3;
+  --color-theme-medium-blue: #1a7aa3;
+  --color-theme-light-blue: #b7d9f13c;
+  --color-theme-paper: #fcfcfc;
+  --color-paper-grid: rgba(12,77,112,0.04);
+  --color-paper-glow: rgba(255,255,255,0.35);
   --color-theme-red: #912d37;
   --color-hover-blue: #0877b2;
   --color-hover-red: #c82333;
@@ -11,6 +15,69 @@
   --color-get-started: #0d7eddd9;
   --color-disable-gray: #d9dadb;
   --color-theme-gray: #ededed;
+  }
+
+  .paper-board {
+    @apply overflow-hidden rounded-xl border border-theme-blue p-3 shadow-sm;
+    background-image: linear-gradient(var(--color-paper-grid) 1px, transparent 1px), linear-gradient(90deg, var(--color-paper-grid) 1px, transparent 1px), radial-gradient(circle at center, var(--color-paper-glow), rgba(247,243,238,0.9));
+    background-size: 24px 24px, 24px 24px, 100% 100%;
+    background-position: center;
+  }
+
+  .swatch-button {
+    @apply h-7 w-7 rounded-full border-2 transition;
+  }
+
+  .swatch-button--selected {
+    @apply border-theme-blue;
+  }
+
+  .swatch-button--unselected {
+    @apply border-slate-300;
+  }
+
+  .swatch-ink {
+    @apply bg-[#111827];
+  }
+
+  .swatch-blue {
+    @apply bg-[#1d4ed8];
+  }
+
+  .swatch-teal {
+    @apply bg-[#0f766e];
+  }
+
+  .swatch-rust {
+    @apply bg-[#b45309];
+  }
+
+  .swatch-red {
+    @apply bg-[#b91c1c];
+  }
+
+  .swatch-purple {
+    @apply bg-[#7c3aed];
+  }
+
+  .tool-toggle {
+    @apply rounded border px-2 py-1 text-xs font-medium;
+  }
+
+  .tool-toggle--active {
+    @apply border-theme-blue bg-[#dbeafe] text-theme-blue;
+  }
+
+  .tool-toggle--inactive {
+    @apply border-slate-300 bg-white text-theme-blue;
+  }
+
+  .cursor-cell {
+    cursor: cell;
+  }
+
+  .cursor-crosshair {
+    cursor: crosshair;
   }
 
   .btn-nav-blue {

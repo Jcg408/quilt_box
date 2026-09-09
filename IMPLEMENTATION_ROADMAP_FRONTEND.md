@@ -2,7 +2,7 @@
 
 ## Current Status
 
-**Last Updated:** August 24, 2026
+**Last Updated:** September 9, 2026
 
 This document captures the client-side implementation status for the QuiltBox editor, UI, and frontend integration with the Rails API.
 
@@ -23,6 +23,7 @@ This document captures the client-side implementation status for the QuiltBox ed
 - ✅ Undo functionality with history management
 - ✅ Save/load UI wired to Rails API
 - ✅ Design gallery browsing, edit, and delete flows
+- ✅ Lightweight freehand quilting sketch pad with paper-style board, sample marks, undo/redo, preset colors, line styles, and extracted preset helper logic in `src/utils/freehandPresets.js`
 - ✅ New separate Quilt editor scaffold in `src/components/quilt-editor` with responsive inch-based board rendering, saved-block placement, and active multi-block editing controls
 - ✅ Refactored `QuiltBoard.jsx` into modular render-only board components plus `useBoardImageCache` for consistent preload behavior
 - ✅ Block selection, deselection, and drag-to-move support for existing saved blocks
@@ -67,6 +68,10 @@ This document captures the client-side implementation status for the QuiltBox ed
 - Updated color history to save only after picker interaction completes, preventing intermediate palette changes from polluting history
 - Added dedicated Quilt design save flow with a separate Quilt save form, Quilt API client, and Rails-compatible `layout_matrix` payload
 - Improved save error messaging for designs to surface backend validation details
+- Fixed imported block-image drag duplication so the dragged block image updates by its actual `id` instead of stale selection state
+- Wired board header actions for zoom, center guides, grid mode, and snap toggles without stale callback behavior
+- Added manual board width/height inputs that accept partial entry and validate/clamp values on commit without forcing defaults during typing
+- Removed legacy board save validation that required `construction`/`canvas_data` for image-only board models and kept the payload to preview image + `metadata.board`
 - Shape actions panel with undo, copy, paste, delete, flip, and layer ordering
 - Fabric fill controls: swatch selection, scale, offset, and drag reposition mode
 - Added fabric swatch page navigation button to open the block design canvas directly
@@ -81,6 +86,8 @@ This document captures the client-side implementation status for the QuiltBox ed
 - Error banner design for save failures and validation feedback (deferred until UX is decided)
 - Verify Quilt editor save/load roundtrip and backend `layout_matrix` persistence contract
 - Merge quilt board behavior with backend persistence and save/load flow
+- Validate freehand sketch pad behavior in browser: sample mark placement, undo/redo, eraser, and color preset selection
+- Confirm image-only board save semantics with preview image and `metadata.board` persisted without legacy payload dependencies
 
 - Export to PNG/SVG
 - Import / Export .pdf and .txt files
