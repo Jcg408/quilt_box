@@ -35,6 +35,7 @@ export default function EditorCanvas({
     updateShapeById,
     fillDragMode,
     saveMessage,
+    zoom,
   } = useBlockEditorContext();
 
   const selectedPathShape =
@@ -73,6 +74,7 @@ export default function EditorCanvas({
           ref={stageRef}
           width={canvasWidth}
           height={canvasHeight}
+          scale={{ x: zoom, y: zoom }}
           className="konva-stage"
           onMouseDown={handleDeselect}
           onTouchStart={handleDeselect}
