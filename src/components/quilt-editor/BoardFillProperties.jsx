@@ -69,7 +69,7 @@ export default function BoardFillProperties({
       <div className="pt-3">
         <button
           type="button"
-          className="inline-flex items-center rounded-sm bg-theme-blue px-3 py-1 text-xs font-semibold text-white hover:bg-theme-light-blue disabled:opacity-50"
+          className="inline-flex items-center rounded-sm bg-theme-blue px-3 py-1 text-xs font-semibold text-white hover:bg-theme-medium-blue disabled:opacity-50"
           onClick={() => {
             if (cellFillType === "color") {
               addToColorHistory(cellFillColor);
@@ -216,7 +216,7 @@ export default function BoardFillProperties({
             <div className="mt-1.5">
               <button
                 type="button"
-                className="flex py-1 px-2 rounded-sm text-xs font-semibold text-white bg-theme-blue hover:bg-theme-light-blue"
+                className="flex py-1 px-2 rounded-sm text-xs font-semibold text-white bg-theme-blue hover:bg-theme-mediium-blue"
                 onClick={clearColorHistory}
               >
                 Clear recent colors

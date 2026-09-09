@@ -19,7 +19,7 @@ function LandingPageAuthActions({ onOpenAuthDialog }) {
         >
           Log Out
         </button>
-        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-linear-to-br from-theme-blue to-theme-light-blue text-sm font-semibold text-white">
+        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-linear-to-br from-theme-blue to-theme-medium-blue text-sm font-semibold text-white">
           {user.first_initial + user.last_initial ||
             user.email?.charAt(0) ||
             "U"}

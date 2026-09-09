@@ -8,12 +8,16 @@ import {
 import { cycleGridMode as cycleGridModeHelper } from "../utils/gridHelpers.js";
 import { zoomValueByDirection } from "../utils/zoomHelpers.js";
 
+const MIN_STAGE_ZOOM = 0.5;
+const MAX_STAGE_ZOOM = 2;
+
 export function useCanvasState() {
   const [canvasWidth, setCanvasWidth] = useState(DEFAULT_CANVAS_SIZE * PIXELS_PER_INCH);
   const [canvasHeight, setCanvasHeight] = useState(DEFAULT_CANVAS_SIZE * PIXELS_PER_INCH);
   const [gridMode, setGridMode] = useState("full");
   const [snapToGrid, setSnapToGrid] = useState(false);
   const [showCenterGuides, setShowCenterGuides] = useState(false);
+  const [zoom, setZoom] = useState(1);
 
   const handleWidthChange = (e) => {
     const inches = parseFloat(e.target.value) || DEFAULT_CANVAS_SIZE;
@@ -40,33 +44,11 @@ export function useCanvasState() {
   };
 
   const onZoomIn = () => {
-    setCanvasWidth(
-      (currentWidth) =>
-        zoomValueByDirection(currentWidth / PIXELS_PER_INCH, 1, MIN_CANVAS_SIZE, MAX_CANVAS_SIZE) *
-        PIXELS_PER_INCH,
-    );
-    setCanvasHeight(
-      (currentHeight) =>
-        zoomValueByDirection(currentHeight / PIXELS_PER_INCH, 1, MIN_CANVAS_SIZE, MAX_CANVAS_SIZE) *
-        PIXELS_PER_INCH,
-    );
+    setZoom((current) => zoomValueByDirection(current, 1, MIN_STAGE_ZOOM, MAX_STAGE_ZOOM));
   };
 
   const onZoomOut = () => {
-    setCanvasWidth(
-      (currentWidth) =>
-        zoomValueByDirection(currentWidth / PIXELS_PER_INCH, -1, MIN_CANVAS_SIZE, MAX_CANVAS_SIZE) *
-        PIXELS_PER_INCH,
-    );
-    setCanvasHeight(
-      (currentHeight) =>
-        zoomValueByDirection(
-          currentHeight / PIXELS_PER_INCH,
-          -1,
-          MIN_CANVAS_SIZE,
-          MAX_CANVAS_SIZE,
-        ) * PIXELS_PER_INCH,
-    );
+    setZoom((current) => zoomValueByDirection(current, -1, MIN_STAGE_ZOOM, MAX_STAGE_ZOOM));
   };
 
   return {
@@ -75,6 +57,7 @@ export function useCanvasState() {
     gridMode,
     snapToGrid,
     showCenterGuides,
+    zoom,
     handleWidthChange,
     handleHeightChange,
     cycleGridMode,
@@ -87,5 +70,6 @@ export function useCanvasState() {
     setGridMode,
     setSnapToGrid,
     setShowCenterGuides,
+    setZoom,
   };
 }

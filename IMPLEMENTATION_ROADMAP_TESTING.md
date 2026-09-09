@@ -2,7 +2,7 @@
 
 ## Current Status
 
-**Last Updated:** August 24, 2026
+**Last Updated:** September 9, 2026
 
 This document captures the testing strategy, current coverage, and follow-up quality tasks for QuiltBox.
 
@@ -19,14 +19,20 @@ This document captures the testing strategy, current coverage, and follow-up qua
 
 ### 📋 Next Immediate Testing Steps
 
-1. **Save / Validation Coverage**
+1. **Board Editor and Freehand Sketch Coverage**
+   - Add UI tests for imported block-image drag behavior and duplicate-drag regressions
+   - Cover board header actions for zoom, center guides, grid mode, and snap toggles
+   - Validate manual board width/height entry accepts numeric input and clamps values only on commit
+   - Add contract tests for board-only save payloads that use preview image + `metadata.board` without legacy `construction` or `canvas_data`
+   - Validate the lightweight freehand sketch pad interactions: sample placement, undo/redo, eraser behavior, and preset selection
+
+2. **Save / Validation Coverage**
    - Add tests for frontend save form validation and backend error rendering
    - Cover design save/update failure cases and UI error display
    - Add request/serializer tests for backend `DesignPayloadSerializer` and canvas shape schema validation
    - Add coverage for the new Quilt editor load/save flow and `layout_matrix` contract
 
-
-2. **Export Workflow Tests**
+3. **Export Workflow Tests**
    - Add unit tests for client-side PNG/SVG export helpers when implemented
    - Add request specs for backend export endpoints once implemented
 
