@@ -53,6 +53,49 @@ const getShapeFallbackBoundingBox = (shape) => {
 
   return { x: shape.x, y: shape.y, width: 0, height: 0 };
 };
+const getShapeWorldBounds = (shape) => {
+  if (shape.width !== undefined && shape.height !== undefined) {
+    return {
+      minX: shape.x,
+      minY: shape.y,
+      maxX: shape.x + shape.width,
+      maxY: shape.y + shape.height,
+    };
+  }
+
+  if (shape.radius !== undefined) {
+    const diameter = shape.radius * 2;
+    return {
+      minX: shape.x - shape.radius,
+      minY: shape.y - shape.radius,
+      maxX: shape.x + shape.radius,
+      maxY: shape.y + shape.radius,
+    };
+  }
+
+  if (shape.points && Array.isArray(shape.points) && shape.points.length > 0) {
+    const xs = shape.points.filter((_, index) => index % 2 === 0);
+    const ys = shape.points.filter((_, index) => index % 2 === 1);
+    const minX = Math.min(...xs);
+    const maxX = Math.max(...xs);
+    const minY = Math.min(...ys);
+    const maxY = Math.max(...ys);
+
+    return {
+      minX: shape.x + minX,
+      minY: shape.y + minY,
+      maxX: shape.x + maxX,
+      maxY: shape.y + maxY,
+    };
+  }
+
+  return {
+    minX: shape.x,
+    minY: shape.y,
+    maxX: shape.x,
+    maxY: shape.y,
+  };
+};
 
 const getNodeBoundingBox = (node) => {
   return node.getClientRect({
@@ -72,13 +115,12 @@ const getSelectionBounds = (selectedIds, shapes, shapeRefs) => {
     const shape = shapes.find((s) => s.id === selectedId);
     if (!shape) return;
 
-    const node = shapeRefs?.current?.[selectedId];
-    const box = node ? getNodeBoundingBox(node) : getShapeFallbackBoundingBox(shape);
+    const box = getShapeWorldBounds(shape);
 
-    minX = Math.min(minX, box.x);
-    minY = Math.min(minY, box.y);
-    maxX = Math.max(maxX, box.x + box.width);
-    maxY = Math.max(maxY, box.y + box.height);
+    minX = Math.min(minX, box.minX);
+    minY = Math.min(minY, box.minY);
+    maxX = Math.max(maxX, box.maxX);
+    maxY = Math.max(maxY, box.maxY);
   });
 
   if (minX === Infinity) {
@@ -96,8 +138,15 @@ const clampMovement = (dx, dy, selectedIds, shapes, shapeRefs, canvasWidth, canv
   const bounds = getSelectionBounds(selectedIds, shapes, shapeRefs);
   if (!bounds) return { dx, dy };
 
-  const clampedDx = Math.min(Math.max(dx, -bounds.minX), canvasWidth - bounds.maxX);
-  const clampedDy = Math.min(Math.max(dy, -bounds.minY), canvasHeight - bounds.maxY);
+  const clampedDx = Math.min(
+    Math.max(dx, -bounds.minX),
+    canvasWidth - bounds.maxX,
+  );
+
+  const clampedDy = Math.min(
+    Math.max(dy, -bounds.minY),
+    canvasHeight - bounds.maxY,
+  );
 
   return { dx: clampedDx, dy: clampedDy };
 };

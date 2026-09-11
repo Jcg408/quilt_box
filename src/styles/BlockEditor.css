@@ -176,11 +176,6 @@
   overflow: auto;
 }
 
-.toolbar {
-  align-self: flex-start;
-}
-
-
 .canvas-wrapper {
   background-color: white;
   border-radius: 8px;
