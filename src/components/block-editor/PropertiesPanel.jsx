@@ -4,6 +4,7 @@ import { useColorManagement } from "../../hooks/useColorManagement.js";
 import { useShapeDimensions } from "../../hooks/useShapeDimensions.js";
 import { useImportImages } from "../../hooks/useImportImages.js";
 import { useBlockEditorContext } from "../../contexts/BlockEditorContext.jsx";
+import CustomHint from "../ui/CustomHint.jsx"
 import PanelNavigation from "./PanelNavigation.jsx";
 import ShapeActions from "./ShapeActions.jsx";
 import ShapeProperties from "./ShapeProperties.jsx";
@@ -54,28 +55,15 @@ function PropertiesPanel() {
   const effectiveActiveTab = selectedShape ? activeTab : "properties";
 
   return (
-    <div className="properties-panel">
-      <div className="properties-panel-header">
-        <div className="properties-title-row">
-          <h3 className="sm:mb-2 text-center text-sm sm:text-xl font-semibold text-theme-blue underline">
+    <div className="properties-panel" id="properties">
+      <div>
+        <div className="flex justify-center mb-3 gap-2">
+          <h3 className="text-center text-sm sm:text-xl font-semibold text-theme-blue underline">
             Shape Editor
           </h3>
+          <CustomHint />
         </div>
-        <div className="flex-1 w-full rounded-2xl border border-slate-200 bg-slate-50 p-4 text-xs text-theme-blue mb-3">
-          <p className="mb-2 text-sm font-semibold text-theme-blue">
-            Customize using Shape Properties & Shape Actions.
-          </p>
-          <p className="text-slate-700">
-            For customization tips and guides, visit{" "}
-            <Link
-              to="/library/how-to"
-              className="inline-block text-theme-blue font-semibold hover:text-hover-blue underline"
-            >
-              How to create a custom shape
-            </Link>{" "}
-            in the 'How To...' section.
-          </p>
-        </div>
+        
         <PanelNavigation
           activeTab={effectiveActiveTab}
           onTabChange={setActiveTab}

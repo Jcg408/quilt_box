@@ -1,10 +1,10 @@
 function PanelNavigation({ activeTab, onTabChange, disabled = false }) {
   const getButtonClasses = (isActive) => {
     if (disabled) {
-      return "flex-1 min-w-[120px] rounded-xl border px-3 py-2 text-center text-sm font-semibold transition bg-slate-100 text-slate-500 border-slate-200 opacity-70 cursor-not-allowed";
+      return "flex-1 min-w-[120px] rounded border sm:px-2 sm:py-1 text-center text-sm font-semibold transition bg-slate-100 text-slate-500 border-slate-200 opacity-70 cursor-not-allowed";
     }
 
-    return `flex-1 min-w-[120px] rounded-xl border px-3 py-2 text-center text-sm font-semibold transition ${
+    return `flex-1 min-w-[120px] rounded border sm:px-2 py-1 text-center text-sm font-semibold transition ${
       isActive
         ? "bg-theme-blue text-white border-theme-blue"
         : "bg-slate-100 text-slate-700 border-slate-300 hover:bg-slate-200"

@@ -6,7 +6,7 @@ function ShapeProperties(props) {
   const { selectedShape, selectedCount } = props;
   if (!selectedShape) {
     return (
-      <div className="py-10">
+      <div className="py-3">
         {selectedCount > 1 ? (
           <p className="rounded-3xl border border-theme-blue bg-slate-100 p-5 text-center text-theme-blue font-semibold">
             {selectedCount} shapes selected
@@ -16,7 +16,7 @@ function ShapeProperties(props) {
             </small>
           </p>
         ) : (
-          <p className="text-center text-slate-500 italic py-10">
+          <p className="text-center text-slate-500 italic">
             Select a shape to edit its properties
           </p>
         )}
@@ -25,7 +25,7 @@ function ShapeProperties(props) {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <FillProperties {...props} />
       <StrokeProperties {...props} />
       <SizeProperties {...props} />
