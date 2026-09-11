@@ -56,7 +56,7 @@ function PropertiesPanel() {
 
   return (
     <div className="properties-panel" id="properties">
-      <div className="mt-4">
+      <div>
         <div className="flex justify-center mb-3 gap-2">
           <h3 className="text-center text-sm sm:text-xl font-semibold text-theme-blue underline">
             Shape Editor

@@ -118,7 +118,7 @@
   }
 
   .properties-panel {
-    @apply flex flex-col h-fit mt-3 rounded-xl bg-white p-5 border border-slate-200 md:min-w-82.5 md:max-w-[320px] md:border-l md:border-t-0 md:p-5
+    @apply flex flex-col h-fit mt-3 mx-3 rounded-xl bg-white p-3 border border-slate-200 md:min-w-82.5 md:max-w-[320px] md:border-l md:border-t-0 md:p-5
   }
 
   .btn-fill-type {
