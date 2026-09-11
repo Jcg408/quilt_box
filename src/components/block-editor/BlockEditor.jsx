@@ -222,7 +222,7 @@ function BlockEditor() {
   const handleEditorMouseDown = (e) => {
     const isCanvasClick = e.target.closest(".konva-stage") || e.target.tagName === "CANVAS";
     const isToolbarClick = e.target.closest(".toolbar");
-    const isPropertiesPanelClick = e.target.closest(".properties-panel");
+    const isPropertiesPanelClick = e.target.closest("#properties");
 
     if (!isCanvasClick && !isToolbarClick && !isPropertiesPanelClick) {
       clearSelection();
