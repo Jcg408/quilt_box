@@ -4,6 +4,7 @@ import { ShapeRenderer } from "./ShapeRenderer";
 import PathAnchorEditor from "./PathAnchorEditor";
 import GridRenderer from "./GridRenderer";
 import { TRANSFORMER_CONFIG } from "../../utils/constants.js";
+import { useBoardViewportPan } from "../../hooks/useBoardViewportPan.js";
 
 export default function EditorCanvas({
   stageRef,
@@ -38,11 +39,19 @@ export default function EditorCanvas({
     zoom,
   } = useBlockEditorContext();
 
+  const { viewportRef, stagePosition, canPan, handleStageDragEnd } = useBoardViewportPan({
+    canvasWidth,
+    canvasHeight,
+    zoom,
+    pathEditMode,
+    transformingIds,
+  });
+
   const selectedPathShape =
     (pathEditMode || pathAddMode) && selectedShape?.type === "path" ? selectedShape : null;
 
   return (
-    <div className="canvas-area">
+    <div className="canvas-area" ref={viewportRef}>
       {saveMessage && (
         <div
           className={`save-status-banner ${
@@ -75,9 +84,13 @@ export default function EditorCanvas({
           width={canvasWidth}
           height={canvasHeight}
           scale={{ x: zoom, y: zoom }}
+          x={stagePosition.x}
+          y={stagePosition.y}
+          draggable={canPan}
           className="konva-stage"
           onMouseDown={handleDeselect}
           onTouchStart={handleDeselect}
+          onDragEnd={handleStageDragEnd}
         >
           <Layer>
             <GridRenderer
