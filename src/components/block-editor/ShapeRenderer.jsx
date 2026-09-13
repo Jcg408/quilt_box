@@ -172,12 +172,15 @@ export function ShapeRenderer({
     if (!pointer) return;
 
     const { startX, startY, offsetX, offsetY } = dragPatternRef.current;
+    const deltaX = pointer.x - startX;
+    const deltaY = pointer.y - startY;
+
     updateShapeById(
       shape.id,
       {
         fillPatternOffset: {
-          x: offsetX + pointer.x - startX,
-          y: offsetY + pointer.y - startY,
+          x: offsetX - deltaX,
+          y: offsetY - deltaY,
         },
       },
       { saveHistory: false },
