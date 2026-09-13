@@ -9,6 +9,8 @@ import FabricCalculator from "./components/landing/library/FabricCalculator.jsx"
 import FabricSwatches from "./components/landing/library/FabricSwatches.jsx";
 import ReferenceMaterials from "./components/landing/library/ReferenceMaterials.jsx";
 import HowTo from "./components/landing/library/HowTo.jsx";
+import CustomizeShapesGuide from "./components/landing/library/CustomizeShapesGuide.jsx";
+import DraggingFabricGuide from "./components/landing/library/DraggingFabricGuide.jsx";
 import ResetPasswordPage from "./components/landing/ResetPasswordPage";
 import BlockEditor from "./components/block-editor/BlockEditor";
 import QuiltEditor from "./components/quilt-editor/QuiltEditor";
@@ -24,16 +26,12 @@ function App() {
           <Route path="/reset-password" element={<ResetPasswordPage />} />
           <Route path="/block-designs" element={<BlockDesignsPage />} />
           <Route path="/quilt-designs" element={<QuiltDesignsPage />} />
-          <Route
-            path="/library/fabric-calculator"
-            element={<FabricCalculator />}
-          />
+          <Route path="/library/fabric-calculator" element={<FabricCalculator />} />
           <Route path="/library/fabric-swatches" element={<FabricSwatches />} />
-          <Route
-            path="/library/reference-materials"
-            element={<ReferenceMaterials />}
-          />
+          <Route path="/library/reference-materials" element={<ReferenceMaterials />} />
           <Route path="/library/how-to" element={<HowTo />} />
+          <Route path="/library/how-to/customize-shapes" element={<CustomizeShapesGuide />} />
+          <Route path="/library/how-to/dragging-fabric-image" element={<DraggingFabricGuide />} />
           <Route path="/block-editor" element={<BlockEditor />} />
           <Route path="/block-editor/:designId" element={<BlockEditor />} />
           <Route path="/quilt-editor" element={<QuiltEditor />} />

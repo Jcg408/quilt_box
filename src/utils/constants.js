@@ -9,7 +9,7 @@ export const MAX_CANVAS_SIZE = 24;
 export const DEFAULT_CANVAS_SIZE = 4;
 
 // Default colors
-export const DEFAULT_FILL_COLOR = "transparent";
+export const DEFAULT_FILL_COLOR = "#ffffff";
 export const DEFAULT_STROKE_COLOR = "#0c4d70";
 export const DEFAULT_STROKE_WIDTH = 1;
 

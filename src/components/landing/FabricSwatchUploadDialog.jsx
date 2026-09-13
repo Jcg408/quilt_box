@@ -72,45 +72,64 @@ function FabricSwatchUploadDialog({
             <h2 className="text-2xl font-semibold text-slate-900">
               {isEditMode ? "Edit Fabric Swatch" : "Upload Fabric Swatch"}
             </h2>
-            <p className="mt-2 text-sm text-slate-600">
-              {isEditMode
-                ? "Update the swatch details or replace the image. Leave the file field empty to keep the current image."
-                : "Add a name, description, and optional tags before importing your fabric sample."}
-            </p>
           </div>
           <button
             type="button"
-            className="rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 transition hover:bg-slate-100"
+            className="rounded-xl border border-slate-200 bg-white px-2 py-2 text-sm text-slate-700 transition hover:bg-slate-100"
             onClick={onClose}
           >
-            Close
+            X
           </button>
         </div>
 
+        <div className="mb-4 rounded-2xl border border-sky-200 bg-sky-50 p-4 text-sm leading-6 text-slate-700">
+          <p className="mb-2 font-semibold text-slate-900">Recommended image import</p>
+          <ul className="list-disc pl-5">
+            <li>Use a large, seamless fabric tile image for best pattern results.</li>
+            <li>Best size: 1200 x 1200 px or larger, or a square image around 1500 px.</li>
+            <li>PNG with a transparent or white background is preferred.</li>
+            <li>Use a clean fabric repeat with no black background baked into the image.</li>
+            <li>
+              Small or distorted images can appear offset, stretched, or show dark areas behind the
+              fabric.
+            </li>
+          </ul>
+        </div>
+
         <form onSubmit={handleSubmit} className="grid gap-5">
-          <label className="grid gap-2 text-sm font-semibold text-slate-700">
+          <label className="inline-block gap-2 text-sm font-semibold text-slate-700">
             {isEditMode ? "Replace image file" : "Image file"}
             {isEditMode ? (
               <span className="text-xs text-slate-500">
                 Optional — leave blank to keep existing image.
               </span>
             ) : (
-              <span className="text-red-600">*</span>
+              <span className="text-red-600"> *</span>
             )}
-            <input
-              type="file"
-              accept="image/png,image/jpeg"
-              onChange={(event) => setFile(event.target.files?.[0] || null)}
-              className="rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none"
-              required={!isEditMode}
-            />
+            <div className="flex items-center gap-3 rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3">
+              <input
+                type="file"
+                accept="image/png,image/jpeg"
+                onChange={(event) => setFile(event.target.files?.[0] || null)}
+                className="hidden"
+                required={!isEditMode}
+                id="fabric-swatch-upload"
+              />
+              <label
+                htmlFor="fabric-swatch-upload"
+                className="cursor-pointer rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
+              >
+                Choose file
+              </label>
+              <span className="text-sm text-slate-500">
+                {file ? file.name : ""}
+              </span>
+            </div>
           </label>
 
           {isEditMode && existingImageUrl && (
             <div className="rounded-3xl border border-slate-200 bg-slate-50 p-4">
-              <p className="mb-3 text-sm font-semibold text-slate-700">
-                Current image preview
-              </p>
+              <p className="mb-3 text-sm font-semibold text-slate-700">Current image preview</p>
               <img
                 src={existingImageUrl}
                 alt={swatch.name || "Current fabric swatch image"}
@@ -119,13 +138,13 @@ function FabricSwatchUploadDialog({
             </div>
           )}
 
-          <label className="grid gap-2 text-sm font-semibold text-slate-700">
-            Name <span className="text-red-600">*</span>
+          <label className="inline-block  gap-2 text-sm font-semibold text-slate-700">
+            Name <span className="text-red-600"> *</span>
             <input
               type="text"
               value={name}
               onChange={(event) => setName(event.target.value)}
-              className="rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none"
+              className="mx-2 w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none"
               required
             />
           </label>
@@ -182,11 +201,7 @@ function FabricSwatchUploadDialog({
               className="rounded-2xl bg-theme-blue px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#09537b] disabled:opacity-60"
               disabled={uploading}
             >
-              {uploading
-                ? "Uploading..."
-                : isEditMode
-                  ? "Update Swatch"
-                  : "Save Swatch"}
+              {uploading ? "Uploading..." : isEditMode ? "Update Swatch" : "Save Swatch"}
             </button>
           </div>
         </form>
