@@ -7,6 +7,10 @@
         {
             "source": "/rails/active_storage/:path*",
             "destination": "https://quilt-box.onrender.com/rails/active_storage/:path*"
+        },
+        {
+            "source": "/(.*)",
+            "destination": "/index.html"
         }
     ]
 }
