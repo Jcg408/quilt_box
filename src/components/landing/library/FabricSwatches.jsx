@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useImportImages } from "../../../hooks/useImportImages.js";
 import FabricSwatchCard from "../FabricSwatchCard.jsx";
@@ -19,78 +19,60 @@ function FabricSwatchesPage() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingSwatch, setEditingSwatch] = useState(null);
 
-  const handleOpenDialog = useCallback(() => {
+  const handleOpenDialog = () => {
     clearError();
     setEditingSwatch(null);
     setIsDialogOpen(true);
-  }, [clearError]);
+  };
 
-  const handleEditSwatch = useCallback(
-    (swatch) => {
-      clearError();
-      setEditingSwatch(swatch);
-      setIsDialogOpen(true);
-    },
-    [clearError],
-  );
+  const handleEditSwatch = (swatch) => {
+    clearError();
+    setEditingSwatch(swatch);
+    setIsDialogOpen(true);
+  };
 
-  const handleCloseDialog = useCallback(() => {
+  const handleCloseDialog = () => {
     clearError();
     setEditingSwatch(null);
     setIsDialogOpen(false);
-  }, [clearError]);
+  };
 
-  const handleDialogSubmit = useCallback(
-    async (formData) => {
-      if (editingSwatch) {
-        await updateSwatch(editingSwatch.id, formData);
-      } else {
-        await createSwatch(formData);
-      }
+  const handleDialogSubmit = async (formData) => {
+    if (editingSwatch) {
+      await updateSwatch(editingSwatch.id, formData);
+    } else {
+      await createSwatch(formData);
+    }
+    setEditingSwatch(null);
+    setIsDialogOpen(false);
+  };
 
-      setEditingSwatch(null);
-      setIsDialogOpen(false);
-    },
-    [createSwatch, editingSwatch, updateSwatch],
-  );
-
-  const handleDeleteSwatch = useCallback(
-    async (swatchId) => {
-      if (!window.confirm("Delete this fabric swatch?")) {
-        return;
-      }
-
-      try {
-        await deleteSwatch(swatchId);
-      } catch {
-        // Error is handled inside the hook.
-      }
-    },
-    [deleteSwatch],
-  );
-
-  const navigateHome = useCallback(() => navigate("/"), [navigate]);
-  const navigateEditor = useCallback(
-    () => navigate("/block-editor"),
-    [navigate],
-  );
+  const handleDeleteSwatch = async (swatchId) => {
+    if (!window.confirm("Delete this fabric swatch?")) return;
+    try {
+      await deleteSwatch(swatchId);
+    } catch {
+      // Error is handled inside the hook.
+    }
+  };
 
   return (
     <div className="app">
       <main className="mx-auto my-16 max-w-screen-2xl px-8">
         <div className="mb-6 flex flex-wrap items-center justify-end gap-4">
           <div className="flex flex-wrap gap-4">
+            {/* Clean inline navigation */}
             <button
               type="button"
               className="btn-nav-blue"
-              onClick={navigateHome}
+              onClick={() => navigate("/")}
             >
               Home Page
             </button>
             <button
               type="button"
               className="btn-nav-blue"
-              onClick={navigateEditor}
+              onClick={() => navigate("/block-editor")}
             >
               Block Design Canvas
             </button>
