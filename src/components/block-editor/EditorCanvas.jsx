@@ -45,6 +45,7 @@ export default function EditorCanvas({
     zoom,
     pathEditMode,
     transformingIds,
+    selectedIds,
   });
 
   const selectedPathShape =
@@ -86,7 +87,7 @@ export default function EditorCanvas({
           scale={{ x: zoom, y: zoom }}
           x={stagePosition.x}
           y={stagePosition.y}
-          draggable={canPan}
+          draggable={canPan && !pathEditMode && transformingIds.length === 0}
           className="konva-stage"
           onMouseDown={handleDeselect}
           onTouchStart={handleDeselect}
