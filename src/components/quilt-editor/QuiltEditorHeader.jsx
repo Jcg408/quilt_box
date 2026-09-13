@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 export default function QuiltEditorHeader({
@@ -22,7 +22,6 @@ export default function QuiltEditorHeader({
 }) {
   const [isHeaderOpen, setIsHeaderOpen] = useState(false);
   const navigate = useNavigate();
-  const navigateGallery = useCallback(() => navigate("/quilt-designs"), [navigate]);
 
   return (
     <div className="items-center justify-between sm:gap-4 bg-white py-2 ">
@@ -42,10 +41,10 @@ export default function QuiltEditorHeader({
         <div
           className={`${isHeaderOpen ? "flex" : "hidden"} relative flex-wrap items-center gap-3 sm:flex`}
         >
-          <button type="button" className="btn-nav-blue" onClick={onNavigateHome}>
+          <button type="button" className="btn-nav-blue" onClick={() => navigate("/")}>
             Home
           </button>
-          <button type="button" className="btn-nav-blue" onClick={navigateGallery}>
+          <button type="button" className="btn-nav-blue" onClick={() => navigate("/block-designs")}>
             Quilt Design Gallery
           </button>
           <button type="button" className="btn-nav-blue" onClick={onOpenSaveForm}>
