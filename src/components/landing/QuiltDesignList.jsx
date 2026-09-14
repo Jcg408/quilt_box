@@ -18,52 +18,31 @@ function QuiltDesignList() {
     <section className="bg-theme-background py-16 px-8" id="library">
       <div className="mx-auto mb-8 flex w-full max-w-screen-2xl flex-wrap items-center justify-between gap-4 px-4 sm:px-6">
         <div>
-          <h2 className="text-[2rem] font-semibold text-theme-blue">
-            Quilt Design Gallery
-          </h2>
-          <p className="max-w-2xl text-[#4b5f7a] leading-[1.7]">
-            Browse your saved quilt designs.
-          </p>
+          <h2 className="text-[2rem] font-semibold text-theme-blue">Quilt Design Gallery</h2>
+          <p className="max-w-2xl text-[#4b5f7a] leading-[1.7]">Browse your saved quilt designs.</p>
         </div>
         <div className="flex flex-wrap gap-3">
-          <button
-            type="button"
-            className="btn-nav-blue"
-            onClick={() => navigate("/")}
-          >
+          <button type="button" className="btn-nav-blue" onClick={() => navigate("/")}>
             Home Page
           </button>
-          <button
-            type="button"
-            className="btn-nav-blue"
-            onClick={() => navigate("/quilt-editor")}
-          >
+          <button type="button" className="btn-nav-blue" onClick={() => navigate("/quilt-editor")}>
             Quilt Design Canvas
           </button>
         </div>
       </div>
 
       {loading && (
-        <p className="mx-auto mb-6 max-w-250 text-[#334155] text-base">
-          Loading saved designs…
-        </p>
+        <p className="mx-auto mb-6 max-w-250 text-[#334155] text-base">Loading saved designs…</p>
       )}
-      {error && (
-        <p className="mx-auto mb-6 max-w-250 text-[#9b2c2c] text-base">
-          {error}
-        </p>
-      )}
+      {error && <p className="mx-auto mb-6 max-w-250 text-[#9b2c2c] text-base">{error}</p>}
 
       {!loading && !error && designs.length === 0 && (
-        <p className="mx-auto mb-6 max-w-300 text-[#334155] text-base">
-          No saved designs yet.
-        </p>
+        <p className="mx-auto mb-6 max-w-300 text-[#334155] text-base">No saved designs yet.</p>
       )}
 
       <div className="mx-auto grid w-full max-w-screen-2xl grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 px-4 sm:px-6">
         {designs.map((design) => {
-          const thumbnailUrl =
-            design?.thumbnail?.url || design?.thumbnail_url || null;
+          const thumbnailUrl = design?.thumbnail?.url || design?.thumbnail_url || null;
 
           return (
             <div
@@ -101,7 +80,7 @@ function QuiltDesignList() {
                 <Tooltip label="Edit" position="top">
                   <button
                     type="button"
-                    className="btn-small-icon"
+                    className="btn-icon-action"
                     aria-label="Edit block design"
                     onClick={() => handleEditDesign(design.id)}
                   >
@@ -111,7 +90,7 @@ function QuiltDesignList() {
                 <Tooltip label="Delete" position="top">
                   <button
                     type="button"
-                    className="btn-small-icon"
+                    className="btn-icon-action"
                     onClick={() => handleDeleteDesign(design.id)}
                   >
                     <img src={trashIcon} alt="Delete" className="h-4 w-4" />
@@ -120,15 +99,11 @@ function QuiltDesignList() {
                 <Tooltip label="Download" position="top">
                   <button
                     type="button"
-                    className="btn-small-icon"
+                    className="btn-icon-action"
                     aria-label="Download block design"
                     onClick={() => handleDownloadDesign(design)}
                   >
-                    <img
-                      src={downloadIcon}
-                      alt="Download"
-                      className="h-4 w-4"
-                    />
+                    <img src={downloadIcon} alt="Download" className="h-4 w-4" />
                   </button>
                 </Tooltip>
               </div>

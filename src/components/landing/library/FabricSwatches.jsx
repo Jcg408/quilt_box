@@ -6,44 +6,23 @@ import FabricSwatchUploadDialog from "../FabricSwatchUploadDialog.jsx";
 
 function FabricSwatchesPage() {
   const navigate = useNavigate();
-  const {
-    swatches,
-    loading,
-    error,
-    createSwatch,
-    updateSwatch,
-    deleteSwatch,
-    clearError,
-  } = useImportImages(true);
+  const { swatches, loading, error, createSwatch, deleteSwatch, clearError } =
+    useImportImages(true);
 
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [editingSwatch, setEditingSwatch] = useState(null);
 
   const handleOpenDialog = () => {
     clearError();
-    setEditingSwatch(null);
-    setIsDialogOpen(true);
-  };
-
-  const handleEditSwatch = (swatch) => {
-    clearError();
-    setEditingSwatch(swatch);
     setIsDialogOpen(true);
   };
 
   const handleCloseDialog = () => {
     clearError();
-    setEditingSwatch(null);
     setIsDialogOpen(false);
   };
 
   const handleDialogSubmit = async (formData) => {
-    if (editingSwatch) {
-      await updateSwatch(editingSwatch.id, formData);
-    } else {
-      await createSwatch(formData);
-    }
-    setEditingSwatch(null);
+    await createSwatch(formData);
     setIsDialogOpen(false);
   };
 
@@ -62,11 +41,7 @@ function FabricSwatchesPage() {
         <div className="mb-6 flex flex-wrap items-center justify-end gap-4">
           <div className="flex flex-wrap gap-4">
             {/* Clean inline navigation */}
-            <button
-              type="button"
-              className="btn-nav-blue"
-              onClick={() => navigate("/")}
-            >
+            <button type="button" className="btn-nav-blue" onClick={() => navigate("/")}>
               Home Page
             </button>
             <button
@@ -76,21 +51,15 @@ function FabricSwatchesPage() {
             >
               Block Design Canvas
             </button>
-            <button
-              type="button"
-              className="btn-nav-blue"
-              onClick={handleOpenDialog}
-            >
+            <button type="button" className="btn-nav-blue" onClick={handleOpenDialog}>
               Upload Fabric Image
             </button>
           </div>
         </div>
 
-        <section className="rounded-[28px] bg-white p-8 shadow-2xl shadow-slate-200/60">
-          <h2 className="sm:mb-1 sm:text-2xl font-semibold text-theme-blue">
-            Fabric Samples
-          </h2>
-          <p className="mb-6 max-w-3xl text-sm leading-6 text-slate-700">
+        <section className="rounded-xl bg-white p-8 shadow-2xl shadow-slate-200/60">
+          <h2 className="sm:mb-1 sm:text-2xl font-semibold text-theme-blue">Fabric Samples</h2>
+          <p className="mb-6 max-w-xl text-sm leading-6 text-slate-700">
             Image files and descriptions.
           </p>
 
@@ -105,21 +74,18 @@ function FabricSwatchesPage() {
               Loading fabric swatches...
             </div>
           ) : swatches.length === 0 ? (
-            <div className="rounded-3xl border border-slate-200 bg-slate-50 p-12 text-center text-slate-600">
-              <p className="mb-3 text-lg font-semibold text-slate-900">
-                No fabric swatches yet
-              </p>
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-8 text-center text-slate-600">
+              <p className="mb-3 text-md font-semibold text-slate-900">No fabric swatches yet</p>
               <p className="text-sm text-slate-600">
                 Upload a fabric image to build your fabric library.
               </p>
             </div>
           ) : (
-            <div className="grid gap-y-6 gap-x-8 xl:grid-cols-2">
+            <div className="sm:grid grid-cols-3 gap-y-3 gap-x-3 ">
               {swatches.map((swatch) => (
                 <FabricSwatchCard
                   key={swatch.id}
                   swatch={swatch}
-                  onEdit={() => handleEditSwatch(swatch)}
                   onDelete={() => handleDeleteSwatch(swatch.id)}
                 />
               ))}
@@ -129,14 +95,13 @@ function FabricSwatchesPage() {
       </main>
 
       <FabricSwatchUploadDialog
-        key={`${editingSwatch ? `edit-${editingSwatch.id}` : "create"}-${isDialogOpen}`}
+        key={`create-${isDialogOpen}`}
         isOpen={isDialogOpen}
         onClose={handleCloseDialog}
         onSubmit={handleDialogSubmit}
         uploading={loading}
         error={error}
-        mode={editingSwatch ? "edit" : "create"}
-        swatch={editingSwatch}
+        mode="create"
       />
     </div>
   );
