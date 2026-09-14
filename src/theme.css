@@ -84,8 +84,8 @@
     @apply rounded-lg bg-theme-blue px-3 sm:px-4 py-1 sm:py-3 font-bold text-white text-xs sm:text-sm hover:bg-hover-blue;
   }
 
-  .btn-small-icon {
-    @apply inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200/70 text-slate-700 transition hover:bg-slate-100;
+  .btn-icon-action {
+    @apply inline-flex w-7 h-7 md:w-9 md:h-9 items-center justify-center rounded-xl border border-slate-200/70 bg-transparent text-slate-600 transition hover:bg-slate-100 hover:text-slate-900
   }
 
   .btn-save-disabled {
@@ -149,3 +149,4 @@
   .btn-board-action {
      @apply rounded-lg bg-theme-blue mx-1 px-3 sm:px-4 py-1 sm:py-3 font-bold text-white text-xs sm:text-sm hover:bg-hover-blue;
   }
+  

@@ -1,10 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import {
-  createImportImage,
-  deleteImportImage,
-  fetchImportImages,
-  updateImportImage,
-} from "../api/importImagesApi.js";
+import { createImportImage, deleteImportImage, fetchImportImages } from "../api/importImagesApi.js";
 
 export function useImportImages(enabled = true) {
   const [swatches, setSwatches] = useState([]);
@@ -48,24 +43,6 @@ export function useImportImages(enabled = true) {
     }
   }, []);
 
-  const updateSwatch = useCallback(async (id, formData) => {
-    setError(null);
-    setLoading(true);
-
-    try {
-      const updated = await updateImportImage(id, formData);
-      setSwatches((current) =>
-        current.map((swatch) => (swatch.id === id ? updated : swatch)),
-      );
-      return updated;
-    } catch (updateError) {
-      setError(updateError.message || "Failed to update fabric swatch.");
-      throw updateError;
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
   const deleteSwatch = useCallback(async (id) => {
     setError(null);
     setLoading(true);
@@ -86,7 +63,6 @@ export function useImportImages(enabled = true) {
     loading,
     error,
     createSwatch,
-    updateSwatch,
     deleteSwatch,
     refreshSwatches: loadSwatches,
     clearError: () => setError(null),

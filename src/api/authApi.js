@@ -34,11 +34,7 @@ export const fetchCurrentUser = async () => {
   });
 };
 
-export const requestPasswordReset = async (
-  email,
-  password,
-  passwordConfirmation,
-) => {
+export const requestPasswordReset = async (email, password, passwordConfirmation) => {
   return fetchJson("/password_resets", {
     method: "POST",
     body: JSON.stringify({

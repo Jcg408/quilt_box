@@ -79,7 +79,7 @@ function BlockDesignList() {
                 <Tooltip label="Edit" position="top">
                   <button
                     type="button"
-                    className="btn-small-icon"
+                    className="btn-icon-action"
                     aria-label="Edit block design"
                     onClick={() => handleEditDesign(design.id)}
                   >
@@ -89,7 +89,7 @@ function BlockDesignList() {
                 <Tooltip label="Delete" position="top">
                   <button
                     type="button"
-                    className="btn-small-icon"
+                    className="btn-icon-action"
                     onClick={() => handleDeleteDesign(design.id)}
                   >
                     <img src={trashIcon} alt="Delete" className="h-4 w-4" />
@@ -98,7 +98,7 @@ function BlockDesignList() {
                 <Tooltip label="Download" position="top">
                   <button
                     type="button"
-                    className="btn-small-icon"
+                    className="btn-icon-action"
                     aria-label="Download block design"
                     onClick={() => handleDownloadDesign(design)}
                   >

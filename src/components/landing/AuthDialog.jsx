@@ -5,9 +5,9 @@ import eyeOpenIcon from "../../svgs/eyeOpen.svg";
 import eyeSlashIcon from "../../svgs/eyeSlash.svg";
 import Tooltip from "../ui/Tooltip.jsx";
 
-function getInitialFormState() {
+function getInitialFormState(email = "") {
   return {
-    email: "",
+    email,
     password: "",
     firstName: "",
     lastName: "",
@@ -17,11 +17,10 @@ function getInitialFormState() {
 
 function AuthDialog({ isOpen, initialMode = "login", onClose }) {
   const [authMode, setAuthMode] = useState(initialMode);
-  const [formState, setFormState] = useState(getInitialFormState);
+  const [formState, setFormState] = useState(() => getInitialFormState());
   const [loginError, setLoginError] = useState(null);
   const [showPassword, setShowPassword] = useState(false);
-  const [showPasswordConfirmation, setShowPasswordConfirmation] =
-    useState(false);
+  const [showPasswordConfirmation, setShowPasswordConfirmation] = useState(false);
   const [showConfirmMatch, setShowConfirmMatch] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const navigate = useNavigate();
@@ -33,8 +32,8 @@ function AuthDialog({ isOpen, initialMode = "login", onClose }) {
     }
 
     setAuthMode(initialMode);
-    setFormState(getInitialFormState());
     setLoginError(null);
+    setFormState(getInitialFormState());
   }, [initialMode, isOpen]);
 
   const updateField = (fieldName) => (event) => {
@@ -88,7 +87,8 @@ function AuthDialog({ isOpen, initialMode = "login", onClose }) {
         });
         handleClose();
       } else {
-        await login(formState.email.trim(), formState.password);
+        const trimmedEmail = formState.email.trim();
+        await login(trimmedEmail, formState.password);
         handleClose();
       }
     } catch (error) {
@@ -99,9 +99,10 @@ function AuthDialog({ isOpen, initialMode = "login", onClose }) {
   };
 
   const handleAuthKeyDown = async (event) => {
-    if (event.key !== "Enter") return 
-      event.preventDefault();
-      await handleAuthSubmit(event);
+    if (event.key !== "Enter") return;
+
+    event.preventDefault();
+    await handleAuthSubmit(event);
   };
 
   return (
@@ -170,9 +171,7 @@ function AuthDialog({ isOpen, initialMode = "login", onClose }) {
                     type="button"
                     className="flex items-center text-slate-500 transition hover:text-slate-900"
                     onClick={() => setShowPassword((current) => !current)}
-                    aria-label={
-                      showPassword ? "Hide password" : "Show password"
-                    }
+                    aria-label={showPassword ? "Hide password" : "Show password"}
                   >
                     <img
                       src={showPassword ? eyeSlashIcon : eyeOpenIcon}
@@ -185,16 +184,15 @@ function AuthDialog({ isOpen, initialMode = "login", onClose }) {
             </div>
             {authMode === "signup" && (
               <p className="text-xs text-theme-red pt-1">
-                Minimum 10 alphanumeric characters, at least 1 capitalized
-                letter
+                Minimum 10 alphanumeric characters, at least 1 capitalized letter
               </p>
             )}
           </label>
           {authMode === "login" && (
-            <div className="-mt-1 flex justify-end">
+            <div className="flex justify-end">
               <button
                 type="button"
-                className="text-sm font-semibold text-theme-blue transition hover:text-[#09537b]"
+                className="text-sm text-theme-blue transition hover:text-[#09537b]"
                 onClick={() => {
                   handleClose();
                   navigate("/reset-password", {
@@ -223,9 +221,7 @@ function AuthDialog({ isOpen, initialMode = "login", onClose }) {
                     <button
                       type="button"
                       className="right-3 items-center text-slate-500 transition hover:text-slate-900"
-                      onClick={() =>
-                        setShowPasswordConfirmation((current) => !current)
-                      }
+                      onClick={() => setShowPasswordConfirmation((current) => !current)}
                       aria-label={
                         showPasswordConfirmation
                           ? "Hide password confirmation"
@@ -233,9 +229,7 @@ function AuthDialog({ isOpen, initialMode = "login", onClose }) {
                       }
                     >
                       <img
-                        src={
-                          showPasswordConfirmation ? eyeSlashIcon : eyeOpenIcon
-                        }
+                        src={showPasswordConfirmation ? eyeSlashIcon : eyeOpenIcon}
                         alt=""
                         className="h-5 w-5"
                       />
@@ -244,11 +238,7 @@ function AuthDialog({ isOpen, initialMode = "login", onClose }) {
                 </div>
               </div>
               {showConfirmMatch && (
-                <p
-                  className={`text-sm ${
-                    passwordsMatch ? "text-emerald-600" : "text-red-600"
-                  }`}
-                >
+                <p className={`text-sm ${passwordsMatch ? "text-emerald-600" : "text-red-600"}`}>
                   {passwordsMatch ? "Match" : "Not a match"}
                 </p>
               )}
@@ -257,9 +247,7 @@ function AuthDialog({ isOpen, initialMode = "login", onClose }) {
           {loginError && <p className="text-sm text-red-600">{loginError}</p>}
           <div className="flex flex-wrap items-center gap-2 text-sm text-slate-600">
             <span>
-              {authMode === "signup"
-                ? "Already have an account?"
-                : "Don’t have an account?"}
+              {authMode === "signup" ? "Already have an account?" : "Don’t have an account?"}
             </span>
             <button
               type="button"
