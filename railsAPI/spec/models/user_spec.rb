@@ -49,4 +49,15 @@ RSpec.describe User, type: :model do
       expect(user.authenticate('wrongpassword')).to be_falsey
     end
   end
+
+  describe 'remember me identifier safety' do
+    it 'returns only the normalized email and never a password' do
+      user = User.create!(email: 'Remember@Example.com', password: 'Password123', password_confirmation: 'Password123')
+
+      expect(user.remember_me_identifier).to eq('remember@example.com')
+      expect(user.remember_me_identifier).not_to eq('joeblow@me.com')
+      expect(user.remember_me_identifier).not_to eq(user.password)
+      expect(user.remember_me_identifier).not_to include('Password123')
+    end
+  end
 end

@@ -14,6 +14,10 @@ class User < ApplicationRecord
             format: { with: /\A(?=.*[A-Z])[A-Za-z0-9]+\z/, message: "must contain at least one uppercase letter, alphanumeric" },
             if: :password_required?
 
+  def remember_me_identifier
+    email.to_s.downcase
+  end
+
   private
 
   def downcase_email
