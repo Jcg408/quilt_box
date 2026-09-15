@@ -44,7 +44,7 @@ export default function QuiltEditorHeader({
           <button type="button" className="btn-nav-blue" onClick={() => navigate("/")}>
             Home
           </button>
-          <button type="button" className="btn-nav-blue" onClick={() => navigate("/block-designs")}>
+          <button type="button" className="btn-nav-blue" onClick={() => navigate("/quilt-designs")}>
             Quilt Design Gallery
           </button>
           <button type="button" className="btn-nav-blue" onClick={onOpenSaveForm}>
