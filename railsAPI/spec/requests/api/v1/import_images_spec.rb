@@ -66,6 +66,54 @@ RSpec.describe 'Api::V1::ImportImages', type: :request do
       expect(ImportImage.count).to eq(1)
       expect(ImportImage.first.user).to eq(user)
     end
+
+    it 'accepts a valid large upload that stays under the backend limit' do
+      auth_user
+
+      uploaded_file = Rack::Test::UploadedFile.new(
+        StringIO.new(png_data * 100),
+        'image/png',
+        original_filename: 'large-fabric-sample.png'
+      )
+
+      token = csrf_token
+
+      post '/api/v1/import_images', params: {
+        import_image: {
+          name: 'Large Fabric Sample',
+          image: uploaded_file
+        }
+      }, headers: {
+        'X-CSRF-Token' => token
+      }, as: :multipart
+
+      expect(response).to have_http_status(:created)
+      expect(JSON.parse(response.body)['name']).to eq('Large Fabric Sample')
+    end
+
+    it 'rejects oversized uploads before persisting the record' do
+      auth_user
+
+      uploaded_file = Rack::Test::UploadedFile.new(
+        StringIO.new('x' * (26 * 1024 * 1024)),
+        'image/png',
+        original_filename: 'oversized-fabric-sample.png'
+      )
+
+      token = csrf_token
+
+      post '/api/v1/import_images', params: {
+        import_image: {
+          name: 'Oversized Fabric Sample',
+          image: uploaded_file
+        }
+      }, headers: {
+        'X-CSRF-Token' => token
+      }, as: :multipart
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(JSON.parse(response.body)['errors']['image']).to include('is too large to process in the browser. Please choose a smaller image.')
+    end
   end
 
   describe 'GET /api/v1/import_images' do
