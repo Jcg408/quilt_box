@@ -78,7 +78,7 @@ function LandingPage() {
         <div className="mx-auto flex max-w-350 items-center justify-between gap-4 px-3 py-3 md:px-2 md:py-2">
           <div className="flex items-center gap-2 sm:gap-3 text-xl sm:text-3xl font-bold text-theme-blue">
             <span className="text-base sm:text-2xl md:text-3xl">
-              <img src={threadIcon} alt="spool of thread" className="object-contain" />
+              <img src={threadIcon} alt="spool of thread" className="object-contain w-8 h-8 sm:w-fit sm:h-full" />
             </span>
             <span>QuiltBox</span>
           </div>
