@@ -9,7 +9,6 @@ import geometricIcon from "../../svgs/geometric.svg";
 import saveFileIcon from "../../svgs/saveFile.svg";
 import dragDropIcon from "../../svgs/dragDrop.svg";
 import backgroundQuilt from "../../assets/background_quilt.png";
-import FreehandCanvas from "../freehand/FreehandCanvas.jsx";
 
 function LandingPage() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -187,15 +186,6 @@ function LandingPage() {
                         </li>
 
                          <li>
-                          <Link
-                            to="/freehand-canvas"
-                            className="block rounded-xl px-3 py-2 text-sm font-medium transition hover:bg-slate-100"
-                            onClick={() => setIsMenuOpen(false)}
-                          >
-                            Drawing Canvas
-                          </Link>
-                        </li>
-                        <li>
                           <Link
                             to="/library/reference-materials"
                             className="block rounded-xl px-3 py-2 text-sm font-medium transition hover:bg-slate-100"
