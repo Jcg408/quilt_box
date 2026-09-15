@@ -1,6 +1,4 @@
 class ImportImageSerializer
-  include Rails.application.routes.url_helpers
-
   DISPLAY_WIDTH = 800
   DISPLAY_HEIGHT = 600
 
@@ -32,16 +30,20 @@ class ImportImageSerializer
         convert: "webp",
         saver: { quality: 88, strip: true, smart_subsample: true }
       )
-      rails_representation_url(variant, **blob_url_options)
+      Rails.application.routes.url_helpers.rails_representation_url(variant, **blob_url_options)
     else
-      rails_blob_url(@import_image.image, **blob_url_options)
+      Rails.application.routes.url_helpers.rails_blob_url(@import_image.image, **blob_url_options)
     end
   end
 
   def download_url
     return unless @import_image.image.attached?
 
-    rails_blob_url(@import_image.image, disposition: "attachment", **blob_url_options)
+    Rails.application.routes.url_helpers.rails_blob_url(
+      @import_image.image,
+      disposition: "attachment",
+      **blob_url_options
+    )
   end
 
   def blob_url_options

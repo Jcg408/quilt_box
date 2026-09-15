@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { normalizeFabricSwatchFile } from "../../utils/imageUploadUtils.js";
 
 function FabricSwatchUploadDialog({ isOpen, onClose, onSubmit, uploading, error }) {
   const [file, setFile] = useState(null);
@@ -7,6 +8,7 @@ function FabricSwatchUploadDialog({ isOpen, onClose, onSubmit, uploading, error 
   const [tags, setTags] = useState("");
   const [quantity, setQuantity] = useState("");
   const [localError, setLocalError] = useState(null);
+  const [isProcessing, setIsProcessing] = useState(false);
 
   if (!isOpen) {
     return null;
@@ -26,27 +28,33 @@ function FabricSwatchUploadDialog({ isOpen, onClose, onSubmit, uploading, error 
     }
 
     setLocalError(null);
+    setIsProcessing(true);
 
-    const metadata = {};
-    if (tags.trim()) {
-      metadata.tags = tags
-        .split(",")
-        .map((tag) => tag.trim())
-        .filter(Boolean);
-    }
-    if (quantity.trim()) {
-      metadata.quantity = quantity.trim();
-    }
+    try {
+      const normalizedFile = await normalizeFabricSwatchFile(file);
+      const metadata = {};
+      if (tags.trim()) {
+        metadata.tags = tags
+          .split(",")
+          .map((tag) => tag.trim())
+          .filter(Boolean);
+      }
+      if (quantity.trim()) {
+        metadata.quantity = quantity.trim();
+      }
 
-    const formData = new FormData();
-    formData.append("import_image[name]", name.trim());
-    formData.append("import_image[description]", description.trim());
-    if (file) {
-      formData.append("import_image[image]", file);
-    }
-    formData.append("import_image[metadata]", JSON.stringify(metadata));
+      const formData = new FormData();
+      formData.append("import_image[name]", name.trim());
+      formData.append("import_image[description]", description.trim());
+      formData.append("import_image[image]", normalizedFile);
+      formData.append("import_image[metadata]", JSON.stringify(metadata));
 
-    await onSubmit(formData);
+      await onSubmit(formData);
+    } catch (submitError) {
+      setLocalError(submitError.message || "This image could not be processed. Please try again.");
+    } finally {
+      setIsProcessing(false);
+    }
   };
 
   return (
@@ -69,7 +77,9 @@ function FabricSwatchUploadDialog({ isOpen, onClose, onSubmit, uploading, error 
           <p className="mb-2 font-semibold text-slate-900">Recommended image import</p>
           <ul className="list-disc pl-5">
             <li>Use a large, seamless fabric tile image for best pattern results.</li>
-            <li>Best size: 1200 x 1200 px or larger, or a square image around 1500 px.</li>
+            <li>
+              Recommended size: square 1024 x 1024 px; larger images are automatically resized.
+            </li>
             <li>PNG with a transparent or white background is preferred.</li>
             <li>Use a clean fabric repeat with no black background baked into the image.</li>
             <li>
@@ -162,9 +172,9 @@ function FabricSwatchUploadDialog({ isOpen, onClose, onSubmit, uploading, error 
             <button
               type="submit"
               className="rounded-2xl bg-theme-blue px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#09537b] disabled:opacity-60"
-              disabled={uploading}
+              disabled={uploading || isProcessing}
             >
-              {uploading ? "Uploading..." : "Save Swatch"}
+              {uploading || isProcessing ? "Processing..." : "Save Swatch"}
             </button>
           </div>
         </form>
