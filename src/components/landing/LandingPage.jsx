@@ -9,7 +9,7 @@ import geometricIcon from "../../svgs/geometric.svg";
 import saveFileIcon from "../../svgs/saveFile.svg";
 import dragDropIcon from "../../svgs/dragDrop.svg";
 import backgroundQuilt from "../../assets/background_quilt.png";
-import FreehandCanvas from "../freehand/FreehandCanvas.jsx";
+import threadIcon from "../../assets/thread_icon.png";
 
 function LandingPage() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -56,38 +56,30 @@ function LandingPage() {
       title: "Design with Shapes",
       description:
         "Create stunning quilt patterns using various geometric shapes. Customize sizes and colors to bring your vision to life.",
-      icon: (
-        <img
-          src={geometricIcon}
-          alt="Design with Shapes"
-          className="landing-icon"
-        />
-      ),
+      icon: <img src={geometricIcon} alt="Design with Shapes" className="landing-icon" />,
     },
     {
       title: "Save & Manage Projects",
       description:
         "Save your quilt ideas, edit them anytime, and organize your creative library. Import templates and images of fabric stashes.",
-      icon: (
-        <img src={saveFileIcon} alt="Save Project" className="landing-icon" />
-      ),
+      icon: <img src={saveFileIcon} alt="Save Project" className="landing-icon" />,
     },
     {
       title: "Intuitive Drag & Drop",
       description:
         "Easily arrange your quilt blocks with drag-and-drop functionality. Position shapes, lines, and elements exactly where you want them with precision and ease.",
-      icon: (
-        <img src={dragDropIcon} alt="Drag and Drop" className="landing-icon" />
-      ),
+      icon: <img src={dragDropIcon} alt="Drag and Drop" className="landing-icon" />,
     },
   ];
 
   return (
     <div className="app">
       <header className="sticky top-0 z-50 bg-white shadow-sm">
-        <div className="mx-auto flex max-w-350 items-center justify-between gap-4 px-4 py-3 md:px-6 md:py-4">
-          <div className="flex items-center gap-2 sm:gap-3 text-xl sm:text-2xl font-bold text-theme-blue md:text-[2rem]">
-            <span className="text-base sm:text-2xl md:text-3xl">🧵</span>
+        <div className="mx-auto flex max-w-350 items-center justify-between gap-4 px-3 py-3 md:px-2 md:py-2">
+          <div className="flex items-center gap-2 sm:gap-3 text-xl sm:text-3xl font-bold text-theme-blue">
+            <span className="text-base sm:text-2xl md:text-3xl">
+              <img src={threadIcon} alt="spool of thread" className="object-contain" />
+            </span>
             <span>QuiltBox</span>
           </div>
 
@@ -130,10 +122,7 @@ function LandingPage() {
                       </Link>
                     </li>
                     <li className="md:hidden">
-                      <LibrarySelect
-                        navigate={navigate}
-                        setIsMenuOpen={setIsMenuOpen}
-                      />
+                      <LibrarySelect navigate={navigate} setIsMenuOpen={setIsMenuOpen} />
                     </li>
                     <li className="hidden md:block relative group">
                       <button
@@ -141,10 +130,7 @@ function LandingPage() {
                         className="inline-flex items-center gap-1 font-medium transition duration-200 ease-in-out hover:opacity-80"
                       >
                         Library
-                        <span
-                          aria-hidden="true"
-                          className="text-lg leading-none"
-                        >
+                        <span aria-hidden="true" className="text-lg leading-none">
                           ▾
                         </span>
                       </button>
@@ -186,15 +172,6 @@ function LandingPage() {
                           </Link>
                         </li>
 
-                         <li>
-                          <Link
-                            to="/freehand-canvas"
-                            className="block rounded-xl px-3 py-2 text-sm font-medium transition hover:bg-slate-100"
-                            onClick={() => setIsMenuOpen(false)}
-                          >
-                            Drawing Canvas
-                          </Link>
-                        </li>
                         <li>
                           <Link
                             to="/library/reference-materials"
@@ -270,12 +247,10 @@ function LandingPage() {
 
         <div className="self-start sm:mt-8 md:mt-10 w-full max-w-xl px-4 sm:px-10 sm:ml-10 md:px-10 text-left sm:text-lg italic font-semibold text-title-blue">
           <p>
-            “QuiltBox makes it easy to create customized quilt blocks and quilt
-            designs. I can keep track of all of my quilting projects and reference materials.
+            “QuiltBox makes it easy to create customized quilt blocks and quilt designs. I can keep
+            track of all of my quilting projects and reference materials.
           </p>
-          <div className="mt-4 text-sm font-semibold text-title-blue">
-            — Grace, Cozy Quilting
-          </div>
+          <div className="mt-4 text-sm font-semibold text-title-blue">— Grace, Cozy Quilting</div>
         </div>
 
         <div className="relative z-10 mt-4 sm:mt-8 mb-8 w-full max-w-6xl px-4 sm:px-0 mx-auto">
@@ -301,9 +276,7 @@ function LandingPage() {
       {/* Footer */}
       <footer className="bg-slate-950 text-white">
         <div className="mx-auto flex max-w-300 flex-col gap-2 px-4 py-6 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <p className="text-sm">
-            © {new Date().getFullYear()} QuiltBox. All rights reserved.
-          </p>
+          <p className="text-sm">© {new Date().getFullYear()} QuiltBox. All rights reserved.</p>
           <p className="text-sm text-slate-400">{currentDate}</p>
         </div>
       </footer>
