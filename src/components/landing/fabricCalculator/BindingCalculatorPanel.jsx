@@ -42,7 +42,7 @@ function BindingCalculatorPanel({ unit, usableFabricWidth }) {
             step="0.1"
             value={quiltWidth}
             onChange={(event) => setQuiltWidth(event.target.value)}
-            className="rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-theme-blue focus:ring-2 focus:ring-theme-blue/20"
+            className="rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-theme-blue focus:ring-2 focus:ring-theme-blue/20"
           />
         </label>
 
@@ -54,7 +54,7 @@ function BindingCalculatorPanel({ unit, usableFabricWidth }) {
             step="0.1"
             value={quiltLength}
             onChange={(event) => setQuiltLength(event.target.value)}
-            className="rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-theme-blue focus:ring-2 focus:ring-theme-blue/20"
+            className="rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-theme-blue focus:ring-2 focus:ring-theme-blue/20"
           />
         </label>
 
@@ -63,7 +63,7 @@ function BindingCalculatorPanel({ unit, usableFabricWidth }) {
           <select
             value={stripWidth}
             onChange={(event) => setStripWidth(event.target.value)}
-            className="rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-theme-blue focus:ring-2 focus:ring-theme-blue/20"
+            className="rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-theme-blue focus:ring-2 focus:ring-theme-blue/20"
           >
             <option value="2">2</option>
             <option value="2.25">2.25</option>
@@ -73,7 +73,7 @@ function BindingCalculatorPanel({ unit, usableFabricWidth }) {
         </label>
       </div>
 
-      <div className="rounded-3xl border border-slate-200 bg-slate-50 p-6">
+      <div className="rounded-xl border border-slate-200 bg-slate-50 p-6">
         <h4 className="mb-3 text-xl font-semibold text-slate-900">
           Estimated binding requirements
         </h4>

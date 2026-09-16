@@ -16,13 +16,13 @@ function FabricCalculatorSection() {
   const [usableFabricWidth, setUsableFabricWidth] = useState("43");
 
   return (
-    <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl shadow-slate-200/60">
+    <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-2xl shadow-slate-200/60">
       <div className="mb-6 flex flex-col gap-4">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex w-fit items-center gap-2 rounded-2xl border border-slate-200 bg-slate-50 p-1">
+          <div className="flex w-fit items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 p-1">
             <button
               type="button"
-              className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${
+              className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                 unit === UNITS.INCHES
                   ? "bg-theme-blue text-white"
                   : "text-slate-700 hover:bg-white"
@@ -33,7 +33,7 @@ function FabricCalculatorSection() {
             </button>
             <button
               type="button"
-              className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${
+              className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                 unit === UNITS.CENTIMETERS
                   ? "bg-theme-blue text-white"
                   : "text-slate-700 hover:bg-white"
@@ -54,7 +54,7 @@ function FabricCalculatorSection() {
               step="0.1"
               value={usableFabricWidth}
               onChange={(event) => setUsableFabricWidth(event.target.value)}
-              className="w-24 rounded-2xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-theme-blue focus:ring-2 focus:ring-theme-blue/20"
+              className="w-24 rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-theme-blue focus:ring-2 focus:ring-theme-blue/20"
             />
           </label>
         </div>
@@ -65,7 +65,7 @@ function FabricCalculatorSection() {
           <button
             key={tab.id}
             type="button"
-            className={`rounded-2xl px-5 py-3 text-sm font-semibold transition ${
+            className={`rounded-xl px-5 py-3 text-sm font-semibold transition ${
               activePanel === tab.id
                 ? "bg-theme-blue text-white"
                 : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"

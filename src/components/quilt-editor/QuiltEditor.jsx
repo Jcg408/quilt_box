@@ -145,6 +145,31 @@ export default function QuiltEditor() {
     deselectBlockPlacement();
   };
 
+  const moveSelectedBlockPlacements = (dx, dy) => {
+    if (!selectedBlockInstanceIds.length) return;
+
+    selectedBlockInstanceIds.forEach((instanceId) => {
+      const placement = layoutMatrix.blocks.find(
+        (block) => String(block.instanceId) === String(instanceId),
+      );
+
+      if (!placement) return;
+
+      moveBlockPlacement(
+        instanceId,
+        (Number(placement.row) ?? 0) + dy,
+        (Number(placement.col) ?? 0) + dx,
+      );
+    });
+  };
+
+  const selectAllBlockPlacements = () => {
+    if (!layoutMatrix.blocks.length) return;
+    const ids = layoutMatrix.blocks.map((placement) => placement.instanceId).filter(Boolean);
+    if (!ids.length) return;
+    ids.forEach((instanceId) => selectBlockPlacement(instanceId, true));
+  };
+
   useKeyboardShortcuts({
     selectedIds: selectedBlockIds,
     copiedShapes: copiedBlockPlacements,
@@ -158,10 +183,10 @@ export default function QuiltEditor() {
     onFill: fillSelectedCells,
     onUndo: undo,
     onRedo: redo,
-    onSelectAll: () => {},
+    onSelectAll: selectAllBlockPlacements,
     onEscape: handleEscape,
     onEnter: () => {},
-    onMove: () => {},
+    onMove: moveSelectedBlockPlacements,
   });
 
   return (
@@ -243,7 +268,10 @@ export default function QuiltEditor() {
           />
         </aside>
 
-        <main className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm" onMouseDown={deselectBlockPlacement}>
+        <main
+          className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+          onMouseDown={deselectBlockPlacement}
+        >
           {isPasteTargetMode && (
             <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-slate-900">
               Click the board to paste copied block(s). Press Escape to cancel.

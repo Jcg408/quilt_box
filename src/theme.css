@@ -133,9 +133,6 @@
     @apply bg-theme-blue text-white border-theme-blue;
   }
 
-  .btn-quick-reference {
-    @apply px-2 sm:px-3 py-1 sm:py-2 border border-theme-blue rounded-lg bg-white text-theme-blue text-xs sm:text-sm font-semibold cursor-pointer transition-all duration-200
-  }
   /* Quilt Editor */
 
   .board-control-row-column {
