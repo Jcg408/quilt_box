@@ -20,7 +20,6 @@ function CanvasHeader({
   onZoomOut,
 }) {
   const [isOpen, setIsOpen] = useState(false);
-  const [showQuickReference, setShowQuickReference] = useState(false);
   const widthInInches = canvasWidth / PIXELS_PER_INCH;
   const heightInInches = canvasHeight / PIXELS_PER_INCH;
   const disabled = isSaving || !hasShapes;
@@ -65,60 +64,6 @@ function CanvasHeader({
         onZoomIn={onZoomIn}
         onZoomOut={onZoomOut}
       />
-      <button
-        type="button"
-        className="btn-quick-reference"
-        onClick={() => setShowQuickReference((value) => !value)}
-      >
-        Quick References
-      </button>
-
-      {showQuickReference && (
-        <div
-          id="canvas-quick-reference"
-          className="w-full rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-700 sm:text-sm"
-        >
-          <div className="font-semibold text-theme-blue mb-2">Keyboard & mouse shortcuts</div>
-          <ul className="grid gap-2 sm:grid-cols-2">
-            <li>
-              <strong>Click</strong> select shape
-            </li>
-            <li>
-              <strong>Double-click</strong> enter transform mode
-            </li>
-            <li>
-              <strong>Enter</strong> transform selected
-            </li>
-            <li>
-              <strong>Escape</strong> exit transform
-            </li>
-            <li>
-              <strong>Cmd/Ctrl+A</strong> select all
-            </li>
-            <li>
-              <strong>Cmd/Ctrl+C</strong> copy
-            </li>
-            <li>
-              <strong>Cmd/Ctrl+V</strong> paste
-            </li>
-            <li>
-              <strong>Cmd/Ctrl+Z</strong> undo
-            </li>
-            <li>
-              <strong>Delete/Backspace</strong> remove
-            </li>
-            <li>
-              <strong>Arrow keys</strong> nudge shape
-            </li>
-            <li>
-              <strong>Shift+Arrow</strong> move in larger steps
-            </li>
-            <li>
-              <strong>Shift/Cmd+Click</strong> multi-select
-            </li>
-          </ul>
-        </div>
-      )}
     </div>
   );
 }

@@ -11,22 +11,23 @@ const tutorialTopics = [
     description: "Move fabric images into place with precision while building your block.",
     path: "/library/how-to/dragging-fabric-image",
   },
+  {
+    title: "Keyboard Shortcuts",
+    description:
+      "Quick reference for the essential editor shortcuts used while designing a quilt block.",
+    path: "/library/keyboard-shortcuts",
+  },
 ];
 
 function HowTo() {
   const navigate = useNavigate();
-  
 
   return (
     <div className="app">
       <main className="mx-auto my-16 max-w-screen-2xl px-8">
         <div className="mb-6 flex flex-wrap items-center justify-end gap-4">
           <div className="flex flex-wrap gap-4">
-            <button
-              type="button"
-              className="btn-nav-blue"
-              onClick={() => navigate('/')}
-            >
+            <button type="button" className="btn-nav-blue" onClick={() => navigate("/")}>
               Home Page
             </button>
           </div>

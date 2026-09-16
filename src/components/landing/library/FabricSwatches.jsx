@@ -40,7 +40,6 @@ function FabricSwatchesPage() {
       <main className="mx-auto my-16 max-w-screen-2xl px-8">
         <div className="mb-6 flex flex-wrap items-center justify-end gap-4">
           <div className="flex flex-wrap gap-4">
-            {/* Clean inline navigation */}
             <button type="button" className="btn-nav-blue" onClick={() => navigate("/")}>
               Home Page
             </button>

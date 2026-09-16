@@ -1,3 +1,5 @@
+import { useNavigate } from "react-router-dom";
+
 function CustomizeShapesGuide() {
   const sections = [
     { id: "overview", label: "Overview" },
@@ -7,23 +9,33 @@ function CustomizeShapesGuide() {
     { id: "quick-reference", label: "Quick Reference" },
   ];
 
+  const navigate = useNavigate();
+
   return (
     <div className="app">
       <main className="mx-auto my-16 max-w-screen-2xl px-8">
-        <section className="rounded-[28px] bg-white p-8 shadow-2xl shadow-slate-200/60">
+        <div className="flex flex-wrap gap-4 mb-4">
+            <button type="button" className="btn-nav-blue" onClick={() => navigate("/")}>
+            Home
+          </button>
+            <button type="button" className="btn-nav-blue" onClick={() => navigate("/block-editor")}>
+            Block Design Editor
+          </button>
+        </div>
+        <section className="rounded-xl bg-white p-8 shadow-2xl shadow-slate-200/60">
           <h2 className="mb-1 text-2xl font-semibold text-theme-blue">Customize Shapes Tutorial</h2>
           <p className="mb-6 max-w-3xl text-sm leading-6 text-slate-700">
             Learn how to start with a basic quilting shape and turn it into a custom design for your
             block.
           </p>
 
-          <nav className="mb-8 overflow-x-auto rounded-2xl border border-slate-200 bg-slate-50 p-3">
+          <nav className="mb-8 overflow-x-auto rounded-xl border border-slate-200 bg-slate-50 p-3">
             <ul className="flex min-w-max items-center gap-2 text-sm font-medium text-slate-700">
               {sections.map((section) => (
                 <li key={section.id}>
                   <a
                     href={`#${section.id}`}
-                    className="rounded-full border border-slate-200 bg-white px-4 py-2 transition hover:border-theme-blue hover:text-theme-blue"
+                    className="rounded-lg border border-slate-200 bg-white px-4 py-2 transition hover:border-theme-blue hover:text-theme-blue"
                   >
                     {section.label}
                   </a>
@@ -33,7 +45,7 @@ function CustomizeShapesGuide() {
           </nav>
 
           <div className="space-y-8">
-            <article id="overview" className="rounded-3xl border border-slate-200 bg-slate-50 p-6">
+            <article id="overview" className="rounded-xl border border-slate-200 bg-slate-50 p-6">
               <h3 className="mb-3 text-xl font-semibold text-slate-900">Overview</h3>
               <p className="text-sm leading-6 text-slate-700">
                 The Customize Shapes tutorial shows you how to start with a basic quilting shape and
@@ -44,7 +56,7 @@ function CustomizeShapesGuide() {
 
             <article
               id="pick-a-shape"
-              className="rounded-3xl border border-slate-200 bg-slate-50 p-6"
+              className="rounded-xl border border-slate-200 bg-slate-50 p-6"
             >
               <h3 className="mb-3 text-xl font-semibold text-slate-900">
                 Pick a Shape and Start Customizing
@@ -82,7 +94,7 @@ function CustomizeShapesGuide() {
 
             <article
               id="resize-and-adjust"
-              className="rounded-3xl border border-slate-200 bg-slate-50 p-6"
+              className="rounded-xl border border-slate-200 bg-slate-50 p-6"
             >
               <h3 className="mb-3 text-xl font-semibold text-slate-900">Resize & Adjust</h3>
               <p className="mb-4 text-sm leading-6 text-slate-700">
@@ -100,7 +112,7 @@ function CustomizeShapesGuide() {
 
             <article
               id="edit-a-path"
-              className="rounded-3xl border border-slate-200 bg-slate-50 p-6"
+              className="rounded-xl border border-slate-200 bg-slate-50 p-6"
             >
               <h3 className="mb-3 text-xl font-semibold text-slate-900">Edit a Path</h3>
               <p className="mb-4 text-sm leading-6 text-slate-700">

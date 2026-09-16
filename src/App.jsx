@@ -11,10 +11,11 @@ import ReferenceMaterials from "./components/landing/library/ReferenceMaterials.
 import HowTo from "./components/landing/library/HowTo.jsx";
 import CustomizeShapesGuide from "./components/landing/library/CustomizeShapesGuide.jsx";
 import DraggingFabricGuide from "./components/landing/library/DraggingFabricGuide.jsx";
+import KeyboardShortcuts from "./components/landing/library/KeyboardShortcuts.jsx";
 import ResetPasswordPage from "./components/landing/ResetPasswordPage";
 import BlockEditor from "./components/block-editor/BlockEditor";
 import QuiltEditor from "./components/quilt-editor/QuiltEditor";
-import {PrivacyPolicy, ServiceTerms} from "./components/policy/PolicyViewer";
+import { PrivacyPolicy, ServiceTerms } from "./components/policy/PolicyViewer";
 
 function App() {
   return (
@@ -32,12 +33,13 @@ function App() {
           <Route path="/library/how-to" element={<HowTo />} />
           <Route path="/library/how-to/customize-shapes" element={<CustomizeShapesGuide />} />
           <Route path="/library/how-to/dragging-fabric-image" element={<DraggingFabricGuide />} />
+          <Route path="/library/keyboard-shortcuts" element={<KeyboardShortcuts />} />
           <Route path="/block-editor" element={<BlockEditor />} />
           <Route path="/block-editor/:designId" element={<BlockEditor />} />
           <Route path="/quilt-editor" element={<QuiltEditor />} />
           <Route path="/quilt-editor/:designId" element={<QuiltEditor />} />
-          <Route path="/privacy" element={ <PrivacyPolicy />} />
-          <Route path="/terms" element={ <ServiceTerms />} />
+          <Route path="/privacy" element={<PrivacyPolicy />} />
+          <Route path="/terms" element={<ServiceTerms />} />
         </Routes>
       </AuthProvider>
     </BrowserRouter>
