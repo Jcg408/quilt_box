@@ -11,7 +11,7 @@ export default function StrokeProperties({
   handleStrokeWidthChange,
   copyFillToStroke,
 }) {
-  const strokeValue = strokeColor || "#9fbcd69c";
+  const strokeValue = strokeColor || "#a6b9ca";
 
   return (
     <>

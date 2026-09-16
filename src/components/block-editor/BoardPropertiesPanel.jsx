@@ -15,7 +15,7 @@ export default function BoardPropertiesPanel() {
   } = useBlockEditorContext();
 
   return (
-    <div className="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm">
+    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
       <h3 className="text-base font-semibold text-theme-blue">
         Board Properties
       </h3>

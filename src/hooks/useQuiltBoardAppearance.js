@@ -13,7 +13,7 @@ export function useQuiltBoardAppearance() {
   });
   const [cellFillType, setCellFillType] = useState("color");
   const [cellFillValue, setCellFillValue] = useState({
-    color: "#9fbcd69c",
+    color: "#a6b9ca",
   });
   const [gridMode, setGridMode] = useState("full");
   const [showCenterGuides, setShowCenterGuides] = useState(false);
@@ -47,7 +47,7 @@ export function useQuiltBoardAppearance() {
       setCellFillType(value);
       if (value === "color") {
         setCellFillValue((current) => ({
-          color: current.color || "#9fbcd69c",
+          color: current.color || "#a6b9ca",
         }));
       }
     }

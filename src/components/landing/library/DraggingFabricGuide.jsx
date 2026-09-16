@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom"; 
+import { useNavigate } from "react-router-dom";
 
 function DraggingFabricGuide() {
   const sections = [
@@ -14,13 +14,13 @@ function DraggingFabricGuide() {
       <main className="mx-auto my-16 max-w-screen-2xl px-8">
         <div className="flex flax-wrap gap-4 mb-4">
           <button type="button" className="btn-nav-blue" onClick={() => navigate("/")}>
-              Home Page
-            </button>
-            <button type="button" className="btn-nav-blue" onClick={() => navigate("/block-editor")}>
-              Block Design Editor
-            </button>
+            Home Page
+          </button>
+          <button type="button" className="btn-nav-blue" onClick={() => navigate("/block-editor")}>
+            Block Design Editor
+          </button>
         </div>
-        <section className="rounded-[28px] bg-white p-8 shadow-2xl shadow-slate-200/60">
+        <section className="rounded-xl bg-white p-8 shadow-2xl shadow-slate-200/60">
           <h2 className="mb-1 text-2xl font-semibold text-theme-blue">
             Dragging Fabric Image Tutorial
           </h2>

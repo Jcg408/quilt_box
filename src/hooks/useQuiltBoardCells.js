@@ -128,7 +128,7 @@ export function useQuiltBoardCells(
     }
   };
 
-  const fillCell = (row, col, fill = { type: "fill", fillType: "color", fill: "#9fbcd69c" }) => {
+  const fillCell = (row, col, fill = { type: "fill", fillType: "color", fill: "#a6b9ca" }) => {
     setLayoutMatrix((current) => {
       const cells = current.cells.map((r) => [...r]);
       while (cells.length <= row) {
