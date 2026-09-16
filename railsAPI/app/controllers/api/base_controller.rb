@@ -19,7 +19,16 @@ module Api
     private
 
     def current_user
-      @current_user ||= User.find_by(id: session[:user_id])
+      started_at = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+      session_user_id = session[:user_id]
+      @current_user ||= User.find_by(id: session_user_id)
+      elapsed_ms = ((Process.clock_gettime(Process::CLOCK_MONOTONIC) - started_at) * 1000).round(2)
+
+      Rails.logger.info(
+        "[AuthTiming] current_user lookup session_id=#{session_user_id.inspect} found=#{!@current_user.nil?} elapsed_ms=#{elapsed_ms}"
+      )
+
+      @current_user
     end
 
     def authenticate_user!

@@ -40,7 +40,7 @@ The final QuiltBox application will let users:
 
 - create and explore quilt block ideas using geometric shapes and custom shape creation
 - manipulate shape colors, sizes, line widths, and layout through drag-and-drop
-- create custom shapes and freedraw applique ideas.
+- create custom shapes and applique ideas.
 - save, edit, and delete quilt idea boards
 - work with a fabric library and quilting templates
 - calculate binding, backing, and piece-count fabric requirements

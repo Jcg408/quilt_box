@@ -23,9 +23,6 @@ This document captures the client-side implementation status for the QuiltBox ed
 - ✅ Undo functionality with history management
 - ✅ Save/load UI wired to Rails API
 - ✅ Design gallery browsing, edit, and delete flows
-- ✅ Lightweight freehand quilting sketch pad with paper-style board, sample marks, undo/redo, preset colors, line styles, and extracted preset helper logic in `src/utils/freehandPresets.js`
-- ✅ Pen and eraser behavior finalized for the sketch pad: independent width controls, custom cursor sizing, and a continuous erase stroke that clears the full brush area instead of disconnected dots
-- ✅ Thin component extraction completed for the freehand canvas: `src/components/freehand/FreehandCanvas.jsx` is now render-focused, while `src/hooks/useFreehandCanvas.js` owns state and drawing actions
 - ✅ New separate Quilt editor scaffold in `src/components/quilt-editor` with responsive inch-based board rendering, saved-block placement, and active multi-block editing controls
 - ✅ Refactored `QuiltBoard.jsx` into modular render-only board components plus `useBoardImageCache` for consistent preload behavior
 - ✅ Board viewport pan logic extracted into `src/hooks/useBoardViewportPan.js` so `EditorCanvas.jsx` stays render-focused while keeping zoomed-board drag behavior stable
@@ -77,8 +74,6 @@ This document captures the client-side implementation status for the QuiltBox ed
 - Wired board header actions for zoom, center guides, grid mode, and snap toggles without stale callback behavior
 - Added manual board width/height inputs that accept partial entry and validate/clamp values on commit without forcing defaults during typing
 - Removed legacy board save validation that required `construction`/`canvas_data` for image-only board models and kept the payload to preview image + `metadata.board`
-- Refactored the freehand canvas into a slim render component and extracted drag, draw, undo/redo, and cursor state to `src/hooks/useFreehandCanvas.js`
-- Fixed the freehand eraser to use a continuous destination-out stroke and preserved independent pen/eraser sizing for consistent brush behavior
 - Shape actions panel with undo, copy, paste, delete, flip, and layer ordering
 - Fabric fill controls: swatch selection, scale, offset, and drag reposition mode
 - Added fabric swatch page navigation button to open the block design canvas directly
@@ -94,7 +89,7 @@ This document captures the client-side implementation status for the QuiltBox ed
 - Verify Quilt editor save/load roundtrip and backend `layout_matrix` persistence contract
 - Merge quilt board behavior with backend persistence and save/load flow
 - Validate zoomed-board pan behavior in browser after the `useBoardViewportPan` extraction, including reset-to-origin when zoom returns to 1
-- Validate freehand sketch pad behavior in browser: sample mark placement, undo/redo, eraser, and color preset selection
+- Validate board editor and canvas interaction behavior in browser after the editor refinements
 - Confirm image-only board save semantics with preview image and `metadata.board` persisted without legacy payload dependencies
 
 - Export to PNG/SVG

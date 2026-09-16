@@ -16,12 +16,14 @@
     "test:coverage": "vitest --coverage"
   },
   "dependencies": {
+    "@tailwindcss/typography": "^0.5.20",
     "@vercel/speed-insights": "^2.0.0",
     "konva": "^10.3.0",
     "react": "^19.2.5",
     "react-colorful": "^5.6.1",
     "react-dom": "^19.2.5",
     "react-konva": "^19.2.3",
+    "react-markdown": "^10.1.0",
     "react-router-dom": "^7.15.0",
     "react-select": "^5.10.2"
   },

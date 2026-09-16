@@ -12,18 +12,13 @@ The QuiltBox implementation roadmap has been split into focused layer documents:
 
 ### ✅ Recent Fixes and Extraction
 
-- **Freehand Sketch Pad completed and stabilized** — custom pen and eraser behavior is now working with independent width controls, proper cursor sizing, and continuous erase strokes instead of disconnected circles
-- **Thin render extraction completed** — `src/components/freehand/FreehandCanvas.jsx` now stays focused on rendering and UI, while state and drawing logic live in `src/hooks/useFreehandCanvas.js`
-- **Preset logic remains centralized** — shared cursor, swatch, width, and sample helpers continue to live in `src/utils/freehandPresets.js`
 - **Board editor fixes are in place** — imported image drag updates by actual shape `id`, header controls are wired, and manual board sizing accepts partial values without resetting to defaults unexpectedly
 - **Board viewport pan extraction is complete** — zoomed-board drag logic now lives in `src/hooks/useBoardViewportPan.js`, while `EditorCanvas.jsx` remains focused on rendering; the board also resets to its original origin when zoom returns to 1
 - **Board save payload cleanup is complete** — legacy `construction` / `canvas_data` restrictions were removed for image-only board models, leaving preview image + `metadata.board` as the persisted board contract
 
 ### 📋 Next Immediate Steps
 
-1. **Freehand Sketch Pad and Board Editor Stability** — new lightweight drawing and editor fixes
-   - Keep the board sketch surface light and easy to use with paper styling, sample quilting marks, undo/redo, and preset tool selection
-   - Validate the freehand sketch pad in browser after the hook extraction to confirm cursor behavior, sample placement, and eraser width remain consistent
+1. **Board Editor Stability** — editor usability and save-path fixes
    - Maintain the board editor fix set: imported block-image drag, header control wiring, manual width/height entry behavior, and zoomed-board panning when the board exceeds the viewport
    - Keep the save payload contract aligned for preview-image-only boards without reintroducing legacy payload requirements
    - Confirm the zoomed-board drag state resets cleanly when zoom returns to 1 so the board stays anchored at its original origin

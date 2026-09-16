@@ -14,6 +14,7 @@ import DraggingFabricGuide from "./components/landing/library/DraggingFabricGuid
 import ResetPasswordPage from "./components/landing/ResetPasswordPage";
 import BlockEditor from "./components/block-editor/BlockEditor";
 import QuiltEditor from "./components/quilt-editor/QuiltEditor";
+import {PrivacyPolicy, ServiceTerms} from "./components/policy/PolicyViewer";
 
 function App() {
   return (
@@ -35,6 +36,8 @@ function App() {
           <Route path="/block-editor/:designId" element={<BlockEditor />} />
           <Route path="/quilt-editor" element={<QuiltEditor />} />
           <Route path="/quilt-editor/:designId" element={<QuiltEditor />} />
+          <Route path="/privacy" element={ <PrivacyPolicy />} />
+          <Route path="/terms" element={ <ServiceTerms />} />
         </Routes>
       </AuthProvider>
     </BrowserRouter>

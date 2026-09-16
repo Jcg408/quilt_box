@@ -78,7 +78,11 @@ function LandingPage() {
         <div className="mx-auto flex max-w-350 items-center justify-between gap-4 px-3 py-3 md:px-2 md:py-2">
           <div className="flex items-center gap-2 sm:gap-3 text-xl sm:text-3xl font-bold text-theme-blue">
             <span className="text-base sm:text-2xl md:text-3xl">
-              <img src={threadIcon} alt="spool of thread" className="object-contain w-8 h-8 sm:w-fit sm:h-full" />
+              <img
+                src={threadIcon}
+                alt="spool of thread"
+                className="object-contain w-8 h-8 sm:w-fit sm:h-full"
+              />
             </span>
             <span>QuiltBox</span>
           </div>
@@ -277,7 +281,10 @@ function LandingPage() {
       <footer className="bg-slate-950 text-white">
         <div className="mx-auto flex max-w-300 flex-col gap-2 px-4 py-6 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <p className="text-sm">© {new Date().getFullYear()} QuiltBox. All rights reserved.</p>
-          <p className="text-sm text-slate-400">{currentDate}</p>
+          <div className="flex flex-end gap-3 text-xs sm:text-sm">
+            <Link to="/privacy">Privacy Policy</Link>
+            <Link to="/terms">Terms of Service</Link>
+          </div>
         </div>
       </footer>
     </div>
