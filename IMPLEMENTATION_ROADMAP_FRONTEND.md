@@ -53,6 +53,8 @@ This document captures the client-side implementation status for the QuiltBox ed
 - Implemented live password confirmation feedback with debounced `Match` / `Not a match` messaging
 - Added landing page welcome banner state driven by server-side user metadata (`welcome_banner`)
 - Added landing page unmount behavior to persist banner dismissal when user leaves the page
+- ✅ Added dedicated privacy policy and terms of service documentation pages rendered from markdown content and linked from the landing page footer
+- ✅ Auth startup latency was optimized by deduplicating in-flight session fetches and stabilizing the login bootstrap flow after the backend warm-up fix
 - Path editor cleanup with memoized path parsing, anchor extraction, and stable hook ordering in `PathAnchorEditor`
 - Canvas header with grid mode toggle, snap toggle, and canvas size controls
 - Shape properties panel with fill type, color, stroke, and fabric controls
