@@ -1,3 +1,4 @@
+
 # Privacy Policy for QuiltBox
 Last Updated: 09/16/2026
 
@@ -22,4 +23,4 @@ You retain complete control over your data. If you wish to delete your account, 
 As QuiltBox evolves from a demo into a full application, we may update this policy. We will notify users of any major changes by updating the "Last Updated" date at the top of this page.
 
 ### Contact Us
-If you have any questions about this Privacy Policy, please reach out to us at: [info@quiltbox.space].
+If you have any questions about this Privacy Policy, please reach out to us at: info@quiltbox.space.

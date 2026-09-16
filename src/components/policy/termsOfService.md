@@ -1,5 +1,5 @@
-# Terms of Service for QuiltBox
-Last Updated: 09/16/2026
+# **Terms of Service for QuiltBox**
+*Last Updated: 09/16/2026*
 
 Thank you for trying the QuiltBox demo (https://quiltbox.space). By accessing or using our web application, you agree to comply with and be bound by these simple Terms of Service.
 
@@ -23,4 +23,4 @@ We reserve the right to modify, suspend, or terminate the free demo service (or 
 To the maximum extent permitted by law, QuiltBox and its creators shall not be liable for any direct, indirect, incidental, or consequential damages resulting from your use of, or inability to use, the platform during this demo phase.
 
 ### Contact Us
-If you have any questions regarding these Terms, please contact us at: [info@quiltbox.space].
+If you have any questions regarding these Terms, please contact us at: info@quiltbox.space.
