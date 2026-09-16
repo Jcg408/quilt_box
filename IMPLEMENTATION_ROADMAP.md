@@ -15,6 +15,8 @@ The QuiltBox implementation roadmap has been split into focused layer documents:
 - **Board editor fixes are in place** — imported image drag updates by actual shape `id`, header controls are wired, and manual board sizing accepts partial values without resetting to defaults unexpectedly
 - **Board viewport pan extraction is complete** — zoomed-board drag logic now lives in `src/hooks/useBoardViewportPan.js`, while `EditorCanvas.jsx` remains focused on rendering; the board also resets to its original origin when zoom returns to 1
 - **Board save payload cleanup is complete** — legacy `construction` / `canvas_data` restrictions were removed for image-only board models, leaving preview image + `metadata.board` as the persisted board contract
+- **Auth startup latency investigation is complete** — the slow session delay was traced to the Rails session bootstrap path and redundant frontend session refreshes; the app now deduplicates in-flight session fetches and the Render service was configured for a warm production service
+- **Privacy and terms pages have been added** — the app now includes dedicated privacy policy and terms of service views with markdown-based content routed from the landing page footer
 
 ### 📋 Next Immediate Steps
 

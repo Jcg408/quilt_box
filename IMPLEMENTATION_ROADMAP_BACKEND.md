@@ -35,7 +35,11 @@ This document captures the backend architecture, Rails API, persistence model, a
 - Added `/api/v1/user` PATCH endpoint for updating current user metadata
 - Updated Quilt Design List/Gallery API support for listing, metadata, and design retrieval in the new gallery workflow
 - `railsAPI/config/database.yml` configured to use `dotenv` with `quilt_box` database
-- Save/load path for frontend designs with proper persistence and thumbnail association- ✅ Board design save compatibility for preview-image-only models, including `metadata.board` payloads without legacy `construction` or `canvas_data` requirements- Added support for board-only design saves that store preview images and board metadata without requiring legacy `construction` or shape-level `canvas_data` payloads
+- Save/load path for frontend designs with proper persistence and thumbnail association
+- ✅ Board design save compatibility for preview-image-only models, including `metadata.board` payloads without legacy `construction` or `canvas_data` requirements
+- Added support for board-only design saves that store preview images and board metadata without requiring legacy `construction` or shape-level `canvas_data` payloads
+- ✅ Auth latency optimization completed: session/bootstrap timing logs were added and the Render service was adjusted to a warm production setup to eliminate the long first-login delay seen during cold starts
+- ✅ Session auth startup was tightened by deduplicating in-flight `/session` bootstrap requests on the frontend and by verifying the Rails auth path stays fast after login
 
 ### 🛠 Ready to Build
 

@@ -2,7 +2,7 @@
 
 ## Current Status
 
-**Last Updated:** September 9, 2026
+**Last Updated:** September 16, 2026
 
 This document captures the testing strategy, current coverage, and follow-up quality tasks for QuiltBox.
 
@@ -10,12 +10,14 @@ This document captures the testing strategy, current coverage, and follow-up qua
 
 - ✅ `src/test/shapeHelpers.test.js` — core shape helper operations: copy, paste, flip, layer ordering, move
 - ✅ `src/test/historyManager.test.js` — undo/redo history management
-- ✅ `src/test/LandingPage.test.jsx` — landing page smoke tests
+- ✅ `src/test/LandingPage.test.jsx` — landing page smoke tests, login form behavior, and auth/session refresh regression coverage
+- ✅ `src/test/LandingPage.test.jsx` — includes the concurrent session refresh dedupe regression test for `AuthContext`, ensuring repeated `refreshCurrentUser` calls share a single in-flight request
 - ✅ `src/test/FabricCalculatorSection.test.jsx` — fabric calculator UI and unit toggle coverage
 - ✅ `src/test/designsApi.test.js` — API client calls, including FormData and thumbnail upload behavior
 - ✅ `src/test/QuiltPropertiesPanel.test.jsx` — quilt editor paste target workflow, paste button enablement, and UI state messaging
 - ✅ `railsAPI/spec/serializers/import_image_serializer_spec.rb` — validates serialized import image `image_url`
 - ✅ `railsAPI/spec/requests/api/v1/import_images_spec.rb` — authenticated import image upload and listing
+- ✅ Auth bootstrap regression validation — frontend auth flow was re-tested after the session dedupe fix and the production build remains green
 
 ### 📋 Next Immediate Testing Steps
 
@@ -26,7 +28,12 @@ This document captures the testing strategy, current coverage, and follow-up qua
    - Add contract tests for board-only save payloads that use preview image + `metadata.board` without legacy `construction` or `canvas_data`
    - Validate the lightweight freehand sketch pad interactions: sample placement, undo/redo, eraser behavior, and preset selection
 
-2. **Save / Validation Coverage**
+2. **Auth and Session Stability Coverage**
+   - Keep the `AuthContext` concurrent refresh dedupe regression in `src/test/LandingPage.test.jsx`
+   - Add an explicit login success/failure test for the auth provider if the session contract changes again
+   - Validate the auth bootstrap flow after a cold start, especially when `fetchCurrentUser` triggers early in app load
+
+3. **Save / Validation Coverage**
    - Add tests for frontend save form validation and backend error rendering
    - Cover design save/update failure cases and UI error display
    - Add request/serializer tests for backend `DesignPayloadSerializer` and canvas shape schema validation
