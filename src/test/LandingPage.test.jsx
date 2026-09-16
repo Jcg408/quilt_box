@@ -1,10 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, renderHook, act } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { BrowserRouter } from "react-router-dom";
 import LandingPage from "../components/landing/LandingPage";
 import AuthDialog from "../components/landing/AuthDialog.jsx";
-import { AuthProvider } from "../contexts/AuthContext.jsx";
+import { AuthProvider, useAuth } from "../contexts/AuthContext.jsx";
 import { login as loginRequest } from "../api/authApi.js";
 
 vi.mock("../api/authApi.js", () => ({
@@ -30,6 +30,31 @@ describe("LandingPage - Smoke Test", () => {
     renderWithProviders(<LandingPage />);
     expect(screen.getByText("Design Your Dream Quilt")).toBeInTheDocument();
     expect(screen.queryByText("Start Project")).not.toBeInTheDocument();
+  });
+});
+
+describe("AuthContext - session refresh", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("deduplicates concurrent refresh requests", async () => {
+    const fetchCurrentUser = (await import("../api/authApi.js")).fetchCurrentUser;
+    vi.mocked(fetchCurrentUser).mockResolvedValue({ id: 1, email: "saved@example.com" });
+
+    const { result } = renderHook(() => useAuth(), {
+      wrapper: ({ children }) => (
+        <BrowserRouter>
+          <AuthProvider>{children}</AuthProvider>
+        </BrowserRouter>
+      ),
+    });
+
+    await act(async () => {
+      await Promise.all([result.current.refreshCurrentUser(), result.current.refreshCurrentUser()]);
+    });
+
+    expect(fetchCurrentUser).toHaveBeenCalledTimes(1);
   });
 });
 

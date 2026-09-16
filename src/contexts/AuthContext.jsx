@@ -7,6 +7,21 @@ import {
 } from "../api/authApi.js";
 
 const AuthContext = createContext(null);
+let inFlightCurrentUserRequest = null;
+
+const fetchCurrentUserOnce = async () => {
+  if (inFlightCurrentUserRequest) {
+    return inFlightCurrentUserRequest;
+  }
+
+  inFlightCurrentUserRequest = fetchCurrentUser();
+
+  try {
+    return await inFlightCurrentUserRequest;
+  } finally {
+    inFlightCurrentUserRequest = null;
+  }
+};
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
@@ -17,7 +32,7 @@ export function AuthProvider({ children }) {
 
     const loadCurrentUser = async () => {
       try {
-        const currentUser = await fetchCurrentUser();
+        const currentUser = await fetchCurrentUserOnce();
         if (active) {
           setUser(currentUser);
         }
@@ -57,7 +72,7 @@ export function AuthProvider({ children }) {
   };
 
   const refreshCurrentUser = async () => {
-    const currentUser = await fetchCurrentUser();
+    const currentUser = await fetchCurrentUserOnce();
     setUser(currentUser);
     return currentUser;
   };
