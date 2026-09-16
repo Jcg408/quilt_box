@@ -22,7 +22,7 @@ export default function FillProperties({
   fillPickerRef,
 }) {
   const [pendingFillType, setPendingFillType] = useState(selectedShape.fillType);
-  const [pendingFillColor, setPendingFillColor] = useState(fillColor || "#9fbcd69c");
+  const [pendingFillColor, setPendingFillColor] = useState(fillColor || "#a6b9ca");
   const [pendingFillImageUrl, setPendingFillImageUrl] = useState(selectedShape.fillImageUrl || "");
   const [pendingPatternOffset, setPendingPatternOffset] = useState(
     selectedShape.fillPatternOffset || { x: 0, y: 0 },
@@ -33,14 +33,14 @@ export default function FillProperties({
 
   useEffect(() => {
     setPendingFillType(selectedShape.fillType);
-    setPendingFillColor(fillColor || "#9fbcd69c");
+    setPendingFillColor(fillColor || "#a6b9ca");
     setPendingFillImageUrl(selectedShape.fillImageUrl || "");
     setPendingPatternOffset(selectedShape.fillPatternOffset || { x: 0, y: 0 });
     setPendingPatternRepeat(selectedShape.fillPatternRepeat || "repeat");
   }, [selectedShape, fillColor]);
 
   const isImageFill = pendingFillType === "image";
-  const fillValue = pendingFillColor || "#9fbcd69c";
+  const fillValue = pendingFillColor || "#a6b9ca";
 
   const handleApplyFill = () => {
     const fillUpdate = {
