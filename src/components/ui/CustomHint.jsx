@@ -67,7 +67,7 @@ export default function CustomHint() {
               >
                 How to create a custom shape
               </Link>{" "}
-              in the 'How To...' section.
+              in the 'Design Guides' section.
             </p>
           </div>
         </div>

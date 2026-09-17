@@ -8,7 +8,7 @@ export default function LibrarySelect({ navigate, setIsMenuOpen }) {
     { value: "/library/fabric-calculator", label: "Fabric Calculator" },
     { value: "/library/fabric-swatches", label: "Fabric Samples" },
     { value: "/library/reference-materials", label: "Reference Materials" },
-    { value: "/library/how-to", label: "How To ..." },
+    { value: "/library/design-guides", label: "Design Guides" },
   ];
 
   return (

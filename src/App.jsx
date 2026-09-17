@@ -8,7 +8,7 @@ import QuiltDesignsPage from "./components/landing/QuiltDesignsPage";
 import FabricCalculator from "./components/landing/library/FabricCalculator.jsx";
 import FabricSwatches from "./components/landing/library/FabricSwatches.jsx";
 import ReferenceMaterials from "./components/landing/library/ReferenceMaterials.jsx";
-import HowTo from "./components/landing/library/HowTo.jsx";
+import HowTo from "./components/landing/library/DesignGuides.jsx";
 import CustomizeShapesGuide from "./components/landing/library/CustomizeShapesGuide.jsx";
 import DraggingFabricGuide from "./components/landing/library/DraggingFabricGuide.jsx";
 import KeyboardShortcuts from "./components/landing/library/KeyboardShortcuts.jsx";
