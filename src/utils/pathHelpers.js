@@ -112,6 +112,11 @@ const shapeConverters = {
   "quarter-circle": ({ radius, angle }) => wedgeToPath(radius, angle),
   "right-triangle": () => RIGHT_TRIANGLE_PATH_DATA,
   parallelogram: ({ width, height, skewX }) => parallelogramToPath(width, height, skewX),
+  diamond: ({ width, height }) => {
+    const w = width || 100;
+    const h = height || 120;
+    return `M 0 ${-h / 2} L ${w / 2} 0 L 0 ${h / 2} L ${-w / 2} 0 Z`;
+  },
   line: ({ points }) => lineToPath(points),
 };
 

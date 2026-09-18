@@ -9,7 +9,7 @@ export const MAX_CANVAS_SIZE = 24;
 export const DEFAULT_CANVAS_SIZE = 4;
 
 // Default colors
-export const DEFAULT_FILL_COLOR = "#ffffff";
+export const DEFAULT_FILL_COLOR = "transparent";
 export const DEFAULT_STROKE_COLOR = "#0c4d70";
 export const DEFAULT_STROKE_WIDTH = 1;
 
@@ -31,6 +31,7 @@ export const DEFAULT_SHAPE_SIZES = {
   line: { points: [10, 15, 100, 15], stroke: 1 },
   triangle: { radius: 0.62, sides: 3 },
   "right-triangle": { data: RIGHT_TRIANGLE_PATH_DATA },
+  diamond: { width: 1, height: 1.3},
   pentagon: { radius: 0.5, sides: 5 },
   hexagon: { radius: 0.5, sides: 6 },
   square: { width: 1, height: 1 },

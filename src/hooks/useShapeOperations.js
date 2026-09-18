@@ -138,15 +138,9 @@ const clampMovement = (dx, dy, selectedIds, shapes, shapeRefs, canvasWidth, canv
   const bounds = getSelectionBounds(selectedIds, shapes, shapeRefs);
   if (!bounds) return { dx, dy };
 
-  const clampedDx = Math.min(
-    Math.max(dx, -bounds.minX),
-    canvasWidth - bounds.maxX,
-  );
+  const clampedDx = Math.min(Math.max(dx, -bounds.minX), canvasWidth - bounds.maxX);
 
-  const clampedDy = Math.min(
-    Math.max(dy, -bounds.minY),
-    canvasHeight - bounds.maxY,
-  );
+  const clampedDy = Math.min(Math.max(dy, -bounds.minY), canvasHeight - bounds.maxY);
 
   return { dx: clampedDx, dy: clampedDy };
 };
@@ -167,6 +161,13 @@ const bakeShapeGeometry = (shape, scaleX, scaleY) => {
         height: shape.height * scaleY,
         skewX: shape.skewX,
         skewY: shape.skewY,
+        scaleX: 1,
+        scaleY: 1,
+      };
+    case "diamond":
+      return {
+        width: shape.width * scaleX,
+        height: shape.height * scaleY,
         scaleX: 1,
         scaleY: 1,
       };
@@ -421,6 +422,7 @@ export function useShapeOperations(clearSelection, options = {}) {
         shape.type === "quarter-circle" ||
         shape.type === "line" ||
         shape.type === "right-triangle" ||
+        shape.type === "diamond" ||
         shape.type === "path"
       ) {
         node.scaleX(1);
@@ -477,6 +479,11 @@ export function useShapeOperations(clearSelection, options = {}) {
         updatedShape.height = shape.height * groupScaleY;
         updatedShape.skewX = shapeNode.skewX();
         updatedShape.skewY = shapeNode.skewY();
+      } else if (shape.type === "diamond") {
+        updatedShape.width = shape.width * groupScaleX;
+        updatedShape.height = shape.height * groupScaleY;
+        updatedShape.scaleX = 1;
+        updatedShape.scaleY = 1;
       } else {
         const baked = bakeShapeGeometry(shape, groupScaleX, groupScaleY);
         updatedShape.scaleX = baked.scaleX ?? shape.scaleX * groupScaleX;
