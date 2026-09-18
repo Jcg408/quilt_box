@@ -9,6 +9,7 @@ import rightTriangleIcon from "../../svgs/shapes/rightTriangle.svg";
 import hexagonIcon from "../../svgs/shapes/hexagon.svg";
 import pentagonIcon from "../../svgs/shapes/pentagon.svg";
 import parallelogramIcon from "../../svgs/shapes/parallelogram.svg";
+import diamondIcon from "../../svgs/shapes/diamond.svg";
 import lineIcon from "../../svgs/shapes/line.svg";
 
 function Toolbar() {
@@ -32,6 +33,7 @@ function Toolbar() {
       label: "Right Triangle",
       icon: rightTriangleIcon,
     },
+    { type: "diamond", label: "Diamond", icon: diamondIcon},
     { type: "hexagon", label: "Hexagon", icon: hexagonIcon },
     { type: "pentagon", label: "Pentagon", icon: pentagonIcon },
   ];

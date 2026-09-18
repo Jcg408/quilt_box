@@ -47,7 +47,7 @@ function KeyboardShortcuts() {
                 key={keys}
                 className="flex flex-col gap-1 border-b border-slate-200 py-3 sm:flex-row sm:items-center"
               >
-                <div className="w-full min-w-0 text-sm font-semibold text-theme-blue sm:max-w-[240px]">
+                <div className="w-full min-w-0 text-sm font-semibold text-theme-blue sm:max-w-60">
                   {keys}
                 </div>
                 <div className="text-sm text-slate-700">{description}</div>

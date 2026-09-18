@@ -38,6 +38,22 @@ describe("shapeHelpers", () => {
     );
   });
 
+  it("creates a diamond with the expected custom path geometry", () => {
+    const shape = createShape("diamond");
+    const pathData = convertShapeToPath(shape);
+
+    expect(shape).toEqual(
+      expect.objectContaining({
+        type: "diamond",
+        x: 100,
+        y: 100,
+        width: 100,
+        height: 130,
+      }),
+    );
+    expect(pathData).toBe("M 0 -65 L 50 0 L 0 65 L -50 0 Z");
+  });
+
   it("creates an equilateral triangle with the same rendered height as the right triangle", () => {
     const shape = createShape("triangle");
 

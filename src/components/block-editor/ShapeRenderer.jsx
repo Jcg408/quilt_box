@@ -341,6 +341,15 @@ export function ShapeRenderer({
     return <Path key={shape.id} {...commonProps} data={shape.data} />;
   }
 
+  if (shape.type === "diamond") {
+    const width = shape.width || 100;
+    const height = shape.height || 120;
+
+    const diamondData = `M 0 ${-height / 2} L ${width / 2} 0 L 0 ${height / 2} L ${-width / 2} 0 Z`;
+
+    return <Path key={shape.id} {...commonProps} data={diamondData} />;
+  }
+
   if (shape.type === "triangle" || shape.type === "hexagon" || shape.type === "pentagon") {
     return (
       <RegularPolygon key={shape.id} {...commonProps} radius={shape.radius} sides={shape.sides} />
