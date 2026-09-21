@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_08_02_000000) do
+ActiveRecord::Schema[8.1].define(version: 2026_09_21_190000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -60,14 +60,25 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_02_000000) do
     t.index ["user_id"], name: "index_block_designs_on_user_id"
   end
 
-  create_table "import_images", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+  create_table "folders", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.datetime "created_at", null: false
-    t.text "description"
-    t.jsonb "metadata", default: {}, null: false
-    t.string "name"
+    t.string "name", default: "Untitled Folder", null: false
+    t.uuid "parent_id"
     t.datetime "updated_at", null: false
     t.uuid "user_id"
-    t.index ["user_id"], name: "index_import_images_on_user_id"
+    t.index ["parent_id"], name: "index_folders_on_parent_id"
+    t.index ["user_id"], name: "index_folders_on_user_id"
+  end
+
+  create_table "items", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.uuid "folder_id"
+    t.string "name", default: "Untitled Item", null: false
+    t.datetime "updated_at", null: false
+    t.uuid "user_id", null: false
+    t.index ["folder_id"], name: "index_items_on_folder_id"
+    t.index ["user_id"], name: "index_items_on_user_id"
   end
 
   create_table "quilt_designs", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -86,6 +97,24 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_02_000000) do
     t.datetime "updated_at", null: false
     t.uuid "user_id", null: false
     t.index ["user_id"], name: "index_quilt_designs_on_user_id"
+  end
+
+  create_table "reference_materials", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "category"
+    t.text "content"
+    t.datetime "created_at", null: false
+    t.text "description"
+    t.string "external_url"
+    t.string "file_url"
+    t.string "folder_id"
+    t.jsonb "metadata", default: {}, null: false
+    t.string "mime_type"
+    t.string "resource_type", default: "reference", null: false
+    t.string "title", null: false
+    t.datetime "updated_at", null: false
+    t.uuid "user_id", null: false
+    t.index ["user_id", "created_at"], name: "index_reference_materials_on_user_id_and_created_at"
+    t.index ["user_id"], name: "index_reference_materials_on_user_id"
   end
 
   create_table "solid_queue_blocked_executions", force: :cascade do |t|
@@ -225,7 +254,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_08_02_000000) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "folders", "folders", column: "parent_id"
+  add_foreign_key "folders", "users"
+  add_foreign_key "items", "folders"
+  add_foreign_key "items", "users"
   add_foreign_key "quilt_designs", "users"
+  add_foreign_key "reference_materials", "users"
   add_foreign_key "solid_queue_blocked_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_claimed_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_failed_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade

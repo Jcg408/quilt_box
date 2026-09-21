@@ -3,7 +3,9 @@ class User < ApplicationRecord
 
   has_many :block_designs, dependent: :destroy
   has_many :quilt_designs, dependent: :destroy
-  has_many :import_images, dependent: :destroy
+  has_many :folders, dependent: :destroy
+  has_many :items, dependent: :destroy
+  has_many :root_folders, -> { where(parent_id: nil) }, class_name: "Folder"
 
   before_validation :downcase_email
 
