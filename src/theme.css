@@ -24,6 +24,18 @@
     background-position: center;
   }
 
+  .folder-row {
+    @apply box-border;
+  }
+
+  .folder-row-depth-0 { padding-left: 8px; }
+  .folder-row-depth-1 { padding-left: 26px; }
+  .folder-row-depth-2 { padding-left: 44px; }
+  .folder-row-depth-3 { padding-left: 62px; }
+  .folder-row-depth-4 { padding-left: 80px; }
+  .folder-row-depth-5 { padding-left: 98px; }
+  .folder-row-depth-6 { padding-left: 116px; }
+
   .swatch-button {
     @apply h-7 w-7 rounded-full border-2 transition;
   }

@@ -29,7 +29,7 @@ function App() {
           <Route path="/quilt-designs" element={<QuiltDesignsPage />} />
           <Route path="/library/fabric-calculator" element={<FabricCalculator />} />
           <Route path="/library/fabric-swatches" element={<FabricSwatches />} />
-          <Route path="/library/reference-materials" element={<ReferenceMaterials />} />
+          <Route path="/references" element={<ReferenceMaterials />} />
           <Route path="/library/how-to" element={<HowTo />} />
           <Route path="/library/how-to/customize-shapes" element={<CustomizeShapesGuide />} />
           <Route path="/library/how-to/dragging-fabric-image" element={<DraggingFabricGuide />} />

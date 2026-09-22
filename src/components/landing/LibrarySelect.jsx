@@ -7,7 +7,7 @@ export default function LibrarySelect({ navigate, setIsMenuOpen }) {
     { value: "/quilt-designs", label: "Quilt Design Gallery" },
     { value: "/library/fabric-calculator", label: "Fabric Calculator" },
     { value: "/library/fabric-swatches", label: "Fabric Samples" },
-    { value: "/library/reference-materials", label: "Reference Materials" },
+    { value: "/references", label: "References" },
     { value: "/library/design-guides", label: "Design Guides" },
   ];
 

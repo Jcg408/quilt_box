@@ -1,0 +1,179 @@
+import { act, render, renderHook, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { MemoryRouter } from "react-router-dom";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import ReferenceMaterials from "../components/landing/library/ReferenceMaterials.jsx";
+import { useReferenceRepository } from "../hooks/useReferenceRepository.js";
+import * as foldersApi from "../api/foldersApi.js";
+import * as itemsApi from "../api/itemsApi.js";
+
+vi.mock("../api/foldersApi.js", () => ({
+  createFolder: vi.fn(),
+  deleteFolder: vi.fn(),
+  fetchFolder: vi.fn(),
+  fetchRootFolders: vi.fn(),
+  updateFolder: vi.fn(),
+}));
+
+vi.mock("../api/itemsApi.js", () => ({
+  createItem: vi.fn(),
+  deleteItem: vi.fn(),
+  fetchItems: vi.fn(),
+  updateItem: vi.fn(),
+}));
+
+describe("useReferenceRepository", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("loads the root repository data and creates a folder", async () => {
+    foldersApi.fetchRootFolders.mockResolvedValueOnce({
+      folders: [{ id: "folder-1", name: "Patterns", subfolders: [], items: [] }],
+      items: [{ id: "item-1", name: "Fabric swatch", is_image: false, is_document: false }],
+    });
+    foldersApi.createFolder.mockResolvedValueOnce({ id: "folder-2", name: "New Folder" });
+    foldersApi.fetchRootFolders.mockResolvedValueOnce({
+      folders: [{ id: "folder-1", name: "Patterns", subfolders: [], items: [] }],
+      items: [],
+    });
+
+    const { result } = renderHook(() => useReferenceRepository());
+
+    await waitFor(() => expect(result.current.rootFolder).not.toBeNull());
+    expect(result.current.folders).toHaveLength(1);
+    expect(result.current.folders[0].name).toBe("Patterns");
+
+    await act(async () => {
+      await result.current.createFolderEntry("New Folder", null);
+    });
+
+    expect(foldersApi.createFolder).toHaveBeenCalledWith({
+      name: "New Folder",
+      parent_id: null,
+    });
+  });
+
+  it("hydrates nested folders from the folder API before exposing the repository tree", async () => {
+    foldersApi.fetchRootFolders.mockResolvedValue({
+      folders: [{ id: "folder-1", name: "Patterns" }],
+      items: [],
+    });
+    foldersApi.fetchFolder.mockImplementation(async (folderId) => {
+      if (folderId === "folder-1") {
+        return {
+          folder: { id: "folder-1", name: "Patterns" },
+          subfolders: [{ id: "folder-2", name: "Nested Pattern" }],
+          items: [{ id: "item-1", name: "Pattern Sheet", folder_id: "folder-1" }],
+        };
+      }
+
+      return {
+        folder: { id: "folder-2", name: "Nested Pattern" },
+        subfolders: [],
+        items: [],
+      };
+    });
+
+    const { result } = renderHook(() => useReferenceRepository());
+
+    await waitFor(() => expect(foldersApi.fetchFolder).toHaveBeenCalledWith("folder-1"));
+    await waitFor(() =>
+      expect(result.current.rootFolder?.subfolders[0]?.subfolders).toHaveLength(1),
+    );
+    expect(result.current.rootFolder?.subfolders[0]?.subfolders[0]?.name).toBe("Nested Pattern");
+    expect(result.current.rootFolder?.subfolders[0]?.items[0]?.name).toBe("Pattern Sheet");
+  });
+
+  it("uploads files for the active repository location", async () => {
+    foldersApi.fetchRootFolders.mockResolvedValue({ folders: [], items: [] });
+    itemsApi.createItem.mockResolvedValue({ id: "item-1", name: "Sample Pattern" });
+
+    const { result } = renderHook(() => useReferenceRepository());
+
+    await waitFor(() => expect(result.current.rootFolder).not.toBeNull());
+
+    const file = new File(["abc"], "sample.txt", { type: "text/plain" });
+
+    await act(async () => {
+      await result.current.uploadFile({
+        folderId: null,
+        file,
+        name: "Sample Pattern",
+      });
+    });
+
+    expect(itemsApi.createItem).toHaveBeenCalledWith({
+      name: "Sample Pattern",
+      file,
+      folder_id: null,
+    });
+  });
+});
+
+describe("ReferenceMaterials UI", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("renders file rows even when a file has no description", async () => {
+    foldersApi.fetchRootFolders.mockResolvedValue({
+      folders: [],
+      items: [{ id: "item-plain", name: "Plain File" }],
+    });
+
+    render(
+      <MemoryRouter>
+        <ReferenceMaterials />
+      </MemoryRouter>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText("Plain File")).toBeInTheDocument();
+    });
+  });
+
+  it("creates a folder and uploads a file through the compact repository actions", async () => {
+    const user = userEvent.setup();
+    foldersApi.fetchRootFolders.mockResolvedValue({ folders: [], items: [] });
+    foldersApi.createFolder.mockResolvedValue({ id: "folder-2", name: "Patterns" });
+    itemsApi.createItem.mockResolvedValue({ id: "item-1", name: "Measurement Sheet" });
+
+    render(
+      <MemoryRouter>
+        <ReferenceMaterials />
+      </MemoryRouter>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: "Create folder" })).toBeInTheDocument();
+    });
+
+    await user.click(screen.getByRole("button", { name: "Create folder" }));
+    await user.type(screen.getByPlaceholderText("Folder name"), "Patterns");
+    await user.click(screen.getByRole("button", { name: "Create" }));
+
+    await waitFor(() => {
+      expect(foldersApi.createFolder).toHaveBeenCalledWith({
+        name: "Patterns",
+        parent_id: null,
+      });
+    });
+
+    await user.click(screen.getByRole("button", { name: "Open upload menu" }));
+
+    const file = new File(["content"], "measurement.txt", { type: "text/plain" });
+    const fileInput = screen.getByLabelText("Select upload file");
+    await user.upload(fileInput, file);
+    await user.click(screen.getByRole("button", { name: "Upload" }));
+
+    await waitFor(() => {
+      expect(itemsApi.createItem).toHaveBeenCalledWith({
+        name: "measurement",
+        file,
+        folder_id: null,
+      });
+    });
+  });
+});
