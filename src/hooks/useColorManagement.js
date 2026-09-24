@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useEffect, useRef, useState } from "react";
 
 /**
  * Custom hook for managing color pickers and color history
@@ -22,94 +22,72 @@ export function useColorManagement(selectedShape, onUpdateShape) {
   const pendingFillColorRef = useRef(null);
   const pendingStrokeColorRef = useRef(null);
 
-  const commitFillHistory = useCallback((color) => {
+  const commitFillHistory = (color) => {
     if (color === "transparent") return;
 
     setColorHistory((currentHistory) => {
       if (color === currentHistory[0]) return currentHistory;
-      const newHistory = [
-        color,
-        ...currentHistory.filter((c) => c !== color),
-      ].slice(0, 12);
-      localStorage.setItem(
-        "quiltbox-color-history",
-        JSON.stringify(newHistory),
-      );
-      return newHistory;
-    });
-  }, []);
 
-  const commitStrokeHistory = useCallback((color) => {
+      const nextHistory = [color, ...currentHistory.filter((c) => c !== color)].slice(0, 12);
+      localStorage.setItem("quiltbox-color-history", JSON.stringify(nextHistory));
+      return nextHistory;
+    });
+  };
+
+  const commitStrokeHistory = (color) => {
     if (color === "transparent") return;
 
     setColorHistory((currentHistory) => {
       if (color === currentHistory[0]) return currentHistory;
-      const newHistory = [
-        color,
-        ...currentHistory.filter((c) => c !== color),
-      ].slice(0, 12);
-      localStorage.setItem(
-        "quiltbox-color-history",
-        JSON.stringify(newHistory),
-      );
-      return newHistory;
-    });
-  }, []);
 
-  const commitPendingFillHistory = useCallback(() => {
+      const nextHistory = [color, ...currentHistory.filter((c) => c !== color)].slice(0, 12);
+      localStorage.setItem("quiltbox-color-history", JSON.stringify(nextHistory));
+      return nextHistory;
+    });
+  };
+
+  const commitPendingFillHistory = () => {
     const pending = pendingFillColorRef.current;
     if (pending) {
       commitFillHistory(pending);
       pendingFillColorRef.current = null;
     }
-  }, [commitFillHistory]);
+  };
 
-  const commitPendingStrokeHistory = useCallback(() => {
+  const commitPendingStrokeHistory = () => {
     const pending = pendingStrokeColorRef.current;
     if (pending) {
       commitStrokeHistory(pending);
       pendingStrokeColorRef.current = null;
     }
-  }, [commitStrokeHistory]);
+  };
 
-  // Update local state when selected shape changes
   useEffect(() => {
     if (!selectedShape) return;
 
-    // Sync local input state to newly selected shape.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     setFillColor(
       selectedShape.fill === "transparent" || selectedShape.fill === "#ffffff"
         ? ""
         : selectedShape.fill || "",
     );
     setStrokeColor(
-      selectedShape.stroke === "transparent" ||
-        selectedShape.stroke === "#0c4d70"
+      selectedShape.stroke === "transparent" || selectedShape.stroke === "#0c4d70"
         ? ""
         : selectedShape.stroke || "",
     );
     setStrokeWidth(selectedShape.strokeWidth || 1);
   }, [selectedShape]);
 
-  // Clean up old localStorage key (one-time migration)
   useEffect(() => {
     localStorage.removeItem("quiltbox-saved-colors");
   }, []);
 
-  // Click outside to close color pickers
   useEffect(() => {
     const handleClickOutside = (event) => {
-      if (
-        fillPickerRef.current &&
-        !fillPickerRef.current.contains(event.target)
-      ) {
+      if (fillPickerRef.current && !fillPickerRef.current.contains(event.target)) {
         setShowFillPicker(false);
       }
-      if (
-        strokePickerRef.current &&
-        !strokePickerRef.current.contains(event.target)
-      ) {
+      if (strokePickerRef.current && !strokePickerRef.current.contains(event.target)) {
         setShowStrokePicker(false);
       }
     };
@@ -122,28 +100,25 @@ export function useColorManagement(selectedShape, onUpdateShape) {
     if (!showFillPicker) {
       commitPendingFillHistory();
     }
-  }, [showFillPicker, commitPendingFillHistory]);
+  }, [showFillPicker]);
 
   useEffect(() => {
     if (!showStrokePicker) {
       commitPendingStrokeHistory();
     }
-  }, [showStrokePicker, commitPendingStrokeHistory]);
+  }, [showStrokePicker]);
 
   useEffect(() => {
     return () => {
       commitPendingFillHistory();
       commitPendingStrokeHistory();
     };
-  }, [commitPendingFillHistory, commitPendingStrokeHistory]);
+  }, []);
 
   const addToColorHistory = (color) => {
     if (color === "transparent" || color === colorHistory[0]) return;
 
-    const newHistory = [
-      color,
-      ...colorHistory.filter((c) => c !== color),
-    ].slice(0, 12);
+    const newHistory = [color, ...colorHistory.filter((c) => c !== color)].slice(0, 12);
     setColorHistory(newHistory);
     localStorage.setItem("quiltbox-color-history", JSON.stringify(newHistory));
   };
@@ -155,8 +130,8 @@ export function useColorManagement(selectedShape, onUpdateShape) {
     pendingFillColorRef.current = color;
   };
 
-  const handleFillColorTextChange = (e) => {
-    const color = e.target.value;
+  const handleFillColorTextChange = (event) => {
+    const color = event.target.value;
     setFillColor(color);
     if (/^#[0-9A-F]{6}$/i.test(color)) {
       onUpdateShape(selectedShape.id, { fill: color });
@@ -171,8 +146,8 @@ export function useColorManagement(selectedShape, onUpdateShape) {
     pendingStrokeColorRef.current = color;
   };
 
-  const handleStrokeColorTextChange = (e) => {
-    const color = e.target.value;
+  const handleStrokeColorTextChange = (event) => {
+    const color = event.target.value;
     if (/^#[0-9A-F]{6}$/i.test(color)) {
       handleStrokeColorChange(color);
     } else {
@@ -180,10 +155,10 @@ export function useColorManagement(selectedShape, onUpdateShape) {
     }
   };
 
-  const handleStrokeWidthChange = (e) => {
+  const handleStrokeWidthChange = (event) => {
     if (!selectedShape) return;
-    const value = parseFloat(e.target.value);
-    if (!isNaN(value) && value >= 0 && value <= 10) {
+    const value = parseFloat(event.target.value);
+    if (!Number.isNaN(value) && value >= 0 && value <= 10) {
       setStrokeWidth(value);
       onUpdateShape(selectedShape.id, { strokeWidth: value });
     }

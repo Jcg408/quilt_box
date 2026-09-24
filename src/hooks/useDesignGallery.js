@@ -1,8 +1,5 @@
-import { useCallback, useEffect, useState } from "react";
-import {
-  deleteBlockDesign,
-  fetchBlockDesigns,
-} from "../api/blockDesignsApi.js";
+import { useEffect, useState } from "react";
+import { deleteBlockDesign, fetchBlockDesigns } from "../api/blockDesignsApi.js";
 
 const createDownloadFilename = (name) => {
   const slug = (name || "block-design")
@@ -18,7 +15,7 @@ export function useDesignGallery() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  const loadDesigns = useCallback(async () => {
+  async function loadDesigns() {
     setLoading(true);
     setError(null);
 
@@ -30,7 +27,7 @@ export function useDesignGallery() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }
 
   useEffect(() => {
     let active = true;
@@ -45,31 +42,24 @@ export function useDesignGallery() {
     return () => {
       active = false;
     };
-  }, [loadDesigns]);
+  }, []);
 
-  const handleDeleteDesign = useCallback(
-    async (designId) => {
-      setError(null);
+  async function handleDeleteDesign(designId) {
+    setError(null);
 
-      try {
-        await deleteBlockDesign(designId);
-        setDesigns((current) =>
-          current.filter((design) => design.id !== designId),
-        );
-      } catch (deleteError) {
-        setError(deleteError.message || "Failed to delete design.");
-      }
-    },
-    [setDesigns],
-  );
+    try {
+      await deleteBlockDesign(designId);
+      setDesigns((current) => current.filter((design) => design.id !== designId));
+    } catch (deleteError) {
+      setError(deleteError.message || "Failed to delete design.");
+    }
+  }
 
-  const handleDownloadDesign = useCallback((design) => {
+  function handleDownloadDesign(design) {
     setError(null);
 
     const downloadUrl =
-      design?.thumbnail_download_url ||
-      design?.thumbnail?.url ||
-      design?.thumbnail_url;
+      design?.thumbnail_download_url || design?.thumbnail?.url || design?.thumbnail_url;
     if (!downloadUrl) {
       setError("No image available for download.");
       return;
@@ -82,7 +72,7 @@ export function useDesignGallery() {
     document.body.appendChild(anchor);
     anchor.click();
     document.body.removeChild(anchor);
-  }, []);
+  }
 
   return {
     designs,
