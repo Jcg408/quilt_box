@@ -5,8 +5,9 @@ class User < ApplicationRecord
   has_many :quilt_designs, dependent: :destroy
   has_many :folders, dependent: :destroy
   has_many :items, dependent: :destroy
-  has_many :root_folders, -> { where(parent_id: nil) }, class_name: "Folder"
+  has_one :root_folder, -> { where(parent_id: nil) }, class_name: "Folder", dependent: :destroy
 
+  after_create :ensure_root_folder!
   before_validation :downcase_email
 
   validates :email, presence: true, uniqueness: { case_sensitive: false }
@@ -21,6 +22,16 @@ class User < ApplicationRecord
   end
 
   private
+
+  def ensure_root_folder!
+    return if root_folder.present?
+
+    Folder.create!(
+      user: self,
+      name: "Main",
+      parent_id: nil
+    )
+  end
 
   def downcase_email
     email&.downcase!
