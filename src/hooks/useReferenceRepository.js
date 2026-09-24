@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   createFolder,
   deleteFolder,
@@ -6,9 +6,9 @@ import {
   fetchRootFolders,
   updateFolder,
 } from "../api/foldersApi.js";
-import { createItem, deleteItem, fetchItems, updateItem } from "../api/itemsApi.js";
+import { createItem, deleteItem, updateItem } from "../api/itemsApi.js";
 
-const allowedFileTypes = [
+const ALLOWED_FILE_TYPES = [
   "image/jpeg",
   "image/png",
   "application/pdf",
@@ -16,27 +16,26 @@ const allowedFileTypes = [
   "application/msword",
 ];
 
-const normalizeFolder = (folder = {}) => ({
+const cleanFolder = (folder = {}) => ({
   ...folder,
-  subfolders: Array.isArray(folder.subfolders) ? folder.subfolders : [],
-  items: Array.isArray(folder.items) ? folder.items : [],
+  subfolders: folder?.subfolders ?? [],
+  items: folder?.items ?? [],
 });
 
 export function useReferenceRepository() {
   const [rootFolder, setRootFolder] = useState(null);
   const [selectedFolderId, setSelectedFolderId] = useState(null);
-  const [folders, setFolders] = useState([]);
-  const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
   const selectedFolder = useMemo(() => {
     if (!rootFolder) return null;
+    if (!selectedFolderId) return rootFolder;
 
-    const findFolder = (folder) => {
-      if (folder.id === selectedFolderId) return folder;
+    const findFolder = (node) => {
+      if (node?.id === selectedFolderId) return node;
 
-      for (const child of folder.subfolders || []) {
+      for (const child of node?.subfolders ?? []) {
         const match = findFolder(child);
         if (match) return match;
       }
@@ -44,212 +43,122 @@ export function useReferenceRepository() {
       return null;
     };
 
-    return findFolder(rootFolder);
+    return findFolder(rootFolder) ?? rootFolder;
   }, [rootFolder, selectedFolderId]);
 
-  const hydrateFolderBranch = useCallback(async (folderNode, visited = new Set()) => {
-    const folderId = folderNode?.id;
-    if (!folderId) {
-      return normalizeFolder(folderNode);
-    }
+  const folders = useMemo(() => selectedFolder?.subfolders ?? [], [selectedFolder]);
+  const items = useMemo(() => selectedFolder?.items ?? [], [selectedFolder]);
 
-    if (visited.has(folderId)) {
-      return normalizeFolder(folderNode);
-    }
+  async function hydrateBranch(node, visited = new Set()) {
+    if (!node?.id || visited.has(node.id)) return cleanFolder(node);
 
-    visited.add(folderId);
+    visited.add(node.id);
 
     try {
-      const data = await fetchFolder(folderId);
-      const folderData = normalizeFolder(data.folder || folderNode);
+      const data = await fetchFolder(node.id);
+      const folderData = cleanFolder(data?.folder ?? node);
+
       const subfolders = await Promise.all(
-        (Array.isArray(data.subfolders) ? data.subfolders : []).map((child) =>
-          hydrateFolderBranch(child, new Set(visited)),
-        ),
+        (data?.subfolders ?? []).map((child) => hydrateBranch(child, new Set(visited))),
       );
-      const folderItems = Array.isArray(data.items) ? data.items : folderData.items || [];
 
       return {
         ...folderData,
         subfolders,
-        items: folderItems,
+        items: data?.items ?? folderData.items,
       };
     } catch {
-      return normalizeFolder(folderNode);
+      return cleanFolder(node);
     }
-  }, []);
+  }
 
-  const loadRootRepository = useCallback(async () => {
+  async function loadRepository() {
     setLoading(true);
     setError(null);
 
     try {
       const data = await fetchRootFolders();
-      const folderList = Array.isArray(data.folders) ? data.folders : [];
-      const looseItems = Array.isArray(data.items) ? data.items : [];
-      const hydratedFolders = await Promise.all(
-        folderList.map(async (folderNode) => hydrateFolderBranch(folderNode)),
+
+      const topLevelFolders = await Promise.all(
+        (data?.folders ?? []).map((node) => hydrateBranch(node)),
       );
 
-      const root = {
-        id: "root",
-        name: "Main",
-        parent_id: null,
-        subfolders: hydratedFolders,
-        items: looseItems,
-      };
+      const rootCandidates = topLevelFolders.filter(Boolean);
+      const realRootFolder =
+        rootCandidates.find((folder) => folder.parent_id == null) ?? rootCandidates[0] ?? null;
 
-      setRootFolder(root);
-      setFolders(hydratedFolders);
-      setItems(looseItems);
-      setSelectedFolderId((currentId) => currentId || null);
-    } catch (loadError) {
-      setError(loadError.message || "Unable to load reference files.");
+      setRootFolder(realRootFolder);
+    } catch (err) {
+      setError(err?.message || "Unable to load reference files.");
     } finally {
       setLoading(false);
     }
-  }, [hydrateFolderBranch]);
-
-  const loadFolderContents = useCallback(
-    async (folderId) => {
-      if (!folderId) {
-        await loadRootRepository();
-        return;
-      }
-
-      setLoading(true);
-      setError(null);
-
-      try {
-        const data = await fetchFolder(folderId);
-        const folder = normalizeFolder(data.folder || {});
-        const subfolders = Array.isArray(data.subfolders) ? data.subfolders : [];
-        const folderItems = Array.isArray(data.items) ? data.items : [];
-
-        setSelectedFolderId(folderId);
-        setRootFolder((currentRoot) => {
-          if (!currentRoot) return { ...folder, subfolders, items: folderItems };
-
-          const replaceFolder = (node) => {
-            if (node.id === folderId) {
-              return { ...node, ...folder, subfolders, items: folderItems };
-            }
-
-            return {
-              ...node,
-              subfolders: (node.subfolders || []).map(replaceFolder),
-            };
-          };
-
-          return replaceFolder(currentRoot);
-        });
-        setFolders(subfolders);
-        setItems(folderItems);
-      } catch (loadError) {
-        setError(loadError.message || "Unable to load this folder.");
-      } finally {
-        setLoading(false);
-      }
-    },
-    [loadRootRepository],
-  );
+  }
 
   useEffect(() => {
-    loadRootRepository();
-  }, [loadRootRepository]);
+    loadRepository();
+  }, []);
 
-  const refreshRepository = useCallback(async () => {
-    if (selectedFolderId) {
-      await loadFolderContents(selectedFolderId);
-      return;
+  const createFolderEntry = async (name, parentId = null) => {
+    const response = await createFolder({ name, parent_id: parentId });
+    await loadRepository();
+    return response;
+  };
+
+  const renameFolderEntry = async (folderId, name) => {
+    const response = await updateFolder(folderId, { name });
+    await loadRepository();
+    return response;
+  };
+
+  const moveFolderEntry = async (folderId, parentId) => {
+    const response = await updateFolder(folderId, { parent_id: parentId });
+    await loadRepository();
+    return response;
+  };
+
+  const deleteFolderEntry = async (folderId) => {
+    await deleteFolder(folderId);
+    if (selectedFolderId === folderId) setSelectedFolderId(null);
+    await loadRepository();
+  };
+
+  const uploadFile = async ({ folderId, file, name }) => {
+    if (!file) {
+      throw new Error("Please choose a file to upload.");
     }
 
-    await loadRootRepository();
-  }, [loadFolderContents, loadRootRepository, selectedFolderId]);
+    const contentType = file.type || "application/octet-stream";
+    if (!ALLOWED_FILE_TYPES.includes(contentType)) {
+      throw new Error("Only JPEG, PNG, PDF, TXT, and DOC files are allowed.");
+    }
 
-  const createFolderEntry = useCallback(
-    async (name, parentId = null) => {
-      const created = await createFolder({ name, parent_id: parentId });
-      await refreshRepository();
-      return created;
-    },
-    [refreshRepository],
-  );
+    const response = await createItem({
+      name: name || file.name,
+      file,
+      folder_id: folderId ?? null,
+    });
 
-  const renameFolderEntry = useCallback(
-    async (folderId, name) => {
-      const updated = await updateFolder(folderId, { name });
-      await refreshRepository();
-      return updated;
-    },
-    [refreshRepository],
-  );
+    await loadRepository();
+    return response;
+  };
 
-  const moveFolderEntry = useCallback(
-    async (folderId, parentId) => {
-      const updated = await updateFolder(folderId, { parent_id: parentId });
-      await refreshRepository();
-      return updated;
-    },
-    [refreshRepository],
-  );
+  const updateItemEntry = async (itemId, updates) => {
+    const response = await updateItem(itemId, updates);
+    await loadRepository();
+    return response;
+  };
 
-  const deleteFolderEntry = useCallback(
-    async (folderId) => {
-      await deleteFolder(folderId);
-      await refreshRepository();
-    },
-    [refreshRepository],
-  );
+  const moveItemEntry = async (itemId, folderId) => {
+    const response = await updateItem(itemId, { folder_id: folderId ?? null });
+    await loadRepository();
+    return response;
+  };
 
-  const uploadFile = useCallback(
-    async ({ folderId, file, name }) => {
-      if (!file) {
-        throw new Error("Please choose a file to upload.");
-      }
-
-      const contentType = file.type || "application/octet-stream";
-      if (!allowedFileTypes.includes(contentType)) {
-        throw new Error("Only JPEG, PNG, PDF, TXT, and DOC files are allowed.");
-      }
-
-      const created = await createItem({
-        name: name || file.name,
-        file,
-        folder_id: folderId || null,
-      });
-
-      await refreshRepository();
-      return created;
-    },
-    [refreshRepository],
-  );
-
-  const updateItemEntry = useCallback(
-    async (itemId, updates) => {
-      const updated = await updateItem(itemId, updates);
-      await refreshRepository();
-      return updated;
-    },
-    [refreshRepository],
-  );
-
-  const moveItemEntry = useCallback(
-    async (itemId, folderId) => {
-      const updated = await updateItem(itemId, { folder_id: folderId || null });
-      await refreshRepository();
-      return updated;
-    },
-    [refreshRepository],
-  );
-
-  const deleteItemEntry = useCallback(
-    async (itemId) => {
-      await deleteItem(itemId);
-      await refreshRepository();
-    },
-    [refreshRepository],
-  );
+  const deleteItemEntry = async (itemId) => {
+    await deleteItem(itemId);
+    await loadRepository();
+  };
 
   return {
     rootFolder,
@@ -260,9 +169,7 @@ export function useReferenceRepository() {
     loading,
     error,
     setSelectedFolderId,
-    loadRootRepository,
-    loadFolderContents,
-    refreshRepository,
+    refreshRepository: loadRepository,
     createFolderEntry,
     renameFolderEntry,
     moveFolderEntry,
@@ -271,6 +178,6 @@ export function useReferenceRepository() {
     updateItemEntry,
     moveItemEntry,
     deleteItemEntry,
-    allowedFileTypes,
+    allowedFileTypes: ALLOWED_FILE_TYPES,
   };
 }

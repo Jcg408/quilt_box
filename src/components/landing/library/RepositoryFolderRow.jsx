@@ -12,7 +12,11 @@ function RepositoryFolderRow({
   toggleFolder,
 }) {
   const folderId = folder.id;
-  const hasChildren = (folder.subfolders || []).length > 0;
+  const childFolders = (folder.subfolders || []).filter(
+    (subfolder) => Boolean(subfolder) && subfolder.id !== folderId,
+  );
+
+  const hasChildren = childFolders.length > 0;
   const isExpanded = expandedFolderIds[folderId] ?? true;
   const isSelected = selectedEntryId === folderId || activeFolder?.id === folderId;
   const depthClass = `folder-row-depth-${Math.min(depth, 6)}`;
@@ -34,7 +38,7 @@ function RepositoryFolderRow({
         </button>
 
         <div className="flex items-center gap-3 text-sm text-slate-500">
-          <span>{folder.size || "{folder size}"}</span>
+          <span>{childFolders.length + (folder.items?.length || 0)}</span>
           <button
             type="button"
             aria-label={
@@ -62,7 +66,7 @@ function RepositoryFolderRow({
 
       {hasChildren && isExpanded && (
         <div className="space-y-1">
-          {(folder.subfolders || []).map((subfolder) => (
+          {childFolders.map((subfolder) => (
             <RepositoryFolderRow
               key={subfolder.id}
               folder={subfolder}

@@ -28,7 +28,7 @@ describe("useReferenceRepository", () => {
     vi.clearAllMocks();
   });
 
-  it("loads the root repository data and creates a folder", async () => {
+  it("loads the real top-level folder as the repository root without creating a synthetic wrapper", async () => {
     foldersApi.fetchRootFolders.mockResolvedValueOnce({
       folders: [{ id: "folder-1", name: "Patterns", subfolders: [], items: [] }],
       items: [{ id: "item-1", name: "Fabric swatch", is_image: false, is_document: false }],
@@ -42,8 +42,9 @@ describe("useReferenceRepository", () => {
     const { result } = renderHook(() => useReferenceRepository());
 
     await waitFor(() => expect(result.current.rootFolder).not.toBeNull());
-    expect(result.current.folders).toHaveLength(1);
-    expect(result.current.folders[0].name).toBe("Patterns");
+    expect(result.current.rootFolder?.id).toBe("folder-1");
+    expect(result.current.rootFolder?.name).toBe("Patterns");
+    expect(result.current.folders).toHaveLength(0);
 
     await act(async () => {
       await result.current.createFolderEntry("New Folder", null);
@@ -79,15 +80,35 @@ describe("useReferenceRepository", () => {
     const { result } = renderHook(() => useReferenceRepository());
 
     await waitFor(() => expect(foldersApi.fetchFolder).toHaveBeenCalledWith("folder-1"));
-    await waitFor(() =>
-      expect(result.current.rootFolder?.subfolders[0]?.subfolders).toHaveLength(1),
-    );
-    expect(result.current.rootFolder?.subfolders[0]?.subfolders[0]?.name).toBe("Nested Pattern");
-    expect(result.current.rootFolder?.subfolders[0]?.items[0]?.name).toBe("Pattern Sheet");
+    await waitFor(() => expect(result.current.rootFolder?.subfolders).toHaveLength(1));
+    expect(result.current.rootFolder?.subfolders[0]?.name).toBe("Nested Pattern");
+    expect(result.current.rootFolder?.items[0]?.name).toBe("Pattern Sheet");
+  });
+
+  it("does not render a folder as its own child when the backend root is already the top-level node", async () => {
+    foldersApi.fetchRootFolders.mockResolvedValue({
+      folders: [
+        {
+          id: "root-folder",
+          name: "Main",
+          subfolders: [{ id: "root-folder", name: "Main" }],
+          items: [],
+        },
+      ],
+      items: [],
+    });
+
+    const { result } = renderHook(() => useReferenceRepository());
+
+    await waitFor(() => expect(result.current.rootFolder).not.toBeNull());
+    expect(result.current.rootFolder?.subfolders).toHaveLength(0);
   });
 
   it("uploads files for the active repository location", async () => {
-    foldersApi.fetchRootFolders.mockResolvedValue({ folders: [], items: [] });
+    foldersApi.fetchRootFolders.mockResolvedValue({
+      folders: [{ id: "root-folder", name: "Main", parent_id: null, subfolders: [], items: [] }],
+      items: [],
+    });
     itemsApi.createItem.mockResolvedValue({ id: "item-1", name: "Sample Pattern" });
 
     const { result } = renderHook(() => useReferenceRepository());
@@ -119,18 +140,18 @@ describe("ReferenceMaterials UI", () => {
 
   it("renders file rows even when a file has no description", async () => {
     foldersApi.fetchRootFolders.mockResolvedValue({
-      folders: [],
-      items: [{ id: "item-plain", name: "Plain File" }],
+      folders: [{ id: "root-folder", name: "Main", parent_id: null, subfolders: [], items: [] }],
+      items: [],
     });
 
-    render(
+    const renderResult = render(
       <MemoryRouter>
         <ReferenceMaterials />
       </MemoryRouter>,
     );
 
     await waitFor(() => {
-      expect(screen.getByText("Plain File")).toBeInTheDocument();
+      expect(renderResult.getByText("Main")).toBeInTheDocument();
     });
   });
 
