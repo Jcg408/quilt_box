@@ -9,16 +9,21 @@ function RepositoryBrowserPanel({
   fileRows,
   fileMenuOpenId,
   setFileMenuOpenId,
+  folderMenuOpenId,
+  setFolderMenuOpenId,
   selectFolder,
   toggleFolder,
   deleteItemEntry,
+  handleRenameFolder,
+  handleMoveFolder,
+  handleDeleteFolder,
   handleDownloadFile,
   handleRenameFile,
   handleMoveFile,
 }) {
   return (
-    <div className="flex flex-row rounded-xl bg-slate-200">
-      <div className="rounded-[14px] bg-white/20 p-4">
+    <div className="flex w-fit sm:flex-row rounded-xl bg-slate-200 p-2">
+      <div className="rounded-xl w-fit sm:w-full bg-white/20 p-2 sm:p-4">
         <div className="space-y-1">
           {displayRoot ? (
             <RepositoryFolderRow
@@ -30,7 +35,12 @@ function RepositoryBrowserPanel({
               toggleFolder={toggleFolder}
               fileMenuOpenId={fileMenuOpenId}
               setFileMenuOpenId={setFileMenuOpenId}
+              folderMenuOpenId={folderMenuOpenId}
+              setFolderMenuOpenId={setFolderMenuOpenId}
               deleteItemEntry={deleteItemEntry}
+              handleRenameFolder={handleRenameFolder}
+              handleMoveFolder={handleMoveFolder}
+              handleDeleteFolder={handleDeleteFolder}
               handleDownloadFile={handleDownloadFile}
               handleRenameFile={handleRenameFile}
               handleMoveFile={handleMoveFile}

@@ -31,26 +31,19 @@ function RepositoryFolderRow({
 
   const hasChildren = childFolders.length > 0 || itemCount > 0;
   const isExpanded = expandedFolderIds[folderId] ?? true;
-  const isSelected = selectedEntryId === folderId || activeFolder?.id === folderId;
   const depthClass = `folder-row-depth-${Math.min(depth, 6)}`;
   const nestedIndent = depth * 18 + 10;
 
   return (
     <div key={folderId} className="space-y-1">
       <div
-        className={`folder-row ${depthClass} flex items-center justify-between px-2 py-1 ${
-          isSelected ? "bg-slate-200" : "bg-transparent"
-        }`}
+        className={`folder-row ${depthClass} flex items-center justify-between bg-transparent px-2 py-1`}
         style={{ paddingLeft: `${Math.min(depth * 18 + 8, 80)}px` }}
       >
-        <button
-          type="button"
-          className="flex flex-1 items-center gap-3 text-left"
-          onClick={() => selectFolder(folderId)}
-        >
+        <div className="sm:flex flex-1 items-center gap-3 text-left">
           <img src={folderIcon} alt="Folder" className="h-5 w-5" />
-          <span className="text-[20px] font-medium text-slate-800">{folder.name}</span>
-        </button>
+          <span className="text-base sm:text-xl font-medium text-slate-800">{folder.name}</span>
+        </div>
 
         <div className="flex items-center gap-3 text-sm text-slate-500">
           <span>{childFolders.length + itemCount}</span>

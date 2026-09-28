@@ -11,6 +11,7 @@ function ReferenceMaterials() {
     expandedFolderIds,
     selectedEntryId,
     fileMenuOpenId,
+    folderMenuOpenId,
     uploadMenuOpen,
     createFolderMenuOpen,
     targetFolderId,
@@ -22,6 +23,7 @@ function ReferenceMaterials() {
     setUploadMenuOpen,
     setCreateFolderMenuOpen,
     setFileMenuOpenId,
+    setFolderMenuOpenId,
     setUploadTargetFolderId,
     setNewFolderTargetId,
     setPendingUploadFile,
@@ -29,6 +31,9 @@ function ReferenceMaterials() {
     selectFolder,
     handleCreateFolder,
     handleUploadFile,
+    handleRenameFolder,
+    handleMoveFolder,
+    handleDeleteFolder,
     handleDownloadFile,
     handleRenameFile,
     handleMoveFile,
@@ -82,9 +87,14 @@ function ReferenceMaterials() {
               fileRows={fileRows}
               fileMenuOpenId={fileMenuOpenId}
               setFileMenuOpenId={setFileMenuOpenId}
+              folderMenuOpenId={folderMenuOpenId}
+              setFolderMenuOpenId={setFolderMenuOpenId}
               selectFolder={selectFolder}
               toggleFolder={toggleFolder}
               deleteItemEntry={deleteItemEntry}
+              handleRenameFolder={handleRenameFolder}
+              handleMoveFolder={handleMoveFolder}
+              handleDeleteFolder={handleDeleteFolder}
               handleDownloadFile={handleDownloadFile}
               handleRenameFile={handleRenameFile}
               handleMoveFile={handleMoveFile}

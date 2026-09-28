@@ -22,6 +22,7 @@ export function useReferenceMaterials() {
   const [expandedFolderIds, setExpandedFolderIds] = useState({ root: true, main: true });
   const [selectedEntryId, setSelectedEntryId] = useState(null);
   const [fileMenuOpenId, setFileMenuOpenId] = useState(null);
+  const [folderMenuOpenId, setFolderMenuOpenId] = useState(null);
   const [uploadMenuOpen, setUploadMenuOpen] = useState(false);
   const [createFolderMenuOpen, setCreateFolderMenuOpen] = useState(false);
   const [newFolderTargetId, setNewFolderTargetId] = useState("");
@@ -71,35 +72,39 @@ export function useReferenceMaterials() {
     setCreateFolderMenuOpen(false);
   }
 
-  function handleRenameFolder() {
-    if (!activeFolder) return;
+  function handleRenameFolder(folder = activeFolder) {
+    if (!folder) return;
 
-    const nextName = window.prompt("Rename folder", activeFolder.name || "");
+    const nextName = window.prompt("Rename folder", folder.name || "");
     if (!nextName || !nextName.trim()) return;
 
-    void renameFolderEntry(activeFolder.id, nextName.trim());
+    void renameFolderEntry(folder.id, nextName.trim());
   }
 
-  function handleMoveFolder() {
-    if (!activeFolder) return;
+  function handleMoveFolder(folder = activeFolder) {
+    if (!folder) return;
 
     const targetId = window.prompt("Move folder to destination id", "");
     if (!targetId || !targetId.trim()) return;
 
-    void moveFolderEntry(activeFolder.id, targetId.trim());
+    void moveFolderEntry(folder.id, targetId.trim());
   }
 
-  async function handleDeleteFolder() {
-    if (!activeFolder) return;
+  async function handleDeleteFolder(folder = activeFolder) {
+    if (!folder) return;
 
-    if ((activeFolder.subfolders || []).length > 0 || (activeFolder.items || []).length > 0) {
+    if ((folder.subfolders || []).length > 0 || (folder.items || []).length > 0) {
       window.alert("This folder must be empty before it can be deleted.");
       return;
     }
 
-    await deleteFolderEntry(activeFolder.id);
-    setSelectedEntryId(null);
-    setSelectedFolderId(null);
+    await deleteFolderEntry(folder.id);
+    if (selectedEntryId === folder.id) {
+      setSelectedEntryId(null);
+    }
+    if (selectedFolderId === folder.id) {
+      setSelectedFolderId(null);
+    }
   }
 
   async function handleUploadFile() {
@@ -156,6 +161,7 @@ export function useReferenceMaterials() {
     expandedFolderIds,
     selectedEntryId,
     fileMenuOpenId,
+    folderMenuOpenId,
     uploadMenuOpen,
     createFolderMenuOpen,
     uploadTargetFolderId,
@@ -168,6 +174,7 @@ export function useReferenceMaterials() {
     setUploadMenuOpen,
     setCreateFolderMenuOpen,
     setFileMenuOpenId,
+    setFolderMenuOpenId,
     setUploadTargetFolderId,
     setNewFolderTargetId,
     setPendingUploadFile,
