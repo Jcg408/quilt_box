@@ -1,24 +1,24 @@
-import { useEffect, useRef, useCallback } from "react";
+import { useEffect, useRef } from "react";
 
 export function useTransformManager(transformingIds) {
   const transformerRef = useRef(null);
   const groupRef = useRef(null);
   const shapeRefs = useRef({});
 
-  const handleTransformStart = useCallback((e) => {
-    if (transformerRef.current) {
-      const anchorName = transformerRef.current.getActiveAnchor();
-      if (anchorName === "rotater") {
-        const container = e.target.getStage().container();
-        container.style.cursor = "grabbing";
-      }
-    }
-  }, []);
+  const handleTransformStart = (event) => {
+    if (!transformerRef.current) return;
 
-  const handleTransformEndCursor = useCallback((e) => {
-    const container = e.target.getStage().container();
+    const anchorName = transformerRef.current.getActiveAnchor();
+    if (anchorName === "rotater") {
+      const container = event.target.getStage().container();
+      container.style.cursor = "grabbing";
+    }
+  };
+
+  const handleTransformEndCursor = (event) => {
+    const container = event.target.getStage().container();
     container.style.cursor = "default";
-  }, []);
+  };
 
   useEffect(() => {
     if (transformingIds.length === 0 || !transformerRef.current) return;
@@ -29,9 +29,7 @@ export function useTransformManager(transformingIds) {
       return;
     }
 
-    const transformingNodes = transformingIds
-      .map((id) => shapeRefs.current[id])
-      .filter((node) => node);
+    const transformingNodes = transformingIds.map((id) => shapeRefs.current[id]).filter(Boolean);
 
     if (transformingNodes.length > 0) {
       transformerRef.current.nodes(transformingNodes);

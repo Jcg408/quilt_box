@@ -178,11 +178,11 @@ function LandingPage() {
 
                         <li>
                           <Link
-                            to="/library/reference-materials"
+                            to="/references"
                             className="block rounded-xl px-3 py-2 text-sm font-medium transition hover:bg-slate-100"
                             onClick={() => setIsMenuOpen(false)}
                           >
-                            Reference Materials
+                            References
                           </Link>
                         </li>
                         <li>

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { createImportImage, deleteImportImage, fetchImportImages } from "../api/importImagesApi.js";
 
 export function useImportImages(enabled = true) {
@@ -6,7 +6,7 @@ export function useImportImages(enabled = true) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
-  const loadSwatches = useCallback(async () => {
+  const loadSwatches = async () => {
     if (!enabled) return;
 
     setLoading(true);
@@ -20,14 +20,13 @@ export function useImportImages(enabled = true) {
     } finally {
       setLoading(false);
     }
-  }, [enabled]);
+  };
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     loadSwatches();
-  }, [loadSwatches]);
+  }, [enabled]);
 
-  const createSwatch = useCallback(async (formData) => {
+  const createSwatch = async (formData) => {
     setError(null);
     setLoading(true);
 
@@ -41,9 +40,9 @@ export function useImportImages(enabled = true) {
     } finally {
       setLoading(false);
     }
-  }, []);
+  };
 
-  const deleteSwatch = useCallback(async (id) => {
+  const deleteSwatch = async (id) => {
     setError(null);
     setLoading(true);
 
@@ -56,7 +55,7 @@ export function useImportImages(enabled = true) {
     } finally {
       setLoading(false);
     }
-  }, []);
+  };
 
   return {
     swatches,

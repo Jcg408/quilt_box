@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState } from "react";
 
 export function usePathEditing({
   selectedIds,
@@ -11,53 +11,52 @@ export function usePathEditing({
   const [pathEditMode, setPathEditMode] = useState(false);
   const [pathAddMode, setPathAddMode] = useState(false);
 
-  const enterPathMode = useCallback(
-    (newMode) => {
-      if (selectedIds.length !== 1) return;
+  const enterPathMode = (newMode) => {
+    if (selectedIds.length !== 1) return;
 
-      const selected = selectedShape;
-      if (!selected) return;
+    const selected = selectedShape;
+    if (!selected) return;
 
-      const setModes = () => {
-        setPathEditMode(newMode === "edit");
-        setPathAddMode(newMode === "add");
-      };
+    const setModes = () => {
+      setPathEditMode(newMode === "edit");
+      setPathAddMode(newMode === "add");
+    };
 
-      if (selected.type !== "path") {
-        convertToPath(selectedIds, setSelectedIds);
-        setTimeout(() => setModes(), 0);
-      } else {
-        setModes();
-      }
+    if (selected.type !== "path") {
+      convertToPath(selectedIds, setSelectedIds);
+      setTimeout(() => setModes(), 0);
+    } else {
+      setModes();
+    }
 
-      exitTransform();
-    },
-    [selectedIds, selectedShape, convertToPath, setSelectedIds, exitTransform],
-  );
+    exitTransform();
+  };
 
-  const togglePathEdit = useCallback(() => {
+  const togglePathEdit = () => {
     if (pathEditMode) {
       setPathEditMode(false);
-    } else {
-      setPathAddMode(false);
-      enterPathMode("edit");
+      return;
     }
-  }, [pathEditMode, enterPathMode]);
 
-  const toggleAddPath = useCallback(() => {
+    setPathAddMode(false);
+    enterPathMode("edit");
+  };
+
+  const toggleAddPath = () => {
     if (pathAddMode) {
       setPathAddMode(false);
-    } else {
-      setPathEditMode(false);
-      enterPathMode("add");
+      return;
     }
-  }, [pathAddMode, enterPathMode]);
 
-  const handleUndo = useCallback(() => {
+    setPathEditMode(false);
+    enterPathMode("add");
+  };
+
+  const handleUndo = () => {
     undo();
     setPathEditMode(false);
     setPathAddMode(false);
-  }, [undo]);
+  };
 
   useEffect(() => {
     if (!selectedShape && (pathEditMode || pathAddMode)) {
