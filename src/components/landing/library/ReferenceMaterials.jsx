@@ -4,7 +4,6 @@ import { buildFolderOptions } from "../../../utils/referenceMaterials.js";
 import RepositoryActionToolbar from "./RepositoryActionToolbar.jsx";
 import RepositoryBrowserPanel from "./RepositoryBrowserPanel.jsx";
 import RepositoryPageHeader from "./RepositoryPageHeader.jsx";
-import RepositorySectionHeader from "./RepositorySectionHeader.jsx";
 
 function ReferenceMaterials() {
   const {
@@ -61,7 +60,6 @@ function ReferenceMaterials() {
           <RepositoryPageHeader />
 
           <section className="rounded-xl bg-white p-8 shadow-2xl shadow-slate-200/60">
-            <RepositorySectionHeader />
             <RepositoryActionToolbar
               createFolderMenuOpen={createFolderMenuOpen}
               setCreateFolderMenuOpen={setCreateFolderMenuOpen}

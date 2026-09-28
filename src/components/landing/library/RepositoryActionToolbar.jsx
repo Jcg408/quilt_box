@@ -22,8 +22,12 @@ function RepositoryActionToolbar({
   handleUploadFile,
 }) {
   return (
-    <div className="flex items-center gap-3">
-      <div className="relative">
+    <div className="flex justify-between gap-3">
+      <div>
+        <h2 className="sm:mb-1 sm:text-xl font-semibold text-theme-blue">Repository</h2>
+        <p className="mb-6 max-w-xl text-sm leading-3 text-slate-700">Manage folders and files</p>
+      </div>
+      <div className="inline-flex justify-end gap-2 sm:gap-3">
         <button
           type="button"
           aria-label="Create folder"
@@ -44,9 +48,6 @@ function RepositoryActionToolbar({
             handleCreateFolder={handleCreateFolder}
           />
         )}
-      </div>
-
-      <div className="relative">
         <button
           type="button"
           aria-label="Open upload menu"
