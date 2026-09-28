@@ -28,9 +28,6 @@ function ReferenceMaterials() {
     toggleFolder,
     selectFolder,
     handleCreateFolder,
-    handleRenameFolder,
-    handleMoveFolder,
-    handleDeleteFolder,
     handleUploadFile,
     handleDownloadFile,
     handleRenameFile,
@@ -50,8 +47,6 @@ function ReferenceMaterials() {
 
     return options;
   }, [displayRoot]);
-
-  const firstFile = fileRows[0];
 
   return (
     <div className="app">
