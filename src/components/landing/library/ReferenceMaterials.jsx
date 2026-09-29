@@ -9,7 +9,6 @@ function ReferenceMaterials() {
   const {
     displayRoot,
     expandedFolderIds,
-    selectedEntryId,
     fileMenuOpenId,
     folderMenuOpenId,
     uploadMenuOpen,
@@ -18,7 +17,6 @@ function ReferenceMaterials() {
     createFolderTargetId,
     pendingUploadFile,
     fileRows,
-    activeFolder,
     allowedFileTypes,
     setUploadMenuOpen,
     setCreateFolderMenuOpen,
@@ -28,7 +26,6 @@ function ReferenceMaterials() {
     setNewFolderTargetId,
     setPendingUploadFile,
     toggleFolder,
-    selectFolder,
     handleCreateFolder,
     handleUploadFile,
     handleRenameFolder,
@@ -38,13 +35,19 @@ function ReferenceMaterials() {
     handleRenameFile,
     handleMoveFile,
     deleteItemEntry,
+    setSelectedFolderId,
   } = useReferenceMaterials();
 
   const [folderNameDraft, setFolderNameDraft] = useState("");
 
   const folderOptions = useMemo(() => {
-    const options = [{ value: "", label: "Main" }];
-    if (!displayRoot) return options;
+    const mainOption = displayRoot
+      ? [{ value: displayRoot.id, label: "Main" }]
+      : [{ value: "", label: "Main" }];
+
+    if (!displayRoot) return mainOption;
+
+    const options = [...mainOption];
 
     (displayRoot.subfolders || []).forEach((folder) => {
       buildFolderOptions(folder, "Main", options);
@@ -72,6 +75,7 @@ function ReferenceMaterials() {
               setFolderNameDraft={setFolderNameDraft}
               targetFolderId={targetFolderId}
               setUploadTargetFolderId={setUploadTargetFolderId}
+              setSelectedFolderId={setSelectedFolderId}
               pendingUploadFile={pendingUploadFile}
               setPendingUploadFile={setPendingUploadFile}
               allowedFileTypes={allowedFileTypes}
@@ -82,14 +86,11 @@ function ReferenceMaterials() {
             <RepositoryBrowserPanel
               displayRoot={displayRoot}
               expandedFolderIds={expandedFolderIds}
-              selectedEntryId={selectedEntryId}
-              activeFolder={activeFolder}
               fileRows={fileRows}
               fileMenuOpenId={fileMenuOpenId}
               setFileMenuOpenId={setFileMenuOpenId}
               folderMenuOpenId={folderMenuOpenId}
               setFolderMenuOpenId={setFolderMenuOpenId}
-              selectFolder={selectFolder}
               toggleFolder={toggleFolder}
               deleteItemEntry={deleteItemEntry}
               handleRenameFolder={handleRenameFolder}

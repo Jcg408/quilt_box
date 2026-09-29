@@ -1,6 +1,22 @@
 import { useState } from "react";
 import { useReferenceRepository } from "./useReferenceRepository.js";
-import { findFolderById } from "../utils/referenceMaterials.js";
+
+export function resolveParentFolderId(selectedFolderId, fallbackFolderId, rootFolderId = null) {
+  const usingLegacySignature = arguments.length >= 3;
+  const resolvedRootId = usingLegacySignature
+    ? (rootFolderId ?? fallbackFolderId ?? null)
+    : (fallbackFolderId ?? null);
+
+  if (selectedFolderId === "") {
+    return resolvedRootId;
+  }
+
+  if (selectedFolderId == null) {
+    return usingLegacySignature ? (fallbackFolderId ?? resolvedRootId) : resolvedRootId;
+  }
+
+  return selectedFolderId;
+}
 
 export function useReferenceMaterials() {
   const {
@@ -19,8 +35,7 @@ export function useReferenceMaterials() {
     allowedFileTypes,
   } = useReferenceRepository();
 
-  const [expandedFolderIds, setExpandedFolderIds] = useState({ root: true, main: true });
-  const [selectedEntryId, setSelectedEntryId] = useState(null);
+  const [expandedFolderIds, setExpandedFolderIds] = useState({});
   const [fileMenuOpenId, setFileMenuOpenId] = useState(null);
   const [folderMenuOpenId, setFolderMenuOpenId] = useState(null);
   const [uploadMenuOpen, setUploadMenuOpen] = useState(false);
@@ -29,34 +44,20 @@ export function useReferenceMaterials() {
   const [uploadTargetFolderId, setUploadTargetFolderId] = useState("");
   const [pendingUploadFile, setPendingUploadFile] = useState(null);
 
-  const displayRoot = rootFolder ?? {
-    id: "root",
-    name: "Main",
-    subfolders: [],
-    items: [],
-  };
+  const displayRoot = rootFolder;
+  const rootFolderId = displayRoot?.id ?? null;
 
-  const activeFolder =
-    selectedEntryId && displayRoot
-      ? findFolderById(displayRoot, selectedEntryId) || selectedFolder || null
-      : selectedFolder || null;
-
-  const targetFolderId = uploadTargetFolderId || selectedFolderId || "";
-  const createFolderTargetId = newFolderTargetId || selectedFolderId || "";
+  const targetFolderId = resolveParentFolderId(uploadTargetFolderId, rootFolderId);
+  const createFolderTargetId = resolveParentFolderId(newFolderTargetId, rootFolderId);
 
   const toggleFolder = (folderId) => {
+    if (folderId === rootFolderId) {
+      return;
+    }
+
     setExpandedFolderIds((current) => ({
       ...current,
       [folderId]: !(current[folderId] ?? true),
-    }));
-  };
-
-  const selectFolder = (folderId) => {
-    setSelectedEntryId(folderId);
-    setSelectedFolderId(folderId);
-    setExpandedFolderIds((current) => ({
-      ...current,
-      [folderId]: true,
     }));
   };
 
@@ -64,16 +65,15 @@ export function useReferenceMaterials() {
     const nextName = (providedName ?? "").trim();
     if (!nextName) return;
 
-    await createFolderEntry(
-      nextName,
-      newFolderTargetId || activeFolder?.id || selectedFolderId || null,
-    );
+    const parentId = resolveParentFolderId(newFolderTargetId, rootFolderId);
+
+    await createFolderEntry(nextName, parentId);
     setNewFolderTargetId("");
     setCreateFolderMenuOpen(false);
   }
 
-  function handleRenameFolder(folder = activeFolder) {
-    if (!folder) return;
+  function handleRenameFolder(folder) {
+    if (!folder || folder.id === rootFolderId) return;
 
     const nextName = window.prompt("Rename folder", folder.name || "");
     if (!nextName || !nextName.trim()) return;
@@ -81,8 +81,8 @@ export function useReferenceMaterials() {
     void renameFolderEntry(folder.id, nextName.trim());
   }
 
-  function handleMoveFolder(folder = activeFolder) {
-    if (!folder) return;
+  function handleMoveFolder(folder) {
+    if (!folder || folder.id === rootFolderId) return;
 
     const targetId = window.prompt("Move folder to destination id", "");
     if (!targetId || !targetId.trim()) return;
@@ -90,8 +90,8 @@ export function useReferenceMaterials() {
     void moveFolderEntry(folder.id, targetId.trim());
   }
 
-  async function handleDeleteFolder(folder = activeFolder) {
-    if (!folder) return;
+  async function handleDeleteFolder(folder) {
+    if (!folder || folder.id === rootFolderId) return;
 
     if ((folder.subfolders || []).length > 0 || (folder.items || []).length > 0) {
       window.alert("This folder must be empty before it can be deleted.");
@@ -99,9 +99,6 @@ export function useReferenceMaterials() {
     }
 
     await deleteFolderEntry(folder.id);
-    if (selectedEntryId === folder.id) {
-      setSelectedEntryId(null);
-    }
     if (selectedFolderId === folder.id) {
       setSelectedFolderId(null);
     }
@@ -110,7 +107,7 @@ export function useReferenceMaterials() {
   async function handleUploadFile() {
     if (!pendingUploadFile) return;
 
-    const destinationId = uploadTargetFolderId || selectedFolderId || null;
+    const destinationId = resolveParentFolderId(uploadTargetFolderId, rootFolderId);
     const nextName = pendingUploadFile.name.split(".")[0] || pendingUploadFile.name;
 
     await uploadFile({
@@ -154,12 +151,11 @@ export function useReferenceMaterials() {
     void moveItemEntry(fileItem.id, targetId.trim());
   }
 
-  const fileRows = activeFolder?.items || rootFolder?.items || [];
+  const fileRows = rootFolder?.items || [];
 
   return {
     displayRoot,
     expandedFolderIds,
-    selectedEntryId,
     fileMenuOpenId,
     folderMenuOpenId,
     uploadMenuOpen,
@@ -168,7 +164,6 @@ export function useReferenceMaterials() {
     pendingUploadFile,
     targetFolderId,
     createFolderTargetId,
-    activeFolder,
     fileRows,
     allowedFileTypes,
     setUploadMenuOpen,
@@ -179,7 +174,6 @@ export function useReferenceMaterials() {
     setNewFolderTargetId,
     setPendingUploadFile,
     toggleFolder,
-    selectFolder,
     handleCreateFolder,
     handleRenameFolder,
     handleMoveFolder,
@@ -190,6 +184,5 @@ export function useReferenceMaterials() {
     handleMoveFile,
     deleteItemEntry,
     setSelectedFolderId,
-    setSelectedEntryId,
   };
 }

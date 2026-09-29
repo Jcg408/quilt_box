@@ -5,20 +5,16 @@ module Api
       before_action :set_folder, only: [:show, :update, :destroy]
 
       def index
-        folders = current_user.folders.where(parent_id: nil).order(:name)
-        items = current_user.items.where(folder_id: nil).order(:name)
+        root_folder = current_user.root_folder
 
         render json: {
-          folders: folders,
-          items: items
+          root: FolderSerializer.new(root_folder).as_json,
         }
       end
 
       def show
         render json: {
-          folder: @folder,
-          subfolders: @folder.subfolders.order(:name),
-          items: @folder.items.order(:name)
+          folder: FolderSerializer.new(@folder).as_json,
         }
       end
 
