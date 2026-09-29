@@ -41,13 +41,9 @@ function ReferenceMaterials() {
   const [folderNameDraft, setFolderNameDraft] = useState("");
 
   const folderOptions = useMemo(() => {
-    const mainOption = displayRoot
-      ? [{ value: displayRoot.id, label: "Main" }]
-      : [{ value: "", label: "Main" }];
+    if (!displayRoot) return [];
 
-    if (!displayRoot) return mainOption;
-
-    const options = [...mainOption];
+    const options = [{ value: displayRoot.id, label: "Main" }];
 
     (displayRoot.subfolders || []).forEach((folder) => {
       buildFolderOptions(folder, "Main", options);

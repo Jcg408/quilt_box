@@ -133,14 +133,10 @@ describe("useReferenceRepository", () => {
     });
   });
 
-  it("uses the backend root id when the user selects Main as the target location", () => {
-    expect(resolveParentFolderId("", "selected-folder", "root-folder")).toBe("root-folder");
-    expect(resolveParentFolderId("sub-folder", "selected-folder", "root-folder")).toBe(
-      "sub-folder",
-    );
-    expect(resolveParentFolderId(undefined, "selected-folder", "root-folder")).toBe(
-      "selected-folder",
-    );
+  it("uses the backend root id when no specific target folder is selected", () => {
+    expect(resolveParentFolderId("", "root-folder")).toBe("root-folder");
+    expect(resolveParentFolderId("sub-folder", "root-folder")).toBe("sub-folder");
+    expect(resolveParentFolderId(undefined, "root-folder")).toBe("root-folder");
   });
 });
 
@@ -159,10 +155,7 @@ describe("useReferenceMaterials", () => {
 
     await waitFor(() => expect(result.current.displayRoot).not.toBeNull());
 
-    result.current.selectFolder("root-folder");
-    expect(result.current.selectedEntryId).toBeNull();
-
-    const parentId = resolveParentFolderId("", "selected-folder", result.current.displayRoot.id);
+    const parentId = resolveParentFolderId("", result.current.displayRoot.id);
     expect(parentId).toBe("root-folder");
 
     result.current.handleRenameFolder({ id: "root-folder", name: "Main" });

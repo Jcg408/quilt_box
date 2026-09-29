@@ -1,18 +1,9 @@
 import { useState } from "react";
 import { useReferenceRepository } from "./useReferenceRepository.js";
 
-export function resolveParentFolderId(selectedFolderId, fallbackFolderId, rootFolderId = null) {
-  const usingLegacySignature = arguments.length >= 3;
-  const resolvedRootId = usingLegacySignature
-    ? (rootFolderId ?? fallbackFolderId ?? null)
-    : (fallbackFolderId ?? null);
-
-  if (selectedFolderId === "") {
-    return resolvedRootId;
-  }
-
-  if (selectedFolderId == null) {
-    return usingLegacySignature ? (fallbackFolderId ?? resolvedRootId) : resolvedRootId;
+export function resolveParentFolderId(selectedFolderId, rootFolderId = null) {
+  if (selectedFolderId === "" || selectedFolderId == null) {
+    return rootFolderId ?? null;
   }
 
   return selectedFolderId;
