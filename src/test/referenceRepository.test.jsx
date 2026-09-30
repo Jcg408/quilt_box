@@ -4,6 +4,7 @@ import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import ReferenceMaterials from "../components/landing/library/ReferenceMaterials.jsx";
+import { resolveParentFolderId, useReferenceMaterials } from "../hooks/useReferenceMaterials.js";
 import { useReferenceRepository } from "../hooks/useReferenceRepository.js";
 import * as foldersApi from "../api/foldersApi.js";
 import * as itemsApi from "../api/itemsApi.js";
@@ -25,7 +26,7 @@ vi.mock("../api/itemsApi.js", () => ({
 
 describe("useReferenceRepository", () => {
   beforeEach(() => {
-    vi.clearAllMocks();
+    vi.resetAllMocks();
   });
 
   it("loads the real top-level folder as the repository root without creating a synthetic wrapper", async () => {
@@ -131,11 +132,48 @@ describe("useReferenceRepository", () => {
       folder_id: null,
     });
   });
+
+  it("uses the backend root id when no specific target folder is selected", () => {
+    expect(resolveParentFolderId("", "root-folder")).toBe("root-folder");
+    expect(resolveParentFolderId("sub-folder", "root-folder")).toBe("sub-folder");
+    expect(resolveParentFolderId(undefined, "root-folder")).toBe("root-folder");
+  });
+});
+
+describe("useReferenceMaterials", () => {
+  beforeEach(() => {
+    vi.resetAllMocks();
+  });
+
+  it("keeps the root folder read-only and resolves Main to the real root id", async () => {
+    foldersApi.fetchRootFolders.mockResolvedValue({
+      folders: [{ id: "root-folder", name: "Main", parent_id: null, subfolders: [], items: [] }],
+      items: [],
+    });
+
+    const { result } = renderHook(() => useReferenceMaterials());
+
+    await waitFor(() => expect(result.current.displayRoot).not.toBeNull());
+
+    const parentId = resolveParentFolderId("", result.current.displayRoot.id);
+    expect(parentId).toBe("root-folder");
+
+    result.current.handleRenameFolder({ id: "root-folder", name: "Main" });
+    result.current.handleMoveFolder({ id: "root-folder", name: "Main" });
+    await result.current.handleDeleteFolder({
+      id: "root-folder",
+      name: "Main",
+      subfolders: [],
+      items: [],
+    });
+
+    expect(result.current.displayRoot.id).toBe("root-folder");
+  });
 });
 
 describe("ReferenceMaterials UI", () => {
   beforeEach(() => {
-    vi.clearAllMocks();
+    vi.resetAllMocks();
   });
 
   it("renders file rows even when a file has no description", async () => {

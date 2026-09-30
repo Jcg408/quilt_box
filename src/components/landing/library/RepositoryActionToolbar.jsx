@@ -15,6 +15,7 @@ function RepositoryActionToolbar({
   setFolderNameDraft,
   targetFolderId,
   setUploadTargetFolderId,
+  setSelectedFolderId,
   pendingUploadFile,
   setPendingUploadFile,
   allowedFileTypes,
@@ -43,6 +44,7 @@ function RepositoryActionToolbar({
               createFolderTargetId={createFolderTargetId}
               folderOptions={folderOptions}
               setNewFolderTargetId={setNewFolderTargetId}
+              setSelectedFolderId={setSelectedFolderId}
               folderNameDraft={folderNameDraft}
               setFolderNameDraft={setFolderNameDraft}
               setCreateFolderMenuOpen={setCreateFolderMenuOpen}
@@ -66,6 +68,7 @@ function RepositoryActionToolbar({
               targetFolderId={targetFolderId}
               folderOptions={folderOptions}
               setUploadTargetFolderId={setUploadTargetFolderId}
+              setSelectedFolderId={setSelectedFolderId}
               pendingUploadFile={pendingUploadFile}
               setPendingUploadFile={setPendingUploadFile}
               allowedFileTypes={allowedFileTypes}

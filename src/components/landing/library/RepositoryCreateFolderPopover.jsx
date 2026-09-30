@@ -2,6 +2,7 @@ function RepositoryCreateFolderPopover({
   createFolderTargetId,
   folderOptions,
   setNewFolderTargetId,
+  setSelectedFolderId,
   folderNameDraft,
   setFolderNameDraft,
   setCreateFolderMenuOpen,
@@ -23,17 +24,20 @@ function RepositoryCreateFolderPopover({
       <div className="mb-2 text-xs text-slate-500">Location</div>
       <select
         value={createFolderTargetId}
-        onChange={(event) => setNewFolderTargetId(event.target.value)}
+        onChange={(event) => {
+          const nextFolderId = event.target.value;
+          setNewFolderTargetId(nextFolderId);
+          if (nextFolderId) {
+            setSelectedFolderId(nextFolderId);
+          }
+        }}
         className="mb-3 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 outline-none"
       >
-        <option value="">Main</option>
-        {folderOptions
-          .filter((option) => option.value !== "")
-          .map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
+        {folderOptions.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
       </select>
 
       <input

@@ -10,10 +10,8 @@ import fileIcon from "../../../svgs/repository/file.svg";
 function RepositoryFolderRow({
   folder,
   depth = 0,
+  rootFolderId = null,
   expandedFolderIds,
-  selectedEntryId,
-  activeFolder,
-  selectFolder,
   toggleFolder,
   fileMenuOpenId,
   setFileMenuOpenId,
@@ -29,8 +27,9 @@ function RepositoryFolderRow({
   const folderItems = folder.items || [];
   const itemCount = folderItems.length;
 
+  const isRootFolder = folderId === rootFolderId;
   const hasChildren = childFolders.length > 0 || itemCount > 0;
-  const isExpanded = expandedFolderIds[folderId] ?? true;
+  const isExpanded = isRootFolder ? true : (expandedFolderIds[folderId] ?? true);
   const depthClass = `folder-row-depth-${Math.min(depth, 6)}`;
   const nestedIndent = depth * 18 + 10;
 
@@ -58,7 +57,7 @@ function RepositoryFolderRow({
             }
             className="flex h-7 w-7 items-center justify-center rounded-md border border-slate-300 bg-white text-slate-600"
             onClick={() => {
-              if (hasChildren) toggleFolder(folderId);
+              if (hasChildren && !isRootFolder) toggleFolder(folderId);
             }}
           >
             <img
@@ -80,9 +79,6 @@ function RepositoryFolderRow({
               folder={subfolder}
               depth={depth + 1}
               expandedFolderIds={expandedFolderIds}
-              selectedEntryId={selectedEntryId}
-              activeFolder={activeFolder}
-              selectFolder={selectFolder}
               toggleFolder={toggleFolder}
               fileMenuOpenId={fileMenuOpenId}
               setFileMenuOpenId={setFileMenuOpenId}

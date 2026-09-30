@@ -56,16 +56,19 @@ export function useReferenceRepository() {
 
     try {
       const data = await fetchFolder(node.id);
-      const folderData = cleanFolder(data?.folder ?? node);
+      const rawFolder = data?.folder ?? data ?? node;
+      const folderData = cleanFolder(rawFolder);
 
       const subfolders = await Promise.all(
-        (data?.subfolders ?? []).map((child) => hydrateBranch(child, new Set(visited))),
+        (data?.subfolders ?? rawFolder?.subfolders ?? []).map((child) =>
+          hydrateBranch(cleanFolder(child), new Set(visited)),
+        ),
       );
 
       return {
         ...folderData,
         subfolders,
-        items: data?.items ?? folderData.items,
+        items: data?.items ?? rawFolder?.items ?? folderData.items,
       };
     } catch {
       return cleanFolder(node);
@@ -78,16 +81,20 @@ export function useReferenceRepository() {
 
     try {
       const data = await fetchRootFolders();
+      const rootNode =
+        data?.root ??
+        data?.folder ??
+        (Array.isArray(data?.folders) && data.folders.length > 0 ? data.folders[0] : null);
 
-      const topLevelFolders = await Promise.all(
-        (data?.folders ?? []).map((node) => hydrateBranch(node)),
-      );
+      if (!rootNode) {
+        setRootFolder(null);
+        return;
+      }
 
-      const rootCandidates = topLevelFolders.filter(Boolean);
-      const realRootFolder =
-        rootCandidates.find((folder) => folder.parent_id == null) ?? rootCandidates[0] ?? null;
+      const normalizedRoot = cleanFolder(rootNode);
+      const hydratedRoot = await hydrateBranch(normalizedRoot);
 
-      setRootFolder(realRootFolder);
+      setRootFolder(hydratedRoot);
     } catch (err) {
       setError(err?.message || "Unable to load reference files.");
     } finally {

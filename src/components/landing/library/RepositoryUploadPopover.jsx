@@ -2,6 +2,7 @@ function RepositoryUploadPopover({
   targetFolderId,
   folderOptions,
   setUploadTargetFolderId,
+  setSelectedFolderId,
   pendingUploadFile,
   setPendingUploadFile,
   allowedFileTypes,
@@ -13,17 +14,20 @@ function RepositoryUploadPopover({
       <div className="mb-2 text-sm font-medium text-slate-700">Upload to folder</div>
       <select
         value={targetFolderId}
-        onChange={(event) => setUploadTargetFolderId(event.target.value)}
+        onChange={(event) => {
+          const nextFolderId = event.target.value;
+          setUploadTargetFolderId(nextFolderId);
+          if (nextFolderId) {
+            setSelectedFolderId(nextFolderId);
+          }
+        }}
         className="mb-3 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 outline-none"
       >
-        <option value="">Main</option>
-        {folderOptions
-          .filter((option) => option.value !== "")
-          .map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
+        {folderOptions.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
       </select>
 
       <label className="flex cursor-pointer items-center justify-center rounded-lg border border-dashed border-slate-300 bg-slate-50 px-3 py-3 text-sm text-slate-700">
