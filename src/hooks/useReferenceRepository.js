@@ -18,7 +18,9 @@ const ALLOWED_FILE_TYPES = [
 
 const cleanFolder = (folder = {}) => ({
   ...folder,
-  subfolders: folder?.subfolders ?? [],
+  subfolders: (folder?.subfolders ?? []).filter(
+    (child) => Boolean(child) && child.id !== folder?.id,
+  ),
   items: folder?.items ?? [],
 });
 

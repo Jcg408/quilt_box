@@ -17,6 +17,7 @@ function RepositoryBrowserPanel({
   handleDownloadFile,
   handleRenameFile,
   handleMoveFile,
+  folderOptions = [],
 }) {
   const rootFolderId = displayRoot?.id ?? null;
   return (
@@ -40,6 +41,7 @@ function RepositoryBrowserPanel({
               handleDownloadFile={handleDownloadFile}
               handleRenameFile={handleRenameFile}
               handleMoveFile={handleMoveFile}
+              folderOptions={folderOptions}
             />
           ) : (
             <p className="text-slate-500">Loading...</p>

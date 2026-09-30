@@ -95,6 +95,7 @@ function ReferenceMaterials() {
               handleDownloadFile={handleDownloadFile}
               handleRenameFile={handleRenameFile}
               handleMoveFile={handleMoveFile}
+              folderOptions={folderOptions}
             />
           </section>
         </div>

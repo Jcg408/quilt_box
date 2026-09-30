@@ -235,4 +235,148 @@ describe("ReferenceMaterials UI", () => {
       });
     });
   });
+
+  it("moves a child folder to a selected destination through the modal-driven handler", async () => {
+    foldersApi.fetchRootFolders.mockResolvedValue({
+      folders: [
+        {
+          id: "root-folder",
+          name: "Main",
+          parent_id: null,
+          subfolders: [
+            {
+              id: "child-folder",
+              name: "Nested",
+              parent_id: "root-folder",
+              subfolders: [],
+              items: [],
+            },
+            {
+              id: "destination-folder",
+              name: "Archive",
+              parent_id: "root-folder",
+              subfolders: [],
+              items: [],
+            },
+          ],
+          items: [],
+        },
+      ],
+      items: [],
+    });
+    foldersApi.fetchFolder.mockResolvedValue({
+      folder: {
+        id: "root-folder",
+        name: "Main",
+        parent_id: null,
+        subfolders: [
+          {
+            id: "child-folder",
+            name: "Nested",
+            parent_id: "root-folder",
+            subfolders: [],
+            items: [],
+          },
+          {
+            id: "destination-folder",
+            name: "Archive",
+            parent_id: "root-folder",
+            subfolders: [],
+            items: [],
+          },
+        ],
+        items: [],
+      },
+      subfolders: [
+        { id: "child-folder", name: "Nested", parent_id: "root-folder", subfolders: [], items: [] },
+        {
+          id: "destination-folder",
+          name: "Archive",
+          parent_id: "root-folder",
+          subfolders: [],
+          items: [],
+        },
+      ],
+      items: [],
+    });
+    foldersApi.updateFolder.mockResolvedValue({ id: "child-folder", name: "Nested" });
+
+    const { result } = renderHook(() => useReferenceMaterials());
+
+    await waitFor(() => expect(result.current.displayRoot).not.toBeNull());
+
+    await act(async () => {
+      result.current.handleMoveFolder({ id: "child-folder", name: "Nested" }, "destination-folder");
+    });
+
+    expect(foldersApi.updateFolder).toHaveBeenCalledWith("child-folder", {
+      parent_id: "destination-folder",
+    });
+  });
+
+  it("deletes an empty folder after confirmation through the modal-driven handler", async () => {
+    foldersApi.fetchRootFolders.mockResolvedValue({
+      folders: [
+        {
+          id: "root-folder",
+          name: "Main",
+          parent_id: null,
+          subfolders: [
+            {
+              id: "empty-folder",
+              name: "Empty Folder",
+              parent_id: "root-folder",
+              subfolders: [],
+              items: [],
+            },
+          ],
+          items: [],
+        },
+      ],
+      items: [],
+    });
+    foldersApi.fetchFolder.mockResolvedValue({
+      folder: {
+        id: "root-folder",
+        name: "Main",
+        parent_id: null,
+        subfolders: [
+          {
+            id: "empty-folder",
+            name: "Empty Folder",
+            parent_id: "root-folder",
+            subfolders: [],
+            items: [],
+          },
+        ],
+        items: [],
+      },
+      subfolders: [
+        {
+          id: "empty-folder",
+          name: "Empty Folder",
+          parent_id: "root-folder",
+          subfolders: [],
+          items: [],
+        },
+      ],
+      items: [],
+    });
+    foldersApi.deleteFolder.mockResolvedValue({});
+
+    const { result } = renderHook(() => useReferenceMaterials());
+
+    await waitFor(() => expect(result.current.displayRoot).not.toBeNull());
+
+    await act(async () => {
+      await result.current.handleDeleteFolder({
+        id: "empty-folder",
+        name: "Empty Folder",
+        subfolders: [],
+        items: [],
+      });
+    });
+
+    expect(foldersApi.deleteFolder).toHaveBeenCalledWith("empty-folder");
+  });
 });
