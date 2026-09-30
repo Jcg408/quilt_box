@@ -29,7 +29,7 @@ function RepositoryFolderRow({
 
   const isRootFolder = folderId === rootFolderId;
   const hasChildren = childFolders.length > 0 || itemCount > 0;
-  const isExpanded = isRootFolder ? true : (expandedFolderIds[folderId] ?? true);
+  const isExpanded = expandedFolderIds[folderId] ?? (isRootFolder ? true : true);
   const depthClass = `folder-row-depth-${Math.min(depth, 6)}`;
   const nestedIndent = depth * 18 + 10;
 
@@ -39,13 +39,12 @@ function RepositoryFolderRow({
         className={`folder-row ${depthClass} flex items-center justify-between bg-transparent px-2 py-1`}
         style={{ paddingLeft: `${Math.min(depth * 18 + 8, 80)}px` }}
       >
-        <div className="sm:flex flex-1 items-center gap-3 text-left">
+        <div className="sm:flex flex-1 items-center gap-2 text-left">
           <img src={folderIcon} alt="Folder" className="h-5 w-5" />
-          <span className="text-base sm:text-xl font-medium text-slate-800">{folder.name}</span>
+          <span className="text-base sm:text-lg font-medium text-slate-800">{folder.name}</span>
         </div>
 
         <div className="flex items-center gap-3 text-sm text-slate-500">
-          <span>{childFolders.length + itemCount}</span>
           <button
             type="button"
             aria-label={
@@ -57,7 +56,7 @@ function RepositoryFolderRow({
             }
             className="flex h-7 w-7 items-center justify-center rounded-md border border-slate-300 bg-white text-slate-600"
             onClick={() => {
-              if (hasChildren && !isRootFolder) toggleFolder(folderId);
+              if (hasChildren) toggleFolder(folderId);
             }}
           >
             <img
