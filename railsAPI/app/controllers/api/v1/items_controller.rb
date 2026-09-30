@@ -53,7 +53,28 @@ module Api
       end
 
       def item_params
-        params.require(:item).permit(:name, :description, :folder_id, :file)
+        raw_item_params = params.require(:item)
+        permitted = raw_item_params.permit(:name, :description, :folder_id, :file, metadata: {})
+        metadata = raw_item_params[:metadata]
+
+        if metadata.present?
+          permitted[:metadata] = parse_metadata(metadata)
+        end
+
+        permitted
+      end
+
+      def parse_metadata(metadata)
+        case metadata
+        when ActionController::Parameters
+          metadata.to_unsafe_h
+        when String
+          JSON.parse(metadata)
+        else
+          metadata.to_h
+        end
+      rescue JSON::ParserError
+        {}
       end
     end
   end

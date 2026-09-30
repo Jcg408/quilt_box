@@ -1,4 +1,4 @@
-import { fetchJson, fetchFormData } from "./apiClient.js";
+import { fetchJson, fetchJsonList, fetchFormData } from "./apiClient.js";
 
 const dataUrlToFile = async (dataUrl, filename = "thumbnail.png") => {
   if (!dataUrl || typeof dataUrl !== "string") return null;
@@ -16,23 +16,15 @@ const dataUrlToFile = async (dataUrl, filename = "thumbnail.png") => {
 
 const appendField = (formData, fieldKey, value, asJson = false) => {
   if (value === undefined) return;
-  formData.append(
-    `block_design[${fieldKey}]`,
-    asJson ? JSON.stringify(value) : value,
-  );
+  formData.append(`block_design[${fieldKey}]`, asJson ? JSON.stringify(value) : value);
 };
 
 const buildDesignFormData = async (design) => {
   const formData = new FormData();
 
-  [
-    "name",
-    "description",
-    "notes",
-    "user_id",
-    "project_id",
-    "template_id",
-  ].forEach((field) => appendField(formData, field, design[field]));
+  ["name", "description", "notes", "user_id", "project_id", "template_id"].forEach((field) =>
+    appendField(formData, field, design[field]),
+  );
 
   ["canvas_data", "settings", "metadata"].forEach((field) =>
     appendField(formData, field, design[field], true),
@@ -63,7 +55,7 @@ const buildDesignFormData = async (design) => {
  */
 export const fetchBlockDesigns = async () => {
   try {
-    return await fetchJson("/block_designs", { method: "GET" });
+    return await fetchJsonList("/block_designs", { method: "GET" });
   } catch (error) {
     console.error("Error fetching block designs:", error);
     throw error;
@@ -82,9 +74,7 @@ export const fetchBlockDesign = async (id) => {
   } catch (error) {
     console.error(`Error fetching block design ${id}:`, error);
     if (!error.errors && !error.details) {
-      const wrappedError = new Error(
-        `Failed to fetch block design: ${error.message}`,
-      );
+      const wrappedError = new Error(`Failed to fetch block design: ${error.message}`);
       wrappedError.errors = error.errors || null;
       wrappedError.details = error.details || null;
       wrappedError.status = error.status;

@@ -1,7 +1,7 @@
 class ItemSerializer < ActiveModel::Serializer
   attributes :id, :name, :description, :folder_id, :user_id,
              :created_at, :updated_at, :file_name, :content_type,
-             :file_size, :url, :is_image, :is_document
+             :file_size, :url, :is_image, :is_document, :metadata
 
   def file_name
     object.file.attached? ? object.file.filename.to_s : nil
@@ -31,5 +31,9 @@ class ItemSerializer < ActiveModel::Serializer
       application/msword
       text/plain
     ].include?(object.file.content_type.to_s)
+  end
+
+  def metadata
+    object.metadata || {}
   end
 end

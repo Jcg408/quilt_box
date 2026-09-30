@@ -1,4 +1,4 @@
-import { fetchJson, fetchFormData } from "./apiClient.js";
+import { fetchJson, fetchJsonList, fetchFormData } from "./apiClient.js";
 
 const dataUrlToFile = async (dataUrl, filename = "thumbnail.png") => {
   if (!dataUrl || typeof dataUrl !== "string") return null;
@@ -15,18 +15,13 @@ const dataUrlToFile = async (dataUrl, filename = "thumbnail.png") => {
 
 const appendField = (formData, fieldKey, value, asJson = false) => {
   if (value === undefined) return;
-  formData.append(
-    `quilt_design[${fieldKey}]`,
-    asJson ? JSON.stringify(value) : value,
-  );
+  formData.append(`quilt_design[${fieldKey}]`, asJson ? JSON.stringify(value) : value);
 };
 
 const buildQuiltDesignFormData = async (design) => {
   const formData = new FormData();
 
-  ["name", "notes"].forEach((field) =>
-    appendField(formData, field, design[field]),
-  );
+  ["name", "notes"].forEach((field) => appendField(formData, field, design[field]));
 
   [
     "rows",
@@ -60,7 +55,7 @@ const buildQuiltDesignFormData = async (design) => {
 
 export const fetchQuiltDesigns = async () => {
   try {
-    return await fetchJson("/quilt_designs", { method: "GET" });
+    return await fetchJsonList("/quilt_designs", { method: "GET" });
   } catch (error) {
     console.error("Error fetching quilt designs:", error);
     throw error;

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useImportImages } from "./useImportImages.js";
+import { useSwatchImport } from "./useSwatchImport.js";
 import {
   loadColorHistory,
   saveColorHistory,
@@ -21,7 +21,7 @@ export function useBoardFillProperties({
   const [colorHistory, setColorHistory] = useState(() => loadColorHistory());
   const [recentTarget, setRecentTarget] = useState("cell");
 
-  const { swatches, loading: swatchesLoading, error: swatchesError } = useImportImages(true);
+  const { swatches, loading: swatchesLoading, error: swatchesError } = useSwatchImport(true);
 
   const backgroundFillPickerRef = useRef(null);
   const cellFillPickerRef = useRef(null);

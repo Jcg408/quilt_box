@@ -146,6 +146,7 @@ export function useReferenceRepository() {
       name: name || file.name,
       file,
       folder_id: folderId ?? null,
+      metadata: { kind: "reference" },
     });
 
     await loadRepository();

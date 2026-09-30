@@ -6,8 +6,8 @@ import { useQuiltBoardSelection } from "../hooks/useQuiltBoardSelection.js";
 import { useHoldRotateBlock } from "../hooks/useHoldRotateBlock.js";
 import { useRotationInput } from "../hooks/useRotationInput.js";
 
-vi.mock("../hooks/useImportImages.js", () => ({
-  useImportImages: vi.fn(() => ({
+vi.mock("../hooks/useSwatchImport.js", () => ({
+  useSwatchImport: vi.fn(() => ({
     swatches: [],
     loading: false,
     error: null,
