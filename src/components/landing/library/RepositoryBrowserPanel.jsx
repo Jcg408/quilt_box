@@ -20,7 +20,7 @@ function RepositoryBrowserPanel({
 }) {
   const rootFolderId = displayRoot?.id ?? null;
   return (
-    <div className="flex w-fit sm:flex-row rounded-xl bg-slate-200 p-2">
+    <div className="flex w-fit sm:w-full sm:flex-row rounded-xl bg-slate-200 p-2">
       <div className="rounded-xl w-fit sm:w-full bg-white/20 p-2 sm:p-4">
         <div className="space-y-1">
           {displayRoot ? (

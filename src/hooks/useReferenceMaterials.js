@@ -42,10 +42,6 @@ export function useReferenceMaterials() {
   const createFolderTargetId = resolveParentFolderId(newFolderTargetId, rootFolderId);
 
   const toggleFolder = (folderId) => {
-    if (folderId === rootFolderId) {
-      return;
-    }
-
     setExpandedFolderIds((current) => ({
       ...current,
       [folderId]: !(current[folderId] ?? true),
