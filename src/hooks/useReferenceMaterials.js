@@ -59,29 +59,28 @@ export function useReferenceMaterials() {
     setCreateFolderMenuOpen(false);
   }
 
-  function handleRenameFolder(folder) {
+  function handleRenameFolder(folder, nextName) {
     if (!folder || folder.id === rootFolderId) return;
 
-    const nextName = window.prompt("Rename folder", folder.name || "");
-    if (!nextName || !nextName.trim()) return;
+    const trimmedName = (nextName ?? "").trim();
+    if (!trimmedName) return;
 
-    void renameFolderEntry(folder.id, nextName.trim());
+    void renameFolderEntry(folder.id, trimmedName);
   }
 
-  function handleMoveFolder(folder) {
+  function handleMoveFolder(folder, targetId) {
     if (!folder || folder.id === rootFolderId) return;
 
-    const targetId = window.prompt("Move folder to destination id", "");
-    if (!targetId || !targetId.trim()) return;
+    const nextTargetId = (targetId ?? "").trim();
+    if (!nextTargetId) return;
 
-    void moveFolderEntry(folder.id, targetId.trim());
+    void moveFolderEntry(folder.id, nextTargetId);
   }
 
   async function handleDeleteFolder(folder) {
     if (!folder || folder.id === rootFolderId) return;
 
     if ((folder.subfolders || []).length > 0 || (folder.items || []).length > 0) {
-      window.alert("This folder must be empty before it can be deleted.");
       return;
     }
 
@@ -120,22 +119,22 @@ export function useReferenceMaterials() {
     anchor.remove();
   }
 
-  function handleRenameFile(fileItem) {
+  function handleRenameFile(fileItem, nextName) {
     if (!fileItem) return;
 
-    const nextName = window.prompt("Rename file", fileItem.name || "");
-    if (!nextName || !nextName.trim()) return;
+    const trimmedName = (nextName ?? "").trim();
+    if (!trimmedName) return;
 
-    void updateItemEntry(fileItem.id, { name: nextName.trim() });
+    void updateItemEntry(fileItem.id, { name: trimmedName });
   }
 
-  function handleMoveFile(fileItem) {
+  function handleMoveFile(fileItem, targetId) {
     if (!fileItem) return;
 
-    const targetId = window.prompt("Move file to folder id", selectedFolderId || "");
-    if (!targetId || !targetId.trim()) return;
+    const nextTargetId = (targetId ?? "").trim();
+    if (!nextTargetId) return;
 
-    void moveItemEntry(fileItem.id, targetId.trim());
+    void moveItemEntry(fileItem.id, nextTargetId);
   }
 
   const fileRows = rootFolder?.items || [];
