@@ -2,9 +2,9 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useColorManagement } from "../../hooks/useColorManagement.js";
 import { useShapeDimensions } from "../../hooks/useShapeDimensions.js";
-import { useImportImages } from "../../hooks/useImportImages.js";
+import { useSwatchImport } from "../../hooks/useSwatchImport.js";
 import { useBlockEditorContext } from "../../contexts/BlockEditorContext.jsx";
-import CustomHint from "../ui/CustomHint.jsx"
+import CustomHint from "../ui/CustomHint.jsx";
 import PanelNavigation from "./PanelNavigation.jsx";
 import ShapeActions from "./ShapeActions.jsx";
 import ShapeProperties from "./ShapeProperties.jsx";
@@ -50,7 +50,7 @@ function PropertiesPanel() {
   const { width, height, radius, handleWidthChange, handleHeightChange, handleRadiusChange } =
     useShapeDimensions(selectedShape, onUpdateShape);
 
-  const { swatches, loading: swatchesLoading, error: swatchesError } = useImportImages(true);
+  const { swatches, loading: swatchesLoading, error: swatchesError } = useSwatchImport(true);
 
   const effectiveActiveTab = selectedShape ? activeTab : "properties";
 
@@ -63,7 +63,7 @@ function PropertiesPanel() {
           </h3>
           <CustomHint />
         </div>
-        
+
         <PanelNavigation
           activeTab={effectiveActiveTab}
           onTabChange={setActiveTab}

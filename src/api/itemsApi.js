@@ -1,13 +1,17 @@
-import { fetchJson, fetchFormData } from "./apiClient.js";
+import { fetchFormData, fetchJson, fetchJsonList } from "./apiClient.js";
 
 export const fetchItems = async () => {
-  return fetchJson("/items", { method: "GET" });
+  return fetchJsonList("/items", { method: "GET" });
 };
 
-export const createItem = async (payload) => {
+const buildItemFormData = (payload) => {
   const formData = new FormData();
 
-  Object.entries(payload).forEach(([key, value]) => {
+  if (payload instanceof FormData) {
+    return payload;
+  }
+
+  Object.entries(payload || {}).forEach(([key, value]) => {
     if (value === undefined || value === null) {
       return;
     }
@@ -17,34 +21,28 @@ export const createItem = async (payload) => {
       return;
     }
 
+    if (key === "metadata" && typeof value === "object") {
+      formData.append("item[metadata]", JSON.stringify(value));
+      return;
+    }
+
     formData.append(`item[${key}]`, value);
   });
 
+  return formData;
+};
+
+export const createItem = async (payload) => {
   return fetchFormData("/items", {
     method: "POST",
-    body: formData,
+    body: buildItemFormData(payload),
   });
 };
 
 export const updateItem = async (itemId, payload) => {
-  const formData = new FormData();
-
-  Object.entries(payload).forEach(([key, value]) => {
-    if (value === undefined || value === null) {
-      return;
-    }
-
-    if (key === "file") {
-      formData.append("item[file]", value);
-      return;
-    }
-
-    formData.append(`item[${key}]`, value);
-  });
-
   return fetchFormData(`/items/${itemId}`, {
     method: "PATCH",
-    body: formData,
+    body: buildItemFormData(payload),
   });
 };
 

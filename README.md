@@ -1,23 +1,36 @@
 # QuiltBox
 
-## Purpose
+## Overview
 
-QuiltBox is a web application for generating quilting ideas and planning quilt block designs. The app focuses on canvas-based shape creation, color and size manipulation, and storing quilt idea boards. Users can login, create quilt block ideas, design quilts, manage a library of fabric choices and references, and calculate fabric requirements for quilting projects. 
-It is currently in demo stage and deployed on Vercel with Render db.
+QuiltBox is a quilting planner and design workspace for creating quilt blocks, arranging board layouts, managing fabric references, and saving quilt ideas in a single app. The product is now live at https://quiltbox.space and is being used as a working design environment rather than just a prototype.
 
 ## Current Status
 
-- The following files keep track of current status as well as future implementations: 
-    - IMPLEMENTATION_ROADMAP.md 
-    - IMPLEMENTATION_ROADMAP_BACKEND.md
-    - IMPLEMENTATION_ROADMAP_FRONTEND.md
-    - IMPLEMENTATION_ROADMAP_TESTING.md
-    
-## Getting Started
+QuiltBox is in active product-development mode with the core editor, gallery, board tools, and repository flows in place. The app currently supports:
+
+- quilt block and board editing with drag, resize, rotate, and fill controls
+- saved design gallery workflows and design management
+- board-level tools for grid mode, center guides, snap controls, and dimension editing
+- repository/folder browsing for reference materials and file organization
+- authenticated user flows and Rails-backed persistence
+- live deployment at https://quiltbox.space
+
+The current implementation tracking is maintained in:
+
+- [IMPLEMENTATION_ROADMAP.md](IMPLEMENTATION_ROADMAP.md)
+- [IMPLEMENTATION_ROADMAP_BACKEND.md](IMPLEMENTATION_ROADMAP_BACKEND.md)
+- [IMPLEMENTATION_ROADMAP_FRONTEND.md](IMPLEMENTATION_ROADMAP_FRONTEND.md)
+- [IMPLEMENTATION_ROADMAP_TESTING.md](IMPLEMENTATION_ROADMAP_TESTING.md)
+
+## Local Development
 
 ```bash
-npm run dev:all for localhost
+npm install
+npm run dev
 ```
+
+The production app is deployed at:
+
 https://quiltbox.space
 
 ## Testing
@@ -29,32 +42,36 @@ npm run test
 ## Tech Stack
 
 - **Frontend:** React with Vite
-- **Rendering:** react-konva for vector and canvas-style shape rendering
-- **Styling:** utility-first Tailwind-style classes and component CSS
-- **State management:** Local React state, context, and custom hooks
-- **Backend:** Rails is used for data persistence and API services, supporting the current frontend and future user workflows.
+- **Canvas/Editor Rendering:** React Konva
+- **Styling:** Tailwind utility classes and component CSS
+- **State Management:** React state, context, and custom hooks
+- **Backend:** Rails API with PostgreSQL persistence and Active Storage
 
-## Vision for the Final Application
+## Current Product Focus
 
-The final QuiltBox application will let users:
+The app is centered on helping quilters:
 
-- create and explore quilt block ideas using geometric shapes and custom shape creation
-- manipulate shape colors, sizes, line widths, and layout through drag-and-drop
-- create custom shapes and applique ideas.
-- save, edit, and delete quilt idea boards
-- work with a fabric library and quilting templates
-- calculate binding, backing, and piece-count fabric requirements
-- import and export .pdf and .txt files
-- export or share quilt designs for planning and production
+- design quilt blocks and board layouts visually
+- adjust colors, fills, size, offsets, and placement interactively
+- manage saved designs and gallery entries
+- organize reference files and fabric-related materials
+- calculate planning needs and use board-based layout tools
+- iterate on design ideas with a quicker, more visual workflow
 
-This application is intended to feel intuitive for quilters and designers, while providing enough structure to support accurate sizing, placement, and visual experimentation.
+## Remaining Priorities
+
+The main remaining work is refinement and expansion rather than foundational rebuilds. Current priorities include:
+
+- export workflows for PNG/SVG/PDF outputs
+- auto-save and local draft persistence
+- deeper validation and save error handling
+- advanced layout/export polish and workflow improvements
 
 ## Use of AI in the Build
 
-The project is being developed with AI assistance alongside a human-led design and review process.
+The project is being developed with AI assistance alongside human review and product decision-making.
 
-- **Claude Code** and **Claude Sonnet** are used as expert assistants for reasoning on complex design decisions, and generating code guidance when needed.
-- **Raptor Mini** and **MAI-Code-1.1-Flash** are the code execution/authoring assistants used to implement, refactor, and modify actual code in the repository.
-- The human user is the architect, reviewer, and final decision maker.
-- AI is instructed to follow concrete guidelines, keep solutions minimal, and only generate code when requested.
-- AI supports the build by producing code, refactoring existing files, and explaining design tradeoffs, but it does not make product decisions independently.
+- **Claude Code** and **Claude Sonnet** are used for reasoning on complex design decisions and implementation planning.
+- **Raptor Mini** and **MAI-Code-1.1-Flash** are used for code execution, refactoring, and implementation work in the repository.
+- The human user remains the final decision-maker and reviewer.
+- AI is used to keep the codebase lean, focused, and aligned with the product goals without making independent product decisions.

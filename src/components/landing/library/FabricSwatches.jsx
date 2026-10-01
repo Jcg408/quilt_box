@@ -1,13 +1,13 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useImportImages } from "../../../hooks/useImportImages.js";
+import { useSwatchImport } from "../../../hooks/useSwatchImport.js";
 import FabricSwatchCard from "../FabricSwatchCard.jsx";
 import FabricSwatchUploadDialog from "../FabricSwatchUploadDialog.jsx";
 
 function FabricSwatchesPage() {
   const navigate = useNavigate();
   const { swatches, loading, error, createSwatch, deleteSwatch, clearError } =
-    useImportImages(true);
+    useSwatchImport(true);
 
   const [isDialogOpen, setIsDialogOpen] = useState(false);
 

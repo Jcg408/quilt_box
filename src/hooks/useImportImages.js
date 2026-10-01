@@ -1,5 +1,14 @@
 import { useEffect, useState } from "react";
-import { createImportImage, deleteImportImage, fetchImportImages } from "../api/importImagesApi.js";
+import { createItem, deleteItem, fetchItems } from "../api/itemsApi.js";
+
+const normalizeSwatch = (item = {}) => ({
+  ...item,
+  id: item.id,
+  name: item.name || "Untitled Fabric",
+  description: item.description || "",
+  image_url: item.url || item.image_url || null,
+  download_url: item.url || item.download_url || null,
+});
 
 export function useImportImages(enabled = true) {
   const [swatches, setSwatches] = useState([]);
@@ -13,7 +22,10 @@ export function useImportImages(enabled = true) {
     setError(null);
 
     try {
-      const data = await fetchImportImages();
+      const items = await fetchItems();
+      const data = items
+        .filter((item) => item?.is_image === true)
+        .map((item) => normalizeSwatch(item));
       setSwatches(data);
     } catch (fetchError) {
       setError(fetchError.message || "Failed to load fabric swatches.");
@@ -31,7 +43,7 @@ export function useImportImages(enabled = true) {
     setLoading(true);
 
     try {
-      const saved = await createImportImage(formData);
+      const saved = normalizeSwatch(await createItem(formData));
       setSwatches((current) => [saved, ...current]);
       return saved;
     } catch (uploadError) {
@@ -47,7 +59,7 @@ export function useImportImages(enabled = true) {
     setLoading(true);
 
     try {
-      await deleteImportImage(id);
+      await deleteItem(id);
       setSwatches((current) => current.filter((swatch) => swatch.id !== id));
     } catch (deleteError) {
       setError(deleteError.message || "Failed to delete fabric swatch.");

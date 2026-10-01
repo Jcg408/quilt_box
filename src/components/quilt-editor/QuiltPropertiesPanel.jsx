@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { useImportImages } from "../../hooks/useImportImages.js";
+import { useSwatchImport } from "../../hooks/useSwatchImport.js";
 import { useHoldRotateBlock } from "../../hooks/useHoldRotateBlock.js";
 import { useRotationInput } from "../../hooks/useRotationInput.js";
 import BoardFillProperties from "./BoardFillProperties.jsx";
@@ -55,7 +55,7 @@ export default function QuiltPropertiesPanel({
 
   const canPlaceBlock = Boolean(selectedBlockId);
   const hasSelectedBlockInstance = selectedBlockInstanceIds.length > 0;
-  const { swatches, loading: swatchesLoading, error: swatchesError } = useImportImages(true);
+  const { swatches, loading: swatchesLoading, error: swatchesError } = useSwatchImport(true);
 
   const { bindRotateHoldHandlers } = useHoldRotateBlock(selectedBlockPlacement, onRotateBlock, {
     snapToGrid,

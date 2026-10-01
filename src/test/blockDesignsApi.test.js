@@ -9,11 +9,7 @@ import {
   updateBlockDesign,
 } from "../api/blockDesignsApi.js";
 
-const mockJsonResponse = ({
-  ok = true,
-  statusText = "OK",
-  data = {},
-} = {}) => ({
+const mockJsonResponse = ({ ok = true, statusText = "OK", data = {} } = {}) => ({
   ok,
   statusText,
   json: vi.fn().mockResolvedValue(data),
@@ -53,6 +49,29 @@ describe("blockDesignsApi", () => {
     await expect(fetchBlockDesigns()).rejects.toThrow("Request rejected");
   });
 
+  it("fetchBlockDesigns treats a not-found list response as an empty collection instead of an error", async () => {
+    global.fetch.mockResolvedValue(
+      mockJsonResponse({
+        ok: false,
+        statusText: "Not Found",
+        data: {},
+      }),
+    );
+
+    await expect(fetchBlockDesigns()).resolves.toEqual([]);
+  });
+
+  it("fetchBlockDesigns treats a not-found error payload as an empty collection when the response status is missing", async () => {
+    global.fetch.mockResolvedValue({
+      ok: false,
+      statusText: "Bad Request",
+      status: undefined,
+      json: vi.fn().mockResolvedValue({ error: "Not Found" }),
+    });
+
+    await expect(fetchBlockDesigns()).resolves.toEqual([]);
+  });
+
   it("fetchBlockDesign sends a GET request for the requested id and returns JSON", async () => {
     const design = { id: 42, name: "Log Cabin" };
     global.fetch.mockResolvedValue(mockJsonResponse({ data: design }));
@@ -78,9 +97,7 @@ describe("blockDesignsApi", () => {
       }),
     );
 
-    await expect(fetchBlockDesign(99)).rejects.toThrow(
-      "Failed to fetch block design: Not Found",
-    );
+    await expect(fetchBlockDesign(99)).rejects.toThrow("Failed to fetch block design: Not Found");
   });
 
   it("createBlockDesign posts FormData with scalar fields, JSON fields, and blob thumbnails", async () => {
@@ -116,12 +133,8 @@ describe("blockDesignsApi", () => {
     expect(body.get("block_design[canvas_data]")).toBe(
       JSON.stringify({ shapes: [{ id: "shape-1" }] }),
     );
-    expect(body.get("block_design[settings]")).toBe(
-      JSON.stringify({ gridSize: 12 }),
-    );
-    expect(body.get("block_design[metadata]")).toBe(
-      JSON.stringify({ tags: ["classic"] }),
-    );
+    expect(body.get("block_design[settings]")).toBe(JSON.stringify({ gridSize: 12 }));
+    expect(body.get("block_design[metadata]")).toBe(JSON.stringify({ tags: ["classic"] }));
 
     const appendedThumbnail = body.get("block_design[thumbnail]");
     expect(appendedThumbnail).toBeInstanceOf(File);
@@ -132,9 +145,7 @@ describe("blockDesignsApi", () => {
   it("createBlockDesign converts data URL thumbnails before posting the API request", async () => {
     global.fetch
       .mockResolvedValueOnce({
-        blob: vi
-          .fn()
-          .mockResolvedValue(new Blob(["thumb"], { type: "image/png" })),
+        blob: vi.fn().mockResolvedValue(new Blob(["thumb"], { type: "image/png" })),
       })
       .mockResolvedValueOnce(mockJsonResponse({ data: { csrfToken: "token" } }))
       .mockResolvedValueOnce(mockJsonResponse({ data: { id: 11 } }));
@@ -148,10 +159,7 @@ describe("blockDesignsApi", () => {
     });
 
     expect(global.fetch).toHaveBeenCalledTimes(3);
-    expect(global.fetch).toHaveBeenNthCalledWith(
-      1,
-      "data:image/png;base64,dGVzdA==",
-    );
+    expect(global.fetch).toHaveBeenNthCalledWith(1, "data:image/png;base64,dGVzdA==");
 
     const [, request] = global.fetch.mock.calls[2];
     const appendedThumbnail = request.body.get("block_design[thumbnail]");
@@ -187,9 +195,7 @@ describe("blockDesignsApi", () => {
     const thumbnail = new File(["updated"], "updated-thumb.png", {
       type: "image/png",
     });
-    global.fetch.mockResolvedValue(
-      mockJsonResponse({ data: { id: 12, name: "Updated" } }),
-    );
+    global.fetch.mockResolvedValue(mockJsonResponse({ data: { id: 12, name: "Updated" } }));
 
     const result = await updateBlockDesign(12, {
       name: "Updated",
@@ -206,15 +212,9 @@ describe("blockDesignsApi", () => {
     expect(request.body.get("block_design[canvas_data]")).toBe(
       JSON.stringify({ shapes: [{ id: "shape-2" }] }),
     );
-    expect(request.body.get("block_design[settings]")).toBe(
-      JSON.stringify({ gridSize: 16 }),
-    );
-    expect(request.body.get("block_design[metadata]")).toBe(
-      JSON.stringify({ revised: true }),
-    );
-    expect(request.body.get("block_design[thumbnail]").name).toBe(
-      "updated-thumb.png",
-    );
+    expect(request.body.get("block_design[settings]")).toBe(JSON.stringify({ gridSize: 16 }));
+    expect(request.body.get("block_design[metadata]")).toBe(JSON.stringify({ revised: true }));
+    expect(request.body.get("block_design[thumbnail]").name).toBe("updated-thumb.png");
   });
 
   it("updateDesign flattens backend validation errors into a readable message", async () => {
@@ -263,8 +263,6 @@ describe("blockDesignsApi", () => {
         }),
       );
 
-    await expect(deleteBlockDesign(3)).rejects.toThrow(
-      "Cannot delete shared design",
-    );
+    await expect(deleteBlockDesign(3)).rejects.toThrow("Cannot delete shared design");
   });
 });

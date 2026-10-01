@@ -2,8 +2,16 @@ import FillProperties from "./shape-properties/FillProperties.jsx";
 import StrokeProperties from "./shape-properties/StrokeProperties.jsx";
 import SizeProperties from "./shape-properties/SizeProperties.jsx";
 
+import { useEffect, useState } from "react";
+
 function ShapeProperties(props) {
   const { selectedShape, selectedCount } = props;
+  const [activeFillType, setActiveFillType] = useState(selectedShape?.fillType ?? "color");
+
+  useEffect(() => {
+    setActiveFillType(selectedShape?.fillType ?? "color");
+  }, [selectedShape?.fillType]);
+
   if (!selectedShape) {
     return (
       <div className="py-3">
@@ -24,10 +32,16 @@ function ShapeProperties(props) {
     );
   }
 
+  const showStrokeProperties = activeFillType !== "image" && activeFillType !== "fabric";
+
   return (
     <div className="space-y-4">
-      <FillProperties {...props} />
-      <StrokeProperties {...props} />
+      <FillProperties
+        {...props}
+        onFillTypeChange={setActiveFillType}
+        selectedShape={{ ...selectedShape, fillType: activeFillType }}
+      />
+      {showStrokeProperties && <StrokeProperties {...props} />}
       <SizeProperties {...props} />
     </div>
   );

@@ -1,4 +1,6 @@
 class Item < ApplicationRecord
+  attribute :metadata, :json, default: {}
+
   ALLOWED_IMAGE_TYPES = %w[image/jpeg image/png].freeze
   ALLOWED_DOCUMENT_TYPES = %w[
     application/pdf

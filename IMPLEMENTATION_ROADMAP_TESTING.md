@@ -2,63 +2,61 @@
 
 ## Current Status
 
-**Last Updated:** September 16, 2026
+**Last Updated:** September 30, 2026
 
-This document captures the testing strategy, current coverage, and follow-up quality tasks for QuiltBox.
+This document captures the current testing strategy, verified coverage, and remaining quality gaps for QuiltBox.
 
 ### 🎯 Current Testing Coverage
 
-- ✅ `src/test/shapeHelpers.test.js` — core shape helper operations: copy, paste, flip, layer ordering, move
+- ✅ `src/test/shapeHelpers.test.js` — core shape helper operations: copy, paste, flip, layer ordering, and move
 - ✅ `src/test/historyManager.test.js` — undo/redo history management
-- ✅ `src/test/LandingPage.test.jsx` — landing page smoke tests, login form behavior, and auth/session refresh regression coverage
-- ✅ `src/test/LandingPage.test.jsx` — includes the concurrent session refresh dedupe regression test for `AuthContext`, ensuring repeated `refreshCurrentUser` calls share a single in-flight request
+- ✅ `src/test/LandingPage.test.jsx` — landing page smoke tests, login behavior, and auth/session refresh dedupe regression coverage
 - ✅ `src/test/FabricCalculatorSection.test.jsx` — fabric calculator UI and unit toggle coverage
 - ✅ `src/test/designsApi.test.js` — API client calls, including FormData and thumbnail upload behavior
-- ✅ `src/test/QuiltPropertiesPanel.test.jsx` — quilt editor paste target workflow, paste button enablement, and UI state messaging
-- ✅ `railsAPI/spec/serializers/import_image_serializer_spec.rb` — validates serialized import image `image_url`
+- ✅ `src/test/QuiltPropertiesPanel.test.jsx` — quilt editor paste target workflow and UI state messaging
+- ✅ `src/test/referenceRepository.test.jsx` — repository root handling, nested folder hydration, and modal-driven folder move/delete behavior
+- ✅ `railsAPI/spec/serializers/import_image_serializer_spec.rb` — serialized import image `image_url` validation
 - ✅ `railsAPI/spec/requests/api/v1/import_images_spec.rb` — authenticated import image upload and listing
-- ✅ Auth bootstrap regression validation — frontend auth flow was re-tested after the session dedupe fix and the production build remains green
+- ✅ Auth bootstrap regression validation — concurrent session refresh dedupe and startup stability checks remain green
 
-### 📋 Next Immediate Testing Steps
+### ✅ Recently Completed Coverage
 
-1. **Board Editor and Freehand Sketch Coverage**
-   - Add UI tests for imported block-image drag behavior and duplicate-drag regressions
+- Added regression coverage for the repository browser root behavior and nested folder tree hydration
+- Added coverage for modal-driven folder move and delete flows without relying on brittle DOM assumptions
+- Kept the existing `AuthContext` dedupe regression in place to prevent duplicate session refreshes
+- Re-verified the frontend build and targeted repository test suite after the folder row extraction and action-hook cleanup
+
+### 📋 Immediate Testing Priorities
+
+1. **Board editor behavior coverage**
+   - Keep the imported image drag regression and duplicate-move checks covered
    - Cover board header actions for zoom, center guides, grid mode, and snap toggles
-   - Validate manual board width/height entry accepts numeric input and clamps values only on commit
-   - Add contract tests for board-only save payloads that use preview image + `metadata.board` without legacy `construction` or `canvas_data`
-   - Validate the lightweight freehand sketch pad interactions: sample placement, undo/redo, eraser behavior, and preset selection
+   - Validate partial numeric entry and clamped width/height commit behavior
+   - Keep board-only save payload tests for preview image + `metadata.board` coverage in place
 
-2. **Auth and Session Stability Coverage**
-   - Keep the `AuthContext` concurrent refresh dedupe regression in `src/test/LandingPage.test.jsx`
-   - Add an explicit login success/failure test for the auth provider if the session contract changes again
-   - Validate the auth bootstrap flow after a cold start, especially when `fetchCurrentUser` triggers early in app load
+2. **Quilt save/load coverage**
+   - Extend tests around `layout_matrix` payload success and backend contract validation
+   - Verify save/update failure messaging and validation feedback in the UI
 
-3. **Save / Validation Coverage**
-   - Add tests for frontend save form validation and backend error rendering
-   - Cover design save/update failure cases and UI error display
-   - Add request/serializer tests for backend `DesignPayloadSerializer` and canvas shape schema validation
-   - Add coverage for the new Quilt editor load/save flow and `layout_matrix` contract
+3. **Export and file workflow coverage**
+   - Add tests for PNG/SVG export helpers once export flows are finalized
+   - Add backend request specs when export endpoints are implemented
 
-3. **Export Workflow Tests**
-   - Add unit tests for client-side PNG/SVG export helpers when implemented
-   - Add request specs for backend export endpoints once implemented
+4. **Freehand and alignment UX coverage**
+   - Cover lightweight sketch-pad flows, eraser behavior, and preset selection once those features are stable
+   - Test alignment helper behavior and snap-to-grid edge cases as they mature
 
-3. **Alignment UX Regression Tests**
-   - Add tests for snap-to-grid toggling and aligned move behavior
-   - Cover shape alignment helper actions when they are added
-
-4. **Fabric Fill UX Validation**
-   - Add UI tests for fabric swatch selection and fill drag mode
-   - Verify pattern scale and offset controls persist correctly
+5. **Fabric fill UX validation**
+   - Keep pattern scale/offset and selection coverage current as the fill controls evolve
 
 ### ✅ Testing Goals
 
-- Ensure the frontend editor remains stable as save/load, export, and alignment features expand
-- Keep key UX flows covered: design save, edit, load, delete, and canvas interaction
-- Maintain a clean boundary between frontend unit tests and Rails request specs
-- Validate feature coverage for fabric calculator and landing page behavior in addition to core editor flows
+- Maintain a stable safety net around the editor, gallery, and repository flows
+- Keep the app covered from the core shape logic through save/load and board behavior
+- Preserve a clear distinction between frontend unit tests and Rails request specs
+- Focus follow-up testing on the remaining export, draft, and advanced board workflows rather than foundational editor architecture
 
 ### 🧪 Notes
 
-- Current tests cover core editor state and API client behavior.
-- Backend request coverage is currently stronger for import images than for design save/export paths.
+- The app now has stronger coverage around repository and board interaction flows than it did earlier in the roadmap cycle.
+- The remaining gap is mostly in export, advanced UX, and backend contract coverage rather than core editor behavior.

@@ -5,8 +5,8 @@ function FabricSwatchUploadDialog({ isOpen, onClose, onSubmit, uploading, error 
   const [file, setFile] = useState(null);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
-  const [tags, setTags] = useState("");
-  const [quantity, setQuantity] = useState("");
+  const [tag, setTag] = useState("");
+  const [yardage, setYardage] = useState("");
   const [localError, setLocalError] = useState(null);
   const [isProcessing, setIsProcessing] = useState(false);
 
@@ -32,22 +32,28 @@ function FabricSwatchUploadDialog({ isOpen, onClose, onSubmit, uploading, error 
 
     try {
       const normalizedFile = await normalizeFabricSwatchFile(file);
-      const metadata = {};
-      if (tags.trim()) {
-        metadata.tags = tags
-          .split(",")
-          .map((tag) => tag.trim())
-          .filter(Boolean);
+
+      const metadata = { kind: "swatch" };
+      const normalizedTag = tag
+        .split(",")
+        .map((entry) => entry.trim())
+        .filter(Boolean);
+      const normalizedYardage = yardage.trim();
+
+      if (normalizedTag.length > 0) {
+        metadata.tags = normalizedTag;
       }
-      if (quantity.trim()) {
-        metadata.quantity = quantity.trim();
+      if (normalizedYardage) {
+        metadata.quantity = normalizedYardage;
       }
 
       const formData = new FormData();
-      formData.append("import_image[name]", name.trim());
-      formData.append("import_image[description]", description.trim());
-      formData.append("import_image[image]", normalizedFile);
-      formData.append("import_image[metadata]", JSON.stringify(metadata));
+      formData.append("item[name]", name.trim());
+      formData.append("item[description]", description.trim());
+      if (Object.keys(metadata).length > 0) {
+        formData.append("item[metadata]", JSON.stringify(metadata));
+      }
+      formData.append("item[file]", normalizedFile);
 
       await onSubmit(formData);
     } catch (submitError) {
@@ -131,25 +137,26 @@ function FabricSwatchUploadDialog({ isOpen, onClose, onSubmit, uploading, error 
             />
           </label>
 
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid gap-5 md:grid-cols-2">
             <label className="grid gap-2 text-sm font-semibold text-slate-700">
-              Tags
+              Tag
               <input
                 type="text"
-                value={tags}
-                onChange={(event) => setTags(event.target.value)}
-                placeholder="comma-separated"
-                className="rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none"
+                value={tag}
+                onChange={(event) => setTag(event.target.value)}
+                placeholder="e.g. floral, cotton"
+                className="rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none"
               />
             </label>
+
             <label className="grid gap-2 text-sm font-semibold text-slate-700">
-              Quantity
+              Yardage
               <input
                 type="text"
-                value={quantity}
-                onChange={(event) => setQuantity(event.target.value)}
-                placeholder="e.g. 2 yards"
-                className="rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none"
+                value={yardage}
+                onChange={(event) => setYardage(event.target.value)}
+                placeholder="e.g. 1 yard"
+                className="rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none"
               />
             </label>
           </div>
