@@ -20,6 +20,7 @@ export default function FillProperties({
   clearColorHistory,
   colorHistory,
   fillPickerRef,
+  onFillTypeChange,
 }) {
   const [pendingFillType, setPendingFillType] = useState(selectedShape.fillType);
   const [pendingFillColor, setPendingFillColor] = useState(fillColor || "#a6b9ca");
@@ -39,7 +40,7 @@ export default function FillProperties({
     setPendingPatternRepeat(selectedShape.fillPatternRepeat || "repeat");
   }, [selectedShape, fillColor]);
 
-  const isImageFill = pendingFillType === "image";
+  const isImageFill = pendingFillType === "image" || pendingFillType === "fabric";
   const fillValue = pendingFillColor || "#a6b9ca";
 
   const handleApplyFill = () => {
@@ -67,15 +68,23 @@ export default function FillProperties({
         <div className="flex mt-1 gap-4 sm:gap-6 justify-center">
           <button
             type="button"
-            className={`btn-fill-type ${pendingFillType !== "image" ? "active" : ""}`}
-            onClick={() => setPendingFillType("color")}
+            className={`btn-fill-type ${pendingFillType !== "image" && pendingFillType !== "fabric" ? "active" : ""}`}
+            onClick={() => {
+              setPendingFillType("color");
+              onFillTypeChange?.("color");
+            }}
           >
             Color
           </button>
           <button
             type="button"
-            className={`btn-fill-type ${pendingFillType === "image" ? "active" : ""}`}
-            onClick={() => setPendingFillType("image")}
+            className={`btn-fill-type ${
+              pendingFillType === "image" || pendingFillType === "fabric" ? "active" : ""
+            }`}
+            onClick={() => {
+              setPendingFillType("image");
+              onFillTypeChange?.("image");
+            }}
           >
             Fabric
           </button>
@@ -115,47 +124,14 @@ export default function FillProperties({
               </select>
 
               <div className="property-group">
-                <label>Fabric Drag</label>
+                <label>Position Fabric</label>
                 <button
                   type="button"
                   className={`btn-fill-type ${fillDragMode ? "active" : ""}`}
                   onClick={() => onToggleFillDragMode(!fillDragMode)}
                 >
-                  {fillDragMode ? "Dragging on" : "Enable drag"}
+                  {fillDragMode ? "On" : "Off"}
                 </button>
-              </div>
-
-              <div className="property-group fabric-offset-row">
-                <div>
-                  <label>Fabric Offset X</label>
-                  <input
-                    type="number"
-                    value={pendingPatternOffset.x}
-                    step="1"
-                    className="number-input number-input--small"
-                    onChange={(event) =>
-                      setPendingPatternOffset({
-                        ...pendingPatternOffset,
-                        x: Number(event.target.value) || 0,
-                      })
-                    }
-                  />
-                </div>
-                <div>
-                  <label>Fabric Offset Y</label>
-                  <input
-                    type="number"
-                    value={pendingPatternOffset.y}
-                    step="1"
-                    className="number-input number-input--small"
-                    onChange={(event) =>
-                      setPendingPatternOffset({
-                        ...pendingPatternOffset,
-                        y: Number(event.target.value) || 0,
-                      })
-                    }
-                  />
-                </div>
               </div>
             </>
           ) : (
