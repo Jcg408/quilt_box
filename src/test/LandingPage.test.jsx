@@ -64,7 +64,7 @@ describe("AuthDialog - login form", () => {
     vi.clearAllMocks();
   });
 
-  it("does not render a remember-me toggle", () => {
+  it("renders a remember-me toggle with a 15-day note", () => {
     render(
       <BrowserRouter>
         <AuthProvider>
@@ -73,10 +73,11 @@ describe("AuthDialog - login form", () => {
       </BrowserRouter>,
     );
 
-    expect(screen.queryByRole("switch", { name: /remember me/i })).not.toBeInTheDocument();
+    expect(screen.getByRole("switch", { name: /remember me/i })).toBeInTheDocument();
+    expect(screen.getByText(/keeps you signed in for up to 15 days/i)).toBeInTheDocument();
   });
 
-  it("submits the email and password without any remember-me flag", async () => {
+  it("submits the email and password and includes the remember-me flag when checked", async () => {
     const user = userEvent.setup();
     vi.mocked(loginRequest).mockResolvedValue({ id: 1, email: "saved@example.com" });
 
@@ -90,12 +91,14 @@ describe("AuthDialog - login form", () => {
 
     const emailInput = screen.getByRole("textbox", { name: /email/i });
     const passwordInput = document.querySelector('input[type="password"]');
+    const rememberMeSwitch = screen.getByRole("switch", { name: /remember me/i });
 
     await user.clear(emailInput);
     await user.type(emailInput, "saved@example.com");
     await user.type(passwordInput, "SecurePass123");
+    await user.click(rememberMeSwitch);
     await user.click(screen.getByRole("button", { name: /sign in/i }));
 
-    expect(loginRequest).toHaveBeenCalledWith("saved@example.com", "SecurePass123");
+    expect(loginRequest).toHaveBeenCalledWith("saved@example.com", "SecurePass123", true);
   });
 });

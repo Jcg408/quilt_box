@@ -54,8 +54,8 @@ export function AuthProvider({ children }) {
     };
   }, []);
 
-  const login = async (email, password) => {
-    const loggedInUser = await loginRequest(email, password);
+  const login = async (email, password, rememberMe = false) => {
+    const loggedInUser = await loginRequest(email, password, rememberMe);
     setUser(loggedInUser);
     return loggedInUser;
   };
