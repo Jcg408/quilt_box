@@ -19,6 +19,7 @@ import { describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { BrowserRouter } from "react-router-dom";
 import BlockEditor from "../components/block-editor/BlockEditor";
+import FillProperties from "../components/block-editor/shape-properties/FillProperties.jsx";
 
 // Helper to render with router
 const renderWithRouter = (component) => {
@@ -158,5 +159,52 @@ describe("BlockEditor - Integration", () => {
 
     // Canvas size should still be 8
     expect(widthInput.value).toBe("8");
+  });
+});
+
+describe("FillProperties - color selection sync", () => {
+  it("keeps the shared fill state updated while the user edits a color", () => {
+    const handleFillColorChange = vi.fn();
+    const handleFillColorTextChange = vi.fn();
+
+    render(
+      <FillProperties
+        selectedShape={{
+          id: "shape-1",
+          fillType: "color",
+          fill: "#a6b9ca",
+          fillImageUrl: null,
+          fillPatternOffset: { x: 0, y: 0 },
+          fillPatternRepeat: "repeat",
+          stroke: "#0c4d70",
+        }}
+        selectedIds={[]}
+        selectedCount={1}
+        fillColor="#a6b9ca"
+        showFillPicker={false}
+        setShowFillPicker={vi.fn()}
+        copyStrokeToFill={vi.fn()}
+        swatches={[]}
+        swatchesLoading={false}
+        swatchesError=""
+        fillDragMode={false}
+        onToggleFillDragMode={vi.fn()}
+        onUpdateShape={vi.fn()}
+        updateShapesByIds={vi.fn()}
+        applyHistoryColor={vi.fn()}
+        clearColorHistory={vi.fn()}
+        colorHistory={[]}
+        fillPickerRef={{ current: null }}
+        onFillTypeChange={vi.fn()}
+        handleFillColorChange={handleFillColorChange}
+        handleFillColorTextChange={handleFillColorTextChange}
+      />,
+    );
+
+    fireEvent.change(screen.getByPlaceholderText("Enter hex code here"), {
+      target: { value: "#123456" },
+    });
+
+    expect(handleFillColorTextChange).toHaveBeenCalledTimes(1);
   });
 });

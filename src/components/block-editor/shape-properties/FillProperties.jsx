@@ -4,11 +4,9 @@ import { HexAlphaColorPicker } from "react-colorful";
 export default function FillProperties({
   selectedShape,
   selectedIds,
-  selectedCount,
   fillColor,
   showFillPicker,
   setShowFillPicker,
-  copyStrokeToFill,
   swatches,
   swatchesLoading,
   swatchesError,
@@ -21,6 +19,8 @@ export default function FillProperties({
   colorHistory,
   fillPickerRef,
   onFillTypeChange,
+  handleFillColorChange,
+  handleFillColorTextChange,
 }) {
   const [pendingFillType, setPendingFillType] = useState(selectedShape.fillType);
   const [pendingFillColor, setPendingFillColor] = useState(fillColor || "#a6b9ca");
@@ -44,6 +44,10 @@ export default function FillProperties({
   const fillValue = pendingFillColor || "#a6b9ca";
 
   const handleApplyFill = () => {
+    if (!isImageFill) {
+      handleFillColorChange?.(pendingFillColor);
+    }
+
     const fillUpdate = {
       fillType: pendingFillType,
       fillImageUrl: isImageFill ? pendingFillImageUrl || null : null,
@@ -89,16 +93,6 @@ export default function FillProperties({
             Fabric
           </button>
         </div>
-        <div className="mt-3">
-          <button
-            type="button"
-            className="inline-flex items-center rounded-sm bg-theme-blue px-3 py-1 text-xs font-semibold text-white hover:bg-theme-medium-blue disabled:opacity-50"
-            onClick={handleApplyFill}
-            disabled={applyFillDisabled}
-          >
-            Apply Fill
-          </button>
-        </div>
       </div>
 
       {isImageFill ? (
@@ -122,6 +116,17 @@ export default function FillProperties({
                   </option>
                 ))}
               </select>
+
+              <div className="mt-3">
+                <button
+                  type="button"
+                  className="inline-flex items-center rounded-sm bg-theme-blue px-3 py-1 text-xs font-semibold text-white hover:bg-theme-medium-blue disabled:opacity-50"
+                  onClick={handleApplyFill}
+                  disabled={applyFillDisabled}
+                >
+                  Apply Fill
+                </button>
+              </div>
 
               <div className="property-group">
                 <label>Position Fabric</label>
@@ -154,14 +159,24 @@ export default function FillProperties({
               />
               {showFillPicker && (
                 <div className="color-picker-popover color-picker-popover--side">
-                  <HexAlphaColorPicker color={fillValue} onChange={setPendingFillColor} />
+                  <HexAlphaColorPicker
+                    color={fillValue}
+                    onChange={(color) => {
+                      setPendingFillColor(color);
+                      handleFillColorChange?.(color);
+                    }}
+                  />
                 </div>
               )}
             </div>
             <input
               type="text"
               value={pendingFillColor}
-              onChange={(event) => setPendingFillColor(event.target.value)}
+              onChange={(event) => {
+                const nextColor = event.target.value;
+                setPendingFillColor(nextColor);
+                handleFillColorTextChange?.(event);
+              }}
               className="color-text"
               placeholder="Enter hex code here"
             />
