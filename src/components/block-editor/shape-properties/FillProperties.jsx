@@ -63,6 +63,26 @@ export default function FillProperties({
     }
   };
 
+  const handleClearFill = () => {
+    const clearUpdate = {
+      fillType: pendingFillType === "image" || pendingFillType === "fabric" ? pendingFillType : "color",
+      fill: "transparent",
+      fillImageUrl: null,
+      stroke: "#0c4d70",
+      fillPatternRepeat: undefined,
+      fillPatternOffset: undefined,
+    };
+
+    setPendingFillColor("");
+    setPendingFillImageUrl("");
+
+    if (selectedIds?.length > 1) {
+      updateShapesByIds?.(selectedIds, clearUpdate);
+    } else {
+      onUpdateShape(selectedShape.id, clearUpdate);
+    }
+  };
+
   const applyFillDisabled = isImageFill && !pendingFillImageUrl;
 
   return (
@@ -74,8 +94,12 @@ export default function FillProperties({
             type="button"
             className={`btn-fill-type ${pendingFillType !== "image" && pendingFillType !== "fabric" ? "active" : ""}`}
             onClick={() => {
-              setPendingFillType("color");
-              onFillTypeChange?.("color");
+              const nextType = "color";
+              setPendingFillType(nextType);
+              onFillTypeChange?.(nextType);
+              if (selectedShape) {
+                handleFillColorChange?.(pendingFillColor || fillColor || "#a6b9ca");
+              }
             }}
           >
             Color
@@ -86,11 +110,21 @@ export default function FillProperties({
               pendingFillType === "image" || pendingFillType === "fabric" ? "active" : ""
             }`}
             onClick={() => {
-              setPendingFillType("image");
-              onFillTypeChange?.("image");
+              const nextType = "image";
+              setPendingFillType(nextType);
+              onFillTypeChange?.(nextType);
             }}
           >
             Fabric
+          </button>
+        </div>
+        <div className="mt-3">
+          <button
+            type="button"
+            className="inline-flex items-center rounded-sm border border-slate-300 bg-white px-3 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+            onClick={handleClearFill}
+          >
+            Clear Fill
           </button>
         </div>
       </div>

@@ -126,7 +126,11 @@ export function useColorManagement(selectedShape, onUpdateShape) {
   const handleFillColorChange = (color) => {
     if (!selectedShape) return;
     setFillColor(color);
-    onUpdateShape(selectedShape.id, { fill: color });
+    onUpdateShape(selectedShape.id, {
+      fillType: "color",
+      fill: color,
+      fillImageUrl: null,
+    });
     pendingFillColorRef.current = color;
   };
 
@@ -134,7 +138,11 @@ export function useColorManagement(selectedShape, onUpdateShape) {
     const color = event.target.value;
     setFillColor(color);
     if (/^#[0-9A-F]{6}$/i.test(color)) {
-      onUpdateShape(selectedShape.id, { fill: color });
+      onUpdateShape(selectedShape.id, {
+        fillType: "color",
+        fill: color,
+        fillImageUrl: null,
+      });
       pendingFillColorRef.current = color;
     }
   };
@@ -174,7 +182,11 @@ export function useColorManagement(selectedShape, onUpdateShape) {
   const copyStrokeToFill = () => {
     if (!selectedShape) return;
     setFillColor(strokeColor);
-    onUpdateShape(selectedShape.id, { fill: strokeColor });
+    onUpdateShape(selectedShape.id, {
+      fillType: "color",
+      fill: strokeColor,
+      fillImageUrl: null,
+    });
     addToColorHistory(strokeColor);
   };
 
@@ -182,7 +194,11 @@ export function useColorManagement(selectedShape, onUpdateShape) {
     if (!selectedShape) return;
     if (isFill) {
       setFillColor(color);
-      onUpdateShape(selectedShape.id, { fill: color });
+      onUpdateShape(selectedShape.id, {
+        fillType: "color",
+        fill: color,
+        fillImageUrl: null,
+      });
     } else {
       setStrokeColor(color);
       onUpdateShape(selectedShape.id, { stroke: color });
