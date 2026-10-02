@@ -75,13 +75,13 @@ function LandingPage() {
   return (
     <div className="app">
       <header className="sticky top-0 z-50 bg-white shadow-sm">
-        <div className="mx-auto flex max-w-350 items-center justify-between gap-4 px-3 py-3 md:px-2 md:py-2">
+        <div className="mx-auto flex max-w-350 items-center justify-between gap-2 px-3 py-3 md:px-2 md:py-2">
           <div className="flex items-center gap-2 sm:gap-3 text-xl sm:text-3xl font-bold text-theme-blue">
-            <span className="text-base sm:text-2xl md:text-3xl">
+            <span className="text-base sm:text-xl md:text-2xl">
               <img
                 src={threadIcon}
                 alt="spool of thread"
-                className="object-contain w-8 h-8 sm:w-fit sm:h-full"
+                className="object-contain w-8 h-8 md:w-fit sm:h-full"
               />
             </span>
             <span>QuiltBox</span>
@@ -214,9 +214,8 @@ function LandingPage() {
         onClose={() => setIsAuthDialogOpen(false)}
       />
 
-      {/* Hero Section */}
       <section
-        className="relative flex min-h-[85vh] flex-col justify-between rounded-2xl text-center text-white mx-4 mb-4 bg-cover bg-center px-4 py-6 sm:px-6 sm:py-8 md:min-h-screen md:px-8"
+        className="relative flex min-h-[85vh] flex-col justify-between rounded-2xl text-center text-white mx-4 mb-4 bg-cover px-4 py-6 sm:px-6 sm:py-8 md:min-h-screen md:px-8"
         style={{ backgroundImage: `url(${backgroundQuilt})` }}
       >
         <div className="absolute inset-0 bg-slate-950/10"></div>
@@ -225,7 +224,7 @@ function LandingPage() {
           <h1 className="self-center mt-1 sm:mt-4 pt-8 text-2xl sm:text-4xl font-bold tracking-tight text-title-blue text-shadow-sm">
             Design Your Dream Quilt
           </h1>
-          <h3 className="self-center mt-2 mb-6 max-w-3xl text-center text-xl sm:text-3xl tracking-tight text-title-blue text-shadow-sm">
+          <h3 className="self-center mt-2 mb-6 max-w-3xl text-center text-xl sm:text-3xl tracking-tight text-title-blue font-semibold  text-shadow-sm">
             Create, save and organize your quilting projects
           </h3>
         </div>
@@ -249,12 +248,12 @@ function LandingPage() {
           </div>
         )}
 
-        <div className="self-start sm:mt-8 md:mt-10 w-full max-w-xl px-4 sm:px-10 sm:ml-10 md:px-10 text-left sm:text-lg italic font-semibold text-title-blue">
+        <div className="self-start sm:mt-8 md:mt-10 w-full max-w-xl px-4 sm:px-10 sm:ml-10 md:px-10 text-left sm:text-lg italic font-semibold text-theme-blue">
           <p>
             “QuiltBox makes it easy to create customized quilt blocks and quilt designs. I can keep
             track of all of my quilting projects and reference materials.
           </p>
-          <div className="mt-4 text-sm font-semibold text-title-blue">— Grace, Cozy Quilting</div>
+          <div className="mt-4 text-sm font-semibold text-theme-blue">— Grace, Cozy Quilting</div>
         </div>
 
         <div className="relative z-10 mt-4 sm:mt-8 mb-8 w-full max-w-6xl px-4 sm:px-0 mx-auto">
@@ -262,13 +261,15 @@ function LandingPage() {
             {features.map((feature, index) => (
               <div
                 key={index}
-                className="max-w-100 sm:max-w-104 rounded-2xl border border-white/30 bg-white/40 p-4 shadow-lg backdrop-blur-md transition duration-300 hover:-translate-y-1 hover:shadow-xl"
+                className="max-w-90 sm:max-w-90 rounded-2xl border border-white/30 bg-white/70 p-4 shadow-lg"
               >
-                <div>{feature.icon}</div>
-                <h3 className="sm:mt-3 text-base text-title-blue font-bold sm:text-lg">
-                  {feature.title}
-                </h3>
-                <p className="mt-2 text-sm leading-6 text-title-blue font-medium">
+                <div className="inline-flex items-center space-x-2">
+                  {feature.icon}
+                  <h3 className="sm:mt-3 text-base text-title-blue font-bold sm:text-lg">
+                    {feature.title}
+                  </h3>
+                </div>
+                <p className="mt-2 text-sm leading-6 text-theme-blue font-medium">
                   {feature.description}
                 </p>
               </div>
