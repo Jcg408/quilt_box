@@ -21,7 +21,16 @@ module Api
     def current_user
       started_at = Process.clock_gettime(Process::CLOCK_MONOTONIC)
       session_user_id = session[:user_id]
-      @current_user ||= User.find_by(id: session_user_id)
+      @current_user ||= User.find_by(id: session_user_id) if session_user_id.present?
+
+      if @current_user.nil?
+        remembered_email = cookies.signed[:remembered_user_email]
+        if remembered_email.present?
+          @current_user = User.find_by(email: remembered_email)
+          session[:user_id] = @current_user.id if @current_user.present?
+        end
+      end
+
       elapsed_ms = ((Process.clock_gettime(Process::CLOCK_MONOTONIC) - started_at) * 1000).round(2)
 
       Rails.logger.info(

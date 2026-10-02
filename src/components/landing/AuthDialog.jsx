@@ -22,6 +22,7 @@ function AuthDialog({ isOpen, initialMode = "login", onClose }) {
   const [showPassword, setShowPassword] = useState(false);
   const [showPasswordConfirmation, setShowPasswordConfirmation] = useState(false);
   const [showConfirmMatch, setShowConfirmMatch] = useState(false);
+  const [rememberMe, setRememberMe] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const navigate = useNavigate();
   const { login, signup } = useAuth();
@@ -33,6 +34,7 @@ function AuthDialog({ isOpen, initialMode = "login", onClose }) {
 
     setAuthMode(initialMode);
     setLoginError(null);
+    setRememberMe(false);
     setFormState(getInitialFormState());
   }, [initialMode, isOpen]);
 
@@ -88,7 +90,7 @@ function AuthDialog({ isOpen, initialMode = "login", onClose }) {
         handleClose();
       } else {
         const trimmedEmail = formState.email.trim();
-        await login(trimmedEmail, formState.password);
+        await login(trimmedEmail, formState.password, rememberMe);
         handleClose();
       }
     } catch (error) {
@@ -188,6 +190,26 @@ function AuthDialog({ isOpen, initialMode = "login", onClose }) {
               </p>
             )}
           </label>
+          {authMode === "login" && (
+            <label className="flex items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700">
+              <div className="min-w-0">
+                <span className="block font-semibold text-slate-800">Remember me</span>
+                <span className="block text-xs text-slate-500">Keeps you signed in for up to 15 days.</span>
+              </div>
+              <span className="relative inline-flex h-6 w-11 items-center">
+                <input
+                  type="checkbox"
+                  role="switch"
+                  checked={rememberMe}
+                  onChange={(event) => setRememberMe(event.target.checked)}
+                  className="peer sr-only"
+                  aria-label="Remember me"
+                />
+                <span className="absolute inset-0 rounded-full bg-slate-300 transition peer-checked:bg-theme-blue" />
+                <span className="absolute left-1 top-1 h-4 w-4 rounded-full bg-white shadow transition peer-checked:translate-x-5" />
+              </span>
+            </label>
+          )}
           {authMode === "login" && (
             <div className="flex justify-end">
               <button
