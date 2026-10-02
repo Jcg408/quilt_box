@@ -216,7 +216,7 @@ function LandingPage() {
 
       {/* Hero Section */}
       <section
-        className="relative flex min-h-[85vh] flex-col justify-between rounded-2xl text-center text-white mx-4 mb-4 bg-cover bg-center px-4 py-6 sm:px-6 sm:py-8 md:min-h-screen md:px-8"
+        className="relative flex min-h-[85vh] flex-col justify-between rounded-2xl text-center text-white mx-4 mb-4 bg-cover bg-opacity-400 px-4 py-6 sm:px-6 sm:py-8 md:min-h-screen md:px-8"
         style={{ backgroundImage: `url(${backgroundQuilt})` }}
       >
         <div className="absolute inset-0 bg-slate-950/10"></div>
@@ -264,10 +264,12 @@ function LandingPage() {
                 key={index}
                 className="max-w-100 sm:max-w-104 rounded-2xl border border-white/30 bg-white/40 p-4 shadow-lg backdrop-blur-md transition duration-300 hover:-translate-y-1 hover:shadow-xl"
               >
-                <div>{feature.icon}</div>
-                <h3 className="sm:mt-3 text-base text-title-blue font-bold sm:text-lg">
-                  {feature.title}
-                </h3>
+                <div className="inline-flex items-center space-x-2">
+                  {feature.icon}
+                  <h3 className="sm:mt-3 text-base text-title-blue font-bold sm:text-lg">
+                    {feature.title}
+                  </h3>
+                </div>
                 <p className="mt-2 text-sm leading-6 text-title-blue font-medium">
                   {feature.description}
                 </p>
