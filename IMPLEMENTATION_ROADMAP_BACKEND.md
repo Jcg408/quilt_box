@@ -2,7 +2,7 @@
 
 ## Current Status
 
-**Last Updated:** September 30, 2026
+**Last Updated:** October 2, 2026
 
 This document captures the current backend architecture, Rails API state, persistence model, and server-side integration for QuiltBox.
 
@@ -47,3 +47,4 @@ This document captures the current backend architecture, Rails API state, persis
 
 - The backend is no longer blocked on the earlier board save contract cleanup; that has already been implemented and validated.
 - The remaining backend work is concentrated on export, persistence enhancements, and ongoing validation hardening rather than basic design storage.
+- The recent fill workflow fixes are frontend-only state and UX adjustments; no backend API or persistence schema changes were required for the color/fabric clear and override behavior.

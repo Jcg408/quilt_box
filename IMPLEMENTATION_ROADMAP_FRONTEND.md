@@ -2,7 +2,7 @@
 
 ## Current Status
 
-**Last Updated:** September 30, 2026
+**Last Updated:** October 2, 2026
 
 This document captures the current client-side state for the QuiltBox editor, design gallery, repository browser, and frontend integration with the Rails API.
 
@@ -18,6 +18,7 @@ This document captures the current client-side state for the QuiltBox editor, de
 - ✅ Copy/paste with keyboard shortcuts and explicit paste target selection in the board workflow
 - ✅ SVG path editing with anchor points and segment controls
 - ✅ Color customization, recent color history, and compact color controls
+- ✅ Fill workflow refinement for color and fabric selections, including explicit clear-fill actions and proper override behavior between fill types
 - ✅ Grid system with half-inch and 1-inch display modes
 - ✅ Board center guide lines with toggle support
 - ✅ Undo/redo history management
@@ -48,6 +49,7 @@ This document captures the current client-side state for the QuiltBox editor, de
 - Added multi-cell selection and Apply Fill controls for board ranges
 - Added block rotation controls with center-based rotation and separate drag behavior
 - Updated recent colors to apply after picker interaction completes and avoid polluting history with intermediate changes
+- Refined the shape fill editor so color selections update instantly, fabric fill uses an explicit Apply Fill control, and a Clear Fill action supports intentional resets without stale fill state
 - Added Quilt design save flow backed by rails-compatible `layout_matrix` payloads
 - Improved save validation messaging and form feedback for invalid or failed design saves
 - Fixed imported block-image drag duplication so dragged block images update by their real `id` instead of stale selection state
@@ -69,6 +71,7 @@ This document captures the current client-side state for the QuiltBox editor, de
 - Freehand sketch pad UX and sample placement interactions
 - Further polish on save error banners and validation messaging after UX decisions are finalized
 - Continued hardening of the board editor save/load flow and browser validation around edge cases
+- Keep fill-reset and override testing current as the editor continues to refine multi-type fill interactions
 
 ### ⚙️ Notes
 

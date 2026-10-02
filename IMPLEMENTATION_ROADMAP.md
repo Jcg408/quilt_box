@@ -2,7 +2,7 @@
 
 ## Current Status
 
-**Last Updated:** September 30, 2026
+**Last Updated:** October 2, 2026
 
 The QuiltBox implementation roadmap is still split into focused layer documents, but the project has moved beyond the earlier foundational fixes and into a stabilization and polish phase.
 
@@ -19,6 +19,7 @@ The QuiltBox implementation roadmap is still split into focused layer documents,
 - **Hook extraction and code cleanup is complete** — the repository folder row behavior was moved into a dedicated hook, keeping the row component focused on rendering.
 - **Auth startup latency and session stability work is complete** — the app now deduplicates in-flight session refreshes and keeps the backend warm-start path stable.
 - **Privacy and terms pages are in place** — the app includes dedicated markdown-backed privacy policy and terms-of-service views.
+- **Shape fill UX cleanup is complete** — the fill panel now supports immediate color updates, explicit fabric apply behavior, clear-fill control, and clean override between color and fabric fills with the default stroke restored when clearing.
 
 ### 📋 Current Priorities
 
