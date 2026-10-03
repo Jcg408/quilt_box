@@ -19,18 +19,18 @@ const defaultProps = {
   columns: 5,
   bindingWidthInches: 1,
   bindingFillType: "color",
-  bindingFillValue: "#fff",
+  bindingFillValue: { color: "#fff" },
   backgroundFillType: "color",
-  backgroundFillValue: "#f8fafc",
+  backgroundFillValue: { color: "#f8fafc" },
   cellFillType: "color",
-  cellFillValue: "#fff",
+  cellFillValue: { color: "#fff" },
   blockDesigns: [{ id: "design-1", name: "Test Block" }],
   selectedBlockId: "design-1",
   selectedBlockInstanceId: "block-1",
   selectedBlockInstanceIds: ["block-1"],
   selectedBlockPlacement: { row: 0, col: 0 },
   copiedBlockPlacement: null,
-  copiedBlockPlacements: [{ block_design_id: "design-1", row: 0, col: 0 }],
+  copiedBlockPlacements: [{ blockDesignId: "design-1", row: 0, col: 0 }],
   pasteTargetCell: null,
   isPasteTargetMode: true,
   selectedBlockName: "Test Block",
@@ -82,6 +82,13 @@ describe("QuiltPropertiesPanel - paste target workflow", () => {
     expect(onUpdateBoardDimension).toHaveBeenCalledWith("bindingWidthInches", 2.5);
   });
 
+  it("renders the binding color control when the serialized fill type is provided in title case", () => {
+    render(<QuiltPropertiesPanel {...defaultProps} bindingFillType="Color" />);
+
+    expect(screen.getByLabelText(/Binding color/i)).toBeInTheDocument();
+    expect(screen.queryByLabelText(/Binding fabric/i)).not.toBeInTheDocument();
+  });
+
   it("clears selection state when the board has no blocks left", () => {
     const setLayoutMatrix = vi.fn();
 
@@ -97,7 +104,7 @@ describe("QuiltPropertiesPanel - paste target workflow", () => {
       {
         initialProps: {
           layoutMatrix: {
-            blocks: [{ instanceId: "block-1", row: 0, col: 0, block_design_id: "design-1" }],
+            blocks: [{ instanceId: "block-1", row: 0, col: 0, blockDesignId: "design-1" }],
             cells: [],
           },
         },

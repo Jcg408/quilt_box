@@ -50,6 +50,7 @@ export default function QuiltBoard({
   const boardWidth = columns * renderedCellPixelSize;
   const boardHeight = rows * renderedCellPixelSize;
 
+  const normalizedBindingFillType = (bindingFillType ?? "color").trim().toLowerCase();
   const imageUrls = useMemo(() => {
     const urls = new Set();
 
@@ -61,12 +62,12 @@ export default function QuiltBoard({
       });
     });
 
-    if (bindingFillType === "fabric" && bindingFillValue?.url) {
+    if (normalizedBindingFillType === "fabric" && bindingFillValue?.url) {
       urls.add(bindingFillValue.url);
     }
 
     blocks.forEach((block) => {
-      const thumbnail = blockThumbnails[block.block_design_id];
+      const thumbnail = blockThumbnails[block.blockDesignId];
       if (thumbnail?.url) {
         urls.add(thumbnail.url);
       }
@@ -90,7 +91,7 @@ export default function QuiltBoard({
   const renderedBindingFill = bindingFillValue.color || "#000000";
 
   const renderedBindingPatternUrl =
-    bindingFillType === "fabric" ? bindingFillValue?.url : undefined;
+    normalizedBindingFillType === "fabric" ? bindingFillValue?.url : undefined;
 
   const renderedBindingPatternImage =
     renderedBindingPatternUrl && imageCache ? imageCache[renderedBindingPatternUrl] : undefined;

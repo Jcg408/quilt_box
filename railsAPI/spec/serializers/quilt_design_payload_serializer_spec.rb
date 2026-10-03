@@ -11,6 +11,17 @@ RSpec.describe QuiltDesignPayloadSerializer do
       expect(payload.layout_matrix).to eq({ 'cells' => [[nil, { 'block_design_id' => '123' }]] })
     end
 
+    it 'serializes payload keys to camelCase for the frontend' do
+      payload = described_class.new(
+        layout_matrix: { 'cells' => [[{ 'block_design_id' => '123' }]] },
+      )
+
+      expect(payload.as_json).to include(:layoutMatrix)
+      expect(payload.as_json[:layoutMatrix]).to eq({
+        cells: [[{ blockDesignId: '123' }]],
+      })
+    end
+
     it 'rejects non-object layout_matrix values' do
       payload = described_class.new(layout_matrix: '[]')
 

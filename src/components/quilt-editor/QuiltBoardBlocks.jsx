@@ -20,9 +20,9 @@ export default function QuiltBoardBlocks({
         const height = block.height * renderedCellPixelSize;
         const x = boardX + block.col * renderedCellPixelSize + width / 2;
         const y = boardY + block.row * renderedCellPixelSize + height / 2;
-        const thumbnail = blockThumbnails[block.block_design_id];
+        const thumbnail = blockThumbnails[block.blockDesignId];
         const image = thumbnail?.url ? imageCache[thumbnail.url] : null;
-        const key = `block-${index}-${block.block_design_id}-${block.instanceId}`;
+        const key = `block-${index}-${block.blockDesignId}-${block.instanceId}`;
         const isSelected = selectedBlockInstanceIds.some(
           (selectedId) => String(selectedId) === String(block.instanceId),
         );

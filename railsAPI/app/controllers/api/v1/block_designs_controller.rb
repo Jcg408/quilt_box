@@ -11,12 +11,12 @@ module Api
                                      .with_attached_reference_images
                                      .order(created_at: :desc)
 
-        render json: @block_designs, methods: [ :thumbnail_url, :thumbnail_download_url, :reference_image_urls ]
+        render json: @block_designs.map { |design| BlockDesignPayloadSerializer.new(design).as_json }
       end
 
       # GET /api/v1/block_designs/:id
       def show
-        render json: @block_design, methods: [ :thumbnail_url, :reference_image_urls ]
+        render json: BlockDesignPayloadSerializer.new(@block_design).as_json
       end
 
       # POST /api/v1/block_designs
@@ -24,7 +24,7 @@ module Api
         @block_design = current_user.block_designs.build(block_design_params)
 
         if @block_design.save
-          render json: @block_design, status: :created, methods: [ :thumbnail_url, :thumbnail_download_url, :reference_image_urls ]
+          render json: BlockDesignPayloadSerializer.new(@block_design).as_json, status: :created
         else
           render json: { errors: @block_design.errors.to_hash(true) }, status: :unprocessable_entity
         end
@@ -33,7 +33,7 @@ module Api
       # PATCH/PUT /api/v1/block_designs/:id
       def update
         if @block_design.update(block_design_params)
-          render json: @block_design, methods: [ :thumbnail_url, :thumbnail_download_url, :reference_image_urls ]
+          render json: BlockDesignPayloadSerializer.new(@block_design).as_json
         else
           render json: { errors: @block_design.errors.to_hash(true) }, status: :unprocessable_entity
         end

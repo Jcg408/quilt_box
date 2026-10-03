@@ -14,6 +14,26 @@ const dataUrlToFile = async (dataUrl, filename = "thumbnail.png") => {
   return new File([blob], filename, { type: mimeType });
 };
 
+const normalizeSnakeToCamel = (value) =>
+  value.replace(/_([a-z])/g, (_, character) => character.toUpperCase());
+
+const normalizeBlockDesignResponse = (value) => {
+  if (Array.isArray(value)) {
+    return value.map(normalizeBlockDesignResponse);
+  }
+
+  if (value && typeof value === "object") {
+    return Object.fromEntries(
+      Object.entries(value).map(([key, nestedValue]) => [
+        normalizeSnakeToCamel(key),
+        normalizeBlockDesignResponse(nestedValue),
+      ]),
+    );
+  }
+
+  return value;
+};
+
 const appendField = (formData, fieldKey, value, asJson = false) => {
   if (value === undefined) return;
   formData.append(`block_design[${fieldKey}]`, asJson ? JSON.stringify(value) : value);
@@ -55,7 +75,8 @@ const buildDesignFormData = async (design) => {
  */
 export const fetchBlockDesigns = async () => {
   try {
-    return await fetchJsonList("/block_designs", { method: "GET" });
+    const designs = await fetchJsonList("/block_designs", { method: "GET" });
+    return normalizeBlockDesignResponse(designs);
   } catch (error) {
     console.error("Error fetching block designs:", error);
     throw error;
@@ -70,7 +91,8 @@ export const fetchBlockDesigns = async () => {
  */
 export const fetchBlockDesign = async (id) => {
   try {
-    return await fetchJson(`/block_designs/${id}`, { method: "GET" });
+    const design = await fetchJson(`/block_designs/${id}`, { method: "GET" });
+    return normalizeBlockDesignResponse(design);
   } catch (error) {
     console.error(`Error fetching block design ${id}:`, error);
     if (!error.errors && !error.details) {
@@ -100,10 +122,11 @@ export const createBlockDesign = async (design) => {
   try {
     const formData = await buildDesignFormData(design);
 
-    return await fetchFormData("/block_designs", {
+    const design = await fetchFormData("/block_designs", {
       method: "POST",
       body: formData,
     });
+    return normalizeBlockDesignResponse(design);
   } catch (error) {
     console.error("Error creating block design:", error);
     throw error;
@@ -127,10 +150,11 @@ export const updateBlockDesign = async (id, design) => {
   try {
     const formData = await buildDesignFormData(design);
 
-    return await fetchFormData(`/block_designs/${id}`, {
+    const design = await fetchFormData(`/block_designs/${id}`, {
       method: "PUT",
       body: formData,
     });
+    return normalizeBlockDesignResponse(design);
   } catch (error) {
     console.error(`Error updating block design ${id}:`, error);
     throw error;

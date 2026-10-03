@@ -1,18 +1,30 @@
 class QuiltDesignPayloadSerializer
   include ActiveModel::Model
 
-  attr_accessor :layout_matrix
+  attr_accessor :layout_matrix, :quilt_design
 
   validate :layout_matrix_is_hash
   validate :layout_matrix_structure_is_valid
 
-  def initialize(attributes = {})
-    super(attributes)
-    @layout_matrix = parse_json_field(attributes[:layout_matrix], :layout_matrix)
+  def initialize(quilt_design_or_attributes = {})
+    if quilt_design_or_attributes.is_a?(QuiltDesign)
+      @quilt_design = quilt_design_or_attributes
+      @layout_matrix = @quilt_design.layout_matrix
+      return
+    end
+
+    super(quilt_design_or_attributes)
+    @layout_matrix = parse_json_field(quilt_design_or_attributes[:layout_matrix], :layout_matrix)
   end
 
   def as_json(*_args)
-    { layout_matrix: layout_matrix }
+    payload = if @quilt_design
+      @quilt_design.as_json(methods: [ :thumbnail_url, :thumbnail_download_url, :reference_image_urls ])
+    else
+      { layout_matrix: layout_matrix }
+    end
+
+    payload.deep_transform_keys { |key| key.to_s.camelize(:lower).to_sym }
   end
 
   private

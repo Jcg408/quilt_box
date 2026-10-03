@@ -10,7 +10,7 @@ describe("copyPasteUtils", () => {
     blocks: [
       {
         instanceId: "block-1",
-        block_design_id: "design-1",
+        blockDesignId: "design-1",
         row: 2,
         col: 3,
         width: 4,
@@ -33,7 +33,7 @@ describe("copyPasteUtils", () => {
 
     expect(copy).toEqual(
       expect.objectContaining({
-        block_design_id: "design-1",
+        blockDesignId: "design-1",
         row: 2,
         col: 3,
       }),
@@ -56,7 +56,7 @@ describe("copyPasteUtils", () => {
     const pasted = result.layoutMatrix.blocks[1];
     expect(pasted).toEqual(
       expect.objectContaining({
-        block_design_id: "design-1",
+        blockDesignId: "design-1",
         row: 2,
         col: 6,
       }),

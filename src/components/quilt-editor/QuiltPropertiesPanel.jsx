@@ -4,6 +4,15 @@ import { useHoldRotateBlock } from "../../hooks/useHoldRotateBlock.js";
 import { useRotationInput } from "../../hooks/useRotationInput.js";
 import BoardFillProperties from "./BoardFillProperties.jsx";
 
+const normalizeFillType = (value, fallback = "color") => {
+  if (typeof value !== "string") {
+    return fallback;
+  }
+
+  const normalized = value.trim().toLowerCase();
+  return normalized === "fabric" || normalized === "color" ? normalized : fallback;
+};
+
 export default function QuiltPropertiesPanel({
   rows,
   columns,
@@ -44,7 +53,7 @@ export default function QuiltPropertiesPanel({
   const blockOptions = useMemo(
     () =>
       blockDesigns.map((design) => {
-        const id = design?.id ?? design?.block_design_id;
+        const id = design?.id ?? design?.blockDesignId;
         return {
           id,
           name: design.name || `Block ${id}`,
@@ -55,6 +64,7 @@ export default function QuiltPropertiesPanel({
 
   const canPlaceBlock = Boolean(selectedBlockId);
   const hasSelectedBlockInstance = selectedBlockInstanceIds.length > 0;
+  const normalizedBindingFillType = normalizeFillType(bindingFillType, "color");
   const { swatches, loading: swatchesLoading, error: swatchesError } = useSwatchImport(true);
 
   const { bindRotateHoldHandlers } = useHoldRotateBlock(selectedBlockPlacement, onRotateBlock, {
@@ -265,7 +275,7 @@ export default function QuiltPropertiesPanel({
           <label className="block text-xs sm:text-sm font-medium text-theme-blue">
             Binding type
             <select
-              value={bindingFillType}
+              value={normalizedBindingFillType}
               onChange={(event) => onUpdateBoardAppearance("bindingFillType", event.target.value)}
               className="board-control-placement"
             >
@@ -273,7 +283,7 @@ export default function QuiltPropertiesPanel({
               <option value="fabric">Fabric</option>
             </select>
           </label>
-          {bindingFillType === "color" ? (
+          {normalizedBindingFillType === "color" ? (
             <label className="block text-xs sm:text-sm font-medium text-theme-blue">
               Binding color
               <input

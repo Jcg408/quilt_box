@@ -1,6 +1,15 @@
 import { HexAlphaColorPicker } from "react-colorful";
 import { useBoardFillProperties } from "../../hooks/useBoardFillProperties.js";
 
+const normalizeFillType = (value, fallback = "color") => {
+  if (typeof value !== "string") {
+    return fallback;
+  }
+
+  const normalized = value.trim().toLowerCase();
+  return normalized === "fabric" || normalized === "color" ? normalized : fallback;
+};
+
 export default function BoardFillProperties({
   backgroundFillType,
   backgroundFillValue,
@@ -11,6 +20,8 @@ export default function BoardFillProperties({
   onUpdateBoardAppearance,
   onApplyRecentColor,
 }) {
+  const normalizedCellFillType = normalizeFillType(cellFillType, "color");
+  const normalizedBackgroundFillType = normalizeFillType(backgroundFillType, "color");
   const {
     backgroundFillPickerRef,
     cellFillPickerRef,
@@ -53,14 +64,14 @@ export default function BoardFillProperties({
       <div className="flex flex-wrap gap-2">
         <button
           type="button"
-          className={`btn-fill-type ${cellFillType === "color" ? "active" : ""}`}
+          className={`btn-fill-type ${normalizedCellFillType === "color" ? "active" : ""}`}
           onClick={() => handleCellFillTypeChange("color")}
         >
           Color Fill
         </button>
         <button
           type="button"
-          className={`btn-fill-type ${cellFillType === "fabric" ? "active" : ""}`}
+          className={`btn-fill-type ${normalizedCellFillType === "fabric" ? "active" : ""}`}
           onClick={() => handleCellFillTypeChange("fabric")}
         >
           Fabric Fill
@@ -71,7 +82,7 @@ export default function BoardFillProperties({
           type="button"
           className="inline-flex items-center rounded-sm bg-theme-blue px-3 py-1 text-xs font-semibold text-white hover:bg-theme-medium-blue disabled:opacity-50"
           onClick={() => {
-            if (cellFillType === "color") {
+            if (normalizedCellFillType === "color") {
               addToColorHistory(cellFillColor);
             }
             onApplySelectedCellFill?.();
@@ -81,7 +92,7 @@ export default function BoardFillProperties({
           Apply Fill
         </button>
       </div>
-      {cellFillType === "color" ? (
+      {normalizedCellFillType === "color" ? (
         <div className="space-y-3">
           <div className="relative flex flex-wrap items-center gap-3">
             <label htmlFor="picker">Click to open palette</label>
@@ -138,7 +149,7 @@ export default function BoardFillProperties({
       <div className="flex flex-wrap gap-2">
         <button
           type="button"
-          className={`btn-fill-type ${backgroundFillType === "color" ? "active" : ""}`}
+          className={`btn-fill-type ${normalizedBackgroundFillType === "color" ? "active" : ""}`}
           onClick={() => handleBackgroundFillTypeChange("color")}
         >
           Color

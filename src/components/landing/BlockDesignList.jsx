@@ -41,7 +41,7 @@ function BlockDesignList() {
 
       <div className="mx-auto w-fit sm:w-full max-w-screen-2xl grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6 px-4 sm:px-6">
         {designs.map((design) => {
-          const thumbnailUrl = design?.thumbnail?.url || design?.thumbnail_url || null;
+          const thumbnailUrl = design?.thumbnail?.url || design?.thumbnailUrl || null;
 
           return (
             <div

@@ -119,12 +119,14 @@ export function useQuiltBoardLayout() {
   const [currentQuiltId, setCurrentQuiltId] = useState(null);
   const [quiltName, setQuiltName] = useState("");
   const [quiltNotes, setQuiltNotes] = useState("");
+  const [designAppearance, setDesignAppearance] = useState({});
 
   useEffect(() => {
     if (!designId) {
       setCurrentQuiltId(null);
       setQuiltName("");
       setQuiltNotes("");
+      setDesignAppearance({});
       return;
     }
 
@@ -134,14 +136,21 @@ export function useQuiltBoardLayout() {
 
         dispatch({
           type: "RESET_LAYOUT",
-          payload: design.layout_matrix || { cells: [], blocks: [] },
+          payload: design.layoutMatrix || { cells: [], blocks: [] },
         });
         setCurrentQuiltId(design.id ?? null);
         setRows(design.rows ?? 16);
         setColumns(design.columns ?? 16);
-        setBindingWidthInches(design.binding_width_inches ?? 0.0);
+        setBindingWidthInches(design.bindingWidthInches ?? 0.0);
         setQuiltName(design.name || "");
         setQuiltNotes(design.notes || "");
+        setDesignAppearance({
+          cellSizeInches: design.cellSizeInches ?? 4.0,
+          bindingFillType: design.bindingFillType ?? "color",
+          bindingFillValue: design.bindingFillValue ?? { color: "#000000" },
+          backgroundFillType: design.backgroundFillType ?? "color",
+          backgroundFillValue: design.backgroundFillValue ?? { color: "#ffffff" },
+        });
       } catch (error) {
         console.error("Failed to load quilt design", error);
       }
@@ -157,12 +166,8 @@ export function useQuiltBoardLayout() {
         setBlockDesigns(designs);
 
         const thumbnails = designs.reduce((acc, design) => {
-          const id = design?.id ?? design?.block_design_id;
-          const url =
-            design?.thumbnail?.url ||
-            design?.thumbnail_url ||
-            design?.thumbnail_download_url ||
-            null;
+          const id = design?.id ?? design?.blockDesignId;
+          const url = design?.thumbnail?.url || design?.thumbnailUrl || design?.thumbnailDownloadUrl || null;
 
           if (id != null && url) {
             acc[String(id)] = { url };
@@ -206,12 +211,12 @@ export function useQuiltBoardLayout() {
     const instanceId = block.instanceId ?? generateInstanceId();
 
     setLayoutMatrix((current) => {
-      const blockDesignId = block.block_design_id ?? block.id ?? block.design_id;
+      const blockDesignId = block.blockDesignId ?? block.id ?? block.designId;
       const firstAvailableId = Object.keys(blockThumbnails)[0];
       const placement = normalizeBlockPlacement(block, rows, columns, blockDesigns);
       const normalizedBlock = {
         ...placement,
-        block_design_id:
+        blockDesignId:
           blockDesignId && blockDesignId !== "sample-4x4"
             ? blockDesignId
             : firstAvailableId || blockDesignId,
@@ -299,6 +304,7 @@ export function useQuiltBoardLayout() {
     currentQuiltId,
     quiltName,
     quiltNotes,
+    designAppearance,
     onUpdateBoardDimension,
     addBlockPlacement,
     moveBlockPlacement,

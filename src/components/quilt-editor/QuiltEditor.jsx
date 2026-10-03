@@ -88,7 +88,7 @@ export default function QuiltEditor() {
 
   useEffect(() => {
     if (!selectedBlockId && blockDesigns.length > 0) {
-      const firstId = blockDesigns[0]?.id ?? blockDesigns[0]?.block_design_id;
+      const firstId = blockDesigns[0]?.id ?? blockDesigns[0]?.blockDesignId;
       setSelectedBlockId(firstId || null);
     }
   }, [blockDesigns, selectedBlockId]);
@@ -103,10 +103,10 @@ export default function QuiltEditor() {
   }, [layoutMatrix.blocks, selectedBlockInstanceId]);
 
   const selectedBlockName = useMemo(() => {
-    if (!selectedBlockPlacement?.block_design_id) return null;
+    if (!selectedBlockPlacement?.blockDesignId) return null;
     const design = blockDesigns.find((designItem) => {
-      const id = designItem?.id ?? designItem?.block_design_id;
-      return String(id) === String(selectedBlockPlacement.block_design_id);
+      const id = designItem?.id ?? designItem?.blockDesignId;
+      return String(id) === String(selectedBlockPlacement.blockDesignId);
     });
     return design?.name || "Saved block";
   }, [blockDesigns, selectedBlockPlacement]);
@@ -239,7 +239,7 @@ export default function QuiltEditor() {
               const instanceId = addBlockPlacement({
                 row: Math.max(1, placementRow) - 1,
                 col: Math.max(1, placementCol) - 1,
-                block_design_id: selectedBlockId,
+                blockDesignId: selectedBlockId,
               });
               if (instanceId) {
                 selectBlockPlacement(instanceId);

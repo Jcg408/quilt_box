@@ -101,7 +101,7 @@ export function useBoardFillProperties({
   };
 
   const handleBackgroundFillTypeChange = (type) => {
-    onUpdateBoardAppearance("backgroundFillType", type === "color" ? "color" : "color");
+    onUpdateBoardAppearance("backgroundFillType", type);
     onUpdateBoardAppearance("backgroundFillValue", {
       ...backgroundFillValue,
       color: backgroundFillValue?.color || "#ffffff",

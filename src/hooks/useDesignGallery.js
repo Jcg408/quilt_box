@@ -58,8 +58,7 @@ export function useDesignGallery() {
   function handleDownloadDesign(design) {
     setError(null);
 
-    const downloadUrl =
-      design?.thumbnail_download_url || design?.thumbnail?.url || design?.thumbnail_url;
+    const downloadUrl = design?.thumbnailDownloadUrl || design?.thumbnail?.url || design?.thumbnailUrl || null;
     if (!downloadUrl) {
       setError("No image available for download.");
       return;

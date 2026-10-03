@@ -10,18 +10,18 @@ module Api
         .with_attached_reference_images
         .order(created_at: :desc)
 
-        render json: @quilt_designs, methods: [ :thumbnail_url, :thumbnail_download_url, :reference_image_urls ]
+        render json: @quilt_designs.map { |design| QuiltDesignPayloadSerializer.new(design).as_json }
       end
 
       def show
-        render json: @quilt_design, methods: [ :thumbnail_url, :thumbnail_download_url, :reference_image_urls ]
+        render json: QuiltDesignPayloadSerializer.new(@quilt_design).as_json
       end
 
       def create
         @quilt_design = current_user.quilt_designs.build(quilt_design_params)
 
         if @quilt_design.save
-          render json: @quilt_design, status: :created, methods: [ :thumbnail_url, :thumbnail_download_url, :reference_image_urls ]
+          render json: QuiltDesignPayloadSerializer.new(@quilt_design).as_json, status: :created
         else
           render json: { errors: @quilt_design.errors.to_hash(true) }, status: :unprocessable_entity
         end
@@ -29,7 +29,7 @@ module Api
 
       def update
         if @quilt_design.update(quilt_design_params)
-          render json: @quilt_design, methods: [ :thumbnail_url, :thumbnail_download_url, :reference_image_urls]
+          render json: QuiltDesignPayloadSerializer.new(@quilt_design).as_json
         else
           render json: { errors: @quilt_design.errors.to_hash(true) }, status: :unprocessable_entity
         end
@@ -47,7 +47,10 @@ module Api
       end
 
       def quilt_design_params
-        permitted = params.require(:quilt_design).permit(
+        raw_params = params.require(:quilt_design).to_unsafe_h.deep_transform_keys do |key|
+          key.to_s.underscore
+        end
+        permitted = ActionController::Parameters.new(raw_params).permit(
           :name,
           :notes,
           :rows,
