@@ -104,21 +104,21 @@ class QuiltDesignPayloadSerializer
   end
 
   def validate_block_integer_field(block, index, field)
-    value = block[field] || block[field.to_sym]
+    value = block[field] || block[field.to_sym] || block[field.to_s.camelize(:lower)] || block[field.to_s.camelize(:lower).to_sym]
     unless value.is_a?(Integer)
       errors.add(:layout_matrix, "block #{index} must include integer #{field}")
     end
   end
 
   def validate_block_type_field(block, index)
-    type = block["type"] || block[:type]
+    type = block["type"] || block[:type] || block["type".camelize(:lower)] || block["type".camelize(:lower).to_sym]
     return if type == "block"
 
     errors.add(:layout_matrix, "block #{index} must have type 'block'")
   end
 
   def validate_block_design_id(block, index)
-    value = block["block_design_id"] || block[:block_design_id]
+    value = block["block_design_id"] || block[:block_design_id] || block["blockDesignId"] || block[:blockDesignId]
     return if value.present?
 
     errors.add(:layout_matrix, "block #{index} must include block_design_id")

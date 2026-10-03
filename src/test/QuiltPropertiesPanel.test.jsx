@@ -89,6 +89,19 @@ describe("QuiltPropertiesPanel - paste target workflow", () => {
     expect(screen.queryByLabelText(/Binding fabric/i)).not.toBeInTheDocument();
   });
 
+  it("normalizes a stringified saved binding color before rendering the color picker", () => {
+    render(
+      <QuiltPropertiesPanel
+        {...defaultProps}
+        bindingFillType="color"
+        bindingFillValue='{"color":"#123456"}'
+      />,
+    );
+
+    const colorInput = screen.getByLabelText(/Binding color/i);
+    expect(colorInput).toHaveValue("#123456");
+  });
+
   it("clears selection state when the board has no blocks left", () => {
     const setLayoutMatrix = vi.fn();
 

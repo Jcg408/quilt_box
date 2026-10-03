@@ -7,7 +7,24 @@ const normalizeAppearanceValue = (value, fallback) => {
   }
 
   if (typeof value === "string") {
-    return { color: value };
+    const trimmed = value.trim();
+    if (!trimmed) {
+      return fallback;
+    }
+
+    try {
+      const parsed = JSON.parse(trimmed);
+      if (parsed && typeof parsed === "object") {
+        return {
+          ...fallback,
+          ...parsed,
+        };
+      }
+    } catch {
+      // fall through to color-string coercion below
+    }
+
+    return { color: trimmed };
   }
 
   if (typeof value === "object") {

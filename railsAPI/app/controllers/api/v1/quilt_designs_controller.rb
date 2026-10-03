@@ -76,9 +76,22 @@ module Api
           )
         end
 
-        permitted[:layout_matrix] = payload.layout_matrix
+        permitted[:layout_matrix] = normalize_layout_matrix_keys(payload.layout_matrix)
 
         permitted
+      end
+
+      def normalize_layout_matrix_keys(value)
+        case value
+        when Hash
+          value.each_with_object({}) do |(key, nested_value), normalized|
+            normalized[key.to_s.underscore] = normalize_layout_matrix_keys(nested_value)
+          end
+        when Array
+          value.map { |item| normalize_layout_matrix_keys(item) }
+        else
+          value
+        end
       end
     end
   end

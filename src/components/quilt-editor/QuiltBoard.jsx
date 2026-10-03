@@ -86,9 +86,13 @@ export default function QuiltBoard({
 
   const imageCache = useBoardImageCache(imageUrls);
 
-  const renderedBackgroundFill = backgroundFillValue.color || "#ffffff";
+  const renderedBackgroundFill = (backgroundFillValue && typeof backgroundFillValue === "object"
+    ? backgroundFillValue.color || "#ffffff"
+    : "#ffffff");
 
-  const renderedBindingFill = bindingFillValue.color || "#000000";
+  const renderedBindingFill = (bindingFillValue && typeof bindingFillValue === "object"
+    ? bindingFillValue.color || "#000000"
+    : "#000000");
 
   const renderedBindingPatternUrl =
     normalizedBindingFillType === "fabric" ? bindingFillValue?.url : undefined;

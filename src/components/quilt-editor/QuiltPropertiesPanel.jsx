@@ -13,6 +13,36 @@ const normalizeFillType = (value, fallback = "color") => {
   return normalized === "fabric" || normalized === "color" ? normalized : fallback;
 };
 
+const normalizeAppearanceValue = (value, fallback) => {
+  if (value == null) {
+    return fallback;
+  }
+
+  if (typeof value === "string") {
+    const trimmed = value.trim();
+    if (!trimmed) {
+      return fallback;
+    }
+
+    try {
+      const parsed = JSON.parse(trimmed);
+      if (parsed && typeof parsed === "object") {
+        return { ...fallback, ...parsed };
+      }
+    } catch {
+      // fall through to simple string color coercion
+    }
+
+    return { color: trimmed };
+  }
+
+  if (typeof value === "object") {
+    return { ...fallback, ...value };
+  }
+
+  return fallback;
+};
+
 export default function QuiltPropertiesPanel({
   rows,
   columns,
@@ -65,6 +95,7 @@ export default function QuiltPropertiesPanel({
   const canPlaceBlock = Boolean(selectedBlockId);
   const hasSelectedBlockInstance = selectedBlockInstanceIds.length > 0;
   const normalizedBindingFillType = normalizeFillType(bindingFillType, "color");
+  const normalizedBindingFillValue = normalizeAppearanceValue(bindingFillValue, { color: "#000000" });
   const { swatches, loading: swatchesLoading, error: swatchesError } = useSwatchImport(true);
 
   const { bindRotateHoldHandlers } = useHoldRotateBlock(selectedBlockPlacement, onRotateBlock, {
@@ -288,7 +319,7 @@ export default function QuiltPropertiesPanel({
               Binding color
               <input
                 type="color"
-                value={bindingFillValue?.color || "#000000"}
+                value={normalizedBindingFillValue.color || "#000000"}
                 onChange={(event) =>
                   onUpdateBoardAppearance("bindingFillValue", {
                     color: event.target.value,
