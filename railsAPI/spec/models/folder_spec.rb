@@ -12,19 +12,21 @@ RSpec.describe Folder, type: :model do
   end
 
   it 'requires a name and scopes uniqueness to the user and parent folder' do
-    root = Folder.create!(user: user, name: 'Fabric stash')
+    root = user.reload.root_folder
 
+    expect(root).to be_present
     expect(root).to be_valid
-    duplicate = Folder.new(user: user, parent: nil, name: 'Fabric stash')
-    expect(duplicate).not_to be_valid
-    expect(duplicate.errors[:name]).to include('name already exists')
 
-    child = Folder.new(user: user, parent: root, name: 'Fabric stash')
+    duplicate = Folder.new(user: user, parent: nil, name: 'Main')
+    expect(duplicate).not_to be_valid
+    expect(duplicate.errors[:name]).to include('Name already exists')
+
+    child = Folder.new(user: user, parent: root, name: 'Main')
     expect(child).to be_valid
   end
 
   it 'can have nested subfolders and items' do
-    root = Folder.create!(user: user, name: 'Root folder')
+    root = user.reload.root_folder
     child = Folder.create!(user: user, parent: root, name: 'Nested folder')
 
     item = Item.new(user: user, folder: root, name: 'Sample item')

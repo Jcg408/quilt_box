@@ -24,6 +24,15 @@ RSpec.describe User, type: :model do
 
       expect(user.email).to eq('test@example.com')
     end
+
+    it 'creates a default root folder for each user' do
+      user = User.create!(email: 'root@example.com', password: 'Password123', password_confirmation: 'Password123')
+      root_folder = user.reload.root_folder
+
+      expect(root_folder).to be_present
+      expect(root_folder.name).to eq('Main')
+      expect(root_folder.parent_id).to be_nil
+    end
   end
 
   describe 'associations' do

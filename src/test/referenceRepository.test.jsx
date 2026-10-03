@@ -130,6 +130,7 @@ describe("useReferenceRepository", () => {
       name: "Sample Pattern",
       file,
       folder_id: null,
+      metadata: { kind: "reference" },
     });
   });
 
@@ -232,6 +233,7 @@ describe("ReferenceMaterials UI", () => {
         name: "measurement",
         file,
         folder_id: null,
+        metadata: { kind: "reference" },
       });
     });
   });
