@@ -2,7 +2,7 @@
 
 ## Current Status
 
-**Last Updated:** September 30, 2026
+**Last Updated:** October 2, 2026
 
 This document captures the current testing strategy, verified coverage, and remaining quality gaps for QuiltBox.
 
@@ -15,6 +15,7 @@ This document captures the current testing strategy, verified coverage, and rema
 - ✅ `src/test/designsApi.test.js` — API client calls, including FormData and thumbnail upload behavior
 - ✅ `src/test/QuiltPropertiesPanel.test.jsx` — quilt editor paste target workflow and UI state messaging
 - ✅ `src/test/referenceRepository.test.jsx` — repository root handling, nested folder hydration, and modal-driven folder move/delete behavior
+- ✅ `src/test/BlockEditor.test.jsx` — editor regression coverage, including fill-state synchronization and recent color interaction stability
 - ✅ `railsAPI/spec/serializers/import_image_serializer_spec.rb` — serialized import image `image_url` validation
 - ✅ `railsAPI/spec/requests/api/v1/import_images_spec.rb` — authenticated import image upload and listing
 - ✅ Auth bootstrap regression validation — concurrent session refresh dedupe and startup stability checks remain green
@@ -25,6 +26,7 @@ This document captures the current testing strategy, verified coverage, and rema
 - Added coverage for modal-driven folder move and delete flows without relying on brittle DOM assumptions
 - Kept the existing `AuthContext` dedupe regression in place to prevent duplicate session refreshes
 - Re-verified the frontend build and targeted repository test suite after the folder row extraction and action-hook cleanup
+- Added regression coverage for fill-state synchronization and fill override behavior after the shape fill panel UI cleanup
 
 ### 📋 Immediate Testing Priorities
 
@@ -48,6 +50,7 @@ This document captures the current testing strategy, verified coverage, and rema
 
 5. **Fabric fill UX validation**
    - Keep pattern scale/offset and selection coverage current as the fill controls evolve
+   - Validate clear-fill and color/fabric override scenarios as part of the shape editor UI regression set
 
 ### ✅ Testing Goals
 
