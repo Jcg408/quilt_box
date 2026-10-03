@@ -11,7 +11,8 @@ class QuiltDesign < ApplicationRecord
   def block_design_ids
     Array(layout_matrix["blocks"] || layout_matrix[:blocks]).flat_map do |block|
       next [] unless block.is_a?(Hash)
-      block["block_design_id"] || block[:block_design_id]
+
+      block["block_design_id"] || block[:block_design_id] || block["blockDesignId"] || block[:blockDesignId]
     end.compact.uniq
   end
 

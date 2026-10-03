@@ -37,13 +37,13 @@ export const buildQuiltPayload = ({
   notes,
   rows,
   columns,
-  cell_size_inches: cellSizeInches,
-  binding_width_inches: bindingWidthInches,
-  binding_fill_type: bindingFillType,
-  binding_fill_value: bindingFillValue,
-  background_fill_type: backgroundFillType,
-  background_fill_value: backgroundFillValue,
-  layout_matrix: layoutMatrix,
+  cellSizeInches,
+  bindingWidthInches,
+  bindingFillType,
+  bindingFillValue,
+  backgroundFillType,
+  backgroundFillValue,
+  layoutMatrix,
 });
 
 export const isCellCoveredByBlock = (row, col, blocks) =>

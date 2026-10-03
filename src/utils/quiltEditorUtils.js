@@ -64,8 +64,8 @@ export const getBlockSize = (block, blockDesigns) => {
     toCellCount(blockSettings.canvasHeight) ||
     toCellCount(blockSettings.canvas_height);
 
-  if ((!width || !height) && block.block_design_id) {
-    const savedDesign = findBlockDesign(block.block_design_id, blockDesigns);
+  if ((!width || !height) && block.blockDesignId) {
+    const savedDesign = findBlockDesign(block.blockDesignId, blockDesigns);
     if (savedDesign) {
       const savedSettings = parseJsonField(savedDesign.settings) || {};
       width =
@@ -102,7 +102,7 @@ export const findBlockDesign = (blockDesignId, blockDesigns) => {
   if (!blockDesignId || !Array.isArray(blockDesigns)) return null;
   return (
     blockDesigns.find((design) => {
-      const id = design?.id ?? design?.block_design_id;
+      const id = design?.id ?? design?.blockDesignId;
       return String(id) === String(blockDesignId);
     }) || null
   );

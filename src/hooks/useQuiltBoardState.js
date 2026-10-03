@@ -4,7 +4,7 @@ import { useQuiltBoardCells } from "./useQuiltBoardCells.js";
 
 export function useQuiltBoardState() {
   const layoutState = useQuiltBoardLayout();
-  const appearanceState = useQuiltBoardAppearance();
+  const appearanceState = useQuiltBoardAppearance(layoutState.designAppearance);
   const cellsState = useQuiltBoardCells(
     layoutState.layoutMatrix,
     layoutState.setLayoutMatrix,

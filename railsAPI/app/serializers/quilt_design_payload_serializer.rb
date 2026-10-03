@@ -1,18 +1,30 @@
 class QuiltDesignPayloadSerializer
   include ActiveModel::Model
 
-  attr_accessor :layout_matrix
+  attr_accessor :layout_matrix, :quilt_design
 
   validate :layout_matrix_is_hash
   validate :layout_matrix_structure_is_valid
 
-  def initialize(attributes = {})
-    super(attributes)
-    @layout_matrix = parse_json_field(attributes[:layout_matrix], :layout_matrix)
+  def initialize(quilt_design_or_attributes = {})
+    if quilt_design_or_attributes.is_a?(QuiltDesign)
+      @quilt_design = quilt_design_or_attributes
+      @layout_matrix = @quilt_design.layout_matrix
+      return
+    end
+
+    super(quilt_design_or_attributes)
+    @layout_matrix = parse_json_field(quilt_design_or_attributes[:layout_matrix], :layout_matrix)
   end
 
   def as_json(*_args)
-    { layout_matrix: layout_matrix }
+    payload = if @quilt_design
+      @quilt_design.as_json(methods: [ :thumbnail_url, :thumbnail_download_url, :reference_image_urls ])
+    else
+      { layout_matrix: layout_matrix }
+    end
+
+    payload.deep_transform_keys { |key| key.to_s.camelize(:lower).to_sym }
   end
 
   private
@@ -92,21 +104,21 @@ class QuiltDesignPayloadSerializer
   end
 
   def validate_block_integer_field(block, index, field)
-    value = block[field] || block[field.to_sym]
+    value = block[field] || block[field.to_sym] || block[field.to_s.camelize(:lower)] || block[field.to_s.camelize(:lower).to_sym]
     unless value.is_a?(Integer)
       errors.add(:layout_matrix, "block #{index} must include integer #{field}")
     end
   end
 
   def validate_block_type_field(block, index)
-    type = block["type"] || block[:type]
+    type = block["type"] || block[:type] || block["type".camelize(:lower)] || block["type".camelize(:lower).to_sym]
     return if type == "block"
 
     errors.add(:layout_matrix, "block #{index} must have type 'block'")
   end
 
   def validate_block_design_id(block, index)
-    value = block["block_design_id"] || block[:block_design_id]
+    value = block["block_design_id"] || block[:block_design_id] || block["blockDesignId"] || block[:blockDesignId]
     return if value.present?
 
     errors.add(:layout_matrix, "block #{index} must include block_design_id")
