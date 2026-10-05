@@ -1,8 +1,9 @@
 import { useBlockEditorContext } from "../../contexts/BlockEditorContext.jsx";
-import { Stage, Layer, Transformer, Group, Line } from "react-konva";
+import { Stage, Layer, Transformer, Group } from "react-konva";
 import { ShapeRenderer } from "./ShapeRenderer";
 import PathAnchorEditor from "./PathAnchorEditor";
 import GridRenderer from "./GridRenderer";
+import EditorCanvasGuides from "./EditorCanvasGuides.jsx";
 import { TRANSFORMER_CONFIG } from "../../utils/constants.js";
 import { useBoardViewportPan } from "../../hooks/useBoardViewportPan.js";
 
@@ -100,24 +101,11 @@ export default function EditorCanvas({
               gridMode={gridMode}
             />
 
-            {showCenterGuides && (
-              <>
-                <Line
-                  points={[canvasWidth / 2, 0, canvasWidth / 2, canvasHeight]}
-                  stroke="#00a802"
-                  dash={[8, 6]}
-                  strokeWidth={1}
-                  opacity={1}
-                />
-                <Line
-                  points={[0, canvasHeight / 2, canvasWidth, canvasHeight / 2]}
-                  stroke="#00a802"
-                  dash={[8, 6]}
-                  strokeWidth={2}
-                  opacity={1}
-                />
-              </>
-            )}
+            <EditorCanvasGuides
+              canvasWidth={canvasWidth}
+              canvasHeight={canvasHeight}
+              showCenterGuides={showCenterGuides}
+            />
 
             {shapes.map((shape) => {
               const isTransforming = transformingIds.includes(shape.id);
