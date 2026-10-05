@@ -1,4 +1,4 @@
-import { HexAlphaColorPicker } from "react-colorful";
+import HexColorField from "../../ui/HexColorField.jsx";
 
 export default function StrokeProperties({
   strokeColor,
@@ -6,13 +6,10 @@ export default function StrokeProperties({
   setShowStrokePicker,
   strokePickerRef,
   handleStrokeColorChange,
-  handleStrokeColorTextChange,
   strokeWidth,
   handleStrokeWidthChange,
   copyFillToStroke,
 }) {
-  const strokeValue = strokeColor || "#a6b9ca";
-
   return (
     <>
       <div className="property-group">
@@ -21,29 +18,20 @@ export default function StrokeProperties({
           <span className="inline-help">Click swatch to open palette</span>
         </div>
         <div className="color-input-group">
-          <div className="color-picker-wrapper" ref={strokePickerRef}>
-            <button
-              className="color-swatch"
-              style={{ backgroundColor: strokeValue }}
-              onClick={() => setShowStrokePicker(!showStrokePicker)}
-              title="Click to open color picker"
+          <div className="color-picker-wrapper">
+            <HexColorField
+              value={strokeColor}
+              onChange={handleStrokeColorChange}
+              showPicker={showStrokePicker}
+              setShowPicker={setShowStrokePicker}
+              pickerRef={strokePickerRef}
+              placeholder="Enter hex code here"
+              swatchTitle="Click to open color picker"
+              inputClassName="color-text"
+              swatchClassName="color-swatch"
+              popoverClassName="color-picker-popover"
             />
-            {showStrokePicker && (
-              <div className="color-picker-popover">
-                <HexAlphaColorPicker
-                  color={strokeValue}
-                  onChange={handleStrokeColorChange}
-                />
-              </div>
-            )}
           </div>
-          <input
-            type="text"
-            value={strokeColor}
-            onChange={handleStrokeColorTextChange}
-            className="color-text"
-            placeholder="Enter hex code here"
-          />
         </div>
       </div>
 

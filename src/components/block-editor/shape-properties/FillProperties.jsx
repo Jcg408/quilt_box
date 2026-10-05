@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { HexAlphaColorPicker } from "react-colorful";
+import HexColorField from "../../ui/HexColorField.jsx";
 
 export default function FillProperties({
   selectedShape,
@@ -20,7 +20,6 @@ export default function FillProperties({
   fillPickerRef,
   onFillTypeChange,
   handleFillColorChange,
-  handleFillColorTextChange,
 }) {
   const [pendingFillType, setPendingFillType] = useState(selectedShape.fillType);
   const [pendingFillColor, setPendingFillColor] = useState(fillColor || "#a6b9ca");
@@ -184,36 +183,23 @@ export default function FillProperties({
             <span className="inline-help">Click swatch to open palette</span>
           </div>
           <div className="color-input-group">
-            <div className="color-picker-wrapper" ref={fillPickerRef}>
-              <button
-                className="color-swatch"
-                style={{ backgroundColor: fillValue }}
-                onClick={() => setShowFillPicker(!showFillPicker)}
-                title="Click to open color picker"
+            <div className="color-picker-wrapper">
+              <HexColorField
+                value={pendingFillColor}
+                onChange={(color) => {
+                  setPendingFillColor(color);
+                  handleFillColorChange?.(color);
+                }}
+                showPicker={showFillPicker}
+                setShowPicker={setShowFillPicker}
+                pickerRef={fillPickerRef}
+                placeholder="Enter hex code here"
+                swatchTitle="Click to open color picker"
+                inputClassName="color-text"
+                swatchClassName="color-swatch"
+                popoverClassName="color-picker-popover color-picker-popover--side"
               />
-              {showFillPicker && (
-                <div className="color-picker-popover color-picker-popover--side">
-                  <HexAlphaColorPicker
-                    color={fillValue}
-                    onChange={(color) => {
-                      setPendingFillColor(color);
-                      handleFillColorChange?.(color);
-                    }}
-                  />
-                </div>
-              )}
             </div>
-            <input
-              type="text"
-              value={pendingFillColor}
-              onChange={(event) => {
-                const nextColor = event.target.value;
-                setPendingFillColor(nextColor);
-                handleFillColorTextChange?.(event);
-              }}
-              className="color-text"
-              placeholder="Enter hex code here"
-            />
           </div>
           <button
             type="button"
