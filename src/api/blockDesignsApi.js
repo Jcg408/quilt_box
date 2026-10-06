@@ -118,15 +118,15 @@ export const fetchBlockDesign = async (id) => {
  * @returns {Promise<Object>} Created design object
  * @throws {Error} If the request fails
  */
-export const createBlockDesign = async (design) => {
+export const createBlockDesign = async (designData) => {
   try {
-    const formData = await buildDesignFormData(design);
+    const formData = await buildDesignFormData(designData);
 
-    const design = await fetchFormData("/block_designs", {
+    const createdDesign = await fetchFormData("/block_designs", {
       method: "POST",
       body: formData,
     });
-    return normalizeBlockDesignResponse(design);
+    return normalizeBlockDesignResponse(createdDesign);
   } catch (error) {
     console.error("Error creating block design:", error);
     throw error;
@@ -146,15 +146,15 @@ export const createBlockDesign = async (design) => {
  * @returns {Promise<Object>} Updated design object
  * @throws {Error} If the request fails
  */
-export const updateBlockDesign = async (id, design) => {
+export const updateBlockDesign = async (id, designData) => {
   try {
-    const formData = await buildDesignFormData(design);
+    const formData = await buildDesignFormData(designData);
 
-    const design = await fetchFormData(`/block_designs/${id}`, {
+    const updatedDesign = await fetchFormData(`/block_designs/${id}`, {
       method: "PUT",
       body: formData,
     });
-    return normalizeBlockDesignResponse(design);
+    return normalizeBlockDesignResponse(updatedDesign);
   } catch (error) {
     console.error(`Error updating block design ${id}:`, error);
     throw error;
