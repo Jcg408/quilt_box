@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import Tooltip from "../ui/Tooltip.jsx";
 
 export default function QuiltEditorHeader({
   rows,
@@ -97,20 +98,20 @@ export default function QuiltEditorHeader({
             />
           </label>
           <div className="flex items-center justify-between gap-2">
-            <button type="button" onClick={onZoomOut} className="toggle-editor">
-              Zoom -
-            </button>
-            <button type="button" onClick={onZoomIn} className="toggle-editor">
-              Zoom +
-            </button>
+            <Tooltip label="Zoom out" position="bottom">
+              <button type="button" onClick={onZoomOut} className="toggle-editor">
+                -
+              </button>
+            </Tooltip>
+            <Tooltip label="Zoom in" position="bottom">
+              <button type="button" onClick={onZoomIn} className="toggle-editor">
+                +
+              </button>
+            </Tooltip>
           </div>
           <div className="flex items-center justify-between gap-4">
             <button type="button" onClick={onToggleGridMode} className="toggle-editor">
-              {gridMode === "full"
-                ? "Grid: Blocks"
-                : gridMode === "dots"
-                  ? "Grid: Dots"
-                  : "Grid: Off"}
+              {gridMode === "full" ? "Grid: Blocks" : "Grid: None"}
             </button>
           </div>
           <div className="flex items-center justify-between gap-4">

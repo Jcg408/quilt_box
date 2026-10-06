@@ -1,4 +1,4 @@
-import { HexAlphaColorPicker } from "react-colorful";
+import HexColorField from "../ui/HexColorField.jsx";
 import { useBoardFillProperties } from "../../hooks/useBoardFillProperties.js";
 
 const normalizeFillType = (value, fallback = "color") => {
@@ -38,9 +38,7 @@ export default function BoardFillProperties({
     swatchesLoading,
     swatchesError,
     handleCellFillColorChange,
-    handleCellFillColorTextChange,
     handleBackgroundFillColorChange,
-    handleBackgroundFillColorTextChange,
     addToColorHistory,
     handleBackgroundFillTypeChange,
     handleCellFabricChange,
@@ -96,26 +94,14 @@ export default function BoardFillProperties({
         <div className="space-y-3">
           <div className="relative flex flex-wrap items-center gap-3">
             <label htmlFor="picker">Click to open palette</label>
-            <button
-              type="button"
-              className="color-swatch"
-              style={{ backgroundColor: cellFillColor }}
-              onClick={() => setShowCellFillPicker((current) => !current)}
-            />
-            {showCellFillPicker && (
-              <div
-                ref={cellFillPickerRef}
-                className="color-picker-popover color-picker-popover--side z-50"
-              >
-                <HexAlphaColorPicker color={cellFillColor} onChange={handleCellFillColorChange} />
-              </div>
-            )}
-            <input
-              type="text"
+            <HexColorField
               value={cellFillColor}
-              onChange={handleCellFillColorTextChange}
-              className="color-text"
+              onChange={handleCellFillColorChange}
+              showPicker={showCellFillPicker}
+              setShowPicker={setShowCellFillPicker}
+              pickerRef={cellFillPickerRef}
               placeholder="Enter hex code"
+              swatchTitle="Click to open color picker"
             />
           </div>
         </div>
@@ -158,30 +144,14 @@ export default function BoardFillProperties({
       <div className="space-y-3">
         <div className="text-xs font-medium text-theme-blue">Fill Color</div>
         <div className="relative flex flex-wrap items-center gap-3">
-          <button
-            type="button"
-            className="color-swatch"
-            style={{ backgroundColor: backgroundColor }}
-            onClick={() => setShowBackgroundFillPicker((current) => !current)}
-            title="Click to open color picker"
-          />
-          {showBackgroundFillPicker && (
-            <div
-              ref={backgroundFillPickerRef}
-              className="color-picker-popover color-picker-popover--side z-50"
-            >
-              <HexAlphaColorPicker
-                color={backgroundColor}
-                onChange={handleBackgroundFillColorChange}
-              />
-            </div>
-          )}
-          <input
-            type="text"
+          <HexColorField
             value={backgroundColor}
-            onChange={handleBackgroundFillColorTextChange}
-            className="color-text"
+            onChange={handleBackgroundFillColorChange}
+            showPicker={showBackgroundFillPicker}
+            setShowPicker={setShowBackgroundFillPicker}
+            pickerRef={backgroundFillPickerRef}
             placeholder="Enter hex code"
+            swatchTitle="Click to open color picker"
           />
         </div>
       </div>

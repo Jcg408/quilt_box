@@ -92,9 +92,9 @@ export function snapShapeToGrid(shape, step = GRID_SNAP_STEP) {
  * @returns {string} Button text
  */
 export function getGridButtonText(gridMode) {
-  if (gridMode === "full") return "⊞ Grid: All";
-  if (gridMode === "dots") return "⊡ Grid: Dots";
-  return "⊡ Grid: Off";
+  if (gridMode === "full") return "Grid: All";
+  if (gridMode === "dots") return "Grid: Dots";
+  return "Grid: Off";
 }
 
 /**

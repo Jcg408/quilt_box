@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { getGridButtonText } from "../../utils/gridHelpers.js";
+import Tooltip from "../ui/Tooltip.jsx";
 
 export default function BoardHeaderControls({
   controlsId,
@@ -48,10 +49,7 @@ export default function BoardHeaderControls({
           Home
         </button>
 
-        <button
-          className="btn-nav-blue"
-          onClick={() => navigate(galleryLink)}
-        >
+        <button className="btn-nav-blue" onClick={() => navigate(galleryLink)}>
           Block Design Gallery
         </button>
 
@@ -73,14 +71,16 @@ export default function BoardHeaderControls({
         </div>
 
         {additionalButtons}
-
-        <button className="toggle-editor" onClick={onZoomOut} title="Zoom out">
-          −
-        </button>
-        <button className="toggle-editor" onClick={onZoomIn} title="Zoom in">
-          +
-        </button>
-
+        <Tooltip label="Zoom out" position="bottom">
+          <button className="toggle-editor" onClick={onZoomOut} title="Zoom out">
+            −
+          </button>
+        </Tooltip>
+        <Tooltip label="Zoom in" position>
+          <button className="toggle-editor" onClick={onZoomIn} title="Zoom in">
+            +
+          </button>
+        </Tooltip>
         <button className="toggle-editor" onClick={onGridModeToggle} title="Cycle grid display">
           {getGridButtonText(gridMode)}
         </button>
