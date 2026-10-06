@@ -139,11 +139,7 @@ export function useQuiltBoardAppearance(initialAppearance = {}) {
   };
 
   const onToggleGridMode = () => {
-    setGridMode((current) => {
-      if (current === "full") return "dots";
-      if (current === "dots") return "off";
-      return "full";
-    });
+    setGridMode((current) => (current === "full" ? "off" : "full"));
   };
 
   const onToggleShowCenterGuides = () => {
