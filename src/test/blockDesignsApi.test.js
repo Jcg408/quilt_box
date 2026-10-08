@@ -72,6 +72,20 @@ describe("blockDesignsApi", () => {
     await expect(fetchBlockDesigns()).resolves.toEqual([]);
   });
 
+  it("fetchBlockDesign keeps camelCase payload fields for editor consumers", async () => {
+    const design = {
+      id: 42,
+      name: "Log Cabin",
+      canvasData: { shapes: [{ id: "shape-1", x: 10, y: 20 }] },
+      settings: { width: 200, height: 200 },
+    };
+    global.fetch.mockResolvedValue(mockJsonResponse({ data: design }));
+
+    const result = await fetchBlockDesign(42);
+
+    expect(result).toEqual(design);
+  });
+
   it("fetchBlockDesign sends a GET request for the requested id and returns JSON", async () => {
     const design = { id: 42, name: "Log Cabin" };
     global.fetch.mockResolvedValue(mockJsonResponse({ data: design }));

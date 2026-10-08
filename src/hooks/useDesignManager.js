@@ -207,7 +207,7 @@ export function useDesignManager(stageRef, canvasState, shapes, shapeActions) {
 
       try {
         const design = await fetchBlockDesign(designId);
-        const canvasData = parseJsonField(design.canvas_data);
+        const canvasData = parseJsonField(design.canvasData);
         const settings = parseJsonField(design.settings);
 
         if (Array.isArray(canvasData.shapes)) {
@@ -215,7 +215,7 @@ export function useDesignManager(stageRef, canvasState, shapes, shapeActions) {
           saveToHistory(canvasData.shapes);
         }
 
-        if (settings) {
+        if (settings && typeof settings === "object") {
           if (settings.width) {
             canvasState.setCanvasWidth(settings.width);
           }
