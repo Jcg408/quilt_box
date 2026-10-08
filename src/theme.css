@@ -69,6 +69,18 @@
     @apply bg-theme-blue text-white border-theme-blue;
   }
 
+  .btn-aspect-ratio {
+    @apply py-2 px-1 rounded border font-semibold transition-all duration-200 text-xs sm:text-sm
+  }
+  
+  .btn-aspect-ratio.unlocked {
+    @apply bg-theme-blue border-theme-blue text-white
+  }
+
+  .btn-aspect-ratio.locked {
+    @apply bg-white border-theme-blue text-theme-blue
+  }
+
   /* Quilt Editor */
 
   .board-control-row-column {

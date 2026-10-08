@@ -21,7 +21,7 @@ export default function SizeProperties({
           <button
             id="aspect-ratio-toggle"
             type="button"
-            className={`aspect-ratio-button ${selectedShape.aspectRatioLocked ? "locked" : "unlocked"}`}
+            className={`btn-aspect-ratio ${selectedShape.aspectRatioLocked ? "locked" : "unlocked"}`}
             onClick={() =>
               onUpdateShape(selectedShape.id, {
                 aspectRatioLocked: !selectedShape.aspectRatioLocked,
