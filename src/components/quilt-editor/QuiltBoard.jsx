@@ -231,8 +231,8 @@ export default function QuiltBoard({
                 height={selectionRect.height}
                 fill="transparent"
                 stroke="#0c4d70"
-                dash={[8, 6]}
-                strokeWidth={3}
+                dash={[10, 6]}
+                strokeWidth={2}
                 listening={false}
               />
             )}
