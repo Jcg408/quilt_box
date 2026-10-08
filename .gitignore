@@ -24,4 +24,15 @@ dist-ssr
 *.sln
 *.sw?
 
+# Project planning docs and drafts
+IMPLEMENTATION_ROADMAP.md
+IMPLEMENTATION_ROADMAP_FRONTEND.md
+IMPLEMENTATION_ROADMAP_BACKEND.md
+IMPLEMENTATION_ROADMAP_TESTING.md
+plan-backendSetup.prompt.md
+plan-deploymentPlan.prompt.md
+prototype_prompt.md
+TESTING_STRATEGY.md
+/docs/meeting-product-strategy.md
+
 /docs

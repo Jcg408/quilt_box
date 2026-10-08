@@ -39,11 +39,8 @@ export function ShapeRenderer({
   const selectionProps = isSelectionOnly
     ? {
         stroke: "#0b50ea",
-        strokeWidth: Math.max(shape.strokeWidth, 2),
-        dash: [6, 4],
-        shadowColor: "#3c0593",
-        shadowBlur: 12,
-        shadowOpacity: 0.6,
+        strokeWidth: Math.max(shape.strokeWidth, 1),
+        dash: [10, 4],
       }
     : {};
 

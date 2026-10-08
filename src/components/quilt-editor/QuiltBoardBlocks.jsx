@@ -106,8 +106,8 @@ export default function QuiltBoardBlocks({
                 width={width}
                 height={height}
                 stroke="#0c4d70"
-                strokeWidth={3}
-                dash={[8, 6]}
+                strokeWidth={2}
+                dash={[10, 4]}
                 listening={false}
               />
             )}
