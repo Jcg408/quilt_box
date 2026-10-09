@@ -14,12 +14,10 @@ export default function FillProperties({
   onToggleFillDragMode,
   onUpdateShape,
   updateShapesByIds,
-  applyHistoryColor,
-  clearColorHistory,
-  colorHistory,
   fillPickerRef,
   onFillTypeChange,
   handleFillColorChange,
+  handleFillColorTextChange,
 }) {
   const [pendingFillType, setPendingFillType] = useState(selectedShape.fillType);
   const [pendingFillColor, setPendingFillColor] = useState(fillColor || "#a6b9ca");
@@ -189,6 +187,7 @@ export default function FillProperties({
                 onChange={(color) => {
                   setPendingFillColor(color);
                   handleFillColorChange?.(color);
+                  handleFillColorTextChange?.({ target: { value: color } });
                 }}
                 showPicker={showFillPicker}
                 setShowPicker={setShowFillPicker}
@@ -199,55 +198,6 @@ export default function FillProperties({
                 swatchClassName="color-swatch"
                 popoverClassName="color-picker-popover color-picker-popover--side"
               />
-            </div>
-          </div>
-          <button
-            type="button"
-            className="copy-color-btn"
-            onClick={() => setPendingFillColor(selectedShape.stroke)}
-            title="Copy stroke color to fill"
-          >
-            ← Copy from Stroke
-          </button>
-        </div>
-      )}
-
-      {!isImageFill && colorHistory.length > 0 && (
-        <div className="relative overflow-visible mb-5">
-          <label>Recent Colors</label>
-          <div className="flex flex-col gap-1.5 mt-2 items">
-            <div className="flex align-center gap-1">
-              <span className="text-xs sm:text-sm text-theme-blue w-11.25">Fill:</span>
-              {colorHistory.map((color) => (
-                <button
-                  key={`fill-${color}`}
-                  className="w-3.75 h-3.75 border border-theme-gray rounded-sm cursor-pointer"
-                  style={{ backgroundColor: color }}
-                  onClick={() => applyHistoryColor(color, true)}
-                  title={`Apply ${color} to fill`}
-                />
-              ))}
-            </div>
-            <div className="flex align-center gap-1">
-              <span className="text-xs sm:text-sm text-theme-blue w-11.25">Stroke:</span>
-              {colorHistory.map((color) => (
-                <button
-                  key={`stroke-${color}`}
-                  className="w-3.75 h-3.75 border border-theme-gray rounded-sm cursor-pointer"
-                  style={{ backgroundColor: color }}
-                  onClick={() => applyHistoryColor(color, false)}
-                  title={`Apply ${color} to stroke`}
-                />
-              ))}
-            </div>
-            <div className="mt-1.5">
-              <button
-                type="button"
-                className="flex py-1 px-2 rounded-sm text-xs font-semibold text-white bg-theme-blue hover:bg-theme-medium-blue"
-                onClick={clearColorHistory}
-              >
-                Clear recent colors
-              </button>
             </div>
           </div>
         </div>
