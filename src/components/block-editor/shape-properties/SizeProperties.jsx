@@ -36,15 +36,15 @@ export default function SizeProperties({
       </div>
 
       {hasRadius && (
-        <div className="property-group flex items-center justify-between gap-2">
-          <label className="whitespace-nowrap text-[0.6rem] font-semibold text-theme-blue">Radius (in)</label>
+        <div className="inline-flex items-center justify-between gap-2">
+          <label className="whitespace-nowrap text-sm font-semibold text-theme-blue">Radius (in)</label>
           <input
             type="number"
             value={radius}
             onChange={handleRadiusChange}
             min="0.1"
             step="0.1"
-            className="number-input w-14 text-[0.62rem]"
+            className="w-15 text-sm border text-theme-blue border-theme-blue rounded px-1"
           />
         </div>
       )}

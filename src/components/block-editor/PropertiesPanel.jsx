@@ -63,21 +63,6 @@ function PropertiesPanel() {
           <CustomHint />
         </div>
 
-        {!selectedShape && (
-          <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-center text-sm text-slate-600">
-            {selectedCount > 1 ? (
-              <>
-                <p className="font-semibold text-theme-blue">{selectedCount} shapes selected</p>
-                <small className="mt-1 block text-xs text-slate-500">
-                  Use the actions above to manage your selection
-                </small>
-              </>
-            ) : (
-              <span className="italic">Select a shape to edit its properties</span>
-            )}
-          </div>
-        )}
-
         <div className="grid grid-cols-2 gap-2">
           <button
             type="button"
