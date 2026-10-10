@@ -18,7 +18,6 @@ export default function QuiltEditorHeader({
   onRedo,
   canUndo,
   canRedo,
-  onNavigateHome,
   onOpenSaveForm,
 }) {
   const [isHeaderOpen, setIsHeaderOpen] = useState(false);
@@ -29,7 +28,7 @@ export default function QuiltEditorHeader({
       <div className="sticky top-0 z-100 flex items-center justify-between bg-white p-4 px-8 shadow-md rounded-b-lg">
         <div className="flex flex-col ">
           <p className="text-md sm:text-2xl font-semibold text-theme-blue mx-1">
-            Quilt Board Editor
+            Quilt Board Canvas
           </p>
         </div>
         <button

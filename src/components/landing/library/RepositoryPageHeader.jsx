@@ -4,11 +4,18 @@ function RepositoryPageHeader() {
   const navigate = useNavigate();
 
   return (
-    <div className="mb-6 flex justify-between gap-4">
-      <h2 className="text-2xl font-semibold text-theme-blue">Reference Material</h2>
-      <button type="button" className="btn-nav-blue" onClick={() => navigate("/")}>
-        Home Page
-      </button>
+    <div className="mb-6 flex flex-wrap items-center justify-end gap-4">
+      <div className="flex flex-wrap gap-4">
+        <button type="button" className="btn-nav-blue" onClick={() => navigate("/")}>
+          Home Page
+        </button>
+        <button type="button" className="btn-nav-blue" onClick={() => navigate("/block-editor")}>
+          Block Design Canvas
+        </button>
+        <button type="button" className="btn-nav-blue" onClick={() => navigate("/quilt-editor")}>
+          Quilt Design Canvas
+        </button>
+      </div>
     </div>
   );
 }

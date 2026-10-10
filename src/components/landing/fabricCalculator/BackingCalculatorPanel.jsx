@@ -10,13 +10,13 @@ import {
 function BackingCalculatorPanel({ unit, usableFabricWidth }) {
   const [quiltWidth, setQuiltWidth] = useState("60");
   const [quiltLength, setQuiltLength] = useState("70");
-  const [overage, setOverage] = useState("8");
+  const [excess, setExcess] = useState("8");
   const unitLabel = unit === UNITS.CENTIMETERS ? "cm" : "in";
 
   const results = useMemo(() => {
     const widthInches = toInches(parseCalculatorNumber(quiltWidth), unit);
     const lengthInches = toInches(parseCalculatorNumber(quiltLength), unit);
-    const overageInches = toInches(parseCalculatorNumber(overage), unit);
+    const excessInches = toInches(parseCalculatorNumber(excess), unit);
     const usableWidthInches = toInches(
       parseCalculatorNumber(usableFabricWidth),
       unit,
@@ -26,14 +26,14 @@ function BackingCalculatorPanel({ unit, usableFabricWidth }) {
       widthInches,
       lengthInches,
       usableWidthInches,
-      overageInches,
+      excessInches,
     });
-  }, [quiltWidth, quiltLength, overage, usableFabricWidth, unit]);
+  }, [quiltWidth, quiltLength, excess, usableFabricWidth, unit]);
 
   return (
-    <div className="grid gap-6">
-      <div className="grid gap-4 sm:grid-cols-3">
-        <label className="grid gap-2 text-sm font-semibold text-slate-700">
+    <div className="grid gap-4">
+      <div className="grid sm:grid-cols-3">
+        <label className="inline-block text-xs sm:text-sm font-semibold text-slate-700">
           Quilt width ({unitLabel})
           <input
             type="number"
@@ -41,11 +41,11 @@ function BackingCalculatorPanel({ unit, usableFabricWidth }) {
             step="0.1"
             value={quiltWidth}
             onChange={(event) => setQuiltWidth(event.target.value)}
-            className="rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-theme-blue focus:ring-2 focus:ring-theme-blue/20"
+            className="calculator-input"
           />
         </label>
 
-        <label className="grid gap-2 text-sm font-semibold text-slate-700">
+        <label className="inline-block text-xs sm:text-centersm font-semibold text-slate-700">
           Quilt length ({unitLabel})
           <input
             type="number"
@@ -53,28 +53,28 @@ function BackingCalculatorPanel({ unit, usableFabricWidth }) {
             step="0.1"
             value={quiltLength}
             onChange={(event) => setQuiltLength(event.target.value)}
-            className="rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-theme-blue focus:ring-2 focus:ring-theme-blue/20"
+            className="calculator-input"
           />
         </label>
 
-        <label className="grid gap-2 text-sm font-semibold text-slate-700">
-          Backing overage ({unitLabel})
+        <label className="inline-block text-xs sm:text-sm font-semibold text-slate-700">
+          Backing excess ({unitLabel})
           <input
             type="number"
             min="0"
             step="0.1"
-            value={overage}
-            onChange={(event) => setOverage(event.target.value)}
-            className="rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-theme-blue focus:ring-2 focus:ring-theme-blue/20"
+            value={excess}
+            onChange={(event) => setExcess(event.target.value)}
+            className="calculator-input"
           />
         </label>
       </div>
 
-      <div className="rounded-3xl border border-slate-200 bg-slate-50 p-6">
-        <h4 className="mb-3 text-xl font-semibold text-slate-900">
+      <div className="rounded-lg border border-slate-200 bg-slate-50 p-6">
+        <h4 className="mb-3 text-sm sm:text-base font-semibold text-slate-900">
           Backing options
         </h4>
-        <div className="grid gap-3 text-sm text-slate-700">
+        <div className="grid gap-3 text-xs sm:text-sm text-slate-700">
           <p>
             <strong>Vertical layout:</strong> {results.verticalYards.toFixed(2)}{" "}
             yards across {results.verticalPanels} panels

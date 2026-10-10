@@ -42,8 +42,8 @@ function PieceCountCalculatorPanel({ unit, usableFabricWidth }) {
 
   return (
     <div className="grid gap-6">
-      <div className="grid gap-4 sm:grid-cols-4">
-        <label className="grid gap-2 text-sm font-semibold text-slate-700">
+      <div className="grid gap-2 sm:grid-cols-4">
+        <label className="grid text-sm font-semibold text-slate-700">
           Pieces needed
           <input
             type="number"
@@ -51,7 +51,7 @@ function PieceCountCalculatorPanel({ unit, usableFabricWidth }) {
             step="1"
             value={piecesNeeded}
             onChange={(event) => setPiecesNeeded(event.target.value)}
-            className="rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-theme-blue focus:ring-2 focus:ring-theme-blue/20"
+            className="calculator-input"
           />
         </label>
 
@@ -63,7 +63,7 @@ function PieceCountCalculatorPanel({ unit, usableFabricWidth }) {
             step="0.1"
             value={cutWidth}
             onChange={(event) => setCutWidth(event.target.value)}
-            className="rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-theme-blue focus:ring-2 focus:ring-theme-blue/20"
+            className="calculator-input"
           />
         </label>
 
@@ -75,7 +75,7 @@ function PieceCountCalculatorPanel({ unit, usableFabricWidth }) {
             step="0.1"
             value={cutLength}
             onChange={(event) => setCutLength(event.target.value)}
-            className="rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-theme-blue focus:ring-2 focus:ring-theme-blue/20"
+            className="calculator-input"
           />
         </label>
 
@@ -87,7 +87,7 @@ function PieceCountCalculatorPanel({ unit, usableFabricWidth }) {
             step="0.1"
             value={seamAllowance}
             onChange={(event) => setSeamAllowance(event.target.value)}
-            className="rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-theme-blue focus:ring-2 focus:ring-theme-blue/20"
+            className="calculator-input"
           />
         </label>
       </div>

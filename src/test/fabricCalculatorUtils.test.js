@@ -27,7 +27,7 @@ describe("fabricCalculatorUtils", () => {
       widthInches: 60,
       lengthInches: 70,
       usableWidthInches: 43,
-      overageInches: 8,
+      excessInches: 8,
     });
 
     expect(results.requiredWidth).toBe(68);

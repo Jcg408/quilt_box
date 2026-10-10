@@ -32,9 +32,9 @@ function BindingCalculatorPanel({ unit, usableFabricWidth }) {
   }, [quiltWidth, quiltLength, stripWidth, usableFabricWidth, unit]);
 
   return (
-    <div className="grid gap-6">
-      <div className="grid gap-4 sm:grid-cols-3">
-        <label className="grid gap-2 text-sm font-semibold text-slate-700">
+    <div className="grid gap-4">
+      <div className="grid sm:grid-cols-3">
+        <label className="inline-block text-xs sm:text-sm font-semibold text-slate-700">
           Quilt width ({unitLabel})
           <input
             type="number"
@@ -42,39 +42,41 @@ function BindingCalculatorPanel({ unit, usableFabricWidth }) {
             step="0.1"
             value={quiltWidth}
             onChange={(event) => setQuiltWidth(event.target.value)}
-            className="rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-theme-blue focus:ring-2 focus:ring-theme-blue/20"
+            className="calculator-input"
           />
         </label>
 
-        <label className="grid gap-2 text-sm font-semibold text-slate-700">
-          Quilt length ({unitLabel})
+        <label className="inline-block text-xs sm:text-sm font-semibold text-slate-700">
+         Quilt length ({unitLabel})
           <input
             type="number"
             min="0"
             step="0.1"
             value={quiltLength}
             onChange={(event) => setQuiltLength(event.target.value)}
-            className="rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-theme-blue focus:ring-2 focus:ring-theme-blue/20"
+            className="calculator-input"
           />
         </label>
 
-        <label className="grid gap-2 text-sm font-semibold text-slate-700">
-          Binding strip width ({unitLabel})
+        <label className="inline-block text-xs sm:text-sm font-semibold text-slate-700">
+          Binding width ({unitLabel})
           <select
             value={stripWidth}
             onChange={(event) => setStripWidth(event.target.value)}
-            className="rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-theme-blue focus:ring-2 focus:ring-theme-blue/20"
+            className="calculator-input"
           >
             <option value="2">2</option>
             <option value="2.25">2.25</option>
             <option value="2.5">2.5</option>
             <option value="3">3</option>
+            <option value="3.5">3.5</option>
+            <option value="4"></option>
           </select>
         </label>
       </div>
 
-      <div className="rounded-xl border border-slate-200 bg-slate-50 p-6">
-        <h4 className="mb-3 text-xl font-semibold text-slate-900">
+      <div className="rounded-lg border border-slate-200 bg-slate-50 p-6">
+        <h4 className="mb-3 text-sm sm:text-lg font-semibold text-slate-900">
           Estimated binding requirements
         </h4>
         <div className="grid gap-3 text-sm text-slate-700">

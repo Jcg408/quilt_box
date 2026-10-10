@@ -5,7 +5,6 @@ import { AuthProvider } from "./contexts/AuthContext.jsx";
 import LandingPage from "./components/landing/LandingPage";
 import BlockDesignsPage from "./components/landing/BlockDesignsPage";
 import QuiltDesignsPage from "./components/landing/QuiltDesignsPage";
-import FabricCalculator from "./components/landing/library/FabricCalculator.jsx";
 import FabricSwatches from "./components/landing/library/FabricSwatches.jsx";
 import ReferenceMaterials from "./components/landing/library/ReferenceMaterials.jsx";
 import HowTo from "./components/landing/library/DesignGuides.jsx";
@@ -27,7 +26,6 @@ function App() {
           <Route path="/reset-password" element={<ResetPasswordPage />} />
           <Route path="/block-designs" element={<BlockDesignsPage />} />
           <Route path="/quilt-designs" element={<QuiltDesignsPage />} />
-          <Route path="/library/fabric-calculator" element={<FabricCalculator />} />
           <Route path="/library/fabric-swatches" element={<FabricSwatches />} />
           <Route path="/references" element={<ReferenceMaterials />} />
           <Route path="/library/how-to" element={<HowTo />} />

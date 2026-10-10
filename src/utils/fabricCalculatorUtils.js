@@ -68,13 +68,13 @@ export function calculateBackingRequirements({
   widthInches,
   lengthInches,
   usableWidthInches,
-  overageInches,
+  excessInches,
 }) {
   if (
     widthInches <= 0 ||
     lengthInches <= 0 ||
     usableWidthInches <= 0 ||
-    overageInches < 0
+    excessInches < 0
   ) {
     return {
       verticalYards: 0,
@@ -86,8 +86,8 @@ export function calculateBackingRequirements({
     };
   }
 
-  const requiredWidth = widthInches + overageInches;
-  const requiredLength = lengthInches + overageInches;
+  const requiredWidth = widthInches + excessInches;
+  const requiredLength = lengthInches + excessInches;
 
   const verticalPanels = Math.ceil(requiredWidth / usableWidthInches);
   const verticalInches = verticalPanels * requiredLength;
