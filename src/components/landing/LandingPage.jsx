@@ -113,7 +113,7 @@ function LandingPage() {
                         className="font-medium cursor-default transition duration-200 ease-in-out hover:opacity-80"
                         onClick={() => setIsMenuOpen(false)}
                       >
-                        Block Design Editor
+                        Block Design Canvas
                       </Link>
                     </li>
                     <li>
@@ -122,7 +122,7 @@ function LandingPage() {
                         className="font-medium cursor-default transition duration-200 ease-in-out hover:opacity-80"
                         onClick={() => setIsMenuOpen(false)}
                       >
-                        Quilt Design Editor
+                        Quilt Design Canvas
                       </Link>
                     </li>
                     <li className="md:hidden">

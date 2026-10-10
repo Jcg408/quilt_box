@@ -19,7 +19,7 @@ function CustomizeShapesGuide() {
             Home
           </button>
             <button type="button" className="btn-nav-blue" onClick={() => navigate("/block-editor")}>
-            Block Design Editor
+            Block Design Canvas
           </button>
         </div>
         <section className="rounded-xl bg-white p-8 shadow-2xl shadow-slate-200/60">
