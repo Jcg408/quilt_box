@@ -22,22 +22,22 @@ function FabricCalculatorSection() {
           <div className="flex w-fit items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 p-1">
             <button
               type="button"
-              className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+              className={
                 unit === UNITS.INCHES
-                  ? "bg-theme-blue text-white"
-                  : "text-slate-700 hover:bg-white"
-              }`}
+                  ? "calculator-unit-button calculator-unit-button--active"
+                  : "calculator-unit-button"
+              }
               onClick={() => setUnit(UNITS.INCHES)}
             >
               Inches
             </button>
             <button
               type="button"
-              className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+              className={
                 unit === UNITS.CENTIMETERS
-                  ? "bg-theme-blue text-white"
-                  : "text-slate-700 hover:bg-white"
-              }`}
+                  ? "calculator-unit-button calculator-unit-button--active"
+                  : "calculator-unit-button"
+              }
               onClick={() => setUnit(UNITS.CENTIMETERS)}
             >
               Centimeters
@@ -65,11 +65,11 @@ function FabricCalculatorSection() {
           <button
             key={tab.id}
             type="button"
-            className={`rounded-xl px-5 py-3 text-sm font-semibold transition ${
+            className={
               activePanel === tab.id
-                ? "bg-theme-blue text-white"
-                : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
-            }`}
+                ? "calculator-tab calculator-tab--active"
+                : "calculator-tab"
+            }
             onClick={() => setActivePanel(tab.id)}
           >
             {tab.label}

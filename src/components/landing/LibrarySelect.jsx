@@ -5,7 +5,7 @@ export default function LibrarySelect({ navigate, setIsMenuOpen }) {
   const options = [
     { value: "/block-designs", label: "Block Design Gallery" },
     { value: "/quilt-designs", label: "Quilt Design Gallery" },
-    { value: "/library/fabric-calculator", label: "Fabric Calculator" },
+    { value: "/references", label: "Fabric Calculator" },
     { value: "/library/fabric-swatches", label: "Fabric Samples" },
     { value: "/references", label: "References" },
     { value: "/library/design-guides", label: "Design Guides" },
