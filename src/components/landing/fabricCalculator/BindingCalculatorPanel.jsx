@@ -34,7 +34,7 @@ function BindingCalculatorPanel({ unit, usableFabricWidth }) {
   return (
     <div className="grid gap-4">
       <div className="grid sm:grid-cols-3">
-        <label className="inline-block text-sm font-semibold text-slate-700">
+        <label className="inline-block text-xs sm:text-sm font-semibold text-slate-700">
           Quilt width ({unitLabel})
           <input
             type="number"
@@ -46,7 +46,7 @@ function BindingCalculatorPanel({ unit, usableFabricWidth }) {
           />
         </label>
 
-        <label className="inline-block text-sm font-semibold text-slate-700">
+        <label className="inline-block text-xs sm:text-sm font-semibold text-slate-700">
          Quilt length ({unitLabel})
           <input
             type="number"
@@ -58,7 +58,7 @@ function BindingCalculatorPanel({ unit, usableFabricWidth }) {
           />
         </label>
 
-        <label className="inline-block text-sm font-semibold text-slate-700">
+        <label className="inline-block text-xs sm:text-sm font-semibold text-slate-700">
           Binding width ({unitLabel})
           <select
             value={stripWidth}
@@ -75,7 +75,7 @@ function BindingCalculatorPanel({ unit, usableFabricWidth }) {
         </label>
       </div>
 
-      <div className="rounded-xl border border-slate-200 bg-slate-50 p-6">
+      <div className="rounded-lg border border-slate-200 bg-slate-50 p-6">
         <h4 className="mb-3 text-sm sm:text-lg font-semibold text-slate-900">
           Estimated binding requirements
         </h4>

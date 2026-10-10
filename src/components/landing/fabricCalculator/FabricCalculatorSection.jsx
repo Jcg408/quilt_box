@@ -54,7 +54,7 @@ function FabricCalculatorSection() {
               step="0.1"
               value={usableFabricWidth}
               onChange={(event) => setUsableFabricWidth(event.target.value)}
-              className="w-24 rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-theme-blue focus:ring-2 focus:ring-theme-blue/20"
+              className="calculator-input"
             />
           </label>
         </div>
