@@ -58,7 +58,7 @@
   }
 
   .board-properties-panel {
-     @apply flex flex-col my-4 rounded-xl bg-white p-3 border border-slate-200 md:min-w-82.5 md:max-w-[320px] md:border-l md:border-t-0 md:p-5
+     @apply flex flex-col rounded-xl bg-white p-3 border border-slate-200 md:min-w-82.5 md:max-w-[320px] md:border-l md:border-t-0 md:p-5
   }
 
   .btn-fill-type {
@@ -66,7 +66,7 @@
   }
 
   .btn-fill-type:hover {
-    @apply bg-white border-theme-blue-200 text-theme-blue;
+    @apply bg-white border-theme-blue text-theme-blue;
   }
 
   .btn-fill-type.active {
