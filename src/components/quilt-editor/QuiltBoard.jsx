@@ -15,7 +15,7 @@ export default function QuiltBoard({
   cellSizeInches,
   bindingWidthInches,
   bindingFillType = "color",
-  bindingFillValue = { color: "#000000" },
+  bindingFillValue = { color: "#ffffff" },
   backgroundFillType = "color",
   backgroundFillValue = { color: "#ffffff" },
   blockThumbnails = {},
@@ -91,8 +91,8 @@ export default function QuiltBoard({
     : "#ffffff");
 
   const renderedBindingFill = (bindingFillValue && typeof bindingFillValue === "object"
-    ? bindingFillValue.color || "#000000"
-    : "#000000");
+    ? bindingFillValue.color || "ffffff"
+    : "ffffff");
 
   const renderedBindingPatternUrl =
     normalizedBindingFillType === "fabric" ? bindingFillValue?.url : undefined;
@@ -168,7 +168,7 @@ export default function QuiltBoard({
 
   return (
     <div
-      className="overflow-auto rounded-xl border border-slate-200 bg-slate-50 p-3 shadow-sm"
+      className="overflow-auto rounded-xl border border-slate-100 bg-slate-200 p-3 shadow-sm"
       onMouseDown={(event) => event.stopPropagation()}
     >
       <div style={{ width: "100%", minHeight: stageHeight }}>

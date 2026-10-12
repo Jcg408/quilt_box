@@ -57,7 +57,7 @@ export function useQuiltBoardAppearance(initialAppearance = {}) {
     normalizeFillType(initialAppearance.bindingFillType, "color"),
   );
   const [bindingFillValue, setBindingFillValue] = useState(
-    getAppearanceValue("bindingFillValue", { color: "#000000" }),
+    getAppearanceValue("bindingFillValue", { color: "#ffffff" }),
   );
   const [backgroundFillType, setBackgroundFillType] = useState(
     normalizeFillType(initialAppearance.backgroundFillType, "color"),
@@ -73,7 +73,7 @@ export function useQuiltBoardAppearance(initialAppearance = {}) {
 
     setCellSizeInches(initialAppearance.cellSizeInches ?? 4.0);
     setBindingFillType(normalizeFillType(initialAppearance.bindingFillType, "color"));
-    setBindingFillValue(getAppearanceValue("bindingFillValue", { color: "#000000" }));
+    setBindingFillValue(getAppearanceValue("bindingFillValue", { color: "#ffffff" }));
     setBackgroundFillType(normalizeFillType(initialAppearance.backgroundFillType, "color"));
     setBackgroundFillValue(getAppearanceValue("backgroundFillValue", { color: "#ffffff" }));
   }, [initialAppearance]);
@@ -90,7 +90,7 @@ export function useQuiltBoardAppearance(initialAppearance = {}) {
       setBindingFillType(nextType);
       if (nextType === "color") {
         setBindingFillValue((current) => ({
-          color: current.color || "#000000",
+          color: current.color || "#ffffff",
         }));
       }
     }

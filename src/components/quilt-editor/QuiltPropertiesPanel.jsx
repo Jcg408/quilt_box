@@ -95,7 +95,7 @@ export default function QuiltPropertiesPanel({
   const canPlaceBlock = Boolean(selectedBlockId);
   const hasSelectedBlockInstance = selectedBlockInstanceIds.length > 0;
   const normalizedBindingFillType = normalizeFillType(bindingFillType, "color");
-  const normalizedBindingFillValue = normalizeAppearanceValue(bindingFillValue, { color: "#000000" });
+  const normalizedBindingFillValue = normalizeAppearanceValue(bindingFillValue, { color: "#ffffff" });
   const { swatches, loading: swatchesLoading, error: swatchesError } = useSwatchImport(true);
 
   const { bindRotateHoldHandlers } = useHoldRotateBlock(selectedBlockPlacement, onRotateBlock, {
@@ -116,10 +116,11 @@ export default function QuiltPropertiesPanel({
 
   return (
     <section className="space-y-4">
-      <h2 className="text-xs sm:text-sm font-semibold uppercase tracking-[0.16em] text-theme-blue">
+      <h2 className="mt-3 text-center sm:text-base font-semibold uppercase tracking-[0.16em] text-theme-blue">
         Board Placement
       </h2>
-      <div className="grid gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-theme-blue">
+      <div className="grid gap-4 rounded-xl border border-slate-300 bg-slate-100
+       p-4 text-sm text-theme-blue">
         <label className="block text-xs sm:text-sm font-medium text-theme-blue">
           Select Block
           <select
@@ -285,7 +286,7 @@ export default function QuiltPropertiesPanel({
         </div>
       </div>
 
-      <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-4 text-sm text-theme-blue">
+      <div className="space-y-4 rounded-xl border border-slate-300 bg-slate-100 p-4 text-sm text-theme-blue">
         <div className="text-xs sm:text-sm font-semibold uppercase tracking-[0.16em]">
           Select Binding
         </div>
@@ -319,7 +320,7 @@ export default function QuiltPropertiesPanel({
               Binding color
               <input
                 type="color"
-                value={normalizedBindingFillValue.color || "#000000"}
+                value={normalizedBindingFillValue.color || "#ffffff"}
                 onChange={(event) =>
                   onUpdateBoardAppearance("bindingFillValue", {
                     color: event.target.value,

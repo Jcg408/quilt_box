@@ -55,7 +55,7 @@ export default function BoardFillProperties({
   });
 
   return (
-    <div className="space-y-4 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-theme-blue">
+    <div className="space-y-4 rounded-xl border border-slate-200 bg-slate-100 p-4 text-sm text-theme-blue">
       <div className="text-xs sm:text-sm font-semibold uppercase tracking-[0.16em]">
         Cell Color & Fabric Fill
       </div>

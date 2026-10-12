@@ -190,7 +190,7 @@ export default function QuiltEditor() {
   });
 
   return (
-    <div className="min-h-screen bg-slate-50 px-4 sm:px-6">
+    <div className="min-h-screen bg-[#a6b9ca]px-4 sm:px-6">
       <QuiltEditorHeader
         rows={rows}
         columns={columns}
@@ -212,7 +212,7 @@ export default function QuiltEditor() {
       />
 
       <div className="grid gap-4 sm:grid-cols-[320px_minmax(0,1fr)]">
-        <aside className="properties-panel space-y-6 mt-1">
+        <aside className="board-properties-panel">
           <QuiltPropertiesPanel
             rows={rows}
             columns={columns}
