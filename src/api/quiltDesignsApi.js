@@ -81,7 +81,6 @@ const buildQuiltDesignFormData = async (design) => {
 export const fetchQuiltDesigns = async () => {
   try {
     const designs = await fetchJsonList("/quilt_designs", { method: "GET" });
-    console.log('designs', designs)
     return normalizeQuiltDesignResponse(designs);
   } catch (error) {
     console.error("Error fetching quilt designs:", error);

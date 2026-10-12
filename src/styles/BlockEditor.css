@@ -1,10 +1,3 @@
-.editor-container {
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  background-color: #b7d9f13c;
-}
-
 .editor-topbar {
   background-color: white;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
@@ -157,13 +150,6 @@
 
 .layer-button:active:not(:disabled) {
   transform: translateY(0);
-}
-
-.editor-main {
-  display: flex;
-  flex: 1;
-  overflow: hidden;
-  align-items: stretch;
 }
 
 .canvas-area {

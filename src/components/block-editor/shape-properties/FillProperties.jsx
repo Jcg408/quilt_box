@@ -80,13 +80,11 @@ export default function FillProperties({
     }
   };
 
-  const applyFillDisabled = isImageFill && !pendingFillImageUrl;
-
   return (
     <>
       <div className="relative text-center visible mb-4 text-sm font-semibold">
         <label>Choose Fill Type</label>
-        <div className="flex mt-1 gap-4 sm:gap-6 justify-center">
+        <div className="flex mt-3 gap-4 sm:gap-6 justify-center">
           <button
             type="button"
             className={`btn-fill-type ${pendingFillType !== "image" && pendingFillType !== "fabric" ? "active" : ""}`}
@@ -115,15 +113,6 @@ export default function FillProperties({
             Fabric
           </button>
         </div>
-        <div className="mt-3">
-          <button
-            type="button"
-            className="inline-flex items-center rounded-sm border border-slate-300 bg-white px-3 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100"
-            onClick={handleClearFill}
-          >
-            Clear Fill
-          </button>
-        </div>
       </div>
 
       {isImageFill ? (
@@ -138,7 +127,7 @@ export default function FillProperties({
               <select
                 value={pendingFillImageUrl}
                 onChange={(event) => setPendingFillImageUrl(event.target.value)}
-                className="fabric-select"
+                className="rounded border border-theme-blue py-1 text-xs"
               >
                 <option value="">Choose fabric swatch</option>
                 {swatches.map((swatch, index) => (
@@ -148,22 +137,30 @@ export default function FillProperties({
                 ))}
               </select>
 
-              <div className="mt-3">
+              <div className="mt-3 flex items-center justify-between gap-3">
                 <button
                   type="button"
-                  className="inline-flex items-center rounded-sm bg-theme-blue px-3 py-1 text-xs font-semibold text-white hover:bg-theme-medium-blue disabled:opacity-50"
+                  className="btn-shape-fill-action"
                   onClick={handleApplyFill}
-                  disabled={applyFillDisabled}
+                  disabled={isImageFill && !pendingFillImageUrl}
                 >
                   Apply Fill
                 </button>
-              </div>
-
-              <div className="property-group">
-                <label>Position Fabric</label>
                 <button
                   type="button"
-                  className={`btn-fill-type ${fillDragMode ? "active" : ""}`}
+                  className="btn-shape-fill-action"
+                  onClick={handleClearFill}
+                  disabled={selectedShape?.fill === "transparent"}
+                >
+                  Clear Fill
+                </button>
+              </div>
+
+              <div className="mt-2 text-sm font-semibold">
+                <label>Position Fabric:</label>
+                <button
+                  type="button"
+                  className={`btn-fill-type mx-2 ${fillDragMode ? "active" : ""}`}
                   onClick={() => onToggleFillDragMode(!fillDragMode)}
                 >
                   {fillDragMode ? "On" : "Off"}

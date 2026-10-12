@@ -231,7 +231,7 @@ function BlockEditor() {
 
   return (
     <BlockEditorProvider value={blockEditorContextValue}>
-      <div className="editor-container">
+      <div className="flex flex-col min-h-screen bg-slate-200 ">
         <EditorHeader />
 
         {isLoadingDesign && (
@@ -269,7 +269,7 @@ function BlockEditor() {
           />
         )}
 
-        <div className="editor-main" onMouseDown={handleEditorMouseDown}>
+        <div className="flex flex-1 overflow-hidden items-stretch" onMouseDown={handleEditorMouseDown}>
           <Toolbar />
 
           <EditorCanvas

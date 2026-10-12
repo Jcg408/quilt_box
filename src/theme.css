@@ -50,23 +50,31 @@
   }
 
   .legend-value {
-    @apply inline-block sm:px-2 text-xs sm:text-sm text-[#334e6d]
+    @apply inline-block sm:px-2 text-xs sm:text-sm text-theme-blue
   }
 
   .properties-panel {
     @apply flex flex-col h-fit mt-3 mx-3 rounded-xl bg-white p-3 border border-slate-200 md:min-w-82.5 md:max-w-[320px] md:border-l md:border-t-0 md:p-5
   }
 
+  .board-properties-panel {
+     @apply flex flex-col rounded-xl bg-white p-3 border border-slate-200 md:min-w-82.5 md:max-w-[320px] md:border-l md:border-t-0 md:p-5
+  }
+
   .btn-fill-type {
-    @apply px-2 sm:px-3 py-1 sm:py-2 border border-theme-gray rounded-md bg-slate-100 text-theme-blue cursor-pointer font-semibold text-[0.9em] transition-all duration-200
+    @apply px-2 sm:px-3 py-1 sm:py-2 border-theme-blue rounded-md bg-white text-theme-blue cursor-pointer font-semibold text-sm transition-all duration-200
   }
 
   .btn-fill-type:hover {
-    @apply bg-slate-200 border-theme-blue text-theme-blue;
+    @apply bg-white border-theme-blue text-theme-blue;
   }
 
   .btn-fill-type.active {
     @apply bg-theme-blue text-white border-theme-blue;
+  }
+
+  .btn-shape-fill-action {
+    @apply rounded-sm bg-theme-blue px-3 py-1 text-xs font-semibold text-white hover:bg-theme-medium-blue disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .btn-aspect-ratio {
