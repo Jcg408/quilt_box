@@ -2,17 +2,95 @@ import { useBlockEditorContext } from "../../../contexts/BlockEditorContext.jsx"
 
 export default function SizeProperties({
   selectedShape,
+  selectedIds,
   radius,
   handleRadiusChange,
   onUpdateShape,
   selectedCount,
 }) {
-  const { onTogglePathEdit, onAddPath, pathEditMode, pathAddMode } = useBlockEditorContext();
+  const {
+    onTogglePathEdit,
+    onAddPath,
+    pathEditMode,
+    pathAddMode,
+    onFlipHorizontal,
+    onFlipVertical,
+    onBringForward,
+    onSendBackward,
+    onBringToFront,
+    onSendToBack,
+  } = useBlockEditorContext();
   const hasRadius = selectedShape.radius !== undefined;
   const canEditPath = selectedShape && selectedCount === 1;
 
   return (
     <div className="space-y-3">
+      <div className="space-y-2">
+        <h4 className="shape-section__header">Transform</h4>
+        <div className="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            className="shape-adjustments-btn"
+            onClick={() => onFlipHorizontal(selectedIds)}
+            disabled={selectedCount === 0}
+            title="Mirror shape horizontally (left ↔ right)"
+          >
+            ↔️ Flip
+          </button>
+          <button
+            type="button"
+            className="shape-adjustments-btn"
+            onClick={() => onFlipVertical(selectedIds)}
+            disabled={selectedCount === 0}
+            title="Mirror shape vertically (top ↔ bottom)"
+          >
+            ↕️ Flip
+          </button>
+        </div>
+      </div>
+
+      <div className="space-y-2">
+        <h4 className="shape-section__header">Layering</h4>
+        <div className="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            className="shape-adjustments-btn"
+            onClick={() => onBringForward(selectedIds)}
+            disabled={selectedCount === 0}
+            title="Bring Forward"
+          >
+            Forward
+          </button>
+          <button
+            type="button"
+            className="shape-adjustments-btn"
+            onClick={() => onSendBackward(selectedIds)}
+            disabled={selectedCount === 0}
+            title="Send Backward"
+          >
+            Backward
+          </button>
+          <button
+            type="button"
+            className="shape-adjustments-btn"
+            onClick={() => onBringToFront(selectedIds)}
+            disabled={selectedCount === 0}
+            title="Bring to Front"
+          >
+            To Front
+          </button>
+          <button
+            type="button"
+            className="shape-adjustments-btn"
+            onClick={() => onSendToBack(selectedIds)}
+            disabled={selectedCount === 0}
+            title="Send to Back"
+          >
+            To Back
+          </button>
+        </div>
+      </div>
+
       <div className="property-group">
         <button
           id="aspect-ratio-toggle"
