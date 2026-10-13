@@ -133,7 +133,6 @@ export default function SizeProperties({
           className={`shape-adjustments-btn ${pathAddMode ? "shape-adjustments-btn--active" : ""}`}
           onClick={onAddPath}
           disabled={!canEditPath}
-          title={pathAddMode ? "Save path changes" : "Add anchor points to the selected path"}
         >
           {pathAddMode ? "Save Path" : "Add Path"}
         </button>
@@ -142,13 +141,6 @@ export default function SizeProperties({
           className={`shape-adjustments-btn ${pathEditMode ? "shape-adjustments-btn--active" : ""}`}
           onClick={onTogglePathEdit}
           disabled={!canEditPath}
-          title={
-            pathEditMode
-              ? "Save path changes"
-              : selectedShape?.type === "path"
-                ? "Edit path anchor points"
-                : "Convert to path and edit anchor points"
-          }
         >
           {pathEditMode ? "Save Path" : "Edit Path"}
         </button>
@@ -156,7 +148,6 @@ export default function SizeProperties({
           type="button"
           className="shape-adjustments-btn shape-adjustments-btn--disabled"
           disabled
-          title="Delete path is not available in this editor yet"
         >
           Delete Path
         </button>
