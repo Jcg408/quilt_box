@@ -23,13 +23,13 @@ function LandingPage() {
     setHasVisitedEditor(user?.metadata?.welcome_banner === true);
   }, [user]);
 
-  const markEditorVisited = async () => {
+  const markEditorVisited = () => {
     if (!user || hasVisitedEditor) {
       return;
     }
 
-    await updateCurrentUser({ metadata: { welcome_banner: true } });
-    await refreshCurrentUser();
+    updateCurrentUser({ metadata: { welcome_banner: true } });
+    refreshCurrentUser();
   };
 
   useEffect(() => {
@@ -40,12 +40,6 @@ function LandingPage() {
     };
   }, [user, hasVisitedEditor]);
 
-  const currentDate = new Date().toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  });
-
   const handleOpenAuthDialog = (mode) => {
     setAuthMode(mode);
     setIsAuthDialogOpen(true);
@@ -53,21 +47,21 @@ function LandingPage() {
 
   const features = [
     {
-      title: "Design with Shapes",
+      title: "Design Quilt Blocks and Quilts",
       description:
-        "Create stunning quilt patterns using various geometric shapes. Customize sizes and colors to bring your vision to life.",
-      icon: <img src={geometricIcon} alt="Design with Shapes" className="landing-icon" />,
+        "Create stunning quilt patterns using various geometric shapes, colors and fabric fills. Import blocks, add color and fabric, select binding in the quilt design canvas to start a new quilt design.",
+      icon: <img src={geometricIcon} alt="Design Quilts and Blocks" className="landing-icon" />,
     },
     {
       title: "Save & Manage Projects",
       description:
-        "Save your quilt ideas, edit them anytime, and organize your creative library. Import templates and images of fabric stashes.",
+        "Save and edit your quilt blocks and quilt designs. View them in their galleries and download them for your use. The library holds links to fabric swatches, reference material, fabric calculator and more.",
       icon: <img src={saveFileIcon} alt="Save Project" className="landing-icon" />,
     },
     {
-      title: "Intuitive Drag & Drop",
+      title: "Intuitive Canvas Actions",
       description:
-        "Easily arrange your quilt blocks with drag-and-drop functionality. Position shapes, lines, and elements exactly where you want them with precision and ease.",
+        "Easily arrange your quilt shapes and blocks with drag-and-drop functionality. Modify your shapes by transforming, resizing, and path editing tools.",
       icon: <img src={dragDropIcon} alt="Drag and Drop" className="landing-icon" />,
     },
   ];
@@ -215,13 +209,13 @@ function LandingPage() {
       />
 
       <section
-        className="flex min-h-[85vh] flex-col justify-between rounded-2xl text-center text-white mx-4 mb-4 bg-cover px-4 pb-6 w-full sm:pb-8 md:min-h-screen md:px-8"
+        className="relative flex min-h-[85vh] flex-col justify-between rounded-2xl text-center text-white mx-4 mb-4 bg-cover px-4 pb-6 w-full sm:pb-8 md:min-h-screen md:px-8"
         style={{ backgroundImage: `url(${backgroundQuilt})` }}
       >
-        <div className="absolute inset-0 bg-slate-950/10"></div>
+        <div className="pointer-events-none absolute inset-0 bg-slate-950/10" />
 
         <div className="relative z-10 mx-auto flex w-full max-w-3xl flex-col items-start">
-          <h1 className="self-center mt-1 sm:mt-7 py-4 text-xl sm:text-4xl md:text-5xl font-bold tracking-tight text-title-blue text-shadow-sm">
+          <h1 className="self-center mt-1 sm:mt-8 py-4 text-xl sm:text-5xl md:text-5xl font-semibold text-title-blue text-shadow-sm">
             Design Your Dream Quilt
           </h1>
           <h3 className="self-center mb-6 max-w-3xl text-center text-lg sm:text-2xl md:text-3xl tracking-tight text-title-blue font-semibold  text-shadow-sm">
@@ -229,29 +223,43 @@ function LandingPage() {
           </h3>
         </div>
 
-        {user && !hasVisitedEditor && (
-          <div className="mx-auto mt-6 flex w-full max-w-3xl flex-col items-start px-4 text-left sm:px-0">
-            <div className="text-3xl italic tracking-tight text-title-blue font-semibold sm:text-4xl">
-              Welcome!
-            </div>
+        <div className="mx-25 mt-6 flex w-full max-w-3xl flex-col items-start px-4 text-left sm:px-0">
+          <div className="mb-10 text-title-blue font-semibold">
+            <h1 className="mb-2 text-2xl italic sm:text-4xl">Welcome!</h1>
+            <p className="mb-2 text-sm sm:text-xl">
+              This quilt design space is currently in demo mode. <br />
+              It is a work in progress and a labor of love! <br />
+              Feedback is welcome and encouraged. 
+            </p>
+
             <button
               type="button"
-              className="mt-6 rounded-2xl z-20 px-5 py-3 text-base font-bold bg-get-started text-white transition hover:bg-hover-blue md:text-lg"
-              onClick={async () => {
-                await markEditorVisited();
+              className="rounded-xl border bg-[#126187] px-4 py-2 text-md font-semibold text-white transition hover:bg-theme-blue hover:text-white"
+              onClick={() => navigate("/demo-quiltbox")}
+            >
+              Share Demo Feedback
+            </button>
+          </div>
+
+          {user && !hasVisitedEditor && (
+            <button
+              type="button"
+              className="z-20 mt-6 rounded-2xl bg-get-started px-5 py-3 text-base font-bold text-white transition hover:bg-hover-blue md:text-lg"
+              onClick={() => {
+                markEditorVisited();
                 navigate("/block-editor");
               }}
               aria-label="Get started by creating a block design"
             >
-              Get started by creating a block design
+              Try out the block design canvas and create your first block.
             </button>
-          </div>
-        )}
+          )}
+        </div>
 
         <div className="self-start sm:mt-4 md:mt-10 w-full max-w-xl px-4 sm:px-10 sm:ml-10 md:px-10 text-left text-sm sm:text-md md:text-lg italic font-semibold text-theme-blue">
           <p>
             “QuiltBox makes it easy to create customized quilt blocks and quilt designs. I can keep
-            track of all of my quilting projects and reference materials.
+            track of all of my quilting projects and reference materials.”
           </p>
           <div className="mt-4 text-sm font-semibold text-theme-blue">— Grace, Cozy Quilting</div>
         </div>
@@ -280,7 +288,9 @@ function LandingPage() {
 
       <footer className="bg-slate-950 text-white">
         <div className="mx-auto flex max-w-300 flex-col gap-2 px-4 py-6 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <p className="text-xs sm:text-sm">© {new Date().getFullYear()} QuiltBox. All rights reserved.</p>
+          <p className="text-xs sm:text-sm">
+            © {new Date().getFullYear()} QuiltBox. All rights reserved.
+          </p>
           <div className="flex flex-end gap-3 text-xs sm:text-sm">
             <Link to="/privacy">Privacy Policy</Link>
             <Link to="/terms">Terms of Service</Link>

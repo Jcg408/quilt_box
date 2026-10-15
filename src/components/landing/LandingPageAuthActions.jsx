@@ -13,6 +13,12 @@ function LandingPageAuthActions({ onOpenAuthDialog }) {
   if (user) {
     return (
       <>
+       <button
+          className="rounded-xl border bg-[#126187] mx-2  px-4 py-2 text-md font-semibold text-white transition hover:bg-theme-blue hover:text-white"
+          onClick={() => navigate("/demo-quiltbox")}
+        >
+          Share Feedback
+        </button>
         <button
           className="rounded-xl border-2 border-theme-blue/40 sm:border-theme-blue/60 bg-transparent px-4 py-2 mx-2 text-sm font-semibold text-theme-blue transition hover:bg-theme-blue hover:text-white"
           onClick={handleLogout}
