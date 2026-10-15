@@ -58,22 +58,30 @@ Rails.application.configure do
   # config.action_mailer.raise_delivery_errors = false
 
   # Set host to be used by links generated in mailer templates and Active Storage URLs.
-  default_url_host = ENV.fetch("DEFAULT_URL_HOST", "quilt-box.onrender.com")
-  default_url_protocol = ENV.fetch("DEFAULT_URL_PROTOCOL", "https")
+  default_url_host = ENV.fetch("DEFAULT_URL_HOST", "www.quiltbox.space")
+  default_url_protocol = ENV.fetch("DEFAULT_URL_PROTOCOL", "http")
   config.action_mailer.default_url_options = {
     host: default_url_host,
     protocol: default_url_protocol,
   }
   Rails.application.routes.default_url_options = config.action_mailer.default_url_options
 
-  # Specify outgoing SMTP server. Remember to add smtp/* credentials via bin/rails credentials:edit.
-  # config.action_mailer.smtp_settings = {
-  #   user_name: Rails.application.credentials.dig(:smtp, :user_name),
-  #   password: Rails.application.credentials.dig(:smtp, :password),
-  #   address: "smtp.example.com",
-  #   port: 587,
-  #   authentication: :plain
-  # }
+  config.action_mailer.delivery_method = :smtp
+  config.action_mailer.default_options = {
+    from: "#{ENV.fetch("MAILER_DEFAULT_FROM_NAME", "QuiltBox")} <#{ENV.fetch("MAILER_FROM_ADDRESS", "info@quiltbox.space")}>",
+    reply_to: ENV.fetch("MAILER_REPLY_TO_ADDRESS", ENV.fetch("MAILER_FROM_ADDRESS", "info@quiltbox.space"))
+  }
+  config.action_mailer.smtp_settings = {
+    address: ENV.fetch("SMTP_ADDRESS", "mail.spacemail.com"),
+    port: ENV.fetch("SMTP_PORT", 465).to_i,
+    domain: ENV.fetch("MAILER_DOMAIN", default_url_host),
+    user_name: ENV.fetch("SMTP_USERNAME", "info@quiltbox.space"),
+    password: ENV.fetch("SMTP_PASSWORD", ""),
+    authentication: ENV.fetch("SMTP_AUTHENTICATION", "login").to_sym,
+    ssl: ENV.fetch("SMTP_SSL", "true") == "true",
+    enable_starttls_auto: ENV.fetch("SMTP_ENABLE_STARTTLS_AUTO", "false") == "true",
+    openssl_verify_mode: ENV.fetch("SMTP_OPENSSL_VERIFY_MODE", "none"),
+  }
 
   # Enable locale fallbacks for I18n (makes lookups for any locale fall back to
   # the I18n.default_locale when a translation cannot be found).

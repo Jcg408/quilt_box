@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html>
+  <body style="font-family: Arial, sans-serif; color: #1f2937; line-height: 1.6;">
+    <h2 style="margin-bottom: 16px;">QuiltBox Demo Feedback</h2>
+
+    <p>Hello QuiltBox team,</p>
+
+    <p>I would like to share feedback from my demo experience.</p>
+
+    <ul style="padding-left: 20px; margin: 16px 0;">
+      <li><strong>Name:</strong> <%= @feedback["name"].presence || "Not provided" %></li>
+      <li><strong>Email:</strong> <%= @feedback["email"].presence || "Not provided" %></li>
+      <li><strong>Quilting experience:</strong> <%= @feedback["quilting_experience"].presence || "Not provided" %></li>
+      <li><strong>What stood out most:</strong> <%= @feedback["favorite_feature"].presence || "Not provided" %></li>
+      <li><strong>What felt confusing or frustrating:</strong> <%= @feedback["pain_point"].presence || "Not provided" %></li>
+      <li><strong>Most valuable features:</strong> <%= @feedback["most_valuable_features"].present? ? Array(@feedback["most_valuable_features"]).join(", ") : "Not provided" %></li>
+      <li><strong>Interest in paying for a plan:</strong> <%= @feedback["price_interest"].presence || "Not provided" %></li>
+    </ul>
+
+    <p>Thanks for the opportunity to test QuiltBox.</p>
+  </body>
+</html>

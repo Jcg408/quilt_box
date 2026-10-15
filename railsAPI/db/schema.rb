@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_09_30_000000) do
+ActiveRecord::Schema[8.1].define(version: 2026_10_15_140000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -58,6 +58,24 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_30_000000) do
     t.index ["project_id"], name: "index_block_designs_on_project_id"
     t.index ["template_id"], name: "index_block_designs_on_template_id"
     t.index ["user_id"], name: "index_block_designs_on_user_id"
+  end
+
+  create_table "feedback_messages", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "company_name"
+    t.datetime "created_at", null: false
+    t.string "email"
+    t.text "favorite_feature"
+    t.string "ip_address"
+    t.string "mail_status", default: "pending", null: false
+    t.jsonb "most_valuable_features", default: [], null: false
+    t.string "name"
+    t.text "pain_point"
+    t.string "price_interest"
+    t.string "quilting_experience"
+    t.datetime "updated_at", null: false
+    t.index ["created_at"], name: "index_feedback_messages_on_created_at"
+    t.index ["email"], name: "index_feedback_messages_on_email"
+    t.index ["mail_status"], name: "index_feedback_messages_on_mail_status"
   end
 
   create_table "folders", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|

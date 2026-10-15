@@ -26,7 +26,8 @@ Rails.application.routes.draw do
 
       resources :folders, only: [:index, :show, :create, :update, :destroy]
       resources :items, only: [:index, :show, :create, :update, :destroy]
-      
+      resources :feedback_messages, only: [:create]
+
     end
   end
 
