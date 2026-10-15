@@ -181,7 +181,7 @@ function LandingPage() {
                         </li>
                         <li>
                           <Link
-                            to="/library/how-to"
+                            to="/library/design-guides"
                             className="block rounded-xl px-3 py-2 text-sm font-medium transition hover:bg-slate-100"
                             onClick={() => setIsMenuOpen(false)}
                           >
