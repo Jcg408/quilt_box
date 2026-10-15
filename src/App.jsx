@@ -12,6 +12,7 @@ import CustomizeShapesGuide from "./components/landing/library/CustomizeShapesGu
 import DraggingFabricGuide from "./components/landing/library/DraggingFabricGuide.jsx";
 import KeyboardShortcuts from "./components/landing/library/KeyboardShortcuts.jsx";
 import ResetPasswordPage from "./components/landing/ResetPasswordPage";
+import DemoFeedbackForm from "./components/landing/DemoFeedbackForm.jsx";
 import BlockEditor from "./components/block-editor/BlockEditor";
 import QuiltEditor from "./components/quilt-editor/QuiltEditor";
 import { PrivacyPolicy, ServiceTerms } from "./components/policy/PolicyViewer";
@@ -24,6 +25,7 @@ function App() {
         <Routes>
           <Route path="/" element={<LandingPage />} />
           <Route path="/reset-password" element={<ResetPasswordPage />} />
+          <Route path="/demo-quiltbox" element={<DemoFeedbackForm />} />
           <Route path="/block-designs" element={<BlockDesignsPage />} />
           <Route path="/quilt-designs" element={<QuiltDesignsPage />} />
           <Route path="/library/fabric-swatches" element={<FabricSwatches />} />
