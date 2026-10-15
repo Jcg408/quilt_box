@@ -29,6 +29,24 @@ npm install
 npm run dev
 ```
 
+### Environment variables
+
+Use a local `.env` file for frontend settings and a Rails `.env` file for backend mailer settings. A template is available at [.env.example](.env.example).
+
+Required production mailer settings for the feedback form:
+
+- `MAILER_FROM_ADDRESS`
+- `MAILER_REPLY_TO_ADDRESS`
+- `MAILER_TO_ADDRESS`
+- `SMTP_ADDRESS`
+- `SMTP_PORT`
+- `SMTP_USERNAME`
+- `SMTP_PASSWORD`
+- `SMTP_AUTHENTICATION`
+- `SMTP_ENABLE_STARTTLS_AUTO`
+- `DEFAULT_URL_HOST`
+- `DEFAULT_URL_PROTOCOL`
+
 The production app is deployed at:
 
 https://quiltbox.space

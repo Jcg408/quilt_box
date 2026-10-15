@@ -1,0 +1,13 @@
+Hello QuiltBox team,
+
+I would like to share feedback from my demo experience.
+
+Name: <%= @feedback["name"].presence || "Not provided" %>
+Email: <%= @feedback["email"].presence || "Not provided" %>
+Quilting experience: <%= @feedback["quilting_experience"].presence || "Not provided" %>
+What stood out most: <%= @feedback["favorite_feature"].presence || "Not provided" %>
+What felt confusing or frustrating: <%= @feedback["pain_point"].presence || "Not provided" %>
+Most valuable features: <%= @feedback["most_valuable_features"].present? ? Array(@feedback["most_valuable_features"]).join(", ") : "Not provided" %>
+Interest in paying for a plan: <%= @feedback["price_interest"].presence || "Not provided" %>
+
+Thanks for the opportunity to test QuiltBox.

@@ -1,4 +1,6 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
+
+import { fetchJson } from "../../api/apiClient.js";
 
 const featureOptions = [
   "Block design editor",
@@ -12,6 +14,7 @@ const featureOptions = [
 const defaultForm = {
   name: "",
   email: "",
+  companyName: "",
   quiltingExperience: "",
   favoriteFeature: "",
   painPoint: "",
@@ -22,26 +25,8 @@ const defaultForm = {
 function DemoFeedbackForm() {
   const [formData, setFormData] = useState(defaultForm);
   const [isSubmitted, setIsSubmitted] = useState(false);
-
-  const mailtoBody = useMemo(() => {
-    const sections = [
-      "Hello QuiltBox team,",
-      "",
-      "I would like to share feedback from my demo experience.",
-      "",
-      `Name: ${formData.name || "Not provided"}`,
-      `Email: ${formData.email || "Not provided"}`,
-      `Quilting experience: ${formData.quiltingExperience || "Not provided"}`,
-      `What stood out most: ${formData.favoriteFeature || "Not provided"}`,
-      `What felt confusing or frustrating: ${formData.painPoint || "Not provided"}`,
-      `Most valuable features: ${formData.mostValuableFeatures.length ? formData.mostValuableFeatures.join(", ") : "Not provided"}`,
-      `Interest in paying for a plan: ${formData.priceInterest || "Not provided"}`,
-      "",
-      "Thanks for the opportunity to test QuiltBox.",
-    ];
-
-    return encodeURIComponent(sections.join("\n"));
-  }, [formData]);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
 
   const handleChange = (event) => {
     const { name, value, type, checked } = event.target;
@@ -63,15 +48,33 @@ function DemoFeedbackForm() {
     }));
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
+    setSubmitError("");
+    setIsSubmitting(true);
 
-    const mailtoLink = `mailto:info@quiltbox.space?subject=${encodeURIComponent(
-      "QuiltBox Demo Feedback",
-    )}&body=${mailtoBody}`;
+    try {
+      await fetchJson("/feedback_messages", {
+        method: "POST",
+        body: JSON.stringify({
+          name: formData.name,
+          email: formData.email,
+          company_name: formData.companyName,
+          quilting_experience: formData.quiltingExperience,
+          favorite_feature: formData.favoriteFeature,
+          pain_point: formData.painPoint,
+          most_valuable_features: formData.mostValuableFeatures,
+          price_interest: formData.priceInterest,
+        }),
+      });
 
-    window.open(mailtoLink, "_self");
-    setIsSubmitted(true);
+      setIsSubmitted(true);
+      setFormData(defaultForm);
+    } catch (error) {
+      setSubmitError(error?.message || "Unable to send your feedback right now. Please try again later.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -89,6 +92,15 @@ function DemoFeedbackForm() {
 
         {!isSubmitted ? (
           <form onSubmit={handleSubmit} className="space-y-6">
+            <input
+              type="text"
+              name="companyName"
+              value={formData.companyName}
+              onChange={handleChange}
+              autoComplete="off"
+              tabIndex={-1}
+              className="hidden"
+            />
             <div className="grid gap-5 md:grid-cols-2">
               <label className="block text-sm font-medium text-slate-700">
                 Name (optional)
@@ -199,18 +211,20 @@ function DemoFeedbackForm() {
               </select>
             </label>
 
+            {submitError ? (
+              <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+                {submitError}
+              </div>
+            ) : null}
+
             <div className="flex flex-col gap-3 border-t border-slate-200 pt-6 sm:flex-row sm:items-center sm:justify-between">
-              <a
-                href="mailto:info@quiltbox.space?subject=QuiltBox%20Demo%20Feedback"
-                className="text-sm font-medium text-theme-blue underline decoration-theme-blue underline-offset-4"
-              >
-                Send us an email
-              </a>
+              <p className="text-sm text-slate-500">We’ll send this to the QuiltBox team securely.</p>
               <button
                 type="submit"
-                className="rounded-xl bg-theme-blue px-5 py-3 text-base font-semibold text-white transition hover:bg-[#0f5e8d]"
+                disabled={isSubmitting}
+                className="rounded-xl bg-theme-blue px-5 py-3 text-base font-semibold text-white transition hover:bg-[#0f5e8d] disabled:cursor-not-allowed disabled:opacity-70"
               >
-                Send feedback
+                {isSubmitting ? "Sending..." : "Send feedback"}
               </button>
             </div>
           </form>
