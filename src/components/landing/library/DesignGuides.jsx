@@ -5,18 +5,25 @@ const tutorialTopics = [
   {
     title: "Customize Shapes",
     description: "Change a basic shape into a custom pattern piece you can resize and refine.",
-    path: "/library/how-to/customize-shapes",
+    path: "/library/design-guides/customize-shapes",
   },
   {
     title: "Dragging Fabric Image",
     description: "Move fabric images into place with precision while building your block.",
-    path: "/library/how-to/dragging-fabric-image",
+    path: "/library/design-guides/dragging-fabric-image",
   },
   {
     title: "Keyboard Shortcuts",
     description:
       "Quick reference for the essential editor shortcuts used while designing a quilt block.",
     path: "/library/keyboard-shortcuts",
+  },
+  {
+    title: "Quilt Sizes & Dimensions",
+    description:
+      "List of standard quilt sizes and dimensions for designing a quilt.",
+    path: "/library/quilt-dimension"
+
   },
 ];
 
@@ -27,7 +34,7 @@ function DesignGuides() {
         <DesignGuidesToolbar />
 
         <section className="rounded-[28px] bg-white p-8 shadow-2xl shadow-slate-200/60">
-          <h2 className="mb-1 text-2xl font-semibold text-theme-blue">How To ...</h2>
+          <h2 className="mb-1 text-2xl font-semibold text-theme-blue">Design Guides</h2>
           <p className="mb-6 max-w-3xl text-sm leading-6 text-slate-700">
             Browse the available guides and tips in this section. Each topic has its own guide page.
           </p>

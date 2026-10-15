@@ -58,7 +58,7 @@ export default function CustomHint() {
             <p className="text-slate-600 leading-relaxed mb-2">
               For customization tips visit:
               <Link
-                to="/library/how-to"
+                to="/library/design-guides"
                 className="inline-block text-theme-blue font-semibold hover:text-hover-blue underline"
               >
                 How to create a custom shape

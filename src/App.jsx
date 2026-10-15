@@ -7,10 +7,11 @@ import BlockDesignsPage from "./components/landing/BlockDesignsPage";
 import QuiltDesignsPage from "./components/landing/QuiltDesignsPage";
 import FabricSwatches from "./components/landing/library/FabricSwatches.jsx";
 import ReferenceMaterials from "./components/landing/library/ReferenceMaterials.jsx";
-import HowTo from "./components/landing/library/DesignGuides.jsx";
+import DesignGuides from "./components/landing/library/DesignGuides.jsx";
 import CustomizeShapesGuide from "./components/landing/library/CustomizeShapesGuide.jsx";
 import DraggingFabricGuide from "./components/landing/library/DraggingFabricGuide.jsx";
 import KeyboardShortcuts from "./components/landing/library/KeyboardShortcuts.jsx";
+import QuiltDimensionGuide from "./components/landing/library/QuiltDimensionGuide.jsx";
 import ResetPasswordPage from "./components/landing/ResetPasswordPage";
 import DemoFeedbackForm from "./components/landing/DemoFeedbackForm.jsx";
 import BlockEditor from "./components/block-editor/BlockEditor";
@@ -30,10 +31,11 @@ function App() {
           <Route path="/quilt-designs" element={<QuiltDesignsPage />} />
           <Route path="/library/fabric-swatches" element={<FabricSwatches />} />
           <Route path="/references" element={<ReferenceMaterials />} />
-          <Route path="/library/how-to" element={<HowTo />} />
-          <Route path="/library/how-to/customize-shapes" element={<CustomizeShapesGuide />} />
-          <Route path="/library/how-to/dragging-fabric-image" element={<DraggingFabricGuide />} />
+          <Route path="/library/design-guides" element={<DesignGuides />} />
+          <Route path="/library/design-guides/customize-shapes" element={<CustomizeShapesGuide />} />
+          <Route path="/library/design-guides/dragging-fabric-image" element={<DraggingFabricGuide />} />
           <Route path="/library/keyboard-shortcuts" element={<KeyboardShortcuts />} />
+          <Route path="/library/quilt-dimension" element={<QuiltDimensionGuide />} />
           <Route path="/block-editor" element={<BlockEditor />} />
           <Route path="/block-editor/:designId" element={<BlockEditor />} />
           <Route path="/quilt-editor" element={<QuiltEditor />} />
