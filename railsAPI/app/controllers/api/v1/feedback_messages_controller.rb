@@ -1,9 +1,33 @@
 module Api
   module V1
-    class FeedbackMessagesController  e
+    class FeedbackMessagesController  < Api::BaseController
+      before_action :enforce_rate_limit, only: :create
+
+      RATE_LIMIT_WINDOW = 1.hour
+      MAX_FEEDBACK_REQUESTS = 5
+      RATE_LIMIT_STORE = ActiveSupport::Cache::MemoryStore.new
+
+      def create
+        serialized_payload = FeedbackMessageSerializer.new(feedback_params).serialize
+
+        if serialized_payload[:company_name].present?
+          render json: { error: "Invalid submission" }, status: :unprocessable_entity
+          return
+        end
+
+        feedback_message = FeedbackMessage.new(serialized_payload.merge(ip_address: client_ip))
+
+        if feedback_message.save
+          send_email_safely(feedback_message)
+          render json: { message: "Thanks for your feedback!", id: feedback_message.id }, status: :created
+        else
+          render json: { errors: feedback_message.errors }, status: :unprocessable_entity
+        end
+      rescue StandardError => e
         Rails.logger.error("[Feedback] Controller crash: #{e.class}: #{e.message}")
         render json: { error: "Unable to send feedback right now. Try again later." }, status: :unprocessable_entity
       end
+
 
       private
 
