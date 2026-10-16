@@ -38,6 +38,26 @@ RSpec.describe 'Api::V1::FeedbackMessages', type: :request do
     expect(email.text_part.body.decoded).to include('Jane Quiltmaker')
   end
 
+  it 'gracefully falls back when the cache backend is unavailable' do
+    broken_store = Object.new
+    def broken_store.read(_key)
+      raise ActiveRecord::StatementInvalid, 'PG::UndefinedTable: relation "solid_cache_entries" does not exist'
+    end
+
+    def broken_store.write(_key, _value, **_options)
+      raise ActiveRecord::StatementInvalid, 'PG::UndefinedTable: relation "solid_cache_entries" does not exist'
+    end
+
+    allow_any_instance_of(Api::V1::FeedbackMessagesController).to receive(:rate_limit_store).and_return(broken_store)
+
+    expect do
+      post '/api/v1/feedback_messages', params: valid_payload, as: :json, headers: { 'X-CSRF-Token' => csrf_token, 'X-Forwarded-For' => request_ip }
+    end.not_to raise_error
+
+    expect(response).to have_http_status(:created)
+    expect(FeedbackMessage.count).to eq(1)
+  end
+
   it 'rejects invalid email addresses' do
     post '/api/v1/feedback_messages', params: valid_payload.merge(email: 'not-an-email'), as: :json, headers: { 'X-CSRF-Token' => csrf_token, 'X-Forwarded-For' => request_ip }
 

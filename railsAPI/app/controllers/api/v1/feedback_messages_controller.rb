@@ -65,7 +65,7 @@ module Api
 
       def enforce_rate_limit
         key = "feedback_message_rate_limit:#{client_ip}"
-        current_count = rate_limit_store.read(key).to_i
+        current_count = safe_rate_limit_read(key)
 
         if current_count >= MAX_FEEDBACK_REQUESTS_PER_WINDOW
           Rails.logger.warn("[FeedbackMailer] rate limit exceeded for #{client_ip}")
@@ -73,21 +73,39 @@ module Api
           return
         end
 
-        rate_limit_store.write(key, current_count + 1, expires_in: RATE_LIMIT_WINDOW)
+        safe_rate_limit_write(key, current_count + 1)
       end
 
       class << self
         def rate_limit_store
-          @rate_limit_store ||= if Rails.cache.is_a?(ActiveSupport::Cache::NullStore)
-                                  ActiveSupport::Cache::MemoryStore.new
-                                else
-                                  Rails.cache
-                                end
+          @rate_limit_store ||= begin
+            if Rails.cache.is_a?(ActiveSupport::Cache::NullStore)
+              ActiveSupport::Cache::MemoryStore.new
+            else
+              Rails.cache
+            end
+          rescue StandardError => e
+            Rails.logger.warn("[FeedbackMailer] cache backend unavailable, using in-memory fallback: #{e.class}: #{e.message}")
+            ActiveSupport::Cache::MemoryStore.new
+          end
         end
       end
 
       def rate_limit_store
         self.class.rate_limit_store
+      end
+
+      def safe_rate_limit_read(key)
+        rate_limit_store.read(key).to_i
+      rescue StandardError => e
+        Rails.logger.warn("[FeedbackMailer] cache read failed for #{key}: #{e.class}: #{e.message}")
+        0
+      end
+
+      def safe_rate_limit_write(key, value)
+        rate_limit_store.write(key, value, expires_in: RATE_LIMIT_WINDOW)
+      rescue StandardError => e
+        Rails.logger.warn("[FeedbackMailer] cache write failed for #{key}: #{e.class}: #{e.message}")
       end
 
       def client_ip
