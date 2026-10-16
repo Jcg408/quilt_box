@@ -55,5 +55,21 @@ You are an expert full-stack developer assisting on a **Ruby on Rails API** and 
 
 ## 7. Native Browser Dialog Prohibition (Modals & UI Only)
 * **STRICT RULE:** **DO NOT** use native browser `window` methods for user interaction under any circumstances. This includes `window.confirm()`, `window.alert()`, and `window.prompt()`.
-* **MANDATORY ALTERNATIVE:** If a user action requires confirmation, an alert, or text input, you **MUST** implement or utilize a custom React component, Tailwind-styled modal, inline form, or dropdown/select element designed specifically for that purpose. 
+* **MANDATORY ALTERNATIVE:** If a user action requires confirmation, an alert, or text input, you **MUST** implement or utilize a custom React component, Tailwind-styled modal, inline form, or dropdown/select element designed specifically for that purpose.
+
+---
+
+## 8. Ruby on Rails Backend Separation of Concerns
+* **STRICT RULE:** For all Rails models and controllers, enforce a clean separation of concerns.
+* **MODELS:** Models **MUST** handle database/data behavior only — validation, relationships, persistence logic, and data rules.
+* **CONTROLLERS:** Controllers **MUST** handle request/response flow only — routing, params, auth checks, calling models, and returning results.
+* **PROHIBITED:** Do not put serialization, API response shaping, or data normalization logic in models or controllers.
+* **SERIALIZERS:** Use `app/serializers` for all serialization and normalization logic. Any new serializer should be created in that folder and used by controllers when returning structured JSON.
+* **RESPONSE CONTRACTS:** Keep models focused on business/data rules; keep controllers focused on orchestration; keep serialization in serializers to avoid cross-layer responsibilities.
+
+### Rails-specific do/don't examples
+* **DO:** `User` model validates email and saves the record; `UsersController` calls `User.create!` and returns `UserSerializer.new(user).serializable_hash`.
+* **DON'T:** `User` model formatting a response payload, or `UsersController` doing `user.attributes.slice(...)` and custom normalization logic directly in the controller.
+* **DO:** Keep request data shaping and JSON contract logic in `app/serializers`.
+* **DON'T:** Put API response munging, serialization, or payload normalization inside models or controller actions.
 

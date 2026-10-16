@@ -27,6 +27,9 @@ function BlockDesignList() {
           <button type="button" className="btn-nav-blue" onClick={() => navigate("/block-editor")}>
             Block Design Canvas
           </button>
+           <button type="button" className="btn-nav-blue" onClick={() => navigate("/quilt-editor")}>
+            Quilt Design Canvas
+          </button>
         </div>
       </div>
 
