@@ -17,6 +17,7 @@ module RailsApi
       same_site: Rails.env.production? ? :none : :lax,
       secure: Rails.env.production?,
       httponly: true
+
     config.action_dispatch.cookies_same_site_protection = :none
     config.middleware.use ActionDispatch::Cookies
 
