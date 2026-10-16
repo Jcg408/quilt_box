@@ -3,8 +3,8 @@ import { SpeedInsights } from "@vercel/speed-insights/react";
 import "./App.css";
 import { AuthProvider } from "./contexts/AuthContext.jsx";
 import LandingPage from "./components/landing/LandingPage";
-import BlockDesignsPage from "./components/landing/BlockDesignsPage";
-import QuiltDesignsPage from "./components/landing/QuiltDesignsPage";
+import BlockDesignList from "./components/landing/BlockDesignList.jsx";
+import QuiltDesignList from "./components/landing/QuiltDesignList.jsx";
 import FabricSwatches from "./components/landing/library/FabricSwatches.jsx";
 import ReferenceMaterials from "./components/landing/library/ReferenceMaterials.jsx";
 import DesignGuides from "./components/landing/library/DesignGuides.jsx";
@@ -27,8 +27,6 @@ function App() {
           <Route path="/" element={<LandingPage />} />
           <Route path="/reset-password" element={<ResetPasswordPage />} />
           <Route path="/demo-quiltbox" element={<DemoFeedbackForm />} />
-          <Route path="/block-designs" element={<BlockDesignsPage />} />
-          <Route path="/quilt-designs" element={<QuiltDesignsPage />} />
           <Route path="/library/fabric-swatches" element={<FabricSwatches />} />
           <Route path="/references" element={<ReferenceMaterials />} />
           <Route path="/library/design-guides" element={<DesignGuides />} />
@@ -38,6 +36,8 @@ function App() {
           <Route path="/library/quilt-dimension" element={<QuiltDimensionGuide />} />
           <Route path="/block-editor" element={<BlockEditor />} />
           <Route path="/block-editor/:designId" element={<BlockEditor />} />
+          <Route path="/block-designs" element={<BlockDesignList />} />
+          <Route path="/quilt-designs" element={<QuiltDesignList />} />
           <Route path="/quilt-editor" element={<QuiltEditor />} />
           <Route path="/quilt-editor/:designId" element={<QuiltEditor />} />
           <Route path="/privacy" element={<PrivacyPolicy />} />
