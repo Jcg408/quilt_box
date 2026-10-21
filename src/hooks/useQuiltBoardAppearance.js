@@ -43,7 +43,7 @@ const normalizeFillType = (value, fallback = "color") => {
   }
 
   const normalizedValue = value.trim().toLowerCase();
-  return normalizedValue === "fabric" || normalizedValue === "color" ? normalizedValue : fallback;
+  return normalizedValue === "image" || normalizedValue === "color" ? normalizedValue : fallback;
 };
 
 export function useQuiltBoardAppearance(initialAppearance = {}) {
