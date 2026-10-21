@@ -10,7 +10,7 @@ const normalizeFillType = (value, fallback = "color") => {
   }
 
   const normalized = value.trim().toLowerCase();
-  return normalized === "fabric" || normalized === "color" ? normalized : fallback;
+  return normalized === "image" || normalized === "color" ? normalized : fallback;
 };
 
 const normalizeAppearanceValue = (value, fallback) => {
@@ -312,7 +312,7 @@ export default function QuiltPropertiesPanel({
               className="board-control-placement"
             >
               <option value="color">Color</option>
-              <option value="fabric">Fabric</option>
+              <option value="image">Fabric</option>
             </select>
           </label>
           {normalizedBindingFillType === "color" ? (

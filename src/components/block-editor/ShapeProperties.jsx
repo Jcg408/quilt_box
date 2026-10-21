@@ -19,7 +19,7 @@ function ShapeProperties(props) {
     setActiveFillType(selectedShape?.fillType ?? "color");
   }, [selectedShape?.fillType]);
 
-  const showStrokeProperties = activeFillType !== "image" && activeFillType !== "fabric";
+  const showStrokeProperties = activeFillType !== "image";
 
   const categories = [
     { id: "fills", label: "Shape fills" },

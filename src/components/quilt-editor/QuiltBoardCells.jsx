@@ -20,7 +20,7 @@ export default function QuiltBoardCells({
           const y = boardY + rowIndex * renderedCellPixelSize;
           const key = `cell-${rowIndex}-${colIndex}`;
 
-          if (cell.fillType === "fabric" && cell.fillImageUrl) {
+          if (cell.fillType === "image" && cell.fillImageUrl) {
             const image = imageCache[cell.fillImageUrl];
             const patternProps = image
               ? getFabricPatternProps({

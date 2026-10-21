@@ -56,13 +56,13 @@ export default function QuiltBoard({
 
     cells.forEach((row) => {
       row.forEach((cell) => {
-        if (cell?.fillType === "fabric" && cell.fillImageUrl) {
+        if (cell?.fillType === "image" && cell.fillImageUrl) {
           urls.add(cell.fillImageUrl);
         }
       });
     });
 
-    if (normalizedBindingFillType === "fabric" && bindingFillValue?.url) {
+    if (normalizedBindingFillType === "image" && bindingFillValue?.url) {
       urls.add(bindingFillValue.url);
     }
 
@@ -95,7 +95,7 @@ export default function QuiltBoard({
     : "ffffff");
 
   const renderedBindingPatternUrl =
-    normalizedBindingFillType === "fabric" ? bindingFillValue?.url : undefined;
+    normalizedBindingFillType === "image" ? bindingFillValue?.url : undefined;
 
   const renderedBindingPatternImage =
     renderedBindingPatternUrl && imageCache ? imageCache[renderedBindingPatternUrl] : undefined;

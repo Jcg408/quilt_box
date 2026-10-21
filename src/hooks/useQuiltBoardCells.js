@@ -24,7 +24,7 @@ export function useQuiltBoardCells(
         type: "fill",
         fillType,
         fill: fillType === "color" ? value.color : undefined,
-        fillImageUrl: fillType === "fabric" ? value.url : undefined,
+        fillImageUrl: fillType === "image" ? value.url : undefined,
       };
       cells[row] = rowCells;
 
@@ -96,7 +96,7 @@ export function useQuiltBoardCells(
             type: "fill",
             fillType,
             fill: fillType === "color" ? value.color : undefined,
-            fillImageUrl: fillType === "fabric" ? value.url : undefined,
+            fillImageUrl: fillType === "image" ? value.url : undefined,
           };
         }
 
