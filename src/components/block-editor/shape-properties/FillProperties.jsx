@@ -37,7 +37,7 @@ export default function FillProperties({
     setPendingPatternRepeat(selectedShape.fillPatternRepeat || "repeat");
   }, [selectedShape, fillColor]);
 
-  const isImageFill = pendingFillType === "image" || pendingFillType === "fabric";
+  const isImageFill = pendingFillType === "image";
   const fillValue = pendingFillColor || "#a6b9ca";
 
   const handleApplyFill = () => {
@@ -62,7 +62,7 @@ export default function FillProperties({
 
   const handleClearFill = () => {
     const clearUpdate = {
-      fillType: pendingFillType === "image" || pendingFillType === "fabric" ? pendingFillType : "color",
+      fillType: pendingFillType === "image" ? pendingFillType : "color",
       fill: "transparent",
       fillImageUrl: null,
       stroke: "#0c4d70",
@@ -87,7 +87,7 @@ export default function FillProperties({
         <div className="flex mt-3 gap-4 sm:gap-6 justify-center">
           <button
             type="button"
-            className={`btn-fill-type ${pendingFillType !== "image" && pendingFillType !== "fabric" ? "active" : ""}`}
+            className={`btn-fill-type ${pendingFillType !== "image" ? "active" : ""}`}
             onClick={() => {
               const nextType = "color";
               setPendingFillType(nextType);
@@ -102,7 +102,7 @@ export default function FillProperties({
           <button
             type="button"
             className={`btn-fill-type ${
-              pendingFillType === "image" || pendingFillType === "fabric" ? "active" : ""
+              pendingFillType === "image" ? "active" : ""
             }`}
             onClick={() => {
               const nextType = "image";

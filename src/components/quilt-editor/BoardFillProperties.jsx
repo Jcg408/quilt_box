@@ -7,7 +7,7 @@ const normalizeFillType = (value, fallback = "color") => {
   }
 
   const normalized = value.trim().toLowerCase();
-  return normalized === "fabric" || normalized === "color" ? normalized : fallback;
+  return normalized === "image" || normalized === "color" ? normalized : fallback;
 };
 
 export default function BoardFillProperties({
@@ -69,8 +69,8 @@ export default function BoardFillProperties({
         </button>
         <button
           type="button"
-          className={`btn-fill-type ${normalizedCellFillType === "fabric" ? "active" : ""}`}
-          onClick={() => handleCellFillTypeChange("fabric")}
+          className={`btn-fill-type ${normalizedCellFillType === "image" ? "active" : ""}`}
+          onClick={() => handleCellFillTypeChange("image")}
         >
           Fabric Fill
         </button>
