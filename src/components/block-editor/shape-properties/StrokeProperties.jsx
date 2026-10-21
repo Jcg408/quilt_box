@@ -51,7 +51,7 @@ export default function StrokeProperties({
               min="0"
               max="5"
               step="0.5"
-              className="number-input number-input--small"
+              className="text-slate-900 border border-slate-300 rounded text-xs sm:text-sm"
             />
           </div>
         </div>

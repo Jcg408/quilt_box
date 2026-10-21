@@ -68,7 +68,6 @@ export default function HexColorField({
             color={resolvedColor}
             onChange={(color) => {
               handleColorChange(color);
-              setShowPicker?.(false);
             }}
           />
         </div>
