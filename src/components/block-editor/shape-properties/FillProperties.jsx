@@ -51,6 +51,7 @@ export default function FillProperties({
       fill: !isImageFill ? pendingFillColor : undefined,
       fillPatternRepeat: isImageFill ? pendingPatternRepeat : undefined,
       fillPatternOffset: isImageFill ? pendingPatternOffset : undefined,
+      stroke: isImageFill ? "transparent" : undefined
     };
 
     if (selectedIds?.length > 1) {
