@@ -91,8 +91,8 @@ export default function QuiltBoard({
     : "#ffffff");
 
   const renderedBindingFill = (bindingFillValue && typeof bindingFillValue === "object"
-    ? bindingFillValue.color || "ffffff"
-    : "ffffff");
+    ? bindingFillValue.color || "#ffffff"
+    : "#ffffff");
 
   const renderedBindingPatternUrl =
     normalizedBindingFillType === "image" ? bindingFillValue?.url : undefined;
