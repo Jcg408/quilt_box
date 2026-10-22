@@ -1,4 +1,5 @@
 import { Rect } from "react-konva";
+import { getFabricPatternProps} from "../../utils/fabricPatternUtils.js";
 
 export default function QuiltBoardBackground({
   boardX,
@@ -13,6 +14,12 @@ export default function QuiltBoardBackground({
   inchesToPixels,
   onBoardClick,
 }) {
+
+  const bindingPatternProps = renderedBindingPatternImage ? getFabricPatternProps({
+    image: renderedBindingPatternImage,
+    fillPatternRepeat: "repeat",
+  }) : {};
+
   const handleBoardClick = (event) => {
     const stage = event.target.getStage();
     if (!stage) return;
@@ -44,8 +51,9 @@ export default function QuiltBoardBackground({
     y: 0,
     width: boardWidth + bindingPixelSize * 2,
     height: bindingPixelSize,
-    fill: renderedBindingFill,
+    fill: renderedBindingPatternImage ? undefined : renderedBindingFill,
     listening: false,
+    ...bindingPatternProps
   };
 
   const leftBindingRectProps = {
@@ -53,8 +61,9 @@ export default function QuiltBoardBackground({
     y: bindingPixelSize,
     width: bindingPixelSize,
     height: boardHeight,
-    fill: renderedBindingFill,
+    fill: renderedBindingPatternImage ? undefined : renderedBindingFill,
     listening: false,
+    ...bindingPatternProps
   };
 
   const rightBindingRectProps = {
@@ -62,8 +71,9 @@ export default function QuiltBoardBackground({
     y: bindingPixelSize,
     width: bindingPixelSize,
     height: boardHeight,
-    fill: renderedBindingFill,
+    fill: renderedBindingPatternImage ? undefined : renderedBindingFill,
     listening: false,
+    ...bindingPatternProps
   };
 
   const bottomBindingRectProps = {
@@ -71,8 +81,9 @@ export default function QuiltBoardBackground({
     y: boardY + boardHeight,
     width: boardWidth + bindingPixelSize * 2,
     height: bindingPixelSize,
-    fill: renderedBindingFill,
+    fill: renderedBindingPatternImage ? undefined : renderedBindingFill,
     listening: false,
+    ...bindingPatternProps
   };
 
   return (
