@@ -241,9 +241,7 @@ export default function QuiltEditor() {
                 col: Math.max(1, placementCol) - 1,
                 blockDesignId: selectedBlockId,
               });
-              if (instanceId) {
-                selectBlockPlacement(instanceId);
-              }
+              deselectBlockPlacement();
             }}
             onRemoveBlockPlacement={() => {
               selectedBlockInstanceIds.forEach((instanceId) => {
