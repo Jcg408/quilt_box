@@ -66,7 +66,7 @@ function PropertiesPanel() {
         <div className="grid grid-cols-2 gap-2">
           <button
             type="button"
-            className="manage-shapes-action-btn manage-shapes-action-btn--primary"
+            className="btn-manage-shapes-action btn-manage-shapes-action--primary"
             onClick={onCopy}
             disabled={selectedCount === 0}
             title="Copy selected shape(s)"
@@ -75,7 +75,7 @@ function PropertiesPanel() {
           </button>
           <button
             type="button"
-            className="manage-shapes-action-btn manage-shapes-action-btn--primary"
+            className="btn-manage-shapes-action btn-manage-shapes-action--primary"
             onClick={onPaste}
             disabled={!canPaste}
             title="Paste copied shape(s)"
@@ -84,7 +84,7 @@ function PropertiesPanel() {
           </button>
           <button
             type="button"
-            className="manage-shapes-action-btn manage-shapes-action-btn--danger"
+            className="btn-manage-shapes-action btn-manage-shapes-action--danger"
             onClick={onDelete}
             disabled={selectedCount === 0}
             title="Delete selected shape(s)"
@@ -93,7 +93,7 @@ function PropertiesPanel() {
           </button>
           <button
             type="button"
-            className="manage-shapes-action-btn manage-shapes-action-btn--neutral"
+            className="btn-manage-shapes-action btn-manage-shapes-action--neutral"
             onClick={onUndo}
             disabled={!canUndo}
             title="Undo last action"
