@@ -158,7 +158,6 @@ export function createPathFromShape(shape) {
     scaleX: shape.scaleX,
     scaleY: shape.scaleY,
     locked: shape.locked || false,
-    aspectRatioLocked: shape.aspectRatioLocked || true,
   };
 }
 
