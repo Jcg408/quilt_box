@@ -91,28 +91,6 @@ export default function SizeProperties({
         </div>
       </div>
 
-      <div className="property-group">
-        <button
-          id="aspect-ratio-toggle"
-          type="button"
-          className={`btn-aspect-ratio ${selectedShape.aspectRatioLocked ? "locked" : "unlocked"}`}
-          onClick={() =>
-            onUpdateShape(selectedShape.id, {
-              aspectRatioLocked: !selectedShape.aspectRatioLocked,
-            })
-          }
-          title={
-            selectedShape.aspectRatioLocked
-              ? "Unlock to resize freely"
-              : "Lock to resize proportionally"
-          }
-        >
-          {selectedShape.aspectRatioLocked
-            ? "Aspect Ratio: Locked"
-            : "Aspect Ratio: Unlocked"}
-        </button>
-      </div>
-
       {hasRadius && (
         <div className="inline-flex items-center justify-between gap-2">
           <label className="whitespace-nowrap text-sm font-semibold text-theme-blue">Radius (in)</label>

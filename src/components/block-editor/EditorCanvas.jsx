@@ -174,7 +174,7 @@ export default function EditorCanvas({
               <Transformer
                 key={
                   transformingIds.length === 1 && selectedShape
-                    ? `transformer-${selectedShape.id}-${selectedShape.aspectRatioLocked}`
+                    ? `transformer-${selectedShape.id}`
                     : `group-transformer`
                 }
                 ref={transformerRef}
@@ -183,9 +183,7 @@ export default function EditorCanvas({
                 enabledAnchors={
                   selectedShape?.type === "line"
                     ? ["middle-left", "middle-right", "top-center", "bottom-center"]
-                    : selectedShape?.aspectRatioLocked === false
-                      ? undefined
-                      : ["top-left", "top-right", "bottom-left", "bottom-right"]
+                    : ["top-left", "top-right", "bottom-left", "bottom-right", "middle-left", "middle-right", "bottom-center"]
                 }
                 rotateAnchorOffset={TRANSFORMER_CONFIG.rotateAnchorOffset}
                 rotationSnaps={TRANSFORMER_CONFIG.rotationSnaps}
@@ -194,10 +192,8 @@ export default function EditorCanvas({
                 anchorStroke={TRANSFORMER_CONFIG.anchorStroke}
                 anchorFill={TRANSFORMER_CONFIG.anchorFill}
                 anchorStrokeWidth={TRANSFORMER_CONFIG.anchorStrokeWidth}
-                rotateAnchorCursor="grabbing"
-                keepRatio={
-                  transformingIds.length === 1 ? (selectedShape?.aspectRatioLocked ?? true) : true
-                }
+                rotateAnchorCursor="grab"
+                keepRatio={true}
                 onTransformStart={handleTransformStart}
                 onTransformEnd={handleTransformEndCursor}
                 boundBoxFunc={(oldBox, newBox) => {

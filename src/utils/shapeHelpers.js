@@ -32,7 +32,6 @@ export function createShape(type, x = 100, y = 100) {
     scaleX: 1,
     scaleY: 1,
     locked: false,
-    aspectRatioLocked: true,
   };
 
   // Get default sizes from constants
