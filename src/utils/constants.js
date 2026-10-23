@@ -41,8 +41,8 @@ export const DEFAULT_SHAPE_SIZES = {
 
 // Transformer configuration
 export const TRANSFORMER_CONFIG = {
-  anchorSize: 6,
-  anchorCornerRadius: 3,
+  anchorSize: 9,
+  anchorCornerRadius: 1,
   rotateAnchorOffset: 25,
   rotationSnaps: [0, 45, 90, 135, 180, 225, 270, 315],
   borderStroke: DEFAULT_STROKE_COLOR,
