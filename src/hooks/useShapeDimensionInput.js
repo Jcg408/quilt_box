@@ -24,6 +24,11 @@ export function useShapeDimensionInput(selectedShape, updateShapeById) {
     if (inputValues.height !== undefined && inputValues.height > 0) {
       updatedShape.scaleY = (updatedShape.scaleY || 1) * (inputValues.height / current.height);
     }
+    if (inputValues.sideLength !== undefined && inputValues.sideLength > 0) {
+      const scale = inputValues.sideLength / current.sideLength;
+      updatedShape.scaleX = (updatedShape.scaleX || 1) * scale;
+      updatedShape.scaleY = (updatedShape.scaleY || 1) * scale;
+    }
     if (inputValues.radius !== undefined && inputValues.radius > 0) {
       const scale = inputValues.radius / current.radius;
       updatedShape.scaleX = (updatedShape.scaleX || 1) * scale;

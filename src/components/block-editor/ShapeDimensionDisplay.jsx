@@ -93,6 +93,22 @@ function DimensionContent({ current, original, isEditing, inputValues, onInputCh
     );
   }
 
+  if (current.sideLength !== undefined) {
+    return (
+      <div className="flex flex-col gap-1.5">
+        <DimensionRow label="Original" value={`S: ${original.sideLength.toFixed(2)}"`} />
+        <DimensionInputRow
+          label="Side Length"
+          fieldKey="sideLength"
+          currentValue={current.sideLength.toFixed(2)}
+          inputValue={inputValues.sideLength}
+          isEditing={isEditing}
+          onChange={onInputChange}
+        />
+      </div>
+    );
+  }
+
   if (current.radius !== undefined) {
     return (
       <div className="flex flex-col gap-1.5">

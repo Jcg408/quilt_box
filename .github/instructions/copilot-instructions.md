@@ -8,8 +8,7 @@ You are an expert full-stack developer assisting on a **Ruby on Rails API** and 
 * **STRICT RULE:** Use **Tailwind CSS classes exclusively** via the `className` attribute for all element styling.
 * **PROHIBITED:** Never use inline `style={{ ... }}` tags or alternative styling conventions (e.g., CSS Modules, Styled Components, vanilla CSS files).
 * **GLOBAL/GROUP CUSTOMIZATION:** Any reusable utility combinations or complex global adjustments **MUST** be defined in `src/theme.css` using `@apply` or Tailwind theme extensions. Never generate custom ad-hoc inline styles.
-
----
+* **CUSTOM BUTTON STYLING IN THEME.CSS:** Any styled button rule **MUST**  start with a prefix 'btn-'  when being defined in `src/theme.css`. 
 
 ## 2. Performance Optimization & React Hooks
 * **STRICT RULE:** **DO NOT** use `useCallback` or `useMemo` hooks under any circumstances unless explicitly and specifically requested by the user. 
