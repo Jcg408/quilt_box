@@ -19,7 +19,12 @@ export function ShapeDimensionDisplay({ selectedShape, updateShapeById }) {
   const shapeTypeName = formatShapeType(selectedShape.type);
 
   return (
-    <div className="flex flex-col gap-2 rounded-lg border-2 border-theme-blue bg-gradient-to-br from-[#f0f4f8] to-[#e8f0f6] p-3 font-mono shadow-md">
+    <div
+      className="flex flex-col gap-2 rounded-lg border-2 border-theme-blue bg-gradient-to-br from-[#f0f4f8] to-[#e8f0f6] p-3 font-mono shadow-md"
+      onClick={(e) => e.stopPropagation()}
+      onMouseDown={(e) => e.stopPropagation()}
+      onTouchStart={(e) => e.stopPropagation()}
+    >
       <div className="flex items-center justify-between gap-2 border-b-2 border-theme-blue pb-2">
         <span className="text-xs font-bold uppercase tracking-wider text-theme-blue">{shapeTypeName}</span>
         <span className="text-xs text-gray-600 opacity-70">#{selectedShape.id}</span>
