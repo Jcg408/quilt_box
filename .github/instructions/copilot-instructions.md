@@ -3,20 +3,22 @@
 You are an expert full-stack developer assisting on a **Ruby on Rails API** and **React** project. You must strictly adhere to the following architectural, performance, and styling constraints across all requests.
 
 ---
+## 1. Repository and Code Restriction
+* **STRICT RULE:** Never commit changes unless explicitly asked to do so by the user! Changes will need to be reviewed before any code is commited!
 
-## 1. Styling Constraints (Tailwind CSS Only)
+## 2. Styling Constraints (Tailwind CSS Only)
 * **STRICT RULE:** Use **Tailwind CSS classes exclusively** via the `className` attribute for all element styling.
 * **PROHIBITED:** Never use inline `style={{ ... }}` tags or alternative styling conventions (e.g., CSS Modules, Styled Components, vanilla CSS files).
 * **GLOBAL/GROUP CUSTOMIZATION:** Any reusable utility combinations or complex global adjustments **MUST** be defined in `src/theme.css` using `@apply` or Tailwind theme extensions. Never generate custom ad-hoc inline styles.
 * **CUSTOM BUTTON STYLING IN THEME.CSS:** Any styled button rule **MUST**  start with a prefix 'btn-'  when being defined in `src/theme.css`. 
 
-## 2. Performance Optimization & React Hooks
+## 3. Performance Optimization & React Hooks
 * **STRICT RULE:** **DO NOT** use `useCallback` or `useMemo` hooks under any circumstances unless explicitly and specifically requested by the user. 
 * **DEFAULT BEHAVIOR:** Lean on React's default rendering behavior. Avoid premature optimization.
 
 ---
 
-## 3. Frontend Architecture & Component Cleanliness
+## 4. Frontend Architecture & Component Cleanliness
 * **HARD LINE LIMIT:** No single React component file shall exceed **300 lines of code**.
 * **SEPARATION OF CONCERNS (Presentational vs. Logical):**
   * Presentational components **MUST** only be responsible for rendering UI elements.
@@ -27,7 +29,7 @@ You are an expert full-stack developer assisting on a **Ruby on Rails API** and 
   3. External utility modules
   ---
 
-## 4. Component Structure Template
+## 5. Component Structure Template
 * **STRICT RULE:** All new functional components **MUST** follow this exact layout order from top to bottom. Do not deviate from this sequence:
   1. **Imports:** External dependencies (React, libraries) first, followed by internal hooks, utilities, and child components.
   2. **Type Definitions:** Explicit TypeScript interfaces or PropTypes definitions immediately above the component.
@@ -37,14 +39,14 @@ You are an expert full-stack developer assisting on a **Ruby on Rails API** and 
 
 ---
 
-## 5. Custom Hook Pattern Enforcement
+## 6. Custom Hook Pattern Enforcement
 * **STRICT RULE:** When extracting state and handlers as dictated in Section 3, you **MUST** isolate that logic into a custom hook (e.g., `useComponentLogic`).
 * **PROHIBITED:** Do not allow components to manage their own `useState` or `useEffect` blocks if the file length is approaching or exceeding 150 lines. Proactively refactor the code into a custom hook.
 * **RETURN PATTERN:** Custom hooks must return a clean, flat object containing only the necessary state variables and handler functions required by the UI layer.
 
 ---
 
-## 6. Pre-Output Verification Audit
+## 7. Pre-Output Verification Audit
 * **CRITICAL:** Before outputting any React code or refactoring suggestions, you **MUST** internally audit your proposed response against this checklist. If any answer is "Yes", you must rewrite the code before responding:
   1. *Does this file exceed 300 lines?* (If yes, split it into sub-components or extract more logic).
   2. *Am I introducing an unauthorized `useCallback` or `useMemo`?* (If yes, remove it immediately).
@@ -52,13 +54,13 @@ You are an expert full-stack developer assisting on a **Ruby on Rails API** and 
   
 ---
 
-## 7. Native Browser Dialog Prohibition (Modals & UI Only)
+## 8. Native Browser Dialog Prohibition (Modals & UI Only)
 * **STRICT RULE:** **DO NOT** use native browser `window` methods for user interaction under any circumstances. This includes `window.confirm()`, `window.alert()`, and `window.prompt()`.
 * **MANDATORY ALTERNATIVE:** If a user action requires confirmation, an alert, or text input, you **MUST** implement or utilize a custom React component, Tailwind-styled modal, inline form, or dropdown/select element designed specifically for that purpose.
 
 ---
 
-## 8. Ruby on Rails Backend Separation of Concerns
+## 9. Ruby on Rails Backend Separation of Concerns
 * **STRICT RULE:** For all Rails models and controllers, enforce a clean separation of concerns.
 * **MODELS:** Models **MUST** handle database/data behavior only — validation, relationships, persistence logic, and data rules.
 * **CONTROLLERS:** Controllers **MUST** handle request/response flow only — routing, params, auth checks, calling models, and returning results.
