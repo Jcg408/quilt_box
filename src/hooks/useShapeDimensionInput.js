@@ -19,13 +19,13 @@ export function useShapeDimensionInput(selectedShape, updateShapeById) {
     const updatedShape = { ...selectedShape };
     
     if (inputValues.width !== undefined && inputValues.width > 0) {
-      updatedShape.scaleX = (updatedShape.scaleX || 1) * (current.width / inputValues.width);
+      updatedShape.scaleX = (updatedShape.scaleX || 1) * (inputValues.width / current.width);
     }
     if (inputValues.height !== undefined && inputValues.height > 0) {
-      updatedShape.scaleY = (updatedShape.scaleY || 1) * (current.height / inputValues.height);
+      updatedShape.scaleY = (updatedShape.scaleY || 1) * (inputValues.height / current.height);
     }
     if (inputValues.radius !== undefined && inputValues.radius > 0) {
-      const scale = current.radius / inputValues.radius;
+      const scale = inputValues.radius / current.radius;
       updatedShape.scaleX = (updatedShape.scaleX || 1) * scale;
       updatedShape.scaleY = (updatedShape.scaleY || 1) * scale;
     }
