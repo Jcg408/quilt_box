@@ -30,7 +30,7 @@ export const DEFAULT_SHAPE_SIZES = {
   "quarter-circle": { radius: 0.5, angle: 90 },
   line: { points: [10, 15, 100, 15], stroke: 1 },
   triangle: { radius: 0.62, sides: 3 },
-  "right-triangle": { data: RIGHT_TRIANGLE_PATH_DATA },
+  "right-triangle": { data: RIGHT_TRIANGLE_PATH_DATA, width: 1, height: 1 },
   diamond: { width: 1, height: 1.3},
   pentagon: { radius: 0.5, sides: 5 },
   hexagon: { radius: 0.5, sides: 6 },
