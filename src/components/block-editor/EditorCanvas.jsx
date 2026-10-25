@@ -81,7 +81,7 @@ export default function EditorCanvas({
             <span className="legend-value">1&quot; × 1&quot;</span>
           </div>
         </div>
-        <div className="legend-dynamic-content" onClick={(e) => e.stopPropagation()} onMouseDown={(e) => e.stopPropagation()} onTouchStart={(e) => e.stopPropagation()}>
+        <div className="legend-dynamic-content">
           <ShapeDimensionDisplay selectedShape={selectedShape} updateShapeById={updateShapeById} />
         </div>
       </div>
@@ -96,8 +96,7 @@ export default function EditorCanvas({
           y={stagePosition.y}
           draggable={canPan && !pathEditMode && transformingIds.length === 0}
           className="konva-stage"
-          onMouseDown={handleDeselect}
-          onTouchStart={handleDeselect}
+          onClick={handleDeselect}
           onDragEnd={handleStageDragEnd}
         >
           <Layer>
