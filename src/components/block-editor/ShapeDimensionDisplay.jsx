@@ -12,15 +12,29 @@ export function ShapeDimensionDisplay({ selectedShape, updateShapeById }) {
     original,
   } = useShapeDimensionInput(selectedShape, updateShapeById);
 
+  // Always visible container - shows content when shape selected, empty state otherwise
+  const containerClass = "flex flex-col gap-2 rounded-lg border-2 border-theme-blue bg-gradient-to-br from-[#f0f4f8] to-[#e8f0f6] p-3 font-mono shadow-md min-h-[150px]";
+  
   if (!selectedShape) {
-    return <div className="legend-dynamic-placeholder"></div>;
+    return (
+      <div
+        className={containerClass}
+        onClick={(e) => e.stopPropagation()}
+        onMouseDown={(e) => e.stopPropagation()}
+        onTouchStart={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-center justify-center h-full text-xs text-gray-400">
+          Select a shape to view dimensions
+        </div>
+      </div>
+    );
   }
 
   const shapeTypeName = formatShapeType(selectedShape.type);
 
   return (
     <div
-      className="flex flex-col gap-2 rounded-lg border-2 border-theme-blue bg-gradient-to-br from-[#f0f4f8] to-[#e8f0f6] p-3 font-mono shadow-md"
+      className={containerClass}
       onClick={(e) => e.stopPropagation()}
       onMouseDown={(e) => e.stopPropagation()}
       onTouchStart={(e) => e.stopPropagation()}

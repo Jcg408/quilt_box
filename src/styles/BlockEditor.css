@@ -231,7 +231,8 @@
   display: flex;
   justify-content: center;
   width: 100%;
-  min-height: 1px;
+  min-height: 180px;
+  padding: 0.5rem 0;
 }
 
 .konva-stage {
