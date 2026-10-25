@@ -5,8 +5,8 @@ export function useShapeDimensionInput(selectedShape, updateShapeById) {
   const [inputValues, setInputValues] = useState({});
   const [isEditing, setIsEditing] = useState(false);
 
-  const current = getShapeDimensions(selectedShape);
-  const original = getShapeOriginalDimensions(selectedShape);
+  const current = selectedShape ? getShapeDimensions(selectedShape) : {};
+  const original = selectedShape ? getShapeOriginalDimensions(selectedShape) : {};
 
   const handleInputChange = (key, value) => {
     setInputValues((prev) => ({
@@ -16,6 +16,8 @@ export function useShapeDimensionInput(selectedShape, updateShapeById) {
   };
 
   const applyDimensions = () => {
+    if (!selectedShape) return;
+    
     const updatedShape = { ...selectedShape };
     
     if (inputValues.width !== undefined && inputValues.width > 0) {

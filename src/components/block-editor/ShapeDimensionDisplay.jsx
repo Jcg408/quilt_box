@@ -1,10 +1,6 @@
 import { useShapeDimensionInput } from "../../hooks/useShapeDimensionInput.js";
 
 export function ShapeDimensionDisplay({ selectedShape, updateShapeById }) {
-  if (!selectedShape) {
-    return null;
-  }
-
   const {
     inputValues,
     isEditing,
@@ -15,6 +11,10 @@ export function ShapeDimensionDisplay({ selectedShape, updateShapeById }) {
     current,
     original,
   } = useShapeDimensionInput(selectedShape, updateShapeById);
+
+  if (!selectedShape) {
+    return <div className="legend-dynamic-placeholder"></div>;
+  }
 
   const shapeTypeName = formatShapeType(selectedShape.type);
 
