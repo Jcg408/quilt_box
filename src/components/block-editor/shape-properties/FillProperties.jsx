@@ -128,7 +128,7 @@ export default function FillProperties({
               <select
                 value={pendingFillImageUrl}
                 onChange={(event) => setPendingFillImageUrl(event.target.value)}
-                className="rounded border border-theme-blue py-1 text-xs"
+                className="rounded border border-theme-blue py-1 mx-2 text-xs"
               >
                 <option value="">Choose fabric swatch</option>
                 {swatches.map((swatch, index) => (

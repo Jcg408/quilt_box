@@ -12,6 +12,7 @@ import {
   bringForward as bringForwardHelper,
   sendBackward as sendBackwardHelper,
   moveShapes,
+  ensureAllShapesHaveOriginalDimensions,
 } from "../utils/shapeHelpers.js";
 import {
   saveToHistory as saveToHistoryHelper,
@@ -217,10 +218,16 @@ const bakeShapeGeometry = (shape, scaleX, scaleY) => {
 
 export function useShapeOperations(clearSelection, options = {}) {
   const { snapToGrid = false } = options;
-  const [shapes, setShapes] = useState([]);
+  const [shapes, setShapesRaw] = useState([]);
   const [copiedShapes, setCopiedShapes] = useState([]);
   const [history, setHistory] = useState([[]]);
   const [historyStep, setHistoryStep] = useState(0);
+
+  // Wrapper to ensure all shapes have originalDimensions when they're set
+  const setShapes = (newShapes) => {
+    const validatedShapes = ensureAllShapesHaveOriginalDimensions(newShapes);
+    setShapesRaw(validatedShapes);
+  };
 
   const maybeSnapShape = (shape) => (snapToGrid ? snapShapeToGrid(shape) : shape);
 

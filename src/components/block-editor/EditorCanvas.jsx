@@ -4,6 +4,7 @@ import { ShapeRenderer } from "./ShapeRenderer";
 import PathAnchorEditor from "./PathAnchorEditor";
 import GridRenderer from "./GridRenderer";
 import EditorCanvasGuides from "./EditorCanvasGuides.jsx";
+import { ShapeDimensionDisplay } from "./ShapeDimensionDisplay.jsx";
 import { TRANSFORMER_CONFIG } from "../../utils/constants.js";
 import { useBoardViewportPan } from "../../hooks/useBoardViewportPan.js";
 
@@ -66,17 +67,22 @@ export default function EditorCanvas({
       )}
 
       <div className="grid-legend">
-        <div className="legend-item">
-          <span className="legend-label">Dot spacing</span>
-          <span className="legend-value">0.25&quot;</span>
+        <div className="legend-static-items">
+          <div className="legend-item">
+            <span className="legend-label">Dot spacing</span>
+            <span className="legend-value">0.25&quot;</span>
+          </div>
+          <div className="legend-item">
+            <span className="legend-label">Small square</span>
+            <span className="legend-value">0.5&quot; × 0.5&quot;</span>
+          </div>
+          <div className="legend-item">
+            <span className="legend-label">Large square</span>
+            <span className="legend-value">1&quot; × 1&quot;</span>
+          </div>
         </div>
-        <div className="legend-item">
-          <span className="legend-label">Small square</span>
-          <span className="legend-value">0.5&quot; × 0.5&quot;</span>
-        </div>
-        <div className="legend-item">
-          <span className="legend-label">Large square</span>
-          <span className="legend-value">1&quot; × 1&quot;</span>
+        <div className="legend-dynamic-content">
+          <ShapeDimensionDisplay selectedShape={selectedShape} updateShapeById={updateShapeById} />
         </div>
       </div>
 
@@ -90,8 +96,7 @@ export default function EditorCanvas({
           y={stagePosition.y}
           draggable={canPan && !pathEditMode && transformingIds.length === 0}
           className="konva-stage"
-          onMouseDown={handleDeselect}
-          onTouchStart={handleDeselect}
+          onClick={handleDeselect}
           onDragEnd={handleStageDragEnd}
         >
           <Layer>

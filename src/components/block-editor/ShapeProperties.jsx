@@ -34,7 +34,7 @@ function ShapeProperties(props) {
           <button
             key={id}
             type="button"
-            className={`shape-category-nav__button ${activeCategory === id ? "shape-category-nav__button--active" : ""}`}
+            className={`btn-shape-category-nav ${activeCategory === id ? "btn-shape-category--active" : ""}`}
             onClick={() => selectedShape && setActiveCategory(activeCategory === id ? null : id)}
             aria-expanded={activeCategory === id}
             disabled={!selectedShape}
