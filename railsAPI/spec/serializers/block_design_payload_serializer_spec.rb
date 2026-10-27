@@ -21,8 +21,7 @@ RSpec.describe BlockDesignPayloadSerializer do
             rotation: 0,
             scaleX: 1,
             scaleY: 1,
-            locked: false,
-            aspectRatioLocked: true
+            locked: false
           }]
         },
         settings: { width: 200, height: 200, gridMode: 'dots', snapToGrid: true },
@@ -48,8 +47,7 @@ RSpec.describe BlockDesignPayloadSerializer do
           rotation: 0,
           scaleX: 1,
           scaleY: 1,
-          locked: false,
-          aspectRatioLocked: true
+          locked: false
         }]
       })
       expect(payload).to include(:settings)
