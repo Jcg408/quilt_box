@@ -33,7 +33,6 @@ export default function QuiltBoard({
   onBeginCellSelection,
   onUpdateCellSelection,
   onEndCellSelection,
-  onClearCellSelection,
   stageRef,
 }) {
   const { stageWidth, stageHeight, renderedCellPixelSize, inchesToPixels } = useQuiltScale({
@@ -125,17 +124,11 @@ export default function QuiltBoard({
   const handleStageMouseDown = (event) => {
     pointerDownRef.current = true;
     dragSelectionActiveRef.current = false;
-
-    // Check if click is on empty stage background (not on any object)
-    if (event.target === event.target.getStage()) {
-      onClearSelection?.();
-      onClearCellSelection?.();
-      return;
-    }
-
     const cell = getBoardCellForPointer(event);
     if (cell) {
       onBeginCellSelection?.(cell.row, cell.col);
+    } else {
+      onClearSelection?.();
     }
   };
 

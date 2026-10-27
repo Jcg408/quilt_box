@@ -143,7 +143,6 @@ export default function QuiltEditor() {
     }
 
     deselectBlockPlacement();
-    clearCellSelection();
   };
 
   const moveSelectedBlockPlacements = (dx, dy) => {
@@ -301,7 +300,6 @@ export default function QuiltEditor() {
             onBeginCellSelection={beginCellSelection}
             onUpdateCellSelection={updateCellSelection}
             onEndCellSelection={endCellSelection}
-            onClearCellSelection={clearCellSelection}
             stageRef={stageRef}
           />
         </main>
