@@ -16,8 +16,7 @@ RSpec.describe DesignPayloadSerializer do
       rotation: 0,
       scaleX: 1,
       scaleY: 1,
-      locked: false,
-      aspectRatioLocked: true
+      locked: false
     }
   end
 
@@ -80,8 +79,7 @@ RSpec.describe DesignPayloadSerializer do
         rotation: 0,
         scaleX: 1,
         scaleY: 1,
-        locked: false,
-        aspectRatioLocked: true
+        locked: false
       }
     ]
 

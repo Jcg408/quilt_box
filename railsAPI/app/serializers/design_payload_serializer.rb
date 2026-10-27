@@ -132,7 +132,6 @@ class DesignPayloadSerializer
     return false unless numeric_field?(shape, index, "scaleX")
     return false unless numeric_field?(shape, index, "scaleY")
     return false unless boolean_field?(shape, index, "locked")
-    return false unless boolean_field?(shape, index, "aspectRatioLocked")
 
     true
   end
