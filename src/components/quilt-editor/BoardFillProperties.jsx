@@ -93,7 +93,7 @@ export default function BoardFillProperties({
       {normalizedCellFillType === "color" ? (
         <div className="space-y-3">
           <div className="relative flex flex-wrap items-center gap-3">
-            <label htmlFor="picker">Click to open palette</label>
+            <div className="text-xs font-medium text-theme-blue">Click to open palette</div>
             <HexColorField
               value={cellFillColor}
               onChange={handleCellFillColorChange}
@@ -142,7 +142,7 @@ export default function BoardFillProperties({
         </button>
       </div>
       <div className="space-y-3">
-        <div className="text-xs font-medium text-theme-blue">Fill Color</div>
+        <div className="text-xs font-medium text-theme-blue">Click to open palette</div>
         <div className="relative flex flex-wrap items-center gap-3">
           <HexColorField
             value={backgroundColor}

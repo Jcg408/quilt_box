@@ -11,7 +11,6 @@ export default function QuiltBoardBackground({
   renderedBindingPatternImage,
   bindingPixelSize,
   renderedCellPixelSize,
-  inchesToPixels,
   onBoardClick,
 }) {
 

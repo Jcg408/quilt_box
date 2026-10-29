@@ -283,13 +283,11 @@ export default function QuiltEditor() {
             bindingWidthInches={bindingWidthInches}
             bindingFillType={bindingFillType}
             bindingFillValue={bindingFillValue}
-            backgroundFillType={backgroundFillType}
             backgroundFillValue={backgroundFillValue}
             blockThumbnails={blockThumbnails}
             gridMode={gridMode}
             showCenterGuides={showCenterGuides}
             selectedBlockInstanceIds={selectedBlockInstanceIds}
-            selectedBlockInstanceId={selectedBlockInstanceId}
             selectedCellRange={selectedCellRange}
             isSelecting={isSelecting}
             onCellClick={handleBoardCellClick}

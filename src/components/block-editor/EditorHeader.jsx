@@ -18,7 +18,6 @@ export default function EditorHeader() {
     onZoomOut,
     openDesignForm,
     isSaving,
-    saveMessage,
   } = useBlockEditorContext();
 
   return (

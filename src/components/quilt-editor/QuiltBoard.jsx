@@ -16,12 +16,10 @@ export default function QuiltBoard({
   bindingWidthInches,
   bindingFillType = "color",
   bindingFillValue = { color: "#ffffff" },
-  backgroundFillType = "color",
   backgroundFillValue = { color: "#ffffff" },
   blockThumbnails = {},
   gridMode = "full",
   showCenterGuides = false,
-  selectedBlockInstanceId,
   selectedBlockInstanceIds = [],
   selectedCellRange,
   isSelecting = false,
@@ -78,7 +76,6 @@ export default function QuiltBoard({
     cells,
     blocks,
     blockThumbnails,
-    backgroundFillType,
     backgroundFillValue,
     bindingFillType,
     bindingFillValue,
@@ -192,7 +189,6 @@ export default function QuiltBoard({
               renderedBindingPatternImage={renderedBindingPatternImage}
               bindingPixelSize={bindingPixelSize}
               renderedCellPixelSize={renderedCellPixelSize}
-              inchesToPixels={inchesToPixels}
               onBoardClick={(row, col) => {
                 if (dragSelectionActiveRef.current) return;
                 onBoardClick?.(row, col);
@@ -215,7 +211,6 @@ export default function QuiltBoard({
               boardX={boardX}
               boardY={boardY}
               renderedCellPixelSize={renderedCellPixelSize}
-              inchesToPixels={inchesToPixels}
               imageCache={imageCache}
               onCellClick={(row, col) => {
                 if (dragSelectionActiveRef.current) return;
@@ -246,7 +241,6 @@ export default function QuiltBoard({
               renderedCellPixelSize={renderedCellPixelSize}
               blockThumbnails={blockThumbnails}
               imageCache={imageCache}
-              selectedBlockInstanceId={selectedBlockInstanceId}
               selectedBlockInstanceIds={selectedBlockInstanceIds}
               onBlockClick={onBlockClick}
               onBlockMove={onBlockMove}

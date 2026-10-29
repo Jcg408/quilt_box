@@ -6,7 +6,6 @@ export default function QuiltBoardCells({
   boardX,
   boardY,
   renderedCellPixelSize,
-  inchesToPixels,
   imageCache,
   onCellClick,
 }) {
