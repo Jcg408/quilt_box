@@ -22,7 +22,6 @@ export default function QuiltBoard({
   showCenterGuides = false,
   selectedBlockInstanceIds = [],
   selectedCellRange,
-  isSelecting = false,
   onCellClick,
   onBlockClick,
   onBlockMove,
