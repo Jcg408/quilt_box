@@ -123,6 +123,13 @@ export default function QuiltEditor() {
 
   const handleBlockClick = (instanceId, additive = false) => {
     clearCellSelection();
+    
+    // If clicking an already-selected block (non-additive), deselect it
+    if (!additive && selectedBlockInstanceIds.length === 1 && selectedBlockInstanceIds[0] === String(instanceId)) {
+      deselectBlockPlacement();
+      return;
+    }
+    
     selectBlockPlacement(instanceId, additive);
   };
 
@@ -170,6 +177,12 @@ export default function QuiltEditor() {
     ids.forEach((instanceId) => selectBlockPlacement(instanceId, true));
   };
 
+  const handleSpacebarDeselect = () => {
+    if (selectedBlockInstanceIds.length > 0) {
+      deselectBlockPlacement();
+    }
+  };
+
   useKeyboardShortcuts({
     selectedIds: selectedBlockIds,
     copiedShapes: copiedBlockPlacements,
@@ -187,6 +200,7 @@ export default function QuiltEditor() {
     onEscape: handleEscape,
     onEnter: () => {},
     onMove: moveSelectedBlockPlacements,
+    onSpacebar: handleSpacebarDeselect,
   });
 
   return (
@@ -267,9 +281,14 @@ export default function QuiltEditor() {
         </aside>
 
         <main
-          className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+          className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm relative"
           onMouseDown={deselectBlockPlacement}
         >
+          {selectedBlockInstanceIds.length > 0 && (
+            <div className="absolute top-2 left-1/2 -translate-x-1/2 pointer-events-none z-10 rounded-xl bg-slate-700 px-2 py-1 text-xs font-semibold text-white shadow-md">
+              Click to deselect or press Spacebar
+            </div>
+          )}
           {isPasteTargetMode && (
             <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-slate-900">
               Click the board to paste copied block(s). Press Escape to cancel.
@@ -283,13 +302,11 @@ export default function QuiltEditor() {
             bindingWidthInches={bindingWidthInches}
             bindingFillType={bindingFillType}
             bindingFillValue={bindingFillValue}
-            backgroundFillType={backgroundFillType}
             backgroundFillValue={backgroundFillValue}
             blockThumbnails={blockThumbnails}
             gridMode={gridMode}
             showCenterGuides={showCenterGuides}
             selectedBlockInstanceIds={selectedBlockInstanceIds}
-            selectedBlockInstanceId={selectedBlockInstanceId}
             selectedCellRange={selectedCellRange}
             isSelecting={isSelecting}
             onCellClick={handleBoardCellClick}
