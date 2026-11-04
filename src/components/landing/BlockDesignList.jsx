@@ -4,10 +4,11 @@ import Tooltip from "../ui/Tooltip.jsx";
 import pencilIcon from "../../svgs/pencil.svg";
 import trashIcon from "../../svgs/trash.svg";
 import downloadIcon from "../../svgs/download.svg";
+import duplicateIcon from "../../svgs/duplicate.svg";
 
 function BlockDesignList() {
   const navigate = useNavigate();
-  const { designs, loading, error, handleDeleteDesign, handleDownloadDesign } = useDesignGallery();
+  const { designs, loading, error, handleDeleteDesign, handleDuplicateDesign, handleDownloadDesign } = useDesignGallery();
 
   const handleEditDesign = (designId) => {
     navigate(`/block-editor/${designId}`);
@@ -99,6 +100,16 @@ function BlockDesignList() {
                       onClick={() => handleEditDesign(design.id)}
                     >
                       <img src={pencilIcon} alt="Edit" className="h-4 w-4" />
+                    </button>
+                  </Tooltip>
+                  <Tooltip label="Duplicate" position="top">
+                    <button
+                      type="button"
+                      className="btn-icon-action"
+                      aria-label="Duplicate block design"
+                      onClick={() => handleDuplicateDesign(design.id)}
+                    >
+                      <img src={duplicateIcon} alt="Duplicate" className="h-4 w-4" />
                     </button>
                   </Tooltip>
                   <Tooltip label="Delete" position="top">

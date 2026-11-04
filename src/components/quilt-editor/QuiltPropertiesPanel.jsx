@@ -72,6 +72,8 @@ export default function QuiltPropertiesPanel({
   onPlacementColChange,
   onAddBlockPlacement,
   onRotateBlock,
+  onFlipHorizontal,
+  onFlipVertical,
   onRemoveBlockPlacement,
   onCopyBlockPlacement,
   onPasteBlockPlacement,
@@ -221,18 +223,20 @@ export default function QuiltPropertiesPanel({
 
             <button
               type="button"
-              className="btn-board-action"
-              {...bindRotateHoldHandlers("clockwise")}
+              onClick={onFlipHorizontal}
+              disabled={!hasSelectedBlockInstance}
+              className="btn-board-action disabled:opacity-50"
             >
-              Rotate Right
+              Flip Horizontal
             </button>
 
             <button
               type="button"
-              className="btn-board-action"
-              {...bindRotateHoldHandlers("counterClockwise")}
+              onClick={onFlipVertical}
+              disabled={!hasSelectedBlockInstance}
+              className="btn-board-action disabled:opacity-50"
             >
-              Rotate Left
+              Flip Vertical
             </button>
           </div>
           <div className="space-y-2">

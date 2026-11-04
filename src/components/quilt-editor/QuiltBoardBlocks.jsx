@@ -72,6 +72,8 @@ export default function QuiltBoardBlocks({
             x={x}
             y={y}
             rotation={Number(block.rotation ?? 0)}
+            scaleX={block.flipHorizontal ? -1 : 1}
+            scaleY={block.flipVertical ? -1 : 1}
             offsetX={width / 2}
             offsetY={height / 2}
             draggable
