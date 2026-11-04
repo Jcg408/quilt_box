@@ -28,7 +28,7 @@ describe("blockDesignsApi", () => {
     const result = await fetchBlockDesigns();
 
     expect(result).toEqual(designs);
-    expect(global.fetch).toHaveBeenCalledWith("/api/v1/block_designs", {
+    expect(global.fetch).toHaveBeenCalledWith("http://localhost:3000/api/v1/block_designs", {
       credentials: "include",
       method: "GET",
       headers: {
@@ -93,7 +93,7 @@ describe("blockDesignsApi", () => {
     const result = await fetchBlockDesign(42);
 
     expect(result).toEqual(design);
-    expect(global.fetch).toHaveBeenCalledWith("/api/v1/block_designs/42", {
+    expect(global.fetch).toHaveBeenCalledWith("http://localhost:3000/api/v1/block_designs/42", {
       credentials: "include",
       method: "GET",
       headers: {
@@ -256,7 +256,7 @@ describe("blockDesignsApi", () => {
       .mockResolvedValueOnce(mockJsonResponse());
 
     await expect(deleteBlockDesign(3)).resolves.toBeUndefined();
-    expect(global.fetch).toHaveBeenNthCalledWith(2, "/api/v1/block_designs/3", {
+    expect(global.fetch).toHaveBeenNthCalledWith(2, "http://localhost:3000/api/v1/block_designs/3", {
       credentials: "include",
       method: "DELETE",
       headers: {

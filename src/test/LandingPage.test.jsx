@@ -17,6 +17,13 @@ vi.mock("../api/authApi.js", () => ({
   requestPasswordReset: vi.fn(),
 }));
 
+vi.mock("../api/apiClient.js", () => ({
+  fetchJson: vi.fn().mockResolvedValue({}),
+  fetchJsonList: vi.fn().mockResolvedValue([]),
+  fetchFormData: vi.fn().mockResolvedValue({}),
+  clearCsrfToken: vi.fn(),
+}));
+
 // Helper to render with router and auth provider
 const renderWithProviders = (component) => {
   return render(

@@ -39,6 +39,11 @@
   .landing-icon {
     @apply h-7 w-7 sm:h-10 sm:w-10 md:h-14 md:w-14
   }
+
+  .shape-dimension-container {
+    @apply flex flex-col gap-2 rounded-lg border-2 border-theme-blue bg-gradient-to-br from-[#f0f4f8] to-[#e8f0f6] p-3 font-mono shadow-md;
+  }
+
   /* Grid legend */
 
   .legend-item {
