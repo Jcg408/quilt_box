@@ -35,7 +35,7 @@ export default function SizeProperties({
             disabled={selectedCount === 0}
             title="Mirror shape horizontally (left ↔ right)"
           >
-            ↔️ Flip
+            ↔️ Flip Horizontal
           </button>
           <button
             type="button"
@@ -44,7 +44,7 @@ export default function SizeProperties({
             disabled={selectedCount === 0}
             title="Mirror shape vertically (top ↔ bottom)"
           >
-            ↕️ Flip
+            ↕️ Flip Vertical
           </button>
         </div>
       </div>
