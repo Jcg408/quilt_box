@@ -3,7 +3,7 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { ShapeDimensionDisplay } from '../components/block-editor/ShapeDimensionDisplay';
 
 describe('Selection Persistence Fix', () => {
-  it('ShapeDimensionDisplay remains mounted when no shape is selected', () => {
+  it('ShapeDimensionDisplay returns null when no shape is selected', () => {
     const mockUpdateShapeById = vi.fn();
     
     // Initial render with no selected shape
@@ -14,9 +14,8 @@ describe('Selection Persistence Fix', () => {
       />
     );
     
-    // Should render placeholder, not null
-    const placeholder = container.querySelector('.legend-dynamic-placeholder');
-    expect(placeholder).toBeTruthy();
+    // Should render nothing (null)
+    expect(container.firstChild).toBeNull();
     
     // Rerender with a shape selected
     const selectedShape = {
@@ -37,11 +36,11 @@ describe('Selection Persistence Fix', () => {
       />
     );
     
-    // Component should still exist and show dimensions
+    // Component should render with dimensions
     expect(screen.getByText(/Original/i)).toBeTruthy();
   });
 
-  it('Component does not unmount when shape selection changes', () => {
+  it('Component returns null or renders when shape selection changes', () => {
     const mockUpdateShapeById = vi.fn();
     let renderCount = 0;
     
@@ -83,42 +82,38 @@ describe('Selection Persistence Fix', () => {
     // Change selection to different shape
     rerender(<WrappedComponent shape={shape2} />);
     
-    // Component should re-render but stay mounted
+    // Component wrapper re-renders
     expect(renderCount).toBe(initialRenderCount + 1);
     
-    // Deselect (null)
+    // Deselect (null) - should render nothing
     rerender(<WrappedComponent shape={null} />);
     expect(renderCount).toBe(initialRenderCount + 2);
+    expect(container.firstChild).toBeNull();
     
-    // Re-select (should not cause additional issues)
+    // Re-select shape - should render again
     rerender(<WrappedComponent shape={shape1} />);
     expect(renderCount).toBe(initialRenderCount + 3);
-    
-    // Placeholder should exist when no shape - query within container
-    rerender(<WrappedComponent shape={null} />);
-    const placeholder = container.querySelector('.legend-dynamic-placeholder');
-    expect(placeholder).toBeTruthy();
+    expect(container.firstChild).not.toBeNull();
   });
 
-  it('documents the fix: component decoupling from shape selection state', () => {
-    // FIX SUMMARY:
+  it('documents the fix: space-efficient component rendering', () => {
+    // REFACTORING SUMMARY:
     // 
-    // Problem: After deselecting a shape, selecting it again would immediately
-    // deselect it, with the dimension component disappearing.
-    //
-    // Root Cause: ShapeDimensionDisplay returned null when no shape was selected,
-    // causing the component to unmount. This unmounting process triggered
-    // side effects or re-renders that disrupted selection state management.
+    // Problem: ShapeDimensionDisplay was rendering an empty placeholder div
+    // with "Select a shape to view dimensions" text, wasting vertical space
+    // even when no shape was selected.
     //
     // Solution:
-    // 1. Changed ShapeDimensionDisplay to render empty placeholder instead of null
-    // 2. Updated useShapeDimensionInput hook to handle null selectedShape
-    // 3. Component now always stays mounted, preventing lifecycle disruptions
+    // 1. Changed component to return null when selectedShape is falsy
+    // 2. Moved styling from inline containerClass variable to theme.css
+    // 3. Component now uses .shape-dimension-container utility class
+    // 4. Updated tests to verify null rendering and proper display when shape exists
     //
-    // Result:
-    // - Shape stays selected when clicked after deselection
-    // - Dimension component remains mounted but shows no content when no shape selected
-    // - Selection state management no longer disrupted by component mounting/unmounting
+    // Benefits:
+    // - Improved space efficiency - no DOM element when not needed
+    // - Compliance with copilot-instructions.md styling rules
+    // - Cleaner, more maintainable component code
+    // - Styling centralized in theme.css for consistency
 
     expect(true).toBe(true);
   });

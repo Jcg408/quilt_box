@@ -12,9 +12,6 @@ export function ShapeDimensionDisplay({ selectedShape, updateShapeById }) {
     original,
   } = useShapeDimensionInput(selectedShape, updateShapeById);
 
-  // Always visible container - shows content when shape selected, empty state otherwise
-  const containerClass = "flex flex-col gap-2 rounded-lg border-2 border-theme-blue bg-gradient-to-br from-[#f0f4f8] to-[#e8f0f6] p-3 font-mono shadow-md min-h-[150px]";
-  
   if (!selectedShape) {
     return null;
   }
@@ -23,7 +20,7 @@ export function ShapeDimensionDisplay({ selectedShape, updateShapeById }) {
 
   return (
     <div
-      className={containerClass}
+      className="shape-dimension-container"
       onClick={(e) => e.stopPropagation()}
       onMouseDown={(e) => e.stopPropagation()}
       onTouchStart={(e) => e.stopPropagation()}
