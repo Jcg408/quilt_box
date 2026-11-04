@@ -5,7 +5,6 @@ module Api
 
       RATE_LIMIT_WINDOW = 1.hour
       MAX_FEEDBACK_REQUESTS = 5
-      RATE_LIMIT_STORE = ActiveSupport::Cache::MemoryStore.new
 
       def create
         serialized_payload = FeedbackMessageSerializer.new(feedback_params).serialize
@@ -21,7 +20,7 @@ module Api
           send_email_safely(feedback_message)
           render json: { message: "Thanks for your feedback!", id: feedback_message.id }, status: :created
         else
-          render json: { errors: feedback_message.errors }, status: :unprocessable_entity
+          render json: { error: error_message_from(feedback_message.errors) }, status: :unprocessable_entity
         end
       rescue StandardError => e
         Rails.logger.error("[Feedback] Controller crash: #{e.class}: #{e.message}")
@@ -33,15 +32,25 @@ module Api
 
       def enforce_rate_limit
         key = "feedback_limit:#{client_ip}"
-        current_count = RATE_LIMIT_STORE.read(key).to_i
-
-        if current_count >= MAX_FEEDBACK_REQUESTS
-          Rails.logger.warn("[Feedback] Rate limit exceeded for #{client_ip}")
-          render json: { error: "Too many feedback submissions. Try again later." }, status: :too_many_requests
-          return
+        
+        begin
+          current_count = rate_limit_store.read(key).to_i
+          
+          if current_count >= MAX_FEEDBACK_REQUESTS
+            Rails.logger.warn("[Feedback] Rate limit exceeded for #{client_ip}")
+            render json: { error: "Too many feedback submissions. Try again later." }, status: :too_many_requests
+            return
+          end
+          
+          rate_limit_store.write(key, current_count + 1, expires_in: RATE_LIMIT_WINDOW)
+        rescue StandardError => e
+          Rails.logger.warn("[Feedback] Rate limit store error: #{e.class}: #{e.message}")
+          # Fall back gracefully - allow the request to proceed
         end
+      end
 
-        RATE_LIMIT_STORE.write(key, current_count + 1, expires_in: RATE_LIMIT_WINDOW)
+      def rate_limit_store
+        Rails.cache
       end
 
       def send_email_safely(feedback_message)
@@ -62,6 +71,11 @@ module Api
 
       def client_ip
         request.headers["HTTP_X_FORWARDED_FOR"].to_s.split(",").first.to_s.strip.presence || request.remote_ip || "unknown"
+      end
+
+      def error_message_from(errors)
+        return errors.full_messages.first if errors.any?
+        "Invalid submission"
       end
     end
   end
