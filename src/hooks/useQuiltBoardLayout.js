@@ -223,6 +223,8 @@ export function useQuiltBoardLayout() {
         instanceId,
         type: "block",
         rotation: Number(block.rotation ?? 0),
+        flipHorizontal: Boolean(block.flipHorizontal ?? false),
+        flipVertical: Boolean(block.flipVertical ?? false),
       };
 
       return {
@@ -280,6 +282,38 @@ export function useQuiltBoardLayout() {
     }));
   }
 
+  const updateBlockFlipHorizontal = (instanceId) => {
+    setLayoutMatrix((current) => ({
+      ...current,
+      blocks: current.blocks.map((placement) => {
+        if (String(placement.instanceId) !== String(instanceId)) {
+          return placement;
+        }
+
+        return {
+          ...placement,
+          flipHorizontal: !Boolean(placement.flipHorizontal),
+        };
+      }),
+    }));
+  };
+
+  const updateBlockFlipVertical = (instanceId) => {
+    setLayoutMatrix((current) => ({
+      ...current,
+      blocks: current.blocks.map((placement) => {
+        if (String(placement.instanceId) !== String(instanceId)) {
+          return placement;
+        }
+
+        return {
+          ...placement,
+          flipVertical: !Boolean(placement.flipVertical),
+        };
+      }),
+    }));
+  };
+
   const removeBlockPlacement = (instanceId) => {
     setLayoutMatrix((current) => ({
       ...current,
@@ -309,6 +343,8 @@ export function useQuiltBoardLayout() {
     addBlockPlacement,
     moveBlockPlacement,
     updateBlockRotation,
+    updateBlockFlipHorizontal,
+    updateBlockFlipVertical,
     removeBlockPlacement,
     clearBoard,
     undo,
