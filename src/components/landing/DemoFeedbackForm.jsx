@@ -70,6 +70,12 @@ function DemoFeedbackForm() {
 
       setIsSubmitted(true);
       setFormData(defaultForm);
+      
+      // Open email client with prefilled message
+      const emailSubject = "QuiltBox Demo Feedback";
+      const emailBody = "Thanks for using QuiltBox! We'd love to hear more from you.";
+      const mailtoLink = `mailto:info@quiltbox.space?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailBody)}`;
+      window.open(mailtoLink, "_self");
     } catch (error) {
       setSubmitError(error?.message || "Unable to send your feedback right now. Please try again later.");
     } finally {

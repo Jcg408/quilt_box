@@ -7,7 +7,7 @@ describe('Selection Persistence Fix', () => {
     const mockUpdateShapeById = vi.fn();
     
     // Initial render with no selected shape
-    const { rerender } = render(
+    const { rerender, container } = render(
       <ShapeDimensionDisplay 
         selectedShape={null} 
         updateShapeById={mockUpdateShapeById} 
@@ -15,8 +15,8 @@ describe('Selection Persistence Fix', () => {
     );
     
     // Should render placeholder, not null
-    const container = document.querySelector('.legend-dynamic-placeholder');
-    expect(container).toBeTruthy();
+    const placeholder = container.querySelector('.legend-dynamic-placeholder');
+    expect(placeholder).toBeTruthy();
     
     // Rerender with a shape selected
     const selectedShape = {
@@ -77,7 +77,7 @@ describe('Selection Persistence Fix', () => {
       originalHeight: 1,
     };
     
-    const { rerender } = render(<WrappedComponent shape={shape1} />);
+    const { rerender, container } = render(<WrappedComponent shape={shape1} />);
     const initialRenderCount = renderCount;
     
     // Change selection to different shape
@@ -94,9 +94,9 @@ describe('Selection Persistence Fix', () => {
     rerender(<WrappedComponent shape={shape1} />);
     expect(renderCount).toBe(initialRenderCount + 3);
     
-    // Placeholder should exist when no shape
+    // Placeholder should exist when no shape - query within container
     rerender(<WrappedComponent shape={null} />);
-    const placeholder = document.querySelector('.legend-dynamic-placeholder');
+    const placeholder = container.querySelector('.legend-dynamic-placeholder');
     expect(placeholder).toBeTruthy();
   });
 
