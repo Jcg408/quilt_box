@@ -8,9 +8,9 @@ import {
 } from "../../../utils/fabricCalculatorUtils.js";
 
 function BackingCalculatorPanel({ unit, usableFabricWidth }) {
-  const [quiltWidth, setQuiltWidth] = useState("60");
-  const [quiltLength, setQuiltLength] = useState("70");
-  const [excess, setExcess] = useState("8");
+  const [quiltWidth, setQuiltWidth] = useState("");
+  const [quiltLength, setQuiltLength] = useState("");
+  const [excess, setExcess] = useState("");
   const unitLabel = unit === UNITS.CENTIMETERS ? "cm" : "in";
 
   const results = useMemo(() => {
@@ -33,36 +33,39 @@ function BackingCalculatorPanel({ unit, usableFabricWidth }) {
   return (
     <div className="grid gap-4">
       <div className="grid sm:grid-cols-3">
-        <label className="inline-block text-xs sm:text-sm font-semibold text-slate-700">
+        <label className="calculator-label">
           Quilt width ({unitLabel})
           <input
             type="number"
             min="0"
             step="0.1"
+            placeholder="60"
             value={quiltWidth}
             onChange={(event) => setQuiltWidth(event.target.value)}
             className="calculator-input"
           />
         </label>
 
-        <label className="inline-block text-xs sm:text-centersm font-semibold text-slate-700">
+        <label className="calculator-label">
           Quilt length ({unitLabel})
           <input
             type="number"
             min="0"
             step="0.1"
+            placeholder="72"
             value={quiltLength}
             onChange={(event) => setQuiltLength(event.target.value)}
             className="calculator-input"
           />
         </label>
 
-        <label className="inline-block text-xs sm:text-sm font-semibold text-slate-700">
+        <label className="calculator-label">
           Backing excess ({unitLabel})
           <input
             type="number"
             min="0"
             step="0.1"
+            placeholder="4"
             value={excess}
             onChange={(event) => setExcess(event.target.value)}
             className="calculator-input"

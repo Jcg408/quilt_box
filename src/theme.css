@@ -185,5 +185,8 @@
   }
 /* Fabric Calculator */
   .calculator-input {
-    @apply rounded-lg border border-slate-300 bg-slate-50 w-17 mx-1 my-1 px-1 py-1 text-xs sm:text-sm text-slate-900 outline-none transition focus:border-theme-blue focus:ring-2 focus:ring-theme-blue/20
+    @apply rounded-lg border border-slate-300 bg-slate-50 max-w-20 mx-1 my-1 px-1 py-1 text-xs sm:text-sm text-slate-900 outline-none transition focus:border-theme-blue focus:ring-2 focus:ring-theme-blue/20
+  }
+  .calculator-label {
+    @apply grid text-xs sm:text-sm font-semibold text-slate-700
   }

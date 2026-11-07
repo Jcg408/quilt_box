@@ -8,9 +8,9 @@ import {
 } from "../../../utils/fabricCalculatorUtils.js";
 
 function BindingCalculatorPanel({ unit, usableFabricWidth }) {
-  const [quiltWidth, setQuiltWidth] = useState("60");
-  const [quiltLength, setQuiltLength] = useState("70");
-  const [stripWidth, setStripWidth] = useState("2.5");
+  const [quiltWidth, setQuiltWidth] = useState("");
+  const [quiltLength, setQuiltLength] = useState("");
+  const [stripWidth, setStripWidth] = useState("");
 
   const unitLabel = unit === UNITS.CENTIMETERS ? "cm" : "in";
 
@@ -34,37 +34,40 @@ function BindingCalculatorPanel({ unit, usableFabricWidth }) {
   return (
     <div className="grid gap-4">
       <div className="grid sm:grid-cols-3">
-        <label className="inline-block text-xs sm:text-sm font-semibold text-slate-700">
+        <label className="calculator-label">
           Quilt width ({unitLabel})
           <input
             type="number"
             min="0"
             step="0.1"
+            placeholder="60"
             value={quiltWidth}
             onChange={(event) => setQuiltWidth(event.target.value)}
             className="calculator-input"
           />
         </label>
 
-        <label className="inline-block text-xs sm:text-sm font-semibold text-slate-700">
+        <label className="calculator-label">
          Quilt length ({unitLabel})
           <input
             type="number"
             min="0"
             step="0.1"
+            placeholder="72"
             value={quiltLength}
             onChange={(event) => setQuiltLength(event.target.value)}
             className="calculator-input"
           />
         </label>
 
-        <label className="inline-block text-xs sm:text-sm font-semibold text-slate-700">
+        <label className="calculator-label">
           Binding width ({unitLabel})
           <select
             value={stripWidth}
             onChange={(event) => setStripWidth(event.target.value)}
             className="calculator-input"
           >
+            <option value="">Select</option>
             <option value="1">1</option>
             <option value="2">1.5</option>
             <option value="2">2</option>
