@@ -8,10 +8,10 @@ import {
 } from "../../../utils/fabricCalculatorUtils.js";
 
 function PieceCountCalculatorPanel({ unit, usableFabricWidth }) {
-  const [piecesNeeded, setPiecesNeeded] = useState("120");
-  const [cutWidth, setCutWidth] = useState("5");
-  const [cutLength, setCutLength] = useState("5");
-  const [seamAllowance, setSeamAllowance] = useState("0");
+  const [piecesNeeded, setPiecesNeeded] = useState("");
+  const [cutWidth, setCutWidth] = useState("");
+  const [cutLength, setCutLength] = useState("");
+  const [seamAllowance, setSeamAllowance] = useState("");
   const unitLabel = unit === UNITS.CENTIMETERS ? "cm" : "in";
 
   const results = useMemo(() => {
@@ -43,48 +43,52 @@ function PieceCountCalculatorPanel({ unit, usableFabricWidth }) {
   return (
     <div className="grid gap-6">
       <div className="grid gap-2 sm:grid-cols-4">
-        <label className="grid text-sm font-semibold text-slate-700">
+        <label className="calculator-label">
           Pieces needed
           <input
             type="number"
             min="0"
             step="1"
+            placeholder="120"
             value={piecesNeeded}
             onChange={(event) => setPiecesNeeded(event.target.value)}
             className="calculator-input"
           />
         </label>
 
-        <label className="grid gap-2 text-sm font-semibold text-slate-700">
+        <label className="calculator-label">
           Piece width ({unitLabel})
           <input
             type="number"
             min="0"
             step="0.1"
+            placeholder="5"
             value={cutWidth}
             onChange={(event) => setCutWidth(event.target.value)}
             className="calculator-input"
           />
         </label>
 
-        <label className="grid gap-2 text-sm font-semibold text-slate-700">
+        <label className="calculator-label">
           Piece length ({unitLabel})
           <input
             type="number"
             min="0"
             step="0.1"
+            placeholder="5"
             value={cutLength}
             onChange={(event) => setCutLength(event.target.value)}
             className="calculator-input"
           />
         </label>
 
-        <label className="grid gap-2 text-sm font-semibold text-slate-700">
+        <label className="calculator-label">
           Seam allowance ({unitLabel})
           <input
             type="number"
             min="0"
             step="0.1"
+            placeholder="0"
             value={seamAllowance}
             onChange={(event) => setSeamAllowance(event.target.value)}
             className="calculator-input"

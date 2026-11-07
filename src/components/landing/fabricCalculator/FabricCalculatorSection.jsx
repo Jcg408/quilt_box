@@ -13,7 +13,7 @@ const calculatorTabs = [
 function FabricCalculatorSection() {
   const [activePanel, setActivePanel] = useState("binding");
   const [unit, setUnit] = useState(UNITS.INCHES);
-  const [usableFabricWidth, setUsableFabricWidth] = useState("43");
+  const [usableFabricWidth, setUsableFabricWidth] = useState("");
 
   return (
     <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-2xl shadow-slate-200/60">
@@ -44,7 +44,7 @@ function FabricCalculatorSection() {
             </button>
           </div>
 
-          <label className="flex items-center gap-2 text-sm font-semibold text-slate-700">
+          <label className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-700">
             <span>
               Usable fabric width ({unit === UNITS.CENTIMETERS ? "cm" : "in"})
             </span>
@@ -52,6 +52,7 @@ function FabricCalculatorSection() {
               type="number"
               min="0"
               step="0.1"
+              placeholder="43"
               value={usableFabricWidth}
               onChange={(event) => setUsableFabricWidth(event.target.value)}
               className="calculator-input"
