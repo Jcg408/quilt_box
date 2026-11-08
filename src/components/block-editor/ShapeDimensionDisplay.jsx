@@ -12,62 +12,67 @@ export function ShapeDimensionDisplay({ selectedShape, updateShapeById }) {
     original,
   } = useShapeDimensionInput(selectedShape, updateShapeById);
 
-  if (!selectedShape) {
-    return null;
-  }
-
-  const shapeTypeName = formatShapeType(selectedShape.type);
+  const shapeTypeName = selectedShape ? formatShapeType(selectedShape.type) : "No Shape Selected";
 
   return (
     <div
       className="shape-dimension-container"
       onClick={(e) => e.stopPropagation()}
       onMouseDown={(e) => e.stopPropagation()}
+      onPointerDown={(e) => e.stopPropagation()}
       onTouchStart={(e) => e.stopPropagation()}
     >
       <div className="flex items-center justify-between gap-2 border-b-2 border-theme-blue pb-2">
         <span className="text-xs font-bold uppercase tracking-wider text-theme-blue">{shapeTypeName}</span>
-        <span className="text-xs text-gray-600 opacity-70">#{selectedShape.id}</span>
+        {selectedShape && <span className="text-xs text-gray-600 opacity-70">#{selectedShape.id}</span>}
       </div>
-      <DimensionContent
-        current={current}
-        original={original}
-        isEditing={isEditing}
-        inputValues={inputValues}
-        onInputChange={handleInputChange}
-      />
-      {isEditing && (
-        <div className="flex gap-2 pt-2 border-t border-theme-blue">
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              applyDimensions();
-            }}
-            className="flex-1 rounded bg-theme-blue px-2 py-1 text-xs font-semibold text-white hover:bg-theme-medium-blue"
-          >
-            Apply
-          </button>
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              cancelEdit();
-            }}
-            className="flex-1 rounded bg-gray-300 px-2 py-1 text-xs font-semibold text-gray-800 hover:bg-gray-400"
-          >
-            Cancel
-          </button>
+      {selectedShape ? (
+        <>
+          <DimensionContent
+            current={current}
+            original={original}
+            isEditing={isEditing}
+            inputValues={inputValues}
+            onInputChange={handleInputChange}
+          />
+          {isEditing && (
+            <div className="flex gap-2 pt-2 border-t border-theme-blue">
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  applyDimensions();
+                }}
+                className="flex-1 rounded bg-theme-blue px-2 py-1 text-xs font-semibold text-white hover:bg-theme-medium-blue"
+              >
+                Apply
+              </button>
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  cancelEdit();
+                }}
+                className="flex-1 rounded bg-gray-300 px-2 py-1 text-xs font-semibold text-gray-800 hover:bg-gray-400"
+              >
+                Cancel
+              </button>
+            </div>
+          )}
+          {!isEditing && (
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                setIsEditing(true);
+              }}
+              className="rounded bg-slate-200 px-2 py-1 text-xs font-semibold text-theme-blue hover:bg-slate-300"
+            >
+              Edit Dimensions
+            </button>
+          )}
+        </>
+      ) : (
+        <div className="py-4 text-center text-xs text-gray-500">
+          Select a shape to view and edit dimensions
         </div>
-      )}
-      {!isEditing && (
-        <button
-          onClick={(e) => {
-            e.stopPropagation();
-            setIsEditing(true);
-          }}
-          className="rounded bg-slate-200 px-2 py-1 text-xs font-semibold text-theme-blue hover:bg-slate-300"
-        >
-          Edit Dimensions
-        </button>
       )}
     </div>
   );

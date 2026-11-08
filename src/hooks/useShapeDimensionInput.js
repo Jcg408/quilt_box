@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { getShapeDimensions, getShapeOriginalDimensions } from "../utils/shapeHelpers.js";
 
 export function useShapeDimensionInput(selectedShape, updateShapeById) {
@@ -7,6 +7,13 @@ export function useShapeDimensionInput(selectedShape, updateShapeById) {
 
   const current = selectedShape ? getShapeDimensions(selectedShape) : {};
   const original = selectedShape ? getShapeOriginalDimensions(selectedShape) : {};
+
+  // Reset editing state only when the selected shape ID changes,
+  // not when the shape object reference changes (which happens on data updates)
+  useEffect(() => {
+    setIsEditing(false);
+    setInputValues({});
+  }, [selectedShape?.id]);
 
   const handleInputChange = (key, value) => {
     setInputValues((prev) => ({
@@ -20,21 +27,23 @@ export function useShapeDimensionInput(selectedShape, updateShapeById) {
     
     const updatedShape = { ...selectedShape };
     
+    // Calculate new scale values based on ORIGINAL dimensions as baseline
+    // This ensures consistency regardless of current scale state
     if (inputValues.width !== undefined && inputValues.width > 0) {
-      updatedShape.scaleX = (updatedShape.scaleX || 1) * (inputValues.width / current.width);
+      updatedShape.scaleX = inputValues.width / original.width;
     }
     if (inputValues.height !== undefined && inputValues.height > 0) {
-      updatedShape.scaleY = (updatedShape.scaleY || 1) * (inputValues.height / current.height);
+      updatedShape.scaleY = inputValues.height / original.height;
     }
     if (inputValues.sideLength !== undefined && inputValues.sideLength > 0) {
-      const scale = inputValues.sideLength / current.sideLength;
-      updatedShape.scaleX = (updatedShape.scaleX || 1) * scale;
-      updatedShape.scaleY = (updatedShape.scaleY || 1) * scale;
+      const scale = inputValues.sideLength / original.sideLength;
+      updatedShape.scaleX = scale;
+      updatedShape.scaleY = scale;
     }
     if (inputValues.radius !== undefined && inputValues.radius > 0) {
-      const scale = inputValues.radius / current.radius;
-      updatedShape.scaleX = (updatedShape.scaleX || 1) * scale;
-      updatedShape.scaleY = (updatedShape.scaleY || 1) * scale;
+      const scale = inputValues.radius / original.radius;
+      updatedShape.scaleX = scale;
+      updatedShape.scaleY = scale;
     }
 
     updateShapeById(selectedShape.id, updatedShape);
