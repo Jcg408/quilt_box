@@ -137,6 +137,7 @@ export function convertShapeToPath(shape) {
 
 /**
  * Create a new path shape from an existing shape
+ * Stores the original shape data so it can be restored later
  * @param {object} shape - Original shape to convert
  * @returns {object|null} New path shape object, or null if conversion failed
  */
@@ -144,12 +145,25 @@ export function createPathFromShape(shape) {
   const data = convertShapeToPath(shape);
   if (!data) return null;
 
+  // Store the original shape info so we can restore it if user clears the path
+  const originalShape = {
+    type: shape.type,
+    radius: shape.radius,
+    width: shape.width,
+    height: shape.height,
+    angle: shape.angle,
+    sides: shape.sides,
+    skewX: shape.skewX,
+    points: shape.points,
+  };
+
   return {
     id: Date.now(),
     type: "path",
     x: shape.x,
     y: shape.y,
     data,
+    originalShape,
     fillType: shape.fillType || "color",
     fill: shape.fill,
     stroke: shape.stroke,
@@ -158,6 +172,33 @@ export function createPathFromShape(shape) {
     scaleX: shape.scaleX,
     scaleY: shape.scaleY,
     locked: shape.locked || false,
+  };
+}
+
+/**
+ * Restore a path shape back to its original shape type
+ * @param {object} pathShape - Path shape with originalShape data
+ * @returns {object|null} Restored shape object, or null if cannot restore
+ */
+export function restoreOriginalShape(pathShape) {
+  if (!pathShape.originalShape) {
+    console.warn("Cannot restore shape - no originalShape data found");
+    return null;
+  }
+
+  return {
+    id: pathShape.id,
+    x: pathShape.x,
+    y: pathShape.y,
+    fillType: pathShape.fillType || "color",
+    fill: pathShape.fill,
+    stroke: pathShape.stroke,
+    strokeWidth: pathShape.strokeWidth,
+    rotation: pathShape.rotation,
+    scaleX: pathShape.scaleX,
+    scaleY: pathShape.scaleY,
+    locked: pathShape.locked || false,
+    ...pathShape.originalShape,
   };
 }
 
