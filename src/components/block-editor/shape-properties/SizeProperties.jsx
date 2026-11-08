@@ -11,6 +11,7 @@ export default function SizeProperties({
   const {
     onTogglePathEdit,
     onAddPath,
+    onClearPath,
     pathEditMode,
     pathAddMode,
     onFlipHorizontal,
@@ -22,6 +23,8 @@ export default function SizeProperties({
   } = useBlockEditorContext();
   const hasRadius = selectedShape.radius !== undefined;
   const canEditPath = selectedShape && selectedCount === 1;
+  const isPathShape = selectedShape?.type === "path";
+  const hasOriginalShape = isPathShape && selectedShape?.originalShape;
 
   return (
     <div className="space-y-3">
@@ -124,10 +127,12 @@ export default function SizeProperties({
         </button>
         <button
           type="button"
-          className="shape-adjustments-btn shape-adjustments-btn--disabled"
-          disabled
+          className="shape-adjustments-btn"
+          onClick={onClearPath}
+          disabled={!hasOriginalShape}
+          title="Restore to original shape and remove path edits"
         >
-          Delete Path
+          Clear Paths
         </button>
       </div>
     </div>
