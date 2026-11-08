@@ -14,11 +14,11 @@ module RailsApi
     # Ensure session cookies are configured for both dev and production.
     config.session_store :cookie_store,
       key: "_quilt_box_session",
+      domain: Rails.env.production? ? ".quiltbox.space" : :all,
       same_site: :lax,
       secure: Rails.env.production?,
       httponly: true
 
-    config.action_dispatch.cookies_same_site_protection = :none
     config.middleware.use ActionDispatch::Cookies
 
     # Please, add to the `ignore` list any other `lib` subdirectories that do
