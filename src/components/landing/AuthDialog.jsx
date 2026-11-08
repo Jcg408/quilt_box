@@ -44,6 +44,10 @@ function AuthDialog({ isOpen, initialMode = "login", onClose }) {
       ...currentState,
       [fieldName]: value,
     }));
+    // Clear error when user starts typing in password or email fields
+    if ((fieldName === "password" || fieldName === "email") && loginError) {
+      setLoginError(null);
+    }
   };
 
   const passwordsMatch =
