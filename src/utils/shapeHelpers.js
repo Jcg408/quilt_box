@@ -70,6 +70,62 @@ export function createShape(type, x = 100, y = 100) {
 }
 
 /**
+ * Calculate bounding box dimensions from SVG path data
+ * @param {string} pathData - SVG path data string
+ * @returns {object} Object with minX, minY, maxX, maxY, width, height
+ */
+function calculatePathBoundingBox(pathData) {
+  if (!pathData) {
+    return { minX: 0, minY: 0, maxX: 0, maxY: 0, width: 0, height: 0 };
+  }
+
+  let minX = Infinity;
+  let minY = Infinity;
+  let maxX = -Infinity;
+  let maxY = -Infinity;
+
+  // Parse the path data to extract all coordinates
+  const commandRegex = /([MLHVCSQTAZ])([^MLHVCSQTAZ]*)/gi;
+  let match;
+
+  while ((match = commandRegex.exec(pathData)) !== null) {
+    const type = match[1].toUpperCase();
+    const args = match[2]
+      .trim()
+      .split(/[\s,]+/)
+      .filter(Boolean)
+      .map(parseFloat);
+
+    // Extract x, y coordinates based on command type
+    // Most commands have coordinates in pairs: x, y
+    for (let i = 0; i < args.length; i += 2) {
+      const x = args[i];
+      const y = args[i + 1];
+      if (!isNaN(x) && !isNaN(y)) {
+        minX = Math.min(minX, x);
+        maxX = Math.max(maxX, x);
+        minY = Math.min(minY, y);
+        maxY = Math.max(maxY, y);
+      }
+    }
+  }
+
+  // Handle case where no valid coordinates were found
+  if (!isFinite(minX)) {
+    return { minX: 0, minY: 0, maxX: 0, maxY: 0, width: 0, height: 0 };
+  }
+
+  return {
+    minX,
+    minY,
+    maxX,
+    maxY,
+    width: maxX - minX,
+    height: maxY - minY,
+  };
+}
+
+/**
  * Get current shape dimensions in inches
  * @param {object} shape - Shape object
  * @returns {object} Object with current dimensions
@@ -79,7 +135,17 @@ export function getShapeDimensions(shape) {
     type: shape.type,
   };
 
-  if (shape.width !== undefined && shape.height !== undefined) {
+  if (shape.type === "path" && shape.data) {
+    // For path shapes, calculate bounding box from path data
+    const bbox = calculatePathBoundingBox(shape.data);
+    const scaleX = Math.abs(shape.scaleX || 1);
+    const scaleY = Math.abs(shape.scaleY || 1);
+    
+    if (bbox.width > 0 || bbox.height > 0) {
+      dims.width = (bbox.width * scaleX) / PIXELS_PER_INCH;
+      dims.height = (bbox.height * scaleY) / PIXELS_PER_INCH;
+    }
+  } else if (shape.width !== undefined && shape.height !== undefined) {
     const scaleX = Math.abs(shape.scaleX || 1);
     const scaleY = Math.abs(shape.scaleY || 1);
     dims.width = (shape.width * scaleX) / PIXELS_PER_INCH;
