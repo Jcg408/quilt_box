@@ -19,7 +19,12 @@ import {
   undo as undoHelper,
   canUndo as canUndoHelper,
 } from "../utils/historyManager.js";
-import { createPathFromShape, scalePathData, scalePoints } from "../utils/pathHelpers.js";
+import {
+  createPathFromShape,
+  restoreOriginalShape,
+  scalePathData,
+  scalePoints,
+} from "../utils/pathHelpers.js";
 import { snapShapeToGrid } from "../utils/gridHelpers.js";
 
 const getShapeFallbackBoundingBox = (shape) => {
@@ -363,6 +368,23 @@ export function useShapeOperations(clearSelection, options = {}) {
     return newPathIds;
   };
 
+  const clearPath = (selectedIds) => {
+    if (selectedIds.length === 0) return;
+
+    const clearedShapes = shapes.map((shape) => {
+      if (!selectedIds.includes(shape.id)) return shape;
+      if (shape.type !== "path") return shape;
+
+      const restored = restoreOriginalShape(shape);
+      if (restored) {
+        return restored;
+      }
+      return shape;
+    });
+
+    updateShapes(clearedShapes);
+  };
+
   const handleDragMove = (id, e, selectedIds = [], shapeRefs) => {
     if (selectedIds.length <= 1) return;
 
@@ -528,6 +550,7 @@ export function useShapeOperations(clearSelection, options = {}) {
     sendBackward,
     moveSelected,
     convertToPath,
+    clearPath,
     handleDragMove,
     handleDragEnd,
     handleTransformEnd,

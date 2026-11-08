@@ -81,11 +81,9 @@ export default function EditorCanvas({
             <span className="legend-value">1&quot; × 1&quot;</span>
           </div>
         </div>
-        {selectedShape && (
-          <div className="legend-dynamic-content">
-            <ShapeDimensionDisplay selectedShape={selectedShape} updateShapeById={updateShapeById} />
-          </div>
-        )}
+        <div className="legend-dynamic-content">
+          <ShapeDimensionDisplay selectedShape={selectedShape} updateShapeById={updateShapeById} />
+        </div>
       </div>
 
       <div className="canvas-wrapper">

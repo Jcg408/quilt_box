@@ -91,6 +91,7 @@ function BlockEditor() {
     handleTransformEnd,
     handleGroupDragEnd,
     handleGroupTransformEnd,
+    clearPath,
   } = actions;
 
   const blockEditorContextValue = useMemo(
@@ -116,6 +117,7 @@ function BlockEditor() {
       onUpdateShapesByIds: updateShapesByIds,
       onTogglePathEdit: togglePathEdit,
       onAddPath: toggleAddPath,
+      onClearPath: () => clearPath(selectedIds),
       onUndo: handleUndo,
       onCopy: () => copySelected(selectedIds),
       onPaste: pasteShapes,
@@ -183,6 +185,7 @@ function BlockEditor() {
       sendBackward,
       flipHorizontal,
       flipVertical,
+      clearPath,
       shapeRefs,
       transformerRef,
       groupRef,
