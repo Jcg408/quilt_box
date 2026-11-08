@@ -56,6 +56,19 @@ export function useShapeDimensionInput(selectedShape, updateShapeById) {
     setInputValues({});
   };
 
+  const resetToOriginal = () => {
+    if (!selectedShape) return;
+    
+    const updatedShape = { ...selectedShape };
+    // Reset scale to 1 to return to original dimensions
+    updatedShape.scaleX = 1;
+    updatedShape.scaleY = 1;
+    
+    updateShapeById(selectedShape.id, updatedShape);
+    setIsEditing(false);
+    setInputValues({});
+  };
+
   return {
     inputValues,
     isEditing,
@@ -63,6 +76,7 @@ export function useShapeDimensionInput(selectedShape, updateShapeById) {
     handleInputChange,
     applyDimensions,
     cancelEdit,
+    resetToOriginal,
     current,
     original,
   };

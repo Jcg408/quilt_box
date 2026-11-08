@@ -8,11 +8,16 @@ export function ShapeDimensionDisplay({ selectedShape, updateShapeById }) {
     handleInputChange,
     applyDimensions,
     cancelEdit,
+    resetToOriginal,
     current,
     original,
   } = useShapeDimensionInput(selectedShape, updateShapeById);
 
-  const shapeTypeName = selectedShape ? formatShapeType(selectedShape.type) : "No Shape Selected";
+  const shapeTypeName = selectedShape
+    ? selectedShape.type === "path"
+      ? "Customized"
+      : formatShapeType(selectedShape.type)
+    : "No Shape Selected";
 
   return (
     <div
@@ -58,15 +63,27 @@ export function ShapeDimensionDisplay({ selectedShape, updateShapeById }) {
             </div>
           )}
           {!isEditing && (
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                setIsEditing(true);
-              }}
-              className="rounded bg-slate-200 px-2 py-1 text-xs font-semibold text-theme-blue hover:bg-slate-300"
-            >
-              Edit Dimensions
-            </button>
+            <div className="flex gap-2 pt-2 border-t border-theme-blue">
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setIsEditing(true);
+                }}
+                className="flex-1 rounded bg-slate-200 px-2 py-1 text-xs font-semibold text-theme-blue hover:bg-slate-300"
+              >
+                Edit Dimensions
+              </button>
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  resetToOriginal();
+                }}
+                className="flex-1 rounded bg-gray-200 px-2 py-1 text-xs font-semibold text-gray-700 hover:bg-gray-300"
+                title="Reset to original dimensions"
+              >
+                Reset
+              </button>
+            </div>
           )}
         </>
       ) : (
