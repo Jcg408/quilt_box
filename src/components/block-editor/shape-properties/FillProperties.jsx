@@ -28,6 +28,12 @@ export default function FillProperties({
   const [pendingPatternRepeat, setPendingPatternRepeat] = useState(
     selectedShape.fillPatternRepeat || "repeat",
   );
+  const [pendingPatternFlipX, setPendingPatternFlipX] = useState(
+    selectedShape.fillPatternFlipX ?? false,
+  );
+  const [pendingPatternFlipY, setPendingPatternFlipY] = useState(
+    selectedShape.fillPatternFlipY ?? false,
+  );
 
   useEffect(() => {
     setPendingFillType(selectedShape.fillType);
@@ -35,11 +41,12 @@ export default function FillProperties({
     setPendingFillImageUrl(selectedShape.fillImageUrl || "");
     setPendingPatternOffset(selectedShape.fillPatternOffset || { x: 0, y: 0 });
     setPendingPatternRepeat(selectedShape.fillPatternRepeat || "repeat");
+    setPendingPatternFlipX(selectedShape.fillPatternFlipX ?? false);
+    setPendingPatternFlipY(selectedShape.fillPatternFlipY ?? false);
   }, [selectedShape, fillColor]);
 
   const isImageFill = pendingFillType === "image";
-  const fillValue = pendingFillColor || "#a6b9ca";
-
+ 
   const handleApplyFill = () => {
     if (!isImageFill) {
       handleFillColorChange?.(pendingFillColor);
@@ -51,6 +58,8 @@ export default function FillProperties({
       fill: !isImageFill ? pendingFillColor : undefined,
       fillPatternRepeat: isImageFill ? pendingPatternRepeat : undefined,
       fillPatternOffset: isImageFill ? pendingPatternOffset : undefined,
+      fillPatternFlipX: isImageFill ? pendingPatternFlipX : undefined,
+      fillPatternFlipY: isImageFill ? pendingPatternFlipY : undefined,
       stroke: isImageFill ? "transparent" : undefined
     };
 
@@ -69,10 +78,14 @@ export default function FillProperties({
       stroke: "#0c4d70",
       fillPatternRepeat: undefined,
       fillPatternOffset: undefined,
+      fillPatternFlipX: undefined,
+      fillPatternFlipY: undefined,
     };
 
     setPendingFillColor("");
     setPendingFillImageUrl("");
+    setPendingPatternFlipX(false);
+    setPendingPatternFlipY(false);
 
     if (selectedIds?.length > 1) {
       updateShapesByIds?.(selectedIds, clearUpdate);
@@ -157,15 +170,68 @@ export default function FillProperties({
                 </button>
               </div>
 
-              <div className="mt-2 text-sm font-semibold">
-                <label>Position Fabric:</label>
-                <button
-                  type="button"
-                  className={`btn-fill-type mx-2 ${fillDragMode ? "active" : ""}`}
-                  onClick={() => onToggleFillDragMode(!fillDragMode)}
-                >
-                  {fillDragMode ? "On" : "Off"}
-                </button>
+              <div className="mt-2">
+                <h3 className="text-sm font-semibold mb-3">Position Fabric:</h3>
+                <div className="space-y-2">
+                  <button
+                    type="button"
+                    className={`btn-position-fabric w-full ${fillDragMode ? "active" : ""}`}
+                    onClick={() => onToggleFillDragMode(!fillDragMode)}
+                    title="Click to enable fabric dragging, click again to disable"
+                  >
+                    Drag Fabric
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-flip-fabric w-full"
+                    onClick={() => {
+                      const newFlipX = !pendingPatternFlipX;
+                      setPendingPatternFlipX(newFlipX);
+                      const fillUpdate = {
+                        fillType: pendingFillType,
+                        fillImageUrl: isImageFill ? pendingFillImageUrl || null : null,
+                        fillPatternRepeat: isImageFill ? pendingPatternRepeat : undefined,
+                        fillPatternOffset: isImageFill ? pendingPatternOffset : undefined,
+                        fillPatternRotation: selectedShape.fillPatternRotation ?? 0,
+                        fillPatternFlipX: newFlipX,
+                        fillPatternFlipY: pendingPatternFlipY,
+                      };
+                      if (selectedIds?.length > 1) {
+                        updateShapesByIds?.(selectedIds, fillUpdate);
+                      } else {
+                        onUpdateShape(selectedShape.id, fillUpdate);
+                      }
+                    }}
+                    title="Flip fabric horizontally"
+                  >
+                    Flip Horizontal
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-flip-fabric w-full"
+                    onClick={() => {
+                      const newFlipY = !pendingPatternFlipY;
+                      setPendingPatternFlipY(newFlipY);
+                      const fillUpdate = {
+                        fillType: pendingFillType,
+                        fillImageUrl: isImageFill ? pendingFillImageUrl || null : null,
+                        fillPatternRepeat: isImageFill ? pendingPatternRepeat : undefined,
+                        fillPatternOffset: isImageFill ? pendingPatternOffset : undefined,
+                        fillPatternRotation: selectedShape.fillPatternRotation ?? 0,
+                        fillPatternFlipX: pendingPatternFlipX,
+                        fillPatternFlipY: newFlipY,
+                      };
+                      if (selectedIds?.length > 1) {
+                        updateShapesByIds?.(selectedIds, fillUpdate);
+                      } else {
+                        onUpdateShape(selectedShape.id, fillUpdate);
+                      }
+                    }}
+                    title="Flip fabric vertically"
+                  >
+                    Flip Vertical
+                  </button>
+                </div>
               </div>
             </>
           ) : (

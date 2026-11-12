@@ -26,7 +26,9 @@ export default function QuiltBoardCells({
                   image,
                   fillPatternOffset: cell.fillPatternOffset || { x: 0, y: 0 },
                   fillPatternRepeat: cell.fillPatternRepeat || "repeat",
-                  rotation: 0,
+                  fillPatternRotation: 0,
+                  fillPatternFlipX: cell.fillPatternFlipX ?? false,
+                  fillPatternFlipY: cell.fillPatternFlipY ?? false,
                 })
               : {};
 

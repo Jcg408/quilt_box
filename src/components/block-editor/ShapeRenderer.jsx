@@ -1,6 +1,39 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Rect, Circle, Line, RegularPolygon, Path, Shape } from "react-konva";
 import { getFabricPatternProps } from "../../utils/fabricPatternUtils.js";
+import { useFabricPatternHandling } from "../../hooks/useFabricPatternHandling.js";
+
+function calculateScaleNormalization(scaleX, scaleY) {
+  const normalizedScaleX = Math.abs(scaleX === 0 ? 1 : scaleX ?? 1) || 1;
+  const normalizedScaleY = Math.abs(scaleY === 0 ? 1 : scaleY ?? 1) || 1;
+  return { normalizedScaleX, normalizedScaleY };
+}
+
+function calculateFabricPatternProps(shape, fillImage) {
+  if (shape.fillType !== "image" || !fillImage) {
+    return {};
+  }
+
+  const { normalizedScaleX, normalizedScaleY } = calculateScaleNormalization(
+    shape.scaleX,
+    shape.scaleY,
+  );
+
+  return getFabricPatternProps({
+    image: fillImage,
+    fillPatternScale: {
+      x: 1 / normalizedScaleX,
+      y: 1 / normalizedScaleY,
+    },
+    fillPatternOffset: {
+      x: (shape.fillPatternOffset?.x ?? 0) / normalizedScaleX,
+      y: (shape.fillPatternOffset?.y ?? 0) / normalizedScaleY,
+    },
+    fillPatternRepeat: shape.fillPatternRepeat || "repeat",
+    fillPatternRotation: shape.fillPatternRotation ?? 0,
+    fillPatternFlipX: shape.fillPatternFlipX ?? false,
+    fillPatternFlipY: shape.fillPatternFlipY ?? false,
+  });
+}
 
 /**
  * Renders a single shape based on its type
@@ -44,162 +77,35 @@ export function ShapeRenderer({
       }
     : {};
 
-  const [fillImage, setFillImage] = useState(null);
-  const dragPatternRef = useRef(null);
+  const { fillImage, handleFabricPointerDown, handleFabricPointerMove, handleFabricPointerUp } =
+    useFabricPatternHandling(shape, fillDragMode, updateShapeById);
 
-  useEffect(() => {
-    if (shape.fillType !== "image" || !shape.fillImageUrl) {
-      setFillImage(null);
-      return undefined;
-    }
+  const patternProps = calculateFabricPatternProps(shape, fillImage);
 
-    const image = new window.Image();
-    image.crossOrigin = "anonymous";
+  const handleTransform = (e) => {
+    if (shape.fillType !== "image" || !fillImage) return;
+    const node = e.target;
+    const scaleX = node.scaleX() || 1;
+    const scaleY = node.scaleY() || 1;
+    const { normalizedScaleX, normalizedScaleY } = calculateScaleNormalization(scaleX, scaleY);
 
-    const handleLoad = () => setFillImage(image);
-    const handleError = () => setFillImage(null);
-
-    image.addEventListener("load", handleLoad);
-    image.addEventListener("error", handleError);
-    image.src = shape.fillImageUrl;
-
-    if (image.complete && image.naturalWidth > 0) {
-      handleLoad();
-    }
-
-    return () => {
-      image.removeEventListener("load", handleLoad);
-      image.removeEventListener("error", handleError);
-    };
-  }, [shape.fillType, shape.fillImageUrl]);
-
-  useEffect(() => {
-    if (!fillDragMode) return undefined;
-
-    const handleGlobalPointerUp = () => {
-      if (!dragPatternRef.current) return;
-      dragPatternRef.current = null;
-      const stageContainer = document.querySelector(".konva-stage");
-      if (stageContainer) {
-        stageContainer.style.cursor = "crosshair";
-      }
-    };
-
-    window.addEventListener("pointerup", handleGlobalPointerUp);
-    window.addEventListener("pointercancel", handleGlobalPointerUp);
-
-    return () => {
-      window.removeEventListener("pointerup", handleGlobalPointerUp);
-      window.removeEventListener("pointercancel", handleGlobalPointerUp);
-    };
-  }, [fillDragMode]);
-
-  const patternProps = useMemo(() => {
-    if (shape.fillType !== "image" || !fillImage) {
-      return {};
-    }
-
-    const scaleX = shape.scaleX === 0 ? 1 : (shape.scaleX ?? 1);
-    const scaleY = shape.scaleY === 0 ? 1 : (shape.scaleY ?? 1);
-    const normalizedScaleX = Math.abs(scaleX) || 1;
-    const normalizedScaleY = Math.abs(scaleY) || 1;
-
-    return getFabricPatternProps({
-      image: fillImage,
-      fillPatternScale: {
-        x: 1 / normalizedScaleX,
-        y: 1 / normalizedScaleY,
-      },
-      fillPatternOffset: {
-        x: (shape.fillPatternOffset?.x ?? 0) / normalizedScaleX,
-        y: (shape.fillPatternOffset?.y ?? 0) / normalizedScaleY,
-      },
-      fillPatternRepeat: shape.fillPatternRepeat || "repeat",
-      rotation: shape.rotation ?? 0,
+    node.fillPatternScale({
+      x: 1 / normalizedScaleX,
+      y: 1 / normalizedScaleY,
     });
-  }, [fillImage, shape]);
-
-  const handleTransform = useCallback(
-    (e) => {
-      if (shape.fillType !== "image" || !fillImage) return;
-      const node = e.target;
-      const scaleX = node.scaleX() || 1;
-      const scaleY = node.scaleY() || 1;
-      const normalizedScaleX = Math.abs(scaleX) || 1;
-      const normalizedScaleY = Math.abs(scaleY) || 1;
-      const rotation = node.rotation() || 0;
-
-      node.fillPatternScale({
-        x: 1 / normalizedScaleX,
-        y: 1 / normalizedScaleY,
-      });
-      node.fillPatternOffset({
-        x: (shape.fillPatternOffset?.x ?? 0) / normalizedScaleX,
-        y: (shape.fillPatternOffset?.y ?? 0) / normalizedScaleY,
-      });
-      node.fillPatternRotation(rotation ? -rotation : undefined);
-      node.fillPatternRepeat(shape.fillPatternRepeat || "repeat");
-      node.getLayer()?.batchDraw();
-    },
-    [fillImage, shape.fillType, shape.fillPatternOffset, shape.fillPatternRepeat],
-  );
-
-  const handleFabricPointerDown = (e) => {
-    if (!fillDragMode || shape.locked) return;
-    const stage = e.target.getStage();
-    const pointer = stage.getPointerPosition();
-    if (!pointer) return;
-
-    const container = stage.container();
-    dragPatternRef.current = {
-      startX: pointer.x,
-      startY: pointer.y,
-      offsetX: shape.fillPatternOffset?.x ?? 0,
-      offsetY: shape.fillPatternOffset?.y ?? 0,
-      container,
-    };
-
-    container.style.cursor = "grabbing";
+    node.fillPatternOffset({
+      x: (shape.fillPatternOffset?.x ?? 0) / normalizedScaleX,
+      y: (shape.fillPatternOffset?.y ?? 0) / normalizedScaleY,
+    });
+    node.fillPatternRotation(shape.fillPatternRotation ?? 0);
+    node.fillPatternRepeat(shape.fillPatternRepeat || "repeat");
+    node.getLayer()?.batchDraw();
   };
 
-  const handleFabricPointerMove = (e) => {
-    if (!fillDragMode || !dragPatternRef.current) return;
-    const stage = e.target.getStage();
-    const pointer = stage.getPointerPosition();
-    if (!pointer) return;
-
-    const { startX, startY, offsetX, offsetY } = dragPatternRef.current;
-    const deltaX = pointer.x - startX;
-    const deltaY = pointer.y - startY;
-
-    updateShapeById(
-      shape.id,
-      {
-        fillPatternOffset: {
-          x: offsetX - deltaX,
-          y: offsetY - deltaY,
-        },
-      },
-      { saveHistory: false },
-    );
+  const setShapeRef = (node) => {
+    if (!shapeRefsRef?.current) return;
+    shapeRefsRef.current[shape.id] = node;
   };
-
-  const handleFabricPointerUp = () => {
-    if (!fillDragMode || !dragPatternRef.current) return;
-    const { container } = dragPatternRef.current;
-    dragPatternRef.current = null;
-    if (container) {
-      container.style.cursor = "crosshair";
-    }
-  };
-
-  const setShapeRef = useCallback(
-    (node) => {
-      if (!shapeRefsRef?.current) return;
-      shapeRefsRef.current[shape.id] = node;
-    },
-    [shapeRefsRef, shape.id],
-  );
 
   const commonProps = {
     ref: setShapeRef,

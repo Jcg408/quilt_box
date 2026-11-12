@@ -26,6 +26,8 @@ export function createShape(type, x = 100, y = 100) {
     fillPatternScale: 1.0,
     fillPatternRepeat: "no-repeat",
     fillPatternOffset: { x: 0, y: 0 },
+    fillPatternFlipX: false,
+    fillPatternFlipY: false,
     stroke: DEFAULT_STROKE_COLOR,
     strokeWidth: DEFAULT_STROKE_WIDTH,
     rotation: 0,
