@@ -30,6 +30,8 @@ function calculateFabricPatternProps(shape, fillImage) {
     },
     fillPatternRepeat: shape.fillPatternRepeat || "repeat",
     fillPatternRotation: shape.fillPatternRotation ?? 0,
+    fillPatternFlipX: shape.fillPatternFlipX ?? false,
+    fillPatternFlipY: shape.fillPatternFlipY ?? false,
   });
 }
 

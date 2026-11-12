@@ -13,19 +13,25 @@ export function getFabricPatternProps({
   fillPatternOffset = { x: 0, y: 0 },
   fillPatternRepeat = "repeat",
   fillPatternRotation = 0,
+  fillPatternFlipX = false,
+  fillPatternFlipY = false,
   canvasZoom = 1,
 }) {
   const zoomValue = Number.isFinite(Number(canvasZoom)) ? Number(canvasZoom) : 1;
 
+  let baseScaleX =
+    typeof fillPatternScale === "number"
+      ? fillPatternScale * zoomValue
+      : Number(fillPatternScale?.x ?? 1) * zoomValue;
+  
+  let baseScaleY =
+    typeof fillPatternScale === "number"
+      ? fillPatternScale * zoomValue
+      : Number(fillPatternScale?.y ?? 1) * zoomValue;
+
   const normalizedScale = {
-    x:
-      typeof fillPatternScale === "number"
-        ? fillPatternScale * zoomValue
-        : Number(fillPatternScale?.x ?? 1) * zoomValue,
-    y:
-      typeof fillPatternScale === "number"
-        ? fillPatternScale * zoomValue
-        : Number(fillPatternScale?.y ?? 1) * zoomValue,
+    x: fillPatternFlipX ? -baseScaleX : baseScaleX,
+    y: fillPatternFlipY ? -baseScaleY : baseScaleY,
   };
 
   const resolvedOffset = {

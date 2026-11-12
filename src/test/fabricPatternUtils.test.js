@@ -41,6 +41,40 @@ describe("fabricPatternUtils", () => {
 
     expect(props.fillPatternOffset).toEqual({ x: 1, y: 2 });
   });
+
+  it("flips fabric horizontally by negating scale x", () => {
+    const props = getFabricPatternProps({
+      image: createMockImage(),
+      fillPatternScale: { x: 2, y: 3 },
+      fillPatternFlipX: true,
+      canvasZoom: 1,
+    });
+
+    expect(props.fillPatternScale).toEqual({ x: -2, y: 3 });
+  });
+
+  it("flips fabric vertically by negating scale y", () => {
+    const props = getFabricPatternProps({
+      image: createMockImage(),
+      fillPatternScale: { x: 2, y: 3 },
+      fillPatternFlipY: true,
+      canvasZoom: 1,
+    });
+
+    expect(props.fillPatternScale).toEqual({ x: 2, y: -3 });
+  });
+
+  it("flips fabric both horizontally and vertically", () => {
+    const props = getFabricPatternProps({
+      image: createMockImage(),
+      fillPatternScale: { x: 2, y: 3 },
+      fillPatternFlipX: true,
+      fillPatternFlipY: true,
+      canvasZoom: 1,
+    });
+
+    expect(props.fillPatternScale).toEqual({ x: -2, y: -3 });
+  });
 });
 
 describe("getQuiltCanvasZoom", () => {

@@ -82,6 +82,18 @@
     @apply rounded-sm bg-theme-blue px-3 py-1 text-xs font-semibold text-white hover:bg-theme-medium-blue disabled:cursor-not-allowed disabled:opacity-50;
   }
 
+  .btn-position-fabric {
+    @apply px-3 py-2 rounded-md bg-white text-theme-blue border border-theme-blue cursor-pointer font-semibold text-sm transition-all duration-200 hover:bg-theme-light-blue;
+  }
+
+  .btn-position-fabric.active {
+    @apply bg-theme-blue text-white;
+  }
+
+  .btn-flip-fabric {
+    @apply px-3 py-2 rounded-md bg-theme-blue text-white cursor-pointer font-semibold text-sm transition-all duration-200 hover:bg-theme-medium-blue;
+  }
+
   .btn-aspect-ratio {
     @apply py-2 px-1 rounded border font-semibold transition-all duration-200 text-[0.62rem] sm:text-xs
   }
