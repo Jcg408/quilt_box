@@ -38,8 +38,7 @@ export default function FillProperties({
   }, [selectedShape, fillColor]);
 
   const isImageFill = pendingFillType === "image";
-  const fillValue = pendingFillColor || "#a6b9ca";
-
+ 
   const handleApplyFill = () => {
     if (!isImageFill) {
       handleFillColorChange?.(pendingFillColor);
