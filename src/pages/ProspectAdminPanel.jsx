@@ -1,11 +1,28 @@
-import { useState } from 'react';
 import { useProspectAdmin } from '../hooks/useProspectAdmin';
+import { useProspectAdminPanel } from '../hooks/useProspectAdminPanel';
+import trashIcon from '../svgs/trash.svg';
+import DeleteConfirmationModal from '../components/ui/DeleteConfirmationModal';
 
-export default function ProspectAdminPanel() {
-  const { prospects, loading, error, successMessage, addProspect, sendInvitation, clearMessages } = useProspectAdmin();
-  const [email, setEmail] = useState('');
-  const [name, setName] = useState('');
-  const [sendingId, setSendingId] = useState(null);
+const ProspectAdminPanel = () => {
+  const { prospects, loading, error, successMessage, addProspect, sendInvitation, deleteProspect, clearMessages } = useProspectAdmin();
+  const {
+    email,
+    setEmail,
+    name,
+    setName,
+    selectedTemplate,
+    setSelectedTemplate,
+    sendingId,
+    deletingId,
+    deleteConfirmation,
+    getStatusColor,
+    canSendInvite,
+    handleSendInvitation,
+    openDeleteConfirmation,
+    confirmDelete,
+    cancelDelete,
+    availableTemplates
+  } = useProspectAdminPanel(deleteProspect);
 
   const handleAddProspect = async (e) => {
     e.preventDefault();
@@ -16,29 +33,6 @@ export default function ProspectAdminPanel() {
     setEmail('');
     setName('');
   };
-
-  const handleSendInvitation = async (prospectId) => {
-    setSendingId(prospectId);
-    await sendInvitation(prospectId);
-    setSendingId(null);
-  };
-
-  const getStatusColor = (status) => {
-    switch (status) {
-      case 'pending':
-        return 'bg-yellow-100 text-yellow-800';
-      case 'sent':
-        return 'bg-green-100 text-green-800';
-      case 'bounced':
-        return 'bg-red-100 text-red-800';
-      case 'unsubscribed':
-        return 'bg-gray-100 text-gray-800';
-      default:
-        return 'bg-slate-100 text-slate-800';
-    }
-  };
-
-  const canSendInvite = (prospect) => prospect.status === 'pending' || prospect.status === 'bounced' || prospect.status === 'sent';
 
   return (
     <div className="min-h-screen bg-slate-50 py-8 px-4">
@@ -121,6 +115,27 @@ export default function ProspectAdminPanel() {
           </form>
         </div>
 
+        {/* Template Selector */}
+        <div className="bg-white rounded-lg shadow-md p-6 mb-8">
+          <label className="block text-sm font-semibold text-slate-700 mb-2">
+            Email Template
+          </label>
+          <select
+            value={selectedTemplate}
+            onChange={(e) => setSelectedTemplate(e.target.value)}
+            className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-theme-blue/20 focus:border-theme-blue"
+          >
+            {availableTemplates.map((template) => (
+              <option key={template.id} value={template.id}>
+                {template.name}
+              </option>
+            ))}
+          </select>
+          <p className="text-xs text-slate-500 mt-2">
+            Select which email template to send when inviting prospects
+          </p>
+        </div>
+
         {/* Prospects List */}
         <div className="bg-white rounded-lg shadow-md overflow-hidden">
           <div className="px-6 py-4 border-b border-slate-200">
@@ -180,15 +195,25 @@ export default function ProspectAdminPanel() {
                             })
                           : '—'}
                       </td>
-                      <td className="px-6 py-4">
+                      <td className="px-6 py-4 flex gap-2">
                         {canSendInvite(prospect) ? (
-                          <button
-                            onClick={() => handleSendInvitation(prospect.id)}
-                            disabled={loading || sendingId === prospect.id}
-                            className="btn-nav-blue text-xs disabled:opacity-50 disabled:cursor-not-allowed"
-                          >
-                            {sendingId === prospect.id ? 'Sending...' : prospect.status === 'sent' ? 'Resend' : 'Send Invite'}
-                          </button>
+                          <>
+                            <button
+                              onClick={() => handleSendInvitation(sendInvitation, prospect.id)}
+                              disabled={loading || sendingId === prospect.id}
+                              className="btn-nav-blue text-xs disabled:opacity-50 disabled:cursor-not-allowed"
+                            >
+                              {sendingId === prospect.id ? 'Sending...' : prospect.status === 'sent' ? 'Resend' : 'Send Invite'}
+                            </button>
+                            <button
+                              onClick={() => openDeleteConfirmation(prospect.id, prospect.email)}
+                              disabled={loading || deletingId === prospect.id}
+                              className="p-2 text-slate-600 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                              title="Delete prospect"
+                            >
+                              <img src={trashIcon} alt="Delete" className="h-4 w-4" />
+                            </button>
+                          </>
                         ) : (
                           <span className="text-xs text-slate-500">—</span>
                         )}
@@ -209,6 +234,17 @@ export default function ProspectAdminPanel() {
           </p>
         </div>
       </div>
+
+      {deleteConfirmation && (
+        <DeleteConfirmationModal
+          email={deleteConfirmation.prospectEmail}
+          onConfirm={confirmDelete}
+          onCancel={cancelDelete}
+          isDeleting={deletingId === deleteConfirmation.prospectId}
+        />
+      )}
     </div>
   );
-}
+};
+
+export default ProspectAdminPanel;
