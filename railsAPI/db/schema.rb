@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_15_140000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_13_162050) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -60,6 +60,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_15_140000) do
     t.index ["user_id"], name: "index_block_designs_on_user_id"
   end
 
+  create_table "email_templates", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.boolean "active", default: true, null: false
+    t.datetime "created_at", null: false
+    t.text "html_content", null: false
+    t.string "name", null: false
+    t.string "subject", null: false
+    t.text "text_content"
+    t.datetime "updated_at", null: false
+    t.index ["active"], name: "index_email_templates_on_active"
+    t.index ["name"], name: "index_email_templates_on_name", unique: true
+  end
+
   create_table "feedback_messages", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.string "company_name"
     t.datetime "created_at", null: false
@@ -100,6 +112,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_15_140000) do
     t.uuid "user_id", null: false
     t.index ["folder_id"], name: "index_items_on_folder_id"
     t.index ["user_id"], name: "index_items_on_user_id"
+  end
+
+  create_table "prospects", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.datetime "clicked_at"
+    t.datetime "created_at", null: false
+    t.string "email", null: false
+    t.datetime "invited_at"
+    t.string "name"
+    t.datetime "opened_at"
+    t.integer "status", default: 0, null: false
+    t.datetime "updated_at", null: false
+    t.index ["email"], name: "index_prospects_on_email", unique: true
+    t.index ["status"], name: "index_prospects_on_status"
   end
 
   create_table "quilt_designs", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|

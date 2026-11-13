@@ -27,7 +27,11 @@ Rails.application.routes.draw do
       resources :folders, only: [:index, :show, :create, :update, :destroy]
       resources :items, only: [:index, :show, :create, :update, :destroy]
       resources :feedback_messages, only: [:create]
-
+      resources :prospects, only: [:index, :create] do
+        member do
+          post :send_invitation
+        end
+      end
     end
   end
 

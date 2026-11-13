@@ -16,6 +16,7 @@ import ResetPasswordPage from "./components/landing/ResetPasswordPage";
 import DemoFeedbackForm from "./components/landing/DemoFeedbackForm.jsx";
 import BlockEditor from "./components/block-editor/BlockEditor";
 import QuiltEditor from "./components/quilt-editor/QuiltEditor";
+import ProspectAdminPanel from "./pages/ProspectAdminPanel.jsx";
 import { PrivacyPolicy, ServiceTerms } from "./components/policy/PolicyViewer";
 
 function App() {
@@ -40,6 +41,7 @@ function App() {
           <Route path="/quilt-designs" element={<QuiltDesignList />} />
           <Route path="/quilt-editor" element={<QuiltEditor />} />
           <Route path="/quilt-editor/:designId" element={<QuiltEditor />} />
+          <Route path="/admin/prospects" element={<ProspectAdminPanel />} />
           <Route path="/privacy" element={<PrivacyPolicy />} />
           <Route path="/terms" element={<ServiceTerms />} />
         </Routes>
