@@ -38,7 +38,7 @@ export default function ProspectAdminPanel() {
     }
   };
 
-  const canSendInvite = (prospect) => prospect.status === 'pending' || prospect.status === 'bounced';
+  const canSendInvite = (prospect) => prospect.status === 'pending' || prospect.status === 'bounced' || prospect.status === 'sent';
 
   return (
     <div className="min-h-screen bg-slate-50 py-8 px-4">
@@ -181,10 +181,10 @@ export default function ProspectAdminPanel() {
                             disabled={loading || sendingId === prospect.id}
                             className="btn-nav-blue text-xs disabled:opacity-50 disabled:cursor-not-allowed"
                           >
-                            {sendingId === prospect.id ? 'Sending...' : 'Send Invite'}
+                            {sendingId === prospect.id ? 'Sending...' : prospect.status === 'sent' ? 'Resend' : 'Send Invite'}
                           </button>
                         ) : (
-                          <span className="text-xs text-slate-500">Sent</span>
+                          <span className="text-xs text-slate-500">—</span>
                         )}
                       </td>
                     </tr>
