@@ -6,8 +6,8 @@ import { useAuth } from "../../contexts/AuthContext.jsx";
 import LandingPageAuthActions from "./LandingPageAuthActions.jsx";
 import LibrarySelect from "./LibrarySelect.jsx";
 import geometricIcon from "../../svgs/geometric.svg";
-import saveFileIcon from "../../svgs/saveFile.svg";
-import dragDropIcon from "../../svgs/dragDrop.svg";
+import paintIcon from "../../svgs/paint.svg";
+import calculatorIcon from "../../svgs/calculator.svg";
 import backgroundQuilt from "../../assets/background_quilt.png";
 import threadIcon from "../../assets/thread_icon.png";
 
@@ -47,22 +47,22 @@ function LandingPage() {
 
   const features = [
     {
-      title: "Design Quilt Blocks and Quilts",
+      title: "Draft Custom Quilt Blocks",
       description:
-        "Create stunning quilt patterns using various geometric shapes, colors and fabric fills. Import blocks, add color and fabric, select binding in the quilt design canvas to start a new quilt design.",
+        "Design original blocks from scratch using geometric shapes that can be customized. Transform, resize, add color and fabric, then save every block to your personal gallery.",
       icon: <img src={geometricIcon} alt="Design Quilts and Blocks" className="landing-icon" />,
     },
     {
-      title: "Save & Manage Projects",
+      title: "Design Complete Quilt Tops",
       description:
-        "Save and edit your quilt blocks and quilt designs. View them in their galleries and download them for your use. The library holds links to fabric swatches, reference material, fabric calculator and more.",
-      icon: <img src={saveFileIcon} alt="Save Project" className="landing-icon" />,
+        "Import your blocks onto the quilt board, add binding, and fill surrounding spaces, fabric strips, and borders using solid colors or swatches from your own stash.",
+      icon: <img src={paintIcon} alt="Save Project" className="landing-icon" />,
     },
     {
-      title: "Intuitive Canvas Actions",
+      title: "Calculate and Organize",
       description:
-        "Easily arrange your quilt shapes and blocks with drag-and-drop functionality. Modify your shapes by transforming, resizing, and path editing tools.",
-      icon: <img src={dragDropIcon} alt="Drag and Drop" className="landing-icon" />,
+        "Get instant yardage math, manage your blocks, quilts in organized galleries, and save important reference files in your personal repository",
+      icon: <img src={calculatorIcon} alt="Drag and Drop" className="landing-icon" />,
     },
   ];
 
@@ -214,12 +214,12 @@ function LandingPage() {
       >
         <div className="pointer-events-none absolute inset-0 bg-slate-950/10" />
 
-        <div className="relative z-10 mx-auto flex w-full max-w-3xl flex-col items-start">
-          <h1 className="self-center mt-1 sm:mt-8 py-4 text-xl sm:text-5xl md:text-5xl font-semibold text-title-blue text-shadow-sm">
-            Design Your Dream Quilt
+        <div className="relative mt-5 z-10 mx-auto flex w-full max-w-3xl flex-col items-start">
+          <h1 className="self-center sm:mt-10 py-4 text-2xl sm:text-3xl md:text-4xl font-landing font-semibold text-title-blue text-shadow-sm">
+            Custom Block & Quilt Design < br/> Made Simple
           </h1>
-          <h3 className="self-center mb-6 max-w-3xl text-center text-lg sm:text-2xl md:text-3xl tracking-tight text-title-blue font-semibold  text-shadow-sm">
-            Create, save and organize your quilting projects
+          <h3 className="self-center mt-3 mb-6 max-w-3xl text-center text-lg sm:text-xl md:text-2xl tracking-tight text-title-blue font-semibold">
+            Build unique quilt blocks, plan full layouts effortlessly. <br/> Use sample colors and your personal fabric swatches in your design.
           </h3>
         </div>
 
