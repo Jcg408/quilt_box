@@ -8,7 +8,8 @@ class Prospect < ApplicationRecord
   scope :sent_invites, -> { where(status: :sent) }
 
   def mark_as_sent!
-    update(status: :sent, invited_at: Time.current)
+    update(status: :sent, invited_at: invited_at || Time.current)
+    touch(:updated_at)
   end
 
   def mark_as_opened!

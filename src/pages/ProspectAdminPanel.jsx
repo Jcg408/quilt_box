@@ -148,7 +148,7 @@ export default function ProspectAdminPanel() {
                       Status
                     </th>
                     <th className="px-6 py-3 text-left text-xs font-semibold text-slate-700 uppercase">
-                      Invited
+                      Last Sent
                     </th>
                     <th className="px-6 py-3 text-left text-xs font-semibold text-slate-700 uppercase">
                       Action
@@ -170,8 +170,14 @@ export default function ProspectAdminPanel() {
                         </span>
                       </td>
                       <td className="px-6 py-4 text-sm text-slate-600">
-                        {prospect.invited_at
-                          ? new Date(prospect.invited_at).toLocaleDateString()
+                        {prospect.updated_at
+                          ? new Date(prospect.updated_at).toLocaleDateString(undefined, {
+                              month: 'short',
+                              day: 'numeric',
+                              year: 'numeric',
+                              hour: '2-digit',
+                              minute: '2-digit'
+                            })
                           : '—'}
                       </td>
                       <td className="px-6 py-4">
