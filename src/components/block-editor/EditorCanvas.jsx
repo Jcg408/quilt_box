@@ -81,8 +81,8 @@ export default function EditorCanvas({
             <span className="legend-value">1&quot; × 1&quot;</span>
           </div>
         </div>
-        <div className="legend-dynamic-content">
-          <ShapeDimensionDisplay selectedShape={selectedShape} updateShapeById={updateShapeById} />
+        <div className="flex self-center w-fit h-fit px-2 py-2">
+          <ShapeDimensionDisplay selectedShape={selectedShape} />
         </div>
       </div>
 

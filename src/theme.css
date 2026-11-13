@@ -16,7 +16,7 @@
   --color-disable-gray: #d9dadb;
   --color-theme-gray: #ededed;
   --font-landing: "Oswald", sans-serif;
-  --font-subhead: "Helvetica", sans-serif;
+  --font-subhead: "Helvetica"
   }
   .btn-nav-blue {
     @apply rounded-lg bg-theme-blue px-3 sm:px-4 py-1 sm:py-3 font-bold text-white text-xs sm:text-sm hover:bg-hover-blue;
@@ -43,7 +43,7 @@
   }
 
   .shape-dimension-container {
-    @apply flex flex-col gap-2 rounded-lg border-2 border-theme-blue bg-gradient-to-br from-[#f0f4f8] to-[#e8f0f6] p-3 font-mono shadow-md;
+    @apply flex flex-col gap-2 rounded-lg border-2 border-theme-blue bg-[#e5e7e9ee] p-3 font-mono shadow-md;
   }
 
   /* Grid legend */

@@ -227,14 +227,6 @@
   width: 100%;
 }
 
-.legend-dynamic-content {
-  display: flex;
-  justify-content: center;
-  width: 100%;
-  min-height: 180px;
-  padding: 0.5rem 0;
-}
-
 .konva-stage {
   border: 2px solid #e0e0e0;
   border-radius: 4px;
