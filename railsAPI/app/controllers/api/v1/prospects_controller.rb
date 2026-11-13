@@ -37,6 +37,17 @@ module Api
         end
       end
 
+      def destroy
+        prospect = Prospect.find(params[:id])
+        prospect.destroy
+        render json: { message: "Prospect deleted successfully" }, status: :ok
+      rescue ActiveRecord::RecordNotFound
+        render json: { error: "Prospect not found" }, status: :not_found
+      rescue StandardError => e
+        Rails.logger.error("[Prospects] Failed to delete prospect: #{e.class}: #{e.message}")
+        render json: { error: "Failed to delete prospect" }, status: :unprocessable_entity
+      end
+
       private
 
       def prospect_params

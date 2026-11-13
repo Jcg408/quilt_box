@@ -76,7 +76,7 @@ export function useProspectAdmin() {
     }
   };
 
-  const sendInvitation = async (prospectId) => {
+  const sendInvitation = async (prospectId, templateName = 'beta_invite') => {
     if (!csrfToken) {
       setError('CSRF token not loaded');
       return;
@@ -94,7 +94,7 @@ export function useProspectAdmin() {
           'X-CSRF-Token': csrfToken,
           Accept: 'application/json'
         },
-        body: JSON.stringify({ template_name: 'beta_invite' })
+        body: JSON.stringify({ template_name: templateName })
       });
 
       if (!response.ok) {
@@ -117,6 +117,41 @@ export function useProspectAdmin() {
     }
   };
 
+  const deleteProspect = async (prospectId, email) => {
+    if (!csrfToken) {
+      setError('CSRF token not loaded');
+      return;
+    }
+
+    setLoading(true);
+    setError(null);
+    setSuccessMessage(null);
+
+    try {
+      const response = await fetch(`/api/v1/prospects/${prospectId}`, {
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRF-Token': csrfToken,
+          Accept: 'application/json'
+        }
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to delete prospect');
+      }
+
+      setProspects(prospects.filter(p => p.id !== prospectId));
+      setSuccessMessage(`Prospect "${email}" deleted successfully!`);
+    } catch (err) {
+      setError(err.message);
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const clearMessages = () => {
     setError(null);
     setSuccessMessage(null);
@@ -130,6 +165,7 @@ export function useProspectAdmin() {
     successMessage,
     addProspect,
     sendInvitation,
+    deleteProspect,
     clearMessages,
     fetchProspects
   };
