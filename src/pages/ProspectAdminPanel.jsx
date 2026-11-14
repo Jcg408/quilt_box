@@ -1,7 +1,9 @@
 import { useProspectAdmin } from '../hooks/useProspectAdmin';
 import { useProspectAdminPanel } from '../hooks/useProspectAdminPanel';
+import { useProspectRow } from '../hooks/useProspectRow';
 import trashIcon from '../svgs/trash.svg';
 import DeleteConfirmationModal from '../components/ui/DeleteConfirmationModal';
+import ProspectEmailHistory from '../components/ProspectEmailHistory';
 
 const ProspectAdminPanel = () => {
   const { prospects, loading, error, successMessage, addProspect, sendInvitation, deleteProspect, clearMessages } = useProspectAdmin();
@@ -23,6 +25,7 @@ const ProspectAdminPanel = () => {
     cancelDelete,
     availableTemplates
   } = useProspectAdminPanel(deleteProspect);
+  const { expandedProspectId, toggleExpanded, isExpanded } = useProspectRow();
 
   const handleAddProspect = async (e) => {
     e.preventDefault();
@@ -172,53 +175,64 @@ const ProspectAdminPanel = () => {
                 </thead>
                 <tbody className="divide-y divide-slate-200">
                   {prospects.map((prospect) => (
-                    <tr key={prospect.id} className="hover:bg-slate-50">
-                      <td className="px-6 py-4 text-sm text-slate-900">
-                        {prospect.email}
-                      </td>
-                      <td className="px-6 py-4 text-sm text-slate-600">
-                        {prospect.name || '—'}
-                      </td>
-                      <td className="px-6 py-4">
-                        <span className={`inline-block px-3 py-1 rounded-full text-xs font-semibold ${getStatusColor(prospect.status)}`}>
-                          {prospect.status.charAt(0).toUpperCase() + prospect.status.slice(1)}
-                        </span>
-                      </td>
-                      <td className="px-6 py-4 text-sm text-slate-600">
-                        {prospect.updated_at
-                          ? new Date(prospect.updated_at).toLocaleDateString(undefined, {
-                              month: 'short',
-                              day: 'numeric',
-                              year: 'numeric',
-                              hour: '2-digit',
-                              minute: '2-digit'
-                            })
-                          : '—'}
-                      </td>
-                      <td className="px-6 py-4 flex gap-2">
-                        {canSendInvite(prospect) ? (
-                          <>
-                            <button
-                              onClick={() => handleSendInvitation(sendInvitation, prospect.id)}
-                              disabled={loading || sendingId === prospect.id}
-                              className="btn-nav-blue text-xs disabled:opacity-50 disabled:cursor-not-allowed"
-                            >
-                              {sendingId === prospect.id ? 'Sending...' : prospect.status === 'sent' ? 'Resend' : 'Send Invite'}
-                            </button>
-                            <button
-                              onClick={() => openDeleteConfirmation(prospect.id, prospect.email)}
-                              disabled={loading || deletingId === prospect.id}
-                              className="p-2 text-slate-600 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                              title="Delete prospect"
-                            >
-                              <img src={trashIcon} alt="Delete" className="h-4 w-4" />
-                            </button>
-                          </>
-                        ) : (
-                          <span className="text-xs text-slate-500">—</span>
-                        )}
-                      </td>
-                    </tr>
+                    <>
+                      <tr key={prospect.id} className="hover:bg-slate-50">
+                        <td className="px-6 py-4 text-sm text-slate-900">
+                          <button
+                            onClick={() => toggleExpanded(prospect.id)}
+                            className="flex items-center gap-2 hover:text-theme-blue transition-colors"
+                          >
+                            <span className={`inline-block transition-transform ${isExpanded(prospect.id) ? 'rotate-90' : ''}`}>
+                              ▶
+                            </span>
+                            {prospect.email}
+                          </button>
+                        </td>
+                        <td className="px-6 py-4 text-sm text-slate-600">
+                          {prospect.name || '—'}
+                        </td>
+                        <td className="px-6 py-4">
+                          <span className={`inline-block px-3 py-1 rounded-full text-xs font-semibold ${getStatusColor(prospect.status)}`}>
+                            {prospect.status.charAt(0).toUpperCase() + prospect.status.slice(1)}
+                          </span>
+                        </td>
+                        <td className="px-6 py-4 text-sm text-slate-600">
+                          {prospect.email_sends && prospect.email_sends.length > 0
+                            ? prospect.email_sends[prospect.email_sends.length - 1].sent_at
+                            : '—'}
+                        </td>
+                        <td className="px-6 py-4 flex gap-2">
+                          {canSendInvite(prospect) ? (
+                            <>
+                              <button
+                                onClick={() => handleSendInvitation(sendInvitation, prospect.id)}
+                                disabled={loading || sendingId === prospect.id}
+                                className="btn-nav-blue text-xs disabled:opacity-50 disabled:cursor-not-allowed"
+                              >
+                                {sendingId === prospect.id ? 'Sending...' : 'Send Template'}
+                              </button>
+                              <button
+                                onClick={() => openDeleteConfirmation(prospect.id, prospect.email)}
+                                disabled={loading || deletingId === prospect.id}
+                                className="p-2 text-slate-600 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                                title="Delete prospect"
+                              >
+                                <img src={trashIcon} alt="Delete" className="h-4 w-4" />
+                              </button>
+                            </>
+                          ) : (
+                            <span className="text-xs text-slate-500">—</span>
+                          )}
+                        </td>
+                      </tr>
+                      {isExpanded(prospect.id) && (
+                        <tr className="bg-slate-50">
+                          <td colSpan="5" className="px-0 py-0">
+                            <ProspectEmailHistory emailSends={prospect.email_sends} />
+                          </td>
+                        </tr>
+                      )}
+                    </>
                   ))}
                 </tbody>
               </table>

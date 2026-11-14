@@ -19,4 +19,14 @@ class Prospect < ApplicationRecord
   def mark_as_clicked!
     update(status: :sent, clicked_at: Time.current) if clicked_at.blank?
   end
+
+  def log_email_send(template_name)
+    metadata = email_metadata || { email_sends: [] }
+    metadata[:email_sends] ||= []
+    metadata[:email_sends] << {
+      template: template_name,
+      sent_at: Time.current.iso8601
+    }
+    update(email_metadata: metadata)
+  end
 end

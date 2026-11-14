@@ -18,10 +18,13 @@ class InvitationMailer < ApplicationMailer
     mail(
       to: @prospect.email,
       subject: subject,
-      from: ENV.fetch("MAILER_FROM_ADDRESS", "info@quiltbox.space")
+      from: ENV.fetch("MAILER_FROM_ADDRESS", "info@quiltbox.space"),
+      message_id: "<#{SecureRandom.uuid}@quiltbox.space>"
     ) do |format|
       format.html { render plain: html_content, content_type: 'text/html' }
     end
+
+    @prospect.log_email_send(template_name)
   end
 
   private
