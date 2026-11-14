@@ -4,224 +4,74 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Try QuiltBox Beta</title>
-    <style>
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-            line-height: 1.6;
-            color: #333333;
-            background-color: #f5f5f5;
-            margin: 0;
-            padding: 0;
-        }
-        .email-container {
-            max-width: 600px;
-            margin: 20px auto;
-            background-color: #ffffff;
-            border-radius: 12px;
-            overflow: hidden;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-        }
-        .header {
-            background: linear-gradient(135deg, #0c4d70 0%, #1a7aa3 100%);
-            padding: 40px 30px;
-            text-align: center;
-            color: #ffffff;
-        }
-        .header h1 {
-            margin: 0;
-            font-size: 32px;
-            font-weight: 700;
-            letter-spacing: -0.5px;
-        }
-        .header p {
-            margin: 8px 0 0 0;
-            font-size: 16px;
-            opacity: 0.95;
-            font-weight: 300;
-        }
-        .content {
-            padding: 40px 30px;
-        }
-        .content h2 {
-            color: #0c4d70;
-            font-size: 24px;
-            margin: 0 0 16px 0;
-            font-weight: 700;
-        }
-        .content p {
-            margin: 0 0 16px 0;
-            font-size: 15px;
-            line-height: 1.7;
-            color: #555555;
-        }
-        .feature-section {
-            margin: 32px 0;
-            padding: 24px;
-            background-color: #f9f7f3;
-            border-left: 4px solid #0c4d70;
-            border-radius: 6px;
-        }
-        .feature-section h3 {
-            margin: 0 0 12px 0;
-            color: #0c4d70;
-            font-size: 18px;
-            font-weight: 600;
-        }
-        .feature-list {
-            list-style: none;
-            margin: 0;
-            padding: 0;
-        }
-        .feature-list li {
-            padding: 8px 0;
-            padding-left: 24px;
-            position: relative;
-            font-size: 14px;
-            color: #555555;
-        }
-        .feature-list li:before {
-            content: "✓";
-            position: absolute;
-            left: 0;
-            color: #0c4d70;
-            font-weight: bold;
-            font-size: 16px;
-        }
-        .cta-button {
-            display: inline-block;
-            background-color: #0c4d70;
-            color: #ffffff;
-            padding: 16px 48px;
-            text-decoration: none;
-            border-radius: 8px;
-            font-weight: 600;
-            font-size: 16px;
-            margin: 24px 0;
-            border: 2px solid #0c4d70;
-            transition: all 0.3s ease;
-        }
-        .cta-button:hover {
-            background-color: #1a7aa3;
-            border-color: #1a7aa3;
-        }
-        .cta-container {
-            text-align: center;
-        }
-        .divider {
-            height: 1px;
-            background-color: #e0e0e0;
-            margin: 32px 0;
-        }
-        .secondary-text {
-            font-size: 13px;
-            color: #888888;
-            margin-top: 24px;
-            text-align: center;
-        }
-        .footer {
-            background-color: #f5f5f5;
-            padding: 30px;
-            text-align: center;
-            border-top: 1px solid #e0e0e0;
-        }
-        .footer p {
-            margin: 8px 0;
-            font-size: 12px;
-            color: #999999;
-        }
-        .footer-links {
-            margin-top: 12px;
-        }
-        .footer-links a {
-            color: #0c4d70;
-            text-decoration: none;
-            font-size: 12px;
-            margin: 0 12px;
-        }
-        .footer-links a:hover {
-            text-decoration: underline;
-        }
-        .accent-color {
-            color: #ddaa0f;
-        }
-        @media (max-width: 600px) {
-            .email-container {
-                margin: 0;
-                border-radius: 0;
-            }
-            .header {
-                padding: 30px 20px;
-            }
-            .header h1 {
-                font-size: 26px;
-            }
-            .content {
-                padding: 30px 20px;
-            }
-            .feature-section {
-                padding: 20px;
-            }
-            .cta-button {
-                display: block;
-                text-align: center;
-                padding: 14px 32px;
-                font-size: 15px;
-            }
-        }
-    </style>
+    <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body>
-    <div class="email-container">
+<body class="font-sans leading-relaxed text-gray-700 bg-gray-100 m-0 p-0">
+    <div class="max-w-lg mx-auto my-5 bg-white rounded-xl overflow-hidden shadow-lg md:my-5 md:mx-auto">
         <!-- Header -->
-        <div class="header">
-            <h1>Try QuiltBox <span class="accent-color">Beta</span></h1>
-            <p>Design. Create. Customize.</p>
+        <div class="bg-gradient-to-r from-[#0c4d70] to-[#1a7aa3] px-7 py-10 text-center text-white sm:px-5 sm:py-8">
+            <h1 class="text-4xl font-bold m-0 -tracking-widest sm:text-3xl">Try QuiltBox <span class="text-yellow-500">Beta</span></h1>
+            <p class="text-base opacity-95 font-light m-0 mt-2">Design. Create. Customize.</p>
         </div>
 
         <!-- Content -->
-        <div class="content">
-            <h2>You're Invited to Shape the Future of Quilting</h2>
-            <p>We're thrilled to invite you to test QuiltBox, a revolutionary quilting design platform built for quilters by quilters. Your feedback will help us create the perfect tool for the quilting community.</p>
+        <div class="px-7 py-10 sm:px-5">
+            <h2 class="text-2xl font-bold text-[#0c4d70] m-0 mb-4">You're Invited to Shape the Future of Quilting</h2>
+            <p class="m-0 mb-4 text-sm leading-relaxed text-gray-600">We're thrilled to invite you to test QuiltBox, a revolutionary quilting design platform built for quilters by quilters. Your feedback will help us create the perfect tool for the quilting community.</p>
 
             <!-- Feature Section -->
-            <div class="feature-section">
-                <h3>What You'll Get:</h3>
-                <ul class="feature-list">
-                    <li><strong>Powerful Design Tools</strong> – Create stunning quilting patterns with intuitive, easy-to-learn features</li>
-                    <li><strong>Endless Customization</strong> – Personalize every aspect of your design to match your unique vision</li>
-                    <li><strong>Quick & Easy</strong> – Spend less time learning, more time creating. Our interface is designed to be intuitive from day one</li>
-                    <li><strong>Early Access Perks</strong> – Shape the product roadmap and enjoy special beta benefits</li>
+            <div class="my-8 p-6 bg-orange-50 border-l-4 border-[#0c4d70] rounded-md sm:p-5 sm:my-8">
+                <h3 class="text-lg font-semibold text-[#0c4d70] m-0 mb-3">What You'll Get:</h3>
+                <ul class="list-none m-0 p-0">
+                    <li class="py-2 pl-6 relative text-sm text-gray-600">
+                        <span class="absolute left-0 text-[#0c4d70] font-bold text-base">✓</span>
+                        <strong>Powerful Design Tools</strong> – Create stunning quilting patterns with intuitive, easy-to-learn features
+                    </li>
+                    <li class="py-2 pl-6 relative text-sm text-gray-600">
+                        <span class="absolute left-0 text-[#0c4d70] font-bold text-base">✓</span>
+                        <strong>Endless Customization</strong> – Personalize every aspect of your design to match your unique vision
+                    </li>
+                    <li class="py-2 pl-6 relative text-sm text-gray-600">
+                        <span class="absolute left-0 text-[#0c4d70] font-bold text-base">✓</span>
+                        <strong>Quick & Easy</strong> – Spend less time learning, more time creating. Our interface is designed to be intuitive from day one
+                    </li>
+                    <li class="py-2 pl-6 relative text-sm text-gray-600">
+                        <span class="absolute left-0 text-[#0c4d70] font-bold text-base">✓</span>
+                        <strong>Early Access Perks</strong> – Shape the product roadmap and enjoy special beta benefits
+                    </li>
                 </ul>
             </div>
 
-            <p>Whether you're an experienced quilter or just starting your creative journey, QuiltBox is designed to make quilting design accessible, enjoyable, and inspiring.</p>
+            <p class="m-0 mb-4 text-sm leading-relaxed text-gray-600">Whether you're an experienced quilter or just starting your creative journey, QuiltBox is designed to make quilting design accessible, enjoyable, and inspiring.</p>
 
             <!-- CTA Button -->
-            <div class="cta-container">
-                <a href="https://quiltbox.space" class="cta-button">Try QuiltBox Beta</a>
+            <div class="text-center">
+                <a href="https://quiltbox.space" class="inline-block bg-[#0c4d70] text-white px-12 py-4 no-underline rounded-lg font-semibold text-base my-6 border-2 border-[#0c4d70] transition-all duration-300 hover:bg-[#1a7aa3] hover:border-[#1a7aa3] block w-full text-center sm:px-8 sm:py-3 sm:text-sm">
+                    Try QuiltBox Beta
+                </a>
             </div>
 
-            <p style="text-align: center; margin-top: 20px; font-style: italic; color: #ffffff;">Join fellow quilters in shaping the future of design</p>
+            <p class="text-center mt-5 italic text-white text-sm">Join fellow quilters in shaping the future of design</p>
 
-            <div class="divider"></div>
+            <div class="h-px bg-gray-300 my-8"></div>
 
-            <h3 style="color: #0c4d70; margin-top: 32px;">Questions?</h3>
-            <p>We'd love to hear from you! If you have any questions about QuiltBox or the beta program, reach out to us at <strong>info@quiltbox.space</strong>.</p>
+            <h3 class="text-[#0c4d70] font-semibold mt-8">Questions?</h3>
+            <p class="m-0 mb-4 text-sm leading-relaxed text-gray-600">We'd love to hear from you! If you have any questions about QuiltBox or the beta program, reach out to us at <strong>info@quiltbox.space</strong>.</p>
 
-            <p style="margin-top: 24px; color: #666666; font-size: 14px;">Thank you for being part of our community. Your creativity inspires us every day.</p>
+            <p class="mt-6 text-gray-700 text-sm">Thank you for being part of our community. Your creativity inspires us every day.</p>
 
-            <p style="margin-top: 32px; color: #888888; font-size: 13px; font-style: italic;">Happy quilting! 🧵✨</p>
+            <p class="mt-8 text-gray-600 text-xs italic">Happy quilting! 🧵✨</p>
         </div>
 
         <!-- Footer -->
-        <div class="footer">
-            <p><strong>QuiltBox</strong></p>
-            <p>Making quilting design simple, beautiful, and accessible</p>
-            <div class="footer-links">
-                <a href="https://quiltbox.space">Visit our website</a>
-                <a href="mailto:info@quiltbox.space">Email us</a>
+        <div class="bg-gray-100 px-7 py-8 text-center border-t border-gray-300 sm:px-5">
+            <p class="my-2 text-xs text-gray-600"><strong>QuiltBox</strong></p>
+            <p class="my-2 text-xs text-gray-600">Making quilting design simple, beautiful, and accessible</p>
+            <div class="mt-3">
+                <a href="https://quiltbox.space" class="text-[#0c4d70] no-underline text-xs mx-3 hover:underline">Visit our website</a>
+                <a href="mailto:info@quiltbox.space" class="text-[#0c4d70] no-underline text-xs mx-3 hover:underline">Email us</a>
             </div>
-            <p style="margin-top: 20px; border-top: 1px solid #e0e0e0; padding-top: 16px;">© 2026 QuiltBox. All rights reserved.</p>
+            <p class="mt-5 text-xs text-gray-600 border-t border-gray-300 pt-4">© 2026 QuiltBox. All rights reserved.</p>
         </div>
     </div>
 </body>
