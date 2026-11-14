@@ -1,0 +1,8 @@
+<% case @template_name
+   when "beta_invite" %>
+  <%= render "beta_invite" %>
+<% when "beta_invite_correction" %>
+  <%= render "beta_invite_correction" %>
+<% else %>
+  <p>Unknown template: <%= @template_name %></p>
+<% end %>
