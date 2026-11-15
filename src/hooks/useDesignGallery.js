@@ -5,6 +5,7 @@ import {
   fetchBlockDesign,
   createBlockDesign,
 } from "../api/blockDesignsApi.js";
+import { useMessage } from "./useMessage";
 
 const createDownloadFilename = (name) => {
   const slug = (name || "block-design")
@@ -18,11 +19,10 @@ const createDownloadFilename = (name) => {
 export function useDesignGallery() {
   const [designs, setDesigns] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const { setError } = useMessage();
 
   async function loadDesigns() {
     setLoading(true);
-    setError(null);
 
     try {
       const data = await fetchBlockDesigns();
@@ -50,8 +50,6 @@ export function useDesignGallery() {
   }, []);
 
   async function handleDeleteDesign(designId) {
-    setError(null);
-
     try {
       await deleteBlockDesign(designId);
       setDesigns((current) => current.filter((design) => design.id !== designId));
@@ -61,8 +59,6 @@ export function useDesignGallery() {
   }
 
   async function handleDuplicateDesign(designId) {
-    setError(null);
-
     try {
       // Fetch the original design
       const originalDesign = await fetchBlockDesign(designId);
@@ -117,8 +113,6 @@ export function useDesignGallery() {
   }
 
   function handleDownloadDesign(design) {
-    setError(null);
-
     const downloadUrl = design?.thumbnailDownloadUrl || design?.thumbnail?.url || design?.thumbnailUrl || null;
     if (!downloadUrl) {
       setError("No image available for download.");
@@ -137,11 +131,9 @@ export function useDesignGallery() {
   return {
     designs,
     loading,
-    error,
     handleDeleteDesign,
     handleDuplicateDesign,
     handleDownloadDesign,
     refreshDesigns: loadDesigns,
-    clearError: () => setError(null),
   };
 }

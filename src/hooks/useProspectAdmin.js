@@ -1,11 +1,11 @@
 import { useState, useEffect } from 'react';
+import { useMessage } from './useMessage';
 
 export function useProspectAdmin() {
   const [prospects, setProspects] = useState([]);
   const [csrfToken, setCsrfToken] = useState(null);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
-  const [successMessage, setSuccessMessage] = useState(null);
+  const { setError, setSuccess } = useMessage();
 
   useEffect(() => {
     fetchCsrfToken();
@@ -45,8 +45,6 @@ export function useProspectAdmin() {
     }
 
     setLoading(true);
-    setError(null);
-    setSuccessMessage(null);
 
     try {
       const response = await fetch('/api/v1/prospects', {
@@ -66,7 +64,6 @@ export function useProspectAdmin() {
 
       const newProspect = await response.json();
       setProspects([...prospects, newProspect]);
-      setSuccessMessage(`Prospect "${name}" added successfully!`);
       return newProspect;
     } catch (err) {
       setError(err.message);
@@ -83,8 +80,6 @@ export function useProspectAdmin() {
     }
 
     setLoading(true);
-    setError(null);
-    setSuccessMessage(null);
 
     try {
       const response = await fetch(`/api/v1/prospects/${prospectId}/send_invitation`, {
@@ -108,7 +103,7 @@ export function useProspectAdmin() {
       setProspects(prospects.map(p => 
         p.id === prospectId ? updatedProspect : p
       ));
-      setSuccessMessage(updatedProspect.email);
+      setSuccess(updatedProspect.email);
     } catch (err) {
       setError(err.message);
       console.error(err);
@@ -124,8 +119,6 @@ export function useProspectAdmin() {
     }
 
     setLoading(true);
-    setError(null);
-    setSuccessMessage(null);
 
     try {
       const response = await fetch(`/api/v1/prospects/${prospectId}`, {
@@ -143,7 +136,6 @@ export function useProspectAdmin() {
       }
 
       setProspects(prospects.filter(p => p.id !== prospectId));
-      setSuccessMessage(`Prospect "${email}" deleted successfully!`);
     } catch (err) {
       setError(err.message);
       console.error(err);
@@ -152,21 +144,13 @@ export function useProspectAdmin() {
     }
   };
 
-  const clearMessages = () => {
-    setError(null);
-    setSuccessMessage(null);
-  };
-
   return {
     prospects,
     csrfToken,
     loading,
-    error,
-    successMessage,
     addProspect,
     sendInvitation,
     deleteProspect,
-    clearMessages,
     fetchProspects
   };
 }

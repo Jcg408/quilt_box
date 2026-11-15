@@ -7,6 +7,7 @@ import {
   updateFolder,
 } from "../api/foldersApi.js";
 import { createItem, deleteItem, updateItem } from "../api/itemsApi.js";
+import { useMessage } from "./useMessage";
 
 const ALLOWED_FILE_TYPES = [
   "image/jpeg",
@@ -28,7 +29,7 @@ export function useReferenceRepository() {
   const [rootFolder, setRootFolder] = useState(null);
   const [selectedFolderId, setSelectedFolderId] = useState(null);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
+  const { setError } = useMessage();
 
   const selectedFolder = useMemo(() => {
     if (!rootFolder) return null;
@@ -79,7 +80,6 @@ export function useReferenceRepository() {
 
   async function loadRepository() {
     setLoading(true);
-    setError(null);
 
     try {
       const data = await fetchRootFolders();
@@ -177,7 +177,6 @@ export function useReferenceRepository() {
     folders,
     items,
     loading,
-    error,
     setSelectedFolderId,
     refreshRepository: loadRepository,
     createFolderEntry,
