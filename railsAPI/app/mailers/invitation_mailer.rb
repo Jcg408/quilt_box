@@ -1,6 +1,4 @@
 class InvitationMailer < ApplicationMailer
-  layout "mailer_tailwind"
-
   def send_invitation(prospect, template_name)
     @prospect = prospect
     @template_name = template_name

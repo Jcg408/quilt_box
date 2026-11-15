@@ -25,7 +25,7 @@ const ProspectAdminPanel = () => {
     cancelDelete,
     availableTemplates
   } = useProspectAdminPanel(deleteProspect);
-  const { expandedProspectId, toggleExpanded, isExpanded } = useProspectRow();
+  const { toggleExpanded, isExpanded } = useProspectRow();
 
   const handleAddProspect = async (e) => {
     e.preventDefault();
@@ -42,8 +42,7 @@ const ProspectAdminPanel = () => {
       <div className="max-w-4xl mx-auto">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-4xl font-bold text-theme-blue mb-2">Beta Invite Admin</h1>
-          <p className="text-slate-600">Manage and send beta invitations to prospects</p>
+          <h1 className="text-4xl font-bold text-theme-blue mb-2">Prospect Emails</h1>
         </div>
 
         {/* Messages */}
@@ -65,8 +64,7 @@ const ProspectAdminPanel = () => {
         {successMessage && (
           <div className="mb-6 p-4 bg-green-50 border border-green-200 rounded-lg flex justify-between items-start">
             <div>
-              <p className="text-green-800 font-semibold">Success</p>
-              <p className="text-green-700 text-sm">{successMessage}</p>
+              <p className="text-green-800 font-semibold">Email sent to {successMessage}</p>
             </div>
             <button
               onClick={clearMessages}
@@ -77,7 +75,6 @@ const ProspectAdminPanel = () => {
           </div>
         )}
 
-        {/* Add Prospect Form */}
         <div className="bg-white rounded-lg shadow-md p-6 mb-8">
           <h2 className="text-2xl font-bold text-theme-blue mb-6">Add New Prospect</h2>
           <form onSubmit={handleAddProspect} className="space-y-4">
@@ -118,7 +115,6 @@ const ProspectAdminPanel = () => {
           </form>
         </div>
 
-        {/* Template Selector */}
         <div className="bg-white rounded-lg shadow-md p-6 mb-8">
           <label className="block text-sm font-semibold text-slate-700 mb-2">
             Email Template
@@ -139,7 +135,6 @@ const ProspectAdminPanel = () => {
           </p>
         </div>
 
-        {/* Prospects List */}
         <div className="bg-white rounded-lg shadow-md overflow-hidden">
           <div className="px-6 py-4 border-b border-slate-200">
             <h2 className="text-2xl font-bold text-theme-blue">
@@ -161,9 +156,6 @@ const ProspectAdminPanel = () => {
                     </th>
                     <th className="px-6 py-3 text-left text-xs font-semibold text-slate-700 uppercase">
                       Name
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-semibold text-slate-700 uppercase">
-                      Status
                     </th>
                     <th className="px-6 py-3 text-left text-xs font-semibold text-slate-700 uppercase">
                       Last Sent
@@ -190,11 +182,6 @@ const ProspectAdminPanel = () => {
                         </td>
                         <td className="px-6 py-4 text-sm text-slate-600">
                           {prospect.name || '—'}
-                        </td>
-                        <td className="px-6 py-4">
-                          <span className={`inline-block px-3 py-1 rounded-full text-xs font-semibold ${getStatusColor(prospect.status)}`}>
-                            {prospect.status.charAt(0).toUpperCase() + prospect.status.slice(1)}
-                          </span>
                         </td>
                         <td className="px-6 py-4 text-sm text-slate-600">
                           {prospect.email_sends && prospect.email_sends.length > 0
@@ -227,7 +214,7 @@ const ProspectAdminPanel = () => {
                       </tr>
                       {isExpanded(prospect.id) && (
                         <tr className="bg-slate-50">
-                          <td colSpan="5" className="px-0 py-0">
+                          <td colSpan="4" className="px-0 py-0">
                             <ProspectEmailHistory emailSends={prospect.email_sends} />
                           </td>
                         </tr>
@@ -240,7 +227,6 @@ const ProspectAdminPanel = () => {
           )}
         </div>
 
-        {/* Footer */}
         <div className="mt-8 p-4 bg-blue-50 border border-blue-200 rounded-lg">
           <p className="text-xs text-slate-600">
             💡 <strong>Tip:</strong> Prospects with "Pending" status can receive invitations. 

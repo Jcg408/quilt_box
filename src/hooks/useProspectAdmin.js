@@ -108,7 +108,7 @@ export function useProspectAdmin() {
       setProspects(prospects.map(p => 
         p.id === prospectId ? updatedProspect : p
       ));
-      setSuccessMessage(`Invitation sent to ${updatedProspect.email}!`);
+      setSuccessMessage(updatedProspect.email);
     } catch (err) {
       setError(err.message);
       console.error(err);
