@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { createItem, deleteItem, fetchItems } from "../api/itemsApi.js";
+import { useMessage } from "./useMessage";
 
 const normalizeSwatch = (item = {}) => ({
   ...item,
@@ -14,13 +15,12 @@ const normalizeSwatch = (item = {}) => ({
 export function useSwatchImport(enabled = true) {
   const [swatches, setSwatches] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
+  const { setError } = useMessage();
 
   const loadSwatches = async () => {
     if (!enabled) return;
 
     setLoading(true);
-    setError(null);
 
     try {
       const items = await fetchItems();
@@ -46,7 +46,6 @@ export function useSwatchImport(enabled = true) {
   }, [enabled]);
 
   const createSwatch = async (formData) => {
-    setError(null);
     setLoading(true);
 
     try {
@@ -62,7 +61,6 @@ export function useSwatchImport(enabled = true) {
   };
 
   const deleteSwatch = async (id) => {
-    setError(null);
     setLoading(true);
 
     try {
@@ -79,10 +77,8 @@ export function useSwatchImport(enabled = true) {
   return {
     swatches,
     loading,
-    error,
     createSwatch,
     deleteSwatch,
     refreshSwatches: loadSwatches,
-    clearError: () => setError(null),
   };
 }

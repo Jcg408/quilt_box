@@ -30,6 +30,9 @@ module RailsApi
       generator.orm :active_record, primary_key_type: :uuid
     end
 
+    # Configure Action Mailer preview paths for RSpec structure
+    config.action_mailer.preview_paths = [Rails.root.join('spec/mailers/previews')]
+
 
     # Configuration for the application, engines, and railties goes here.
     #

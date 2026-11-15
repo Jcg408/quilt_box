@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { deleteQuiltDesign, fetchQuiltDesigns } from "../api/quiltDesignsApi.js";
+import { useMessage } from "./useMessage";
 
 const createDownloadFilename = (name) => {
   const slug = (name || "quilt-design")
@@ -13,11 +14,10 @@ const createDownloadFilename = (name) => {
 export function useQuiltDesignGallery() {
   const [designs, setDesigns] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const { setError } = useMessage();
 
   const loadDesigns = async () => {
     setLoading(true);
-    setError(null);
 
     try {
       const data = await fetchQuiltDesigns();
@@ -45,8 +45,6 @@ export function useQuiltDesignGallery() {
   }, []);
 
   const handleDeleteDesign = async (designId) => {
-    setError(null);
-
     try {
       await deleteQuiltDesign(designId);
       setDesigns((current) => current.filter((design) => design.id !== designId));
@@ -56,8 +54,6 @@ export function useQuiltDesignGallery() {
   };
 
   const handleDownloadDesign = (design) => {
-    setError(null);
-
     const downloadUrl = design?.thumbnailDownloadUrl || design?.thumbnail?.url || design?.thumbnailUrl || null;
 
     if (!downloadUrl) {
@@ -77,10 +73,8 @@ export function useQuiltDesignGallery() {
   return {
     designs,
     loading,
-    error,
     handleDeleteDesign,
     handleDownloadDesign,
     refreshDesigns: loadDesigns,
-    clearError: () => setError(null),
   };
 }

@@ -1,20 +1,19 @@
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { requestPasswordReset } from "../../api/authApi.js";
+import { useMessage } from "../../hooks/useMessage";
+import MessageBanner from "../ui/MessageBanner";
 
 function ResetPasswordPage() {
   const location = useLocation();
+  const { setSuccess, setError } = useMessage();
   const [email, setEmail] = useState(location.state?.email || "");
   const [password, setPassword] = useState("");
   const [passwordConfirmation, setPasswordConfirmation] = useState("");
-  const [successMessage, setSuccessMessage] = useState("");
-  const [errorMessage, setErrorMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-    setErrorMessage("");
-    setSuccessMessage("");
     setIsSubmitting(true);
 
     try {
@@ -23,14 +22,14 @@ function ResetPasswordPage() {
         password,
         passwordConfirmation,
       );
-      setSuccessMessage(
+      setSuccess(
         response.message ||
           "Password updated successfully. You can now log in.",
       );
       setPassword("");
       setPasswordConfirmation("");
     } catch (error) {
-      setErrorMessage(
+      setError(
         error.message || "Unable to update your password. Please try again.",
       );
     } finally {
@@ -43,6 +42,8 @@ function ResetPasswordPage() {
       <div className="mx-auto max-w-xl">
         <section className="rounded-4xl border border-sky-100 bg-white/95 p-8 text-slate-900 shadow-[0_24px_80px_rgba(12,77,112,0.14)] sm:p-10">
           <div className="space-y-6">
+            <MessageBanner />
+
             <div>
               <p className="text-sm font-semibold uppercase tracking-[0.22em] text-theme-blue">
                 Reset Password
@@ -99,18 +100,6 @@ function ResetPasswordPage() {
                 {isSubmitting ? "Updating..." : "Update password"}
               </button>
             </form>
-
-            {successMessage && (
-              <div className="grid gap-3 rounded-2xl border border-sky-100 bg-sky-50/70 px-4 py-3 text-sm text-slate-700">
-                <p>{successMessage}</p>
-              </div>
-            )}
-
-            {errorMessage && (
-              <p className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-                {errorMessage}
-              </p>
-            )}
 
             <Link
               className="inline-flex rounded-2xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-100"
