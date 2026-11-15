@@ -1,12 +1,13 @@
 import { useProspectAdmin } from '../hooks/useProspectAdmin';
 import { useProspectAdminPanel } from '../hooks/useProspectAdminPanel';
 import { useProspectRow } from '../hooks/useProspectRow';
+import MessageBanner from '../components/ui/MessageBanner';
 import trashIcon from '../svgs/trash.svg';
 import DeleteConfirmationModal from '../components/ui/DeleteConfirmationModal';
 import ProspectEmailHistory from '../components/ProspectEmailHistory';
 
 const ProspectAdminPanel = () => {
-  const { prospects, loading, error, successMessage, addProspect, sendInvitation, deleteProspect, clearMessages } = useProspectAdmin();
+  const { prospects, loading, addProspect, sendInvitation, deleteProspect } = useProspectAdmin();
   const {
     email,
     setEmail,
@@ -40,40 +41,12 @@ const ProspectAdminPanel = () => {
   return (
     <div className="min-h-screen bg-slate-50 py-8 px-4">
       <div className="max-w-4xl mx-auto">
+        <MessageBanner />
+
         {/* Header */}
         <div className="mb-8">
           <h1 className="text-4xl font-bold text-theme-blue mb-2">Prospect Emails</h1>
         </div>
-
-        {/* Messages */}
-        {error && (
-          <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg flex justify-between items-start">
-            <div>
-              <p className="text-red-800 font-semibold">Error</p>
-              <p className="text-red-700 text-sm">{error}</p>
-            </div>
-            <button
-              onClick={clearMessages}
-              className="text-red-600 hover:text-red-800 font-bold text-xl"
-            >
-              ×
-            </button>
-          </div>
-        )}
-
-        {successMessage && (
-          <div className="mb-6 p-4 bg-green-50 border border-green-200 rounded-lg flex justify-between items-start">
-            <div>
-              <p className="text-green-800 font-semibold">Email sent to {successMessage}</p>
-            </div>
-            <button
-              onClick={clearMessages}
-              className="text-green-600 hover:text-green-800 font-bold text-xl"
-            >
-              ×
-            </button>
-          </div>
-        )}
 
         <div className="bg-white rounded-lg shadow-md p-6 mb-8">
           <h2 className="text-2xl font-bold text-theme-blue mb-6">Add New Prospect</h2>
