@@ -2,9 +2,22 @@ module Api
   module V1
     class FeedbackMessagesController  < Api::BaseController
       before_action :enforce_rate_limit, only: :create
+      before_action :authenticate_user!, except: :create
+      before_action :set_feedback_message, only: :show
 
       RATE_LIMIT_WINDOW = 1.hour
       MAX_FEEDBACK_REQUESTS = 5
+
+      def index
+        authorize FeedbackMessage.new
+        @feedback_messages = FeedbackMessage.all
+        render json: @feedback_messages.map { |fm| FeedbackMessageSerializer.new(fm).as_json }, status: :ok
+      end
+
+      def show
+        authorize @feedback_message
+        render json: FeedbackMessageSerializer.new(@feedback_message).as_json, status: :ok
+      end
 
       def create
         serialized_payload = FeedbackMessageSerializer.new(feedback_params).serialize
@@ -29,6 +42,10 @@ module Api
 
 
       private
+
+      def set_feedback_message
+        @feedback_message = FeedbackMessage.find(params[:id])
+      end
 
       def enforce_rate_limit
         key = "feedback_limit:#{client_ip}"

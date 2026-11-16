@@ -2,6 +2,18 @@ module Api
   module V1
     class UsersController < Api::BaseController
       before_action :authenticate_user!, only: [:update]
+      before_action :set_user, only: [:show, :update]
+
+      def index
+        authorize User.new
+        users = User.all
+        render json: users.map { |u| UserSerializer.new(u).as_json }, status: :ok
+      end
+
+      def show
+        authorize @user
+        render json: UserSerializer.new(@user).as_json, status: :ok
+      end
 
       def create
         user = User.new(user_params)
@@ -15,15 +27,29 @@ module Api
       end
 
       def update
+        authorize @user
+
         metadata_attrs = user_metadata_params[:metadata] || {}
-        if current_user.update(metadata: current_user.metadata.merge(metadata_attrs))
-          render json: UserSerializer.new(current_user).as_json, status: :ok
+        role_param = user_role_params[:role]
+
+        update_attrs = { metadata: @user.metadata.merge(metadata_attrs) }
+
+        if role_param.present? && current_user.admin? || current_user.owner?
+          update_attrs[:role] = role_param
+        end
+
+        if @user.update(update_attrs)
+          render json: UserSerializer.new(@user).as_json, status: :ok
         else
-          render json: { errors: current_user.errors }, status: :unprocessable_entity
+          render json: { errors: @user.errors }, status: :unprocessable_entity
         end
       end
 
       private
+
+      def set_user
+        @user = params[:id].present? ? User.find(params[:id]) : current_user
+      end
 
       def user_params
         params.require(:user).permit(:first_name, :last_name, :email, :password, :password_confirmation)
@@ -31,6 +57,12 @@ module Api
 
       def user_metadata_params
         params.require(:user).permit(metadata: {})
+      end
+
+      def user_role_params
+        params.require(:user).permit(:role)
+      rescue ActionController::ParameterMissing
+        { role: nil }
       end
     end
   end

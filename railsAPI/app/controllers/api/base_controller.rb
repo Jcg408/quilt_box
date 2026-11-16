@@ -2,6 +2,7 @@ module Api
   class BaseController < ActionController::API
     include ActionController::Cookies
     include ActionController::RequestForgeryProtection
+    include Pundit::Authorization
 
     helper_method :current_user
 
@@ -15,6 +16,7 @@ module Api
     rescue_from ActiveRecord::RecordInvalid, with: :unprocessable_entity
     rescue_from ActionController::ParameterMissing, with: :bad_request
     rescue_from ActionController::InvalidAuthenticityToken, with: :invalid_authenticity_token
+    rescue_from Pundit::NotAuthorizedError, with: :user_not_authorized
 
     private
 
@@ -68,6 +70,10 @@ module Api
 
     def invalid_authenticity_token
       render json: { error: "Invalid CSRF token" }, status: :unprocessable_entity
+    end
+
+    def user_not_authorized
+      render json: { error: "You are not authorized to perform this action" }, status: :forbidden
     end
   end
 end
