@@ -1,14 +1,15 @@
-import { useProspectAdmin } from '../hooks/useProspectAdmin';
 import { useProspectAdminPanel } from '../hooks/useProspectAdminPanel';
 import { useProspectRow } from '../hooks/useProspectRow';
 import MessageBanner from '../components/ui/MessageBanner';
 import trashIcon from '../svgs/trash.svg';
 import DeleteConfirmationModal from '../components/ui/DeleteConfirmationModal';
 import ProspectEmailHistory from '../components/ProspectEmailHistory';
+import Tooltip from '../components/ui/Tooltip.jsx'
 
 const ProspectAdminPanel = () => {
-  const { prospects, loading, addProspect, sendInvitation, deleteProspect } = useProspectAdmin();
   const {
+    prospects,
+    loading,
     email,
     setEmail,
     name,
@@ -18,14 +19,14 @@ const ProspectAdminPanel = () => {
     sendingId,
     deletingId,
     deleteConfirmation,
-    getStatusColor,
-    canSendInvite,
-    handleSendInvitation,
+    canSendEmail,
+    handleSendEmail,
     openDeleteConfirmation,
     confirmDelete,
     cancelDelete,
-    availableTemplates
-  } = useProspectAdminPanel(deleteProspect);
+    addProspect,
+    availableEmailTemplates
+  } = useProspectAdminPanel();
   const { toggleExpanded, isExpanded } = useProspectRow();
 
   const handleAddProspect = async (e) => {
@@ -62,7 +63,7 @@ const ProspectAdminPanel = () => {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="prospect@example.com"
-                  className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-theme-blue/20 focus:border-theme-blue"
+                  className="admin-input"
                 />
               </div>
               <div>
@@ -74,7 +75,7 @@ const ProspectAdminPanel = () => {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="John Doe"
-                  className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-theme-blue/20 focus:border-theme-blue"
+                  className="admin-input"
                 />
               </div>
             </div>
@@ -95,16 +96,16 @@ const ProspectAdminPanel = () => {
           <select
             value={selectedTemplate}
             onChange={(e) => setSelectedTemplate(e.target.value)}
-            className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-theme-blue/20 focus:border-theme-blue"
+            className="admin-input"
           >
-            {availableTemplates.map((template) => (
+            {availableEmailTemplates.map((template) => (
               <option key={template.id} value={template.id}>
                 {template.name}
               </option>
             ))}
           </select>
           <p className="text-xs text-slate-500 mt-2">
-            Select which email template to send when inviting prospects
+            Select which email template to send to prospects
           </p>
         </div>
 
@@ -124,16 +125,16 @@ const ProspectAdminPanel = () => {
               <table className="w-full">
                 <thead className="bg-slate-50 border-b border-slate-200">
                   <tr>
-                    <th className="px-6 py-3 text-left text-xs font-semibold text-slate-700 uppercase">
+                    <th className="admin-th">
                       Email
                     </th>
-                    <th className="px-6 py-3 text-left text-xs font-semibold text-slate-700 uppercase">
+                    <th className="admin-th">
                       Name
                     </th>
-                    <th className="px-6 py-3 text-left text-xs font-semibold text-slate-700 uppercase">
+                    <th className="admin-th">
                       Last Sent
                     </th>
-                    <th className="px-6 py-3 text-left text-xs font-semibold text-slate-700 uppercase">
+                    <th className="admin-th">
                       Action
                     </th>
                   </tr>
@@ -162,16 +163,17 @@ const ProspectAdminPanel = () => {
                             : '—'}
                         </td>
                         <td className="px-6 py-4 flex gap-2">
-                          {canSendInvite(prospect) ? (
+                          {canSendEmail(prospect) ? (
                             <>
                               <button
-                                onClick={() => handleSendInvitation(sendInvitation, prospect.id)}
+                                onClick={() => handleSendEmail(prospect.id)}
                                 disabled={loading || sendingId === prospect.id}
                                 className="btn-nav-blue text-xs disabled:opacity-50 disabled:cursor-not-allowed"
                               >
-                                {sendingId === prospect.id ? 'Sending...' : 'Send Template'}
+                                {sendingId === prospect.id ? 'Sending...' : 'Send Email'}
                               </button>
-                              <button
+                              <Tooltip label="Delete prospect" position="top">
+                                  <button
                                 onClick={() => openDeleteConfirmation(prospect.id, prospect.email)}
                                 disabled={loading || deletingId === prospect.id}
                                 className="p-2 text-slate-600 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
@@ -179,6 +181,7 @@ const ProspectAdminPanel = () => {
                               >
                                 <img src={trashIcon} alt="Delete" className="h-4 w-4" />
                               </button>
+                              </Tooltip>
                             </>
                           ) : (
                             <span className="text-xs text-slate-500">—</span>
@@ -201,9 +204,8 @@ const ProspectAdminPanel = () => {
         </div>
 
         <div className="mt-8 p-4 bg-blue-50 border border-blue-200 rounded-lg">
-          <p className="text-xs text-slate-600">
-            💡 <strong>Tip:</strong> Prospects with "Pending" status can receive invitations. 
-            Once an invitation is sent, the status changes to "Sent" and you can resend if needed.
+          <p className="text-sm sm:text-sm text-slate-600">
+            💡 <strong>Tip:</strong> Toggle prospect line to see email history with date sent.      
           </p>
         </div>
       </div>

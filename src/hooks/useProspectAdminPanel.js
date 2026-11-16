@@ -1,19 +1,17 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useMessage } from './useMessage';
 
-const STATUS_COLORS = {
-  pending: 'bg-yellow-100 text-yellow-800',
-  sent: 'bg-green-100 text-green-800',
-  bounced: 'bg-red-100 text-red-800',
-  unsubscribed: 'bg-gray-100 text-gray-800',
-  default: 'bg-slate-100 text-slate-800'
-};
-
-const AVAILABLE_TEMPLATES = [
+const AVAILABLE_EMAIL_TEMPLATES = [
   { id: 'beta_invite', name: 'Beta Invite' },
   { id: 'beta_invite_correction', name: 'Beta Invite Correction' }
 ];
 
-export function useProspectAdminPanel(deleteProspect) {
+export function useProspectAdminPanel() {
+  const [prospects, setProspects] = useState([]);
+  const [csrfToken, setCsrfToken] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const { setError, setSuccess } = useMessage();
+
   const [email, setEmail] = useState('');
   const [name, setName] = useState('');
   const [selectedTemplate, setSelectedTemplate] = useState('beta_invite');
@@ -21,16 +19,151 @@ export function useProspectAdminPanel(deleteProspect) {
   const [deletingId, setDeletingId] = useState(null);
   const [deleteConfirmation, setDeleteConfirmation] = useState(null);
 
-  const getStatusColor = (status) => STATUS_COLORS[status] || STATUS_COLORS.default;
+  useEffect(() => {
+    fetchCsrfToken();
+    fetchProspects();
+  }, []);
 
-  const canSendInvite = (prospect) => 
+  const fetchCsrfToken = async () => {
+    try {
+      const response = await fetch('/api/v1/csrf_token', {
+        headers: { Accept: 'application/json' }
+      });
+      const data = await response.json();
+      setCsrfToken(data.csrfToken);
+    } catch (err) {
+      setError('Failed to fetch CSRF token');
+      console.error(err);
+    }
+  };
+
+  const fetchProspects = async () => {
+    try {
+      const response = await fetch('/api/v1/prospects', {
+        headers: { Accept: 'application/json' }
+      });
+      const data = await response.json();
+      setProspects(data);
+    } catch (err) {
+      setError('Failed to fetch prospects');
+      console.error(err);
+    }
+  };
+
+  const addProspect = async (emailAddr, prospectName) => {
+    if (!csrfToken) {
+      setError('CSRF token not loaded');
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      const response = await fetch('/api/v1/prospects', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRF-Token': csrfToken,
+          Accept: 'application/json'
+        },
+        body: JSON.stringify({ email: emailAddr, name: prospectName })
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to add prospect');
+      }
+
+      const newProspect = await response.json();
+      setProspects([...prospects, newProspect]);
+      return newProspect;
+    } catch (err) {
+      setError(err.message);
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const sendEmail = async (prospectId, templateName = 'beta_invite') => {
+    if (!csrfToken) {
+      setError('CSRF token not loaded');
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      const response = await fetch(`/api/v1/prospects/${prospectId}/send_invitation`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRF-Token': csrfToken,
+          Accept: 'application/json'
+        },
+        body: JSON.stringify({ template_name: templateName })
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to send email');
+      }
+
+      const result = await response.json();
+      const updatedProspect = result.prospect;
+      
+      setProspects(prospects.map(p => 
+        p.id === prospectId ? updatedProspect : p
+      ));
+      setSuccess(updatedProspect.email);
+    } catch (err) {
+      setError(err.message);
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const deleteProspect = async (prospectId, prospectEmail) => {
+    if (!csrfToken) {
+      setError('CSRF token not loaded');
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      const response = await fetch(`/api/v1/prospects/${prospectId}`, {
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRF-Token': csrfToken,
+          Accept: 'application/json'
+        }
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to delete prospect');
+      }
+
+      setProspects(prospects.filter(p => p.id !== prospectId));
+    } catch (err) {
+      setError(err.message);
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const canSendEmail = (prospect) => 
     prospect.status === 'pending' || 
     prospect.status === 'bounced' || 
     prospect.status === 'sent';
 
-  const handleSendInvitation = async (sendInvitation, prospectId) => {
+  const handleSendEmail = async (prospectId) => {
     setSendingId(prospectId);
-    await sendInvitation(prospectId, selectedTemplate);
+    await sendEmail(prospectId, selectedTemplate);
     setSendingId(null);
   };
 
@@ -52,6 +185,8 @@ export function useProspectAdminPanel(deleteProspect) {
   };
 
   return {
+    prospects,
+    loading,
     email,
     setEmail,
     name,
@@ -61,12 +196,14 @@ export function useProspectAdminPanel(deleteProspect) {
     sendingId,
     deletingId,
     deleteConfirmation,
-    getStatusColor,
-    canSendInvite,
-    handleSendInvitation,
+    canSendEmail,
+    handleSendEmail,
     openDeleteConfirmation,
     confirmDelete,
     cancelDelete,
-    availableTemplates: AVAILABLE_TEMPLATES
+    addProspect,
+    sendEmail,
+    deleteProspect,
+    availableEmailTemplates: AVAILABLE_EMAIL_TEMPLATES
   };
 }
