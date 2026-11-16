@@ -7,6 +7,8 @@ class User < ApplicationRecord
   has_many :items, dependent: :destroy
   has_one :root_folder, -> { where(parent_id: nil) }, class_name: "Folder", dependent: :destroy
 
+  enum :role, { user: 0, admin: 1, owner: 2 }, default: :user
+
   after_create :ensure_root_folder!
   before_validation :downcase_email
 

@@ -1,9 +1,18 @@
 module Api
   module V1
     class ProspectsController < Api::BaseController
+      before_action :authenticate_user!, except: :create
+      before_action :set_prospect, only: [:show, :send_invitation, :destroy]
+
       def index
+        authorize Prospect.new
         prospects = Prospect.all
         render json: prospects.map { |p| ProspectSerializer.new(p).as_json }, status: :ok
+      end
+
+      def show
+        authorize @prospect
+        render json: ProspectSerializer.new(@prospect).as_json, status: :ok
       end
 
       def create
@@ -20,16 +29,16 @@ module Api
       end
 
       def send_invitation
-        prospect = Prospect.find(params[:id])
+        authorize @prospect
         template_name = params[:template_name] || "beta_invite"
 
         begin
-          InvitationMailer.send_invitation(prospect, template_name).deliver_now
-          prospect.mark_as_sent!
+          InvitationMailer.send_invitation(@prospect, template_name).deliver_now
+          @prospect.mark_as_sent!
 
           render json: {
             message: "Invitation sent successfully",
-            prospect: ProspectSerializer.new(prospect).as_json
+            prospect: ProspectSerializer.new(@prospect).as_json
           }, status: :ok
         rescue StandardError => e
           Rails.logger.error("[Prospects] Failed to send invitation: #{e.class}: #{e.message}")
@@ -38,8 +47,8 @@ module Api
       end
 
       def destroy
-        prospect = Prospect.find(params[:id])
-        prospect.destroy
+        authorize @prospect
+        @prospect.destroy
         render json: { message: "Prospect deleted successfully" }, status: :ok
       rescue ActiveRecord::RecordNotFound
         render json: { error: "Prospect not found" }, status: :not_found
@@ -49,6 +58,10 @@ module Api
       end
 
       private
+
+      def set_prospect
+        @prospect = Prospect.find(params[:id])
+      end
 
       def prospect_params
         params.permit(:email, :name)
