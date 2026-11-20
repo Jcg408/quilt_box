@@ -4,7 +4,6 @@ import { ShapeRenderer } from "./ShapeRenderer";
 import PathAnchorEditor from "./PathAnchorEditor";
 import GridRenderer from "./GridRenderer";
 import EditorCanvasGuides from "./EditorCanvasGuides.jsx";
-import { ShapeDimensionDisplay } from "./ShapeDimensionDisplay.jsx";
 import { TRANSFORMER_CONFIG } from "../../utils/constants.js";
 import { useBoardViewportPan } from "../../hooks/useBoardViewportPan.js";
 
@@ -80,9 +79,6 @@ export default function EditorCanvas({
             <span className="legend-label">Large square</span>
             <span className="legend-value">1&quot; × 1&quot;</span>
           </div>
-        </div>
-        <div className="flex self-center w-fit h-fit px-2 py-2">
-          <ShapeDimensionDisplay selectedShape={selectedShape} />
         </div>
       </div>
 

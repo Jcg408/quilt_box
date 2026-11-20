@@ -42,10 +42,6 @@
     @apply h-7 w-7 sm:h-10 sm:w-10 md:h-14 md:w-14
   }
 
-  .shape-dimension-container {
-    @apply flex flex-col gap-2 rounded-lg border-2 border-theme-blue bg-[#e5e7e9ee] p-3 font-mono shadow-md;
-  }
-
   .legend-item {
     @apply gap-1 py-1 px-1 bg-[#f5f7f9] border-[#dbeef7] rounded-lg
   }
