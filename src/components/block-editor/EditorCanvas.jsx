@@ -85,7 +85,8 @@ export default function EditorCanvas({
             <span className="legend-value">1&quot; × 1&quot;</span>
           </div>
         </div>
-        <div className="text-sm text-theme-blue inline-block bg-[#f5f7f9] rounded p-1 m-auto">Double click shape to use transformer handles and anchors</div>
+        <div className="text-sm text-theme-blue inline-block bg-[#f5f7f9] rounded p-1 m-auto">
+          Double click shape or use keyboard shortcut (see design guides) to use shape transformer </div>
       </div>
       
 
