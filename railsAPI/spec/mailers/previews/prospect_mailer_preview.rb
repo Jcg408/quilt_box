@@ -1,10 +1,10 @@
-class InvitationMailerPreview < ActionMailer::Preview
+class ProspectMailerPreview < ActionMailer::Preview
   def beta_invite
     prospect = Prospect.first || Prospect.create!(
       email: 'preview@example.com',
       name: 'Preview User'
     )
-    InvitationMailer.send_invitation(prospect, 'beta_invite')
+    ProspectMailer.send_email(prospect, 'beta_invite')
   end
 
   def beta_invite_correction
@@ -12,6 +12,6 @@ class InvitationMailerPreview < ActionMailer::Preview
       email: 'preview@example.com',
       name: 'Preview User'
     )
-    InvitationMailer.send_invitation(prospect, 'beta_invite_correction')
+    ProspectMailer.send_email(prospect, 'beta_invite_correction')
   end
 end
