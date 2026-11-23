@@ -29,7 +29,7 @@ Rails.application.routes.draw do
       resources :feedback_messages, only: [:create]
       resources :prospects, only: [:index, :create, :destroy] do
         member do
-          post :send_invitation
+          post :send_email
         end
       end
     end

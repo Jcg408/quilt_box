@@ -14,7 +14,7 @@ class ProspectSerializer
       email: @prospect.email,
       name: @prospect.name,
       status: @prospect.status,
-      invited_at: @prospect.invited_at&.iso8601,
+      emailed_at: @prospect.invited_at&.iso8601,
       opened_at: @prospect.opened_at&.iso8601,
       clicked_at: @prospect.clicked_at&.iso8601,
       email_sends: format_email_sends,

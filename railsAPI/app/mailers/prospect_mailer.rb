@@ -1,5 +1,5 @@
-class InvitationMailer < ApplicationMailer
-  def send_invitation(prospect, template_name)
+class ProspectMailer < ApplicationMailer
+  def send_email(prospect, template_name)
     @prospect = prospect
     @template_name = template_name
     subject = get_subject_for_template(template_name)

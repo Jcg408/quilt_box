@@ -94,7 +94,7 @@ export function useProspectAdminPanel() {
     setLoading(true);
 
     try {
-      const response = await fetch(`/api/v1/prospects/${prospectId}/send_invitation`, {
+      const response = await fetch(`/api/v1/prospects/${prospectId}/send_email`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

@@ -2,7 +2,7 @@ module Api
   module V1
     class ProspectsController < Api::BaseController
       before_action :authenticate_user!, except: :create
-      before_action :set_prospect, only: [:show, :send_invitation, :destroy]
+      before_action :set_prospect, only: [:show, :send_email, :destroy]
 
       def index
         authorize Prospect.new
@@ -28,21 +28,21 @@ module Api
         render json: { error: "Unable to create prospect" }, status: :unprocessable_entity
       end
 
-      def send_invitation
+      def send_email
         authorize @prospect
         template_name = params[:template_name] || "beta_invite"
 
         begin
-          InvitationMailer.send_invitation(@prospect, template_name).deliver_now
+          ProspectMailer.send_email(@prospect, template_name).deliver_now
           @prospect.mark_as_sent!
 
           render json: {
-            message: "Invitation sent successfully",
+            message: "Email sent successfully",
             prospect: ProspectSerializer.new(@prospect).as_json
           }, status: :ok
         rescue StandardError => e
-          Rails.logger.error("[Prospects] Failed to send invitation: #{e.class}: #{e.message}")
-          render json: { error: "Failed to send invitation" }, status: :unprocessable_entity
+          Rails.logger.error("[Prospects] Failed to send email: #{e.class}: #{e.message}")
+          render json: { error: "Failed to send email" }, status: :unprocessable_entity
         end
       end
 
