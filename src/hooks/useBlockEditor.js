@@ -125,9 +125,10 @@ export function useBlockEditor(stageRef, selectionOptions = {}) {
     onCopy: () => copySelected(selectedIds),
     onPaste: () => paste(setSelectedIds),
     onUndo: handleUndo,
+    onRedo: () => redo(setSelectedIds),
     onSelectAll: () => selectAll(shapes),
     onEscape: exitTransform,
-    onEnter: enterTransform,
+    onTransform: enterTransform,
     onMove: (dx, dy) =>
       moveSelected(
         selectedIds,

@@ -2,18 +2,16 @@ import { useNavigate } from "react-router-dom";
 
 function KeyboardShortcuts() {
   const shortcuts = [
-    { keys: "Click", description: "Select a shape or block placement" },
-    { keys: "Double-click", description: "Enter transform mode in the Block Editor" },
-    { keys: "Enter", description: "Transform selected shape in the Block Editor" },
     { keys: "Escape", description: "Exit transform mode or cancel a paste target" },
     { keys: "Cmd/Ctrl + A", description: "Select all shapes or quilt block placements" },
     { keys: "Cmd/Ctrl + C", description: "Copy selection" },
     { keys: "Cmd/Ctrl + V", description: "Paste copied item" },
     { keys: "Cmd/Ctrl + Z", description: "Undo last action" },
+    { keys: "Cmd/Ctrl + Shift + Z", description: "Redo last action" },
+    { keys: "Cmd/Ctrl + Option/Alt + T", description: "Enter transform mode in the Block Editor" },
     { keys: "Delete / Backspace", description: "Remove selected item" },
     { keys: "Arrow keys", description: "Nudge the selected shape or quilt block placement" },
     { keys: "Shift + Arrow", description: "Move in larger increments" },
-    { keys: "Shift / Cmd + Click", description: "Multi-select in the Block Editor" },
     { keys: "Cmd/Ctrl + F", description: "Fill selected cells in the Quilt Editor" },
   ];
 
