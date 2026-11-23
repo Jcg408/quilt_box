@@ -9,6 +9,15 @@ function DesignGuidesToolbar() {
         <button type="button" className="btn-nav-blue" onClick={() => navigate("/")}>
           Home Page
         </button>
+         <button type="button" className="btn-nav-blue" onClick={() => navigate("/references")}>
+          Fabric Calculator
+        </button>
+         <button type="button" className="btn-nav-blue" onClick={() => navigate("/block-editor")}>
+          Block Design Canvas
+        </button>
+         <button type="button" className="btn-nav-blue" onClick={() => navigate("/quilt-editor")}>
+          Quilt Design Canvas
+        </button>
       </div>
     </div>
   );
