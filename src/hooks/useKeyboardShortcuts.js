@@ -14,7 +14,7 @@ import { ARROW_KEY_STEP, ARROW_KEY_STEP_SHIFT } from "../utils/constants.js";
  * @param {Function} config.onUndo - Undo handler
  * @param {Function} config.onSelectAll - Select all handler
  * @param {Function} config.onEscape - Escape handler (exit transform)
- * @param {Function} config.onEnter - Enter handler (enter transform)
+ * @param {Function} config.onTransform - Transform handler (Cmd/Ctrl+T to enter transform)
  * @param {Function} config.onMove - Move handler (dx, dy)
  * @param {Function} config.onSpacebar - Spacebar handler (deselect)
  */
@@ -32,7 +32,7 @@ export function useKeyboardShortcuts(config) {
     onRedo,
     onSelectAll,
     onEscape,
-    onEnter,
+    onTransform,
     onMove,
     onSpacebar,
   } = config;
@@ -107,10 +107,10 @@ export function useKeyboardShortcuts(config) {
         onSpacebar?.();
       }
 
-      // Enter: Enter transform mode for selected shapes
-      if (e.key === "Enter" && selectedIds.length > 0) {
+      // Transform: Cmd+Option+T (Mac) or Ctrl+Alt+T (Windows/Linux) - Enter transform mode for selected shapes
+      if ((e.metaKey || e.ctrlKey) && e.altKey && e.code === "KeyT" && selectedIds.length > 0) {
         e.preventDefault();
-        onEnter();
+        onTransform();
       }
 
       // Arrow keys to move selected shapes
@@ -150,7 +150,7 @@ export function useKeyboardShortcuts(config) {
     onFill,
     onSelectAll,
     onEscape,
-    onEnter,
+    onTransform,
     onMove,
     onSpacebar,
   ]);

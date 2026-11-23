@@ -239,7 +239,7 @@ export function useQuiltEditor(stageRef) {
     onRedo: redo,
     onSelectAll: selectAllBlockPlacements,
     onEscape: handleEscape,
-    onEnter: () => {},
+    onTransform: () => {},
     onMove: moveSelectedBlockPlacements,
     onSpacebar: handleSpacebarDeselect,
   });
