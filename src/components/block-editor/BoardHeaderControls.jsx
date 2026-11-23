@@ -10,6 +10,7 @@ export default function BoardHeaderControls({
   homeLink = "/",
   galleryLink = "/",
   galleryItems = [],
+  designGuidesLink = "/",
   additionalButtons,
   gridMode,
   snapToGrid,
@@ -52,6 +53,8 @@ export default function BoardHeaderControls({
         <button className="btn-nav-blue" onClick={() => navigate(galleryLink)}>
           Block Design Gallery
         </button>
+
+        <button className="btn-nav-blue" onClick={() => navigate(designGuidesLink)} >Design Guides</button>
 
         <div className="relative">
           {isGalleryOpen && galleryItems.length > 0 && (
