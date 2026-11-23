@@ -80,7 +80,9 @@ export default function EditorCanvas({
             <span className="legend-value">1&quot; × 1&quot;</span>
           </div>
         </div>
+        <div className="text-theme-blue inline-block bg-[#f5f7f9] rounded p-1 m-auto">Double click shape to use transformer handles and anchors</div>
       </div>
+      
 
       <div className="canvas-wrapper">
         <Stage
