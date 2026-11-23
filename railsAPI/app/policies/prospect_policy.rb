@@ -21,6 +21,10 @@ class ProspectPolicy < ApplicationPolicy
     admin_or_above?
   end
 
+  def send_email?
+    admin_or_above?
+  end
+
   class Scope < Scope
     def resolve
       if user.admin? || user.owner?

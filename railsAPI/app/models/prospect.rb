@@ -4,8 +4,8 @@ class Prospect < ApplicationRecord
   validates :email, presence: true, uniqueness: true, format: { with: URI::MailTo::EMAIL_REGEXP }
   validates :name, allow_blank: true, length: { maximum: 255 }
 
-  scope :pending_invites, -> { where(status: :pending) }
-  scope :sent_invites, -> { where(status: :sent) }
+  scope :pending_emails, -> { where(status: :pending) }
+  scope :sent_emails, -> { where(status: :sent) }
 
   def mark_as_sent!
     update(status: :sent, invited_at: invited_at || Time.current)
