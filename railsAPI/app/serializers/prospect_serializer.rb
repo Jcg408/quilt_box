@@ -39,6 +39,7 @@ class ProspectSerializer
   def format_local_datetime(iso_timestamp)
     return nil unless iso_timestamp.present?
 
-    Time.iso8601(iso_timestamp).strftime('%b %d, %Y at %l:%M %p')
+    moment = Time.iso8601(iso_timestamp).utc
+    moment.localtime.strftime('%b %d, %Y at %l:%M %p')
   end
 end
