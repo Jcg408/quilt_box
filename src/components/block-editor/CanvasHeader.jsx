@@ -37,6 +37,8 @@ function CanvasHeader({
         homeLink="/"
         galleryLink="/block-designs"
         galleryLabel="Block Design Gallery"
+        designGuidesLink="/library/design-guides"
+        designGuidesLabel="Design Guides"
         additionalButtons={
           <button
             className={disabled ? "btn-save-disabled" : "btn-nav-blue"}
