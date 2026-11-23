@@ -64,6 +64,11 @@ export default function EditorCanvas({
           {saveMessage}
         </div>
       )}
+      <div className="justify-start">
+        <p className="text-lg text-theme-medium-blue font-bold italic px-2 mb-3 bg-">
+          Check out the Design Guides for tips and shortcuts!
+          </p>
+      </div>
 
       <div className="grid-legend">
         <div className="legend-static-items">
@@ -80,7 +85,7 @@ export default function EditorCanvas({
             <span className="legend-value">1&quot; × 1&quot;</span>
           </div>
         </div>
-        <div className="text-theme-blue inline-block bg-[#f5f7f9] rounded p-1 m-auto">Double click shape to use transformer handles and anchors</div>
+        <div className="text-sm text-theme-blue inline-block bg-[#f5f7f9] rounded p-1 m-auto">Double click shape to use transformer handles and anchors</div>
       </div>
       
 
