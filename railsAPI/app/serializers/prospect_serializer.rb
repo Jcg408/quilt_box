@@ -31,15 +31,8 @@ class ProspectSerializer
     @prospect.email_metadata['email_sends'].map do |send|
       {
         template_name: TEMPLATE_NAMES[send['template']] || send['template'],
-        sent_at: format_local_datetime(send['sent_at'])
+        sent_at: send['sent_at']
       }
     end
-  end
-
-  def format_local_datetime(iso_timestamp)
-    return nil unless iso_timestamp.present?
-
-    moment = Time.iso8601(iso_timestamp).utc
-    moment.localtime.strftime('%b %d, %Y at %l:%M %p')
   end
 end

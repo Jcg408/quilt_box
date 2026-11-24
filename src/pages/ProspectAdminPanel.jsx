@@ -1,10 +1,12 @@
-import { useProspectAdminPanel } from '../hooks/useProspectAdminPanel';
-import { useProspectRow } from '../hooks/useProspectRow';
-import MessageBanner from '../components/ui/MessageBanner';
-import trashIcon from '../svgs/trash.svg';
-import DeleteConfirmationModal from '../components/ui/DeleteConfirmationModal';
-import ProspectEmailHistory from '../components/ProspectEmailHistory';
-import Tooltip from '../components/ui/Tooltip.jsx'
+import { useProspectAdminPanel } from "../hooks/useProspectAdminPanel";
+import { useProspectRow } from "../hooks/useProspectRow";
+import { formatSentAt } from "../utils/dateHelpers";
+import MessageBanner from "../components/ui/MessageBanner";
+import trashIcon from "../svgs/trash.svg";
+import DeleteConfirmationModal from "../components/ui/DeleteConfirmationModal";
+import ProspectEmailHistory from "../components/ProspectEmailHistory";
+import Tooltip from "../components/ui/Tooltip.jsx";
+
 
 const ProspectAdminPanel = () => {
   const {
@@ -25,7 +27,7 @@ const ProspectAdminPanel = () => {
     confirmDelete,
     cancelDelete,
     addProspect,
-    availableEmailTemplates
+    availableEmailTemplates,
   } = useProspectAdminPanel();
   const { toggleExpanded, isExpanded } = useProspectRow();
 
@@ -35,8 +37,8 @@ const ProspectAdminPanel = () => {
       return;
     }
     await addProspect(email, name);
-    setEmail('');
-    setName('');
+    setEmail("");
+    setName("");
   };
 
   return (
@@ -84,15 +86,13 @@ const ProspectAdminPanel = () => {
               disabled={loading}
               className="btn-nav-blue disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {loading ? 'Adding...' : 'Add Prospect'}
+              {loading ? "Adding..." : "Add Prospect"}
             </button>
           </form>
         </div>
 
         <div className="bg-white rounded-lg shadow-md p-6 mb-8">
-          <label className="block text-sm font-semibold text-slate-700 mb-2">
-            Email Template
-          </label>
+          <label className="block text-sm font-semibold text-slate-700 mb-2">Email Template</label>
           <select
             value={selectedTemplate}
             onChange={(e) => setSelectedTemplate(e.target.value)}
@@ -111,9 +111,7 @@ const ProspectAdminPanel = () => {
 
         <div className="bg-white rounded-lg shadow-md overflow-hidden">
           <div className="px-6 py-4 border-b border-slate-200">
-            <h2 className="text-2xl font-bold text-theme-blue">
-              Prospects ({prospects.length})
-            </h2>
+            <h2 className="text-2xl font-bold text-theme-blue">Prospects ({prospects.length})</h2>
           </div>
 
           {prospects.length === 0 ? (
@@ -125,18 +123,10 @@ const ProspectAdminPanel = () => {
               <table className="w-full">
                 <thead className="bg-slate-50 border-b border-slate-200">
                   <tr>
-                    <th className="admin-th">
-                      Email
-                    </th>
-                    <th className="admin-th">
-                      Name
-                    </th>
-                    <th className="admin-th">
-                      Last Sent
-                    </th>
-                    <th className="admin-th">
-                      Action
-                    </th>
+                    <th className="admin-th">Email</th>
+                    <th className="admin-th">Name</th>
+                    <th className="admin-th">Last Sent</th>
+                    <th className="admin-th">Action</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200">
@@ -148,20 +138,21 @@ const ProspectAdminPanel = () => {
                             onClick={() => toggleExpanded(prospect.id)}
                             className="flex items-center gap-2 hover:text-theme-blue transition-colors"
                           >
-                            <span className={`inline-block transition-transform ${isExpanded(prospect.id) ? 'rotate-90' : ''}`}>
+                            <span
+                              className={`inline-block transition-transform ${isExpanded(prospect.id) ? "rotate-90" : ""}`}
+                            >
                               ▶
                             </span>
                             {prospect.email}
                           </button>
                         </td>
-                        <td className="px-6 py-4 text-sm text-slate-600">
-                          {prospect.name || '—'}
+                        <td className="px-6 py-4 text-sm text-slate-600">{prospect.name || "—"}</td>
+                        <td className="px-6 py-4 text-sm text-slate-600" >
+                          {prospect.email_sends?.length > 0
+                            ? formatSentAt(prospect.email_sends.at(-1).sent_at)
+                            : "—"}
                         </td>
-                        <td className="px-6 py-4 text-sm text-slate-600">
-                          {prospect.email_sends && prospect.email_sends.length > 0
-                            ? prospect.email_sends[prospect.email_sends.length - 1].sent_at
-                            : '—'}
-                        </td>
+
                         <td className="px-6 py-4 flex gap-2">
                           {canSendEmail(prospect) ? (
                             <>
@@ -170,17 +161,19 @@ const ProspectAdminPanel = () => {
                                 disabled={loading || sendingId === prospect.id}
                                 className="btn-nav-blue text-xs disabled:opacity-50 disabled:cursor-not-allowed"
                               >
-                                {sendingId === prospect.id ? 'Sending...' : 'Send Email'}
+                                {sendingId === prospect.id ? "Sending..." : "Send Email"}
                               </button>
                               <Tooltip label="Delete prospect" position="top">
-                                  <button
-                                onClick={() => openDeleteConfirmation(prospect.id, prospect.email)}
-                                disabled={loading || deletingId === prospect.id}
-                                className="p-2 text-slate-600 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                                title="Delete prospect"
-                              >
-                                <img src={trashIcon} alt="Delete" className="h-4 w-4" />
-                              </button>
+                                <button
+                                  onClick={() =>
+                                    openDeleteConfirmation(prospect.id, prospect.email)
+                                  }
+                                  disabled={loading || deletingId === prospect.id}
+                                  className="p-2 text-slate-600 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                                  title="Delete prospect"
+                                >
+                                  <img src={trashIcon} alt="Delete" className="h-4 w-4" />
+                                </button>
                               </Tooltip>
                             </>
                           ) : (
@@ -205,7 +198,7 @@ const ProspectAdminPanel = () => {
 
         <div className="mt-8 p-4 bg-blue-50 border border-blue-200 rounded-lg">
           <p className="text-sm sm:text-sm text-slate-600">
-            💡 <strong>Tip:</strong> Toggle prospect line to see email history with date sent.      
+            💡 <strong>Tip:</strong> Toggle prospect line to see email history with date sent.
           </p>
         </div>
       </div>
