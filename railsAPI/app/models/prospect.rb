@@ -21,11 +21,11 @@ class Prospect < ApplicationRecord
   end
 
   def log_email_send(template_name)
-    metadata = email_metadata || { email_sends: [] }
-    metadata[:email_sends] ||= []
-    metadata[:email_sends] << {
-      template: template_name,
-      sent_at: Time.current.iso8601
+    metadata = email_metadata || {}
+    metadata['email_sends'] ||= []
+    metadata['email_sends'] << {
+      'template' => template_name,
+      'sent_at' => Time.current.iso8601
     }
     update(email_metadata: metadata)
   end

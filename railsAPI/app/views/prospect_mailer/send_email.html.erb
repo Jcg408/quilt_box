@@ -3,6 +3,8 @@
   <%= render "beta_invite" %>
 <% when "beta_invite_correction" %>
   <%= render "beta_invite_correction" %>
+<% when "follow_up_feedback" %>
+  <%= render "follow_up_feedback" %>
 <% else %>
   <p>Unknown template: <%= @template_name %></p>
 <% end %>
