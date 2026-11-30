@@ -1,7 +1,8 @@
 class ProspectSerializer
   TEMPLATE_NAMES = {
     'beta_invite' => 'Beta Invite',
-    'beta_invite_correction' => 'Beta Invite Correction'
+    'beta_invite_correction' => 'Beta Invite Correction',
+    'follow_up_feedback' => 'Follow-up Feedback'
   }.freeze
 
   def initialize(prospect)

@@ -3,7 +3,8 @@ import { useMessage } from './useMessage';
 
 const AVAILABLE_EMAIL_TEMPLATES = [
   { id: 'beta_invite', name: 'Beta Invite' },
-  { id: 'beta_invite_correction', name: 'Beta Invite Correction' }
+  { id: 'beta_invite_correction', name: 'Beta Invite Correction' },
+  { id: 'follow_up_feedback', name: 'Follow-up Feedback' }
 ];
 
 export function useProspectAdminPanel() {

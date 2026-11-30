@@ -22,6 +22,8 @@ class ProspectMailer < ApplicationMailer
       "You're Invited to Try QuiltBox Beta"
     when "beta_invite_correction"
       "Important: Corrected QuiltBox Beta Link"
+    when "follow_up_feedback"
+      "We'd Love Your Feedback on QuiltBox"
     else
       "Message from QuiltBox"
     end
